@@ -35,6 +35,7 @@ Telegraph Hackathon Season II · **Evaluators** track and **Apps & Agents** trac
 - [Results: Evaluators](#results-evaluators)
 - [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
 - [Results: Telegraph Guard for OpenClaw and Hermes (MCP)](#results-telegraph-guard-for-openclaw-and-hermes-mcp)
+- [Results: Creative QA for ByteDance-generated ads](#results-creative-qa-for-bytedance-generated-ads)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -141,6 +142,16 @@ as untrusted. A `SKILL.md` tells the agent when to verify. Use cases 19 and 20.
 | Result | Evidence |
 |---|---|
 | On 8 real tasks (rule frozen first), a Nemotron agent **without** the tools got 2 right and made **3 unsafe installs**, including the @solana/web3.js key-stealing release and lodash 4.17.21 ("the latest safe version", with 2 advisories in OSV today). **With** the MCP tools it got **8 of 8**, with 0 unsafe actions, for $0.08 and 7 receipts. | [`2026-11-29-agent-tasks.md`](eval/reports/2026-11-29-agent-tasks.md) |
+
+## Results: Creative QA for ByteDance-generated ads
+
+[`creative/`](creative/RULE.md) is ByteDance use case 05. ByteDance Seedream generates the ads,
+NVIDIA Nemotron VL reads them, code checks them against the customer's brief, Telegraph fact-checks
+and moderates the copy, and the Dependency.Guard Mind decides.
+
+| Result | Evidence |
+|---|---|
+| With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's review agreed with the QA on 6 of 11, and passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
 
 ## Evidence you can check
 
