@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Write the Kaggle executor notebook. Usage: make_kaggle_notebook.py OUT.ipynb [PACKAGE_URL SHA256 KECCAK]"""
+import json, sys
+out = sys.argv[1]
+md = lambda s: {"cell_type": "markdown", "metadata": {}, "source": s.strip("\n").splitlines(True)}
+code = lambda s: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n").splitlines(True)}
+cells = [
+md("""
+# AdversarialEval executor (Kaggle)
+
+Serves the AdversarialEval `SECURITY_REVIEW` adapter with Telegraph's official `adapterexec`, for
+the few hours a registration is `pending`. Everything is downloaded from its official source and
+checked against a known hash before it runs.
+
+**Settings (right panel):** Accelerator **None** (CPU), Internet **On** (needs a verified phone
+number). Then **Run All** and keep this tab open until the registration leaves `pending`.
+
+The last cell prints the URL to register as `wasmRunnableUrl`.
+"""),
+code("""
+# Pinned inputs. Only PACKAGE_URL, PACKAGE_SHA256 and PACKAGE_KECCAK change between packages.
+KIT_COMMIT = "a2f02cd52bff4e2969d5db01658806a2daa22cf5"
+GO_URL = "https://go.dev/dl/go1.25.7.linux-amd64.tar.gz"
+GO_SHA256 = "12e6d6a191091ae27dc31f6efc630e3a3b8ba409baf3573d955b196fdf086005"
+CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/download/2025.8.1/cloudflared-linux-amd64"
+FOUNDATION_HASH = "675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c"
+ENGINE_HASH = "7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8"
+PACKAGE_URL = "__PACKAGE_URL__"
+PACKAGE_SHA256 = "__PACKAGE_SHA256__"
+PACKAGE_KECCAK = "__PACKAGE_KECCAK__"
+W = "/kaggle/working/exec"
+"""),
+code("""
+import hashlib, os, subprocess, urllib.request
+os.makedirs(W, exist_ok=True)
+def sh(cmd):
+    print("$", cmd); subprocess.run(cmd, shell=True, check=True)
+def fetch(url, path, sha256=None):
+    urllib.request.urlretrieve(url, path)
+    got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    print(os.path.basename(path), "sha256", got)
+    if sha256 and got != sha256:
+        raise SystemExit(f"checksum mismatch for {url}: stopping")
+
+fetch(GO_URL, f"{W}/go.tgz", GO_SHA256)
+sh(f"tar -C {W} -xzf {W}/go.tgz")
+sh(f"git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline {W}/kit && git -C {W}/kit checkout -q {KIT_COMMIT}")
+sh(f"cd {W}/kit && CGO_ENABLED=1 GOTOOLCHAIN=local {W}/go/bin/go build -o {W}/adapterexec ./cmd/adapterexec")
+sh(f"bash {W}/kit/scripts/download-foundation.sh {W}/foundation")   # checks SHA256SUMS
+fetch(PACKAGE_URL, f"{W}/adapter.safetensors", PACKAGE_SHA256)
+fetch(CLOUDFLARED_URL, f"{W}/cloudflared"); os.chmod(f"{W}/cloudflared", 0o755)
+"""),
+code("""
+import json, time, requests
+env = dict(os.environ,
+    FOUNDATION_MODEL_PATH=f"{W}/foundation/foundation.json", FOUNDATION_MODEL_HASH=FOUNDATION_HASH,
+    FOUNDATION_MODEL_VERSION="minicheck-deberta-v3-large",
+    FOUNDATION_ENGINE_WASM_PATH=f"{W}/foundation/foundation_engine.wasm", FOUNDATION_ENGINE_WASM_HASH=ENGINE_HASH)
+exec_log = open(f"{W}/adapterexec.log", "w")
+executor = subprocess.Popen([f"{W}/adapterexec", "--package", f"{W}/adapter.safetensors", "--listen", "127.0.0.1:8080"],
+                            env=env, stdout=exec_log, stderr=subprocess.STDOUT)
+while "listening" not in open(f"{W}/adapterexec.log").read():
+    if executor.poll() is not None:
+        raise SystemExit(open(f"{W}/adapterexec.log").read())
+    time.sleep(2)
+print(open(f"{W}/adapterexec.log").read()[-600:])
+
+# The node names the identity it expects; the executor answers with the one it really used.
+PROBE = {"batch": [{"tokens": [1, 100, 200, 2]}], "foundation_hash": FOUNDATION_HASH,
+         "adapter_hash": PACKAGE_KECCAK.lower().removeprefix("0x"), "tokenizer_hash": "", "input_root": ""}
+def check(url):
+    r = requests.post(url, json=PROBE, timeout=120); r.raise_for_status(); d = r.json()
+    ok = d["foundation_hash"] == FOUNDATION_HASH and "0x" + d["adapter_hash"] == PACKAGE_KECCAK.lower() and "score" in d["results"][0]
+    return ok, d
+ok, d = check("http://127.0.0.1:8080/runnable")
+print("local check", "PASS" if ok else "FAIL", json.dumps(d))
+"""),
+code("""
+import re
+tunnel_log = open(f"{W}/cloudflared.log", "w")
+tunnel = subprocess.Popen([f"{W}/cloudflared", "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:8080"],
+                          stdout=tunnel_log, stderr=subprocess.STDOUT)
+url = None
+for _ in range(90):
+    m = re.search(r"https://[a-z0-9-]+\\.trycloudflare\\.com", open(f"{W}/cloudflared.log").read())
+    if m: url = m.group(0); break
+    time.sleep(2)
+if not url: raise SystemExit(open(f"{W}/cloudflared.log").read()[-2000:])
+for _ in range(30):   # the public name can take a little while to resolve
+    try:
+        ok, d = check(url + "/runnable"); break
+    except Exception as e:
+        print("waiting for the tunnel:", str(e)[:100]); time.sleep(5)
+print("public check", "PASS" if ok else "FAIL", json.dumps(d))
+print("\\nRUNNABLE URL:", url + "/runnable")
+"""),
+md("""
+Keep this cell running (and the tab open) until the registration leaves `pending`.
+It checks the endpoint once a minute and stops after 10 hours.
+"""),
+code("""
+for i in range(600):
+    alive = executor.poll() is None and tunnel.poll() is None
+    try:
+        ok, _ = check(url + "/runnable"); status = "PASS" if ok else "FAIL"
+    except Exception as e:
+        status = "ERROR " + str(e)[:80]
+    print(time.strftime("%H:%M:%S"), "processes", "up" if alive else "DOWN", "| public check", status, flush=True)
+    time.sleep(60)
+"""),
+]
+nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+      "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+text = json.dumps(nb, indent=1) + "\n"
+if len(sys.argv) == 5:
+    for k, v in zip(("__PACKAGE_URL__", "__PACKAGE_SHA256__", "__PACKAGE_KECCAK__"), sys.argv[2:]):
+        text = text.replace(k, v)
+open(out, "w").write(text)
+print("wrote", out)
