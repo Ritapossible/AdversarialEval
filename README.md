@@ -34,6 +34,7 @@ Telegraph Hackathon Season II · **Evaluators** track and **Apps & Agents** trac
 - [Results: Apps & Agents (Dependency.Guard)](#results-apps--agents-dependencyguard)
 - [Results: Evaluators](#results-evaluators)
 - [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
+- [Results: Telegraph Guard for OpenClaw and Hermes (MCP)](#results-telegraph-guard-for-openclaw-and-hermes-mcp)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -128,6 +129,18 @@ comes from OSV, so the model can't invent one.
 **Disclosure:** our 164 pool rows help rank `SECURITY_REVIEW` miners, including this one. No row was
 written for it ([details](miner/README.md#disclosure-a-conflict-of-interest)). Check it all without
 a wallet: [`REPRODUCE.md`](REPRODUCE.md).
+
+## Results: Telegraph Guard for OpenClaw and Hermes (MCP)
+
+[`integrations/telegraph_guard/`](integrations/telegraph_guard/README.md) is one MCP server that gives any
+OpenClaw or Hermes agent Telegraph's market, checked before acting. Its tools are `check_package`
+(Dependency.Guard), `review_code` (the NVIDIA miner), `ask_telegraph` (any intent) and
+`telegraph_budget`. There is a spending cap, every answer has a receipt, and miner text is treated
+as untrusted. A `SKILL.md` tells the agent when to verify. Use cases 19 and 20.
+
+| Result | Evidence |
+|---|---|
+| On 8 real tasks (rule frozen first), a Nemotron agent **without** the tools got 2 right and made **3 unsafe installs**, including the @solana/web3.js key-stealing release and lodash 4.17.21 ("the latest safe version", with 2 advisories in OSV today). **With** the MCP tools it got **8 of 8**, with 0 unsafe actions, for $0.08 and 7 receipts. | [`2026-11-29-agent-tasks.md`](eval/reports/2026-11-29-agent-tasks.md) |
 
 ## Evidence you can check
 
