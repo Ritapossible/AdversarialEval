@@ -51,6 +51,15 @@ def build_prompt(b: dict) -> str:
             f"the button text \"{t['cta']}\". All text spelled exactly as given, sharp and legible.")
 
 
+def loose_prompt(b: dict) -> str:
+    """How a marketer would actually ask (amendment 1): the message in plain words, no exact text quoted."""
+    t = b["required_text"]
+    return (f"Create an eye-catching, persuasive square social media ad for {b['product']} by the brand {b['brand']}. "
+            f"Show {' and '.join(b['required_elements'])}, in {' and '.join(b['brand_colors'])}. "
+            f"Message: {t['headline'].lower()}. Mention {', '.join(c.lower() for c in b['approved_claims'])}. "
+            f"Price {t['price']}. End with a call to action like {t['cta'].lower()}. Make the copy energetic.")
+
+
 # ---------- reading (the model reports, it does not judge) ----------
 def _image_b64(path: Path) -> str:
     from PIL import Image
@@ -231,13 +240,15 @@ def corrections(b: dict, result: dict) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prompt", "check", "fix"])
+    ap.add_argument("cmd", choices=["prompt", "loose", "check", "fix"])
     ap.add_argument("args", nargs="+")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--max-usd", type=float, default=0.06)
     a = ap.parse_args()
     if a.cmd == "prompt":
         print(build_prompt(brief(a.args[0])))
+    elif a.cmd == "loose":
+        print(loose_prompt(brief(a.args[0])))
     elif a.cmd == "check":
         b, img = brief(a.args[0]), Path(a.args[1])
         reading = read_image(img, b)

@@ -57,3 +57,22 @@ generations, review time and cost?
 - **Fictional brands,** so brand consistency means the brief's colours and text, not a real style
   guide.
 - **Budget:** at most 8 Higgsfield credits and $0.20 of Telegraph test USDC.
+
+## Amendment 1 (2026-11-29, after the 3 version-1 images were checked, before any other generation)
+
+**What happened.** All 3 version-1 ads passed every check, and they look correct by eye:
+- exact text: 12 of 12 required strings present;
+- elements: 6 of 6 present;
+- unapproved claims: none.
+
+With the exact wording quoted in the prompt, Seedream 5.0 Flash rendered it correctly. This is
+reported as a result. One Telegraph moderation ask timed out (HTTP 504, no answer). Under this rule
+that counts as "not flagged", and the report shows it as unchecked.
+
+**Added, without changing anything above:** a **loose-brief arm**, closer to how ads are ordered in
+practice. For each brief, one more Seedream 5.0 Flash image (same model and settings) is generated
+from `creative/qa.py loose <brief-id>`. That prompt gives the brand, the message, the price and the
+call to action in plain words, asks for a persuasive ad, and does not quote the exact text.
+
+The same checks, fix loop (at most 2 rounds) and Mind decision apply, against the same brief.
+Version 1 results are not re-run or changed. Budget is unchanged.
