@@ -5,6 +5,9 @@
     },
     "api/guard.py": {
       "maxDuration": 60
+    },
+    "api/miner.py": {
+      "maxDuration": 60
     }
   },
   "cleanUrls": true,
