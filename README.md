@@ -152,11 +152,12 @@ as untrusted. A `SKILL.md` tells the agent when to verify. Use cases 19 and 20.
 
 ## Demo videos
 
-All five play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
+All six play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
 a short description. The recordings are real; the narration is a synthetic voice.
 
 | Video | Length | Also on |
 |---|---|---|
+| [An NVIDIA miner, and a check any agent can install](https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard) (NVIDIA, OpenClaw and Hermes, 29 Nov) | 2:08 | |
 | [Settling real Polymarket markets inside the Mind](https://adversarialeval.vercel.app/videos#polymarket-in-app) (live in the app, 28 Nov) | 1:11 | |
 | [When a market settles on a paid AI answer, who checks it?](https://adversarialeval.vercel.app/videos#prediction-markets) (28 Nov) | 1:32 | [X](https://x.com/RitaCryptoTips/status/2126711423908614492) |
 | [Qwen alone vs Qwen + Telegraph](https://adversarialeval.vercel.app/videos#qwen) (28 Nov) | 1:58 | [X](https://x.com/RitaCryptoTips/status/2126612379286786350) |
