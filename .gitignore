@@ -33,3 +33,7 @@ bench/out/*/run.log
 mind/evidence/.codev2-*.txt
 mind/evidence/.codev2-D.txt
 mind/evidence/.*.txt
+
+# Python packaging leftovers (pip/uvx install from a local path)
+build/
+*.egg-info/
