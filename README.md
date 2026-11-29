@@ -151,7 +151,7 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 
 | Result | Evidence |
 |---|---|
-| With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's review agreed with the QA on 6 of 11, and passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
+| With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's careful review agreed with the QA on 7 of 11, and still passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
 
 ## Evidence you can check
 

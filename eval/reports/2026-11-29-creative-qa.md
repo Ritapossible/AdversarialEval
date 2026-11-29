@@ -80,6 +80,33 @@ AI-generated ads, say exactly what is wrong, get it fixed, and leave a person le
   - Against the written brief, every QA failure is a real deviation that we checked by eye.
   - Its one possible miss (lumo-loose-fix2) has no stated reason yet.
 
+### Second review (careful, not blind)
+
+The owner said the first review had been quick, and did a second one strictly against the brief:
+- **Sheet:** the same numbered sheet, answered as A to K for #1 to #11, confirmed by the owner.
+- **Not blind:** the owner had seen a summary of the QA findings first.
+- **Both reviews are kept** ([`review.json`](../../creative/runs/2026-11-29/review.json),
+  [`review2.json`](../../creative/runs/2026-11-29/review2.json)); neither replaces the other.
+
+| | Review 1 (quick, blind) | Review 2 (careful, not blind) |
+|---|---|---|
+| QA agrees with the person | 6 of 11 | **7 of 11** |
+| QA approved, person rejected | 1 | 1 (kopi-nusa-v1: "extra slogan") |
+| QA rejected, person accepted | 4 | 3 (lumo-loose, rivo-loose, rivo-loose-fix1) |
+| Mind agrees (of 10 it decided) | 5 | **6** |
+
+**What the second review shows:**
+- **The wrong price was still missed twice.** The person rejected rivo-loose-fix2 for "price
+  $89,99", but accepted rivo-loose and rivo-loose-fix1, which print the same "$89,99". This is the
+  plainest case for an exact automatic check: even a careful look missed a comma.
+- **The person accepted lumo-loose,** which carries 4 slogans the brief doesn't allow.
+- **The person rejected kopi-nusa-v1 for "extra slogan".** Its can label reads "COLD BREW". The QA
+  reads text on the product as packaging, not ad copy; the person counted it. Both readings are
+  defensible, and the QA's brief has no rule for packaging text, which is a gap worth closing.
+- **On the 3 exact-prompt ads, both reviews and the QA mostly agree.** On the loose-brief ads, the
+  person and the QA disagree most, because the person is more lenient on invented copy than the
+  brief is.
+
 ## Telegraph and costs
 
 | | |
@@ -99,8 +126,9 @@ AI-generated ads, say exactly what is wrong, get it fixed, and leave a person le
 ## Limits
 
 - **11 images and 3 briefs.** This demonstrates the workflow; it is not a rate.
-- **One reviewer**, the project owner, without stated reasons. Two answers disagree with each other
-  on the same defect (the "$89,99" images).
+- **One reviewer**, the project owner, in 2 passes. The first was blind with no reasons; the second
+  was careful, with reasons, but not blind. Both passes treat the same "$89,99" defect
+  inconsistently.
 - **Not run: the Seedance video check.** Seedance on Higgsfield needs a paid plan ("Requires basic
   plan or higher"); nothing was submitted or charged.
 - **The checks are strict by design:** exact text, and a closed list of approved claims. One false
