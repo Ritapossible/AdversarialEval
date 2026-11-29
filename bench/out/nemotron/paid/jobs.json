@@ -1,0 +1,5 @@
+{"jobs": [
+ {"key": "pkg-minimist", "intent": "SECURITY_REVIEW_GENERAL", "params": {"target": "pkg:npm/minimist@1.2.5"}, "miner": "29112026"},
+ {"key": "question-lodash", "intent": "SECURITY_REVIEW_GENERAL", "params": {"target": "Is lodash 4.17.15 on npm safe to use?"}, "miner": "29112026"},
+ {"key": "code-cmd", "intent": "SECURITY_REVIEW_GENERAL", "params": {"target": "Python: subprocess.run('ping -c 1 ' + request.args['host'], shell=True)"}, "miner": "29112026"}
+]}

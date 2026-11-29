@@ -1,0 +1,51 @@
+{
+ "summary": {
+  "payer": "AeM9DFuWEN5jpCL4BA3q9byjCsEwyXeWWmV6kx1C6NtE",
+  "network": "solana-devnet",
+  "calls": 3,
+  "with_signature": 3,
+  "confirmed_success": 3,
+  "usdc_paid_onchain": 0.03,
+  "paid_in_run_without_tx": [],
+  "unrecorded_payments": [],
+  "explorer": "https://explorer.solana.com/tx/<signature>?cluster=devnet"
+ },
+ "rows": [
+  {
+   "case": "pkg-minimist",
+   "arm": "SECURITY_REVIEW_GENERAL",
+   "tx": "3Q6saqQEiAe5R3hbUNA2enHx9FuBt3K8RTUbahKkwxRmpW493dfk68L5T5tRzadTTTZgLa2PwzDc2jc3vzBhQB7e",
+   "slot": 527578273,
+   "block_time": 1795953187,
+   "onchain": "success",
+   "usdc_paid": 0.01,
+   "receivers": {
+    "G53EbeTZSNsAn7bj6iMFUQnq3zpDdEbHhKkPRywo8bix": 0.01
+   }
+  },
+  {
+   "case": "question-lodash",
+   "arm": "SECURITY_REVIEW_GENERAL",
+   "tx": "5g6aCNNxSUSpev81RPNpbC86nR1JhpZ41HYSmSxbrk2rMmHpwoWVvbYdiURAWgdVEcyjncHUNM3Wx8aCtyyTxMsp",
+   "slot": 527578304,
+   "block_time": 1795953194,
+   "onchain": "success",
+   "usdc_paid": 0.01,
+   "receivers": {
+    "G53EbeTZSNsAn7bj6iMFUQnq3zpDdEbHhKkPRywo8bix": 0.01
+   }
+  },
+  {
+   "case": "code-cmd",
+   "arm": "SECURITY_REVIEW_GENERAL",
+   "tx": "4aN7gnYbjvHy5BpaBbQRxVb6u34CMzYS6MhwgeJX4Ezj2DHRQBnc3RpqMMfPcGLhwqAM558zqvosbaHenP6poYif",
+   "slot": 527578353,
+   "block_time": 1795953206,
+   "onchain": "success",
+   "usdc_paid": 0.01,
+   "receivers": {
+    "G53EbeTZSNsAn7bj6iMFUQnq3zpDdEbHhKkPRywo8bix": 0.01
+   }
+  }
+ ]
+}

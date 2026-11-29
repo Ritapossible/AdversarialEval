@@ -1,0 +1,22 @@
+{
+ "fetched_from": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+ "miner_count": 38,
+ "entry": {
+  "id": "29112026",
+  "name": "Nemotron Security Reviewer (AdversarialEval)",
+  "slug": "nemotron-security-reviewer",
+  "description": "Security review of package versions and source code by an NVIDIA Nemotron model (nemotron-3.5-bolt-e4b) grounded in OSV. For a package version, every advisory id and the count come from OSV for that exact version, never from the model; the model reads plain-language questions, ranks the advisories and writes the summary, and malware is always Insecure. For code, the model names only CWE categories. Anything it cannot verify (OSV unreachable, a target that is neither a package version nor code) is answered \"Needs changes\" with no advisories and verified false, never \"Secure\". Benchmark: 33 of 36 on 46 public cases, median 1.2 s. Disclosure: the same team contributes SECURITY_REVIEW evaluation material.",
+  "base_url": "https://adversarialeval.vercel.app",
+  "capabilities": [
+   "SECURITY_REVIEW_GENERAL"
+  ],
+  "cost_per_call": "0.00",
+  "protocol": "generic",
+  "compatible": true,
+  "compatibility_reason": "request builder: target needs the request builder",
+  "mapping": "llm",
+  "compatible_endpoints": [
+   "/review"
+  ]
+ }
+}

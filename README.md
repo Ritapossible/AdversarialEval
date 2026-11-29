@@ -121,6 +121,7 @@ comes from OSV, so the model can't invent one.
 
 | Result | Evidence |
 |---|---|
+| **Registered and active** on Telegraph as miner 6231 (node id `29112026`), indexed 29 Nov 11:52 UTC, `compatible: true`. Three paid asks sent straight to it through the node, paid in USDC on Solana devnet and reconciled on-chain, were all answered by it correctly. | [`2026-11-29-miner-registration.md`](eval/reports/2026-11-29-miner-registration.md) |
 | On the 46 public benchmark cases (rule frozen before any run), **33 of 36 right**, including **9 of 12 code cases**, with a median of **1.2 s**. The best existing miner on the same cases scored 83%, with a median of 9.1 s. The small Nemotron 3.5 Bolt tied the 550B Nemotron 3 Ultra (33 of 36) at about an eighth of the time. Package cases favour OSV readers, so code is the fair test. | [`2026-11-29-nemotron-miner.md`](eval/reports/2026-11-29-nemotron-miner.md) |
 
 **Disclosure:** our 164 pool rows help rank `SECURITY_REVIEW` miners, including this one. No row was

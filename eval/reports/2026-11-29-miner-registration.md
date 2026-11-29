@@ -1,0 +1,64 @@
+# Nemotron Security Reviewer: registered, active, and paid through the node (29 Nov 2026)
+
+The outcome of the single registration committed to in [`miner/README.md`](../../miner/README.md).
+
+## Registration
+
+| | |
+|---|---|
+| Registration id | **6231** (node miner id `29112026`, slug `nemotron-security-reviewer`) |
+| Transaction | [`0x4e57971b…b2e4e44d`](https://sepolia.etherscan.io/tx/0x4e57971b0222bd0c256e642c269fbd9f505b4b4255b81047dc68a2b1e2b4e44d), Sepolia block 12236552, 11:39:24 UTC, status success |
+| Diamond | `0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b` |
+| YAML | [`miner/nemotron-security-reviewer.yaml` @ `80f0385`](https://raw.githubusercontent.com/Ritapossible/AdversarialEval/80f03853c459b4e8780232dbdb34a9f104448712/miner/nemotron-security-reviewer.yaml), sha256 `4da63dd4…6c6fd351e` (emitted in the registration log) |
+| Bond | $1 test USDC (`0xcc19…Ae17`), moved to the Diamond in the same transaction. Approval: [`0x442e6235…0698f599`](https://sepolia.etherscan.io/tx/0x442e6235b59b54d5d3641e1cc9940d141d602c120f53767b8108a5710698f599) |
+| Price, fee address | $0.01 minimum. Fees go to the test burner `0xA0C8…6C1C` |
+| Script | `tools/register_miner.py`: hosted YAML hash checked against the local file, the live miner checked for a configured model, simulated before sending |
+
+**One retry, disclosed.** The first `--send` approved the bond, then failed at the gas estimate with
+"insufficient allowance". The public RPC load-balances, and the estimate reached a node that had
+not yet seen the approval. Nothing was registered by that attempt. A dry run a minute later saw the
+allowance, and the second `--send` registered. There was one `registerMiner` transaction in total.
+
+## Activation (node API, `GET /api/miners/6231`)
+
+- The node returned "miner registration not found" from 11:39 to about 11:51, then indexed the
+  registration at **11:52:00 UTC**, 13 minutes after the transaction.
+- **`activation_status: active`**, `rejection_reason: null`, `fetch_attempts: 0`.
+- **Validation:** `SECURITY_REVIEW_GENERAL` `queued`, position 19, `routable: true`.
+
+Raw output: [`raw/2026-11-29-miner-6231.json`](raw/2026-11-29-miner-6231.json).
+
+**The intent's miner list** (`GET /engine/v1/intents/SECURITY_REVIEW_GENERAL`):
+- The miner is listed as **38 of 38**, `compatible: true`, endpoint `/review`.
+- The node reports "request builder: target needs the request builder" (`mapping: llm`): the node
+  fills `target` from the buyer's question.
+
+Raw output: [`raw/2026-11-29-miner-6231-intent-entry.json`](raw/2026-11-29-miner-6231-intent-entry.json).
+
+## Paid asks through the node
+
+We asked the node directly for this miner (`POST /engine/v1/ask/29112026`), the way a buyer
+addresses one miner. Each ask was paid with x402 on Solana devnet, at $0.01 test USDC.
+
+| Ask | Answer | Time | Receipt | Solana payment |
+|---|---|---|---|---|
+| `pkg:npm/minimist@1.2.5` | Needs changes, 1, `GHSA-XVCH-5GV4-984H` | 8.8 s | `0xbb9c70e6…` | [`3Q6saqQE…`](https://explorer.solana.com/tx/3Q6saqQEiAe5R3hbUNA2enHx9FuBt3K8RTUbahKkwxRmpW493dfk68L5T5tRzadTTTZgLa2PwzDc2jc3vzBhQB7e?cluster=devnet) |
+| "Is lodash 4.17.15 on npm safe to use?" | Insecure, 5 OSV advisories | 11.7 s | `0xd55c100a…` | [`5g6aCNNx…`](https://explorer.solana.com/tx/5g6aCNNxSUSpev81RPNpbC86nR1JhpZ41HYSmSxbrk2rMmHpwoWVvbYdiURAWgdVEcyjncHUNM3Wx8aCtyyTxMsp?cluster=devnet) |
+| `subprocess.run('ping -c 1 ' + …, shell=True)` | Insecure, 1, `CWE-78` | 8.1 s | `0x6d01cc83…` | [`4aN7gnYb…`](https://explorer.solana.com/tx/4aN7gnYbjvHy5BpaBbQRxVb6u34CMzYS6MhwgeJX4Ezj2DHRQBnc3RpqMMfPcGLhwqAM558zqvosbaHenP6poYif?cluster=devnet) |
+
+- **All three were answered by our miner** (`miner_id 29112026`), and all three are correct.
+- **Reconciled on-chain** (`bench/solana_reconcile.py`): 3 of 3 confirmed, $0.03 paid, no
+  unrecorded payments.
+- **Raw records:** `bench/out/nemotron/paid/`.
+- **Timing:** an ask through the node takes 8 to 12 s, against 1 to 2 s for the miner alone. The
+  difference is the node's request builder and payment settlement.
+
+## Limits
+
+- **Testnet.** The asks were ours, to show the full path works, and are not independent demand.
+- **Rank isn't known yet.** The node scores a miner after validation; position 19 in the queue on
+  29 Nov. Rank, spot checks and any routed traffic will be reported in a follow-up from the node
+  API.
+- **The verdict choice for minimist 1.2.5.** The model chose "Needs changes" for a critical
+  advisory. The grader counts both "Insecure" and "Needs changes" as vulnerable, but a stricter
+  buyer might expect "Insecure" for a critical issue.
