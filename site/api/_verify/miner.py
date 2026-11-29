@@ -26,7 +26,9 @@ import urllib.request
 from .core import ECOSYSTEMS, Package, _norm, parse_target
 
 NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
-DEFAULT_MODEL = "nvidia/llama-3.3-nemotron-super-49b-v1"
+DEFAULT_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
+# Models a benchmark request may pick (bench/RULE-nemotron.md, amendment 1); node requests use the default.
+BENCH_MODELS = ("nvidia/nemotron-3.5-bolt-e4b", "nvidia/nemotron-3-ultra-550b-a55b")
 MAX_TARGET = 32_768
 MAX_CODE = 20_000
 _CWE = re.compile(r"^(CWE-\d{1,4}|OWASP A\d{2}(:20\d\d)?)\b", re.I)
@@ -40,7 +42,7 @@ _ECO_ALIASES = {"pypi": "pypi", "pip": "pypi", "python": "pypi", "npm": "npm", "
 class NemotronLLM:
     """OpenAI-style chat call to NVIDIA's hosted API. Returns the reply text, or None on any failure."""
 
-    def __init__(self, key: str | None = None, model: str | None = None, timeout: float = 25):
+    def __init__(self, key: str | None = None, model: str | None = None, timeout: float = 40):
         self.key = key if key is not None else os.environ.get("NVIDIA_API_KEY", "")
         self.model = model or os.environ.get("NEMOTRON_MODEL", DEFAULT_MODEL)
         self.timeout = timeout
@@ -94,7 +96,7 @@ def understand(target: str, llm) -> tuple[str, Package | None]:
     pkg = parse_target(target)
     if pkg:
         return "package", pkg
-    obj = _json_from(llm(EXTRACT_SYSTEM, target[:4000], max_tokens=200)) if llm else None
+    obj = _json_from(llm(EXTRACT_SYSTEM, target[:4000], max_tokens=600)) if llm else None
     if not obj:
         return ("code", None) if re.search(r"[;{}()=]\s*$|\bdef |\bfunction |\bimport |\bSELECT\b", target, re.M) else ("other", None)
     kind = obj.get("kind")
@@ -162,7 +164,7 @@ def review_package(pkg: Package, src, llm) -> tuple[int, dict]:
     ids = [v["id"].upper() for v in vs]
     facts = [{"id": v["id"], "aliases": (v.get("aliases") or [])[:4], "severity": _severity(v),
               "summary": str(v.get("summary") or v.get("details") or "")[:240]} for v in vs[:25]]
-    obj = _json_from(llm(JUDGE_SYSTEM, json.dumps({"package": label, "advisories": facts}), max_tokens=500)) if llm else None
+    obj = _json_from(llm(JUDGE_SYSTEM, json.dumps({"package": label, "advisories": facts}), max_tokens=900)) if llm else None
     model = getattr(llm, "model", None) if obj else None
     verdict = obj.get("verdict") if obj and obj.get("verdict") in ("Insecure", "Needs changes") else _rule_verdict(vs)
     if any(i.startswith("MAL-") for i in ids):
@@ -190,7 +192,7 @@ CODE_SYSTEM = (
 def review_code(target: str, llm) -> tuple[int, dict]:
     if not llm or not getattr(llm, "key", True):
         return 503, {"error": "no model is configured for code review; no verdict"}
-    obj = _json_from(llm(CODE_SYSTEM, target[:MAX_CODE], max_tokens=900))
+    obj = _json_from(llm(CODE_SYSTEM, target[:MAX_CODE], max_tokens=1500))
     if not obj or obj.get("verdict") not in ("Secure", "Needs changes", "Insecure"):
         return 503, {"error": "the model gave no usable review; no verdict"}
     cats = []
@@ -224,4 +226,9 @@ def handle(body: bytes, src, llm=None) -> tuple[int, dict]:
         req = json.loads(body or b"{}")
     except (ValueError, UnicodeDecodeError):
         return 400, {"error": "body must be JSON: {\"target\": \"...\"}"}
+    if isinstance(req, dict) and req.get("model") is not None:
+        if req["model"] not in BENCH_MODELS:
+            return 400, {"error": f"model must be one of {', '.join(BENCH_MODELS)}"}
+        if isinstance(llm, NemotronLLM):
+            llm = NemotronLLM(key=llm.key, model=req["model"], timeout=llm.timeout)
     return review(req.get("target") if isinstance(req, dict) else None, src, llm)

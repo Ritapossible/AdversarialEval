@@ -133,6 +133,11 @@ class Miner(unittest.TestCase):
     def test_distinct_prefers_ghsa(self):
         self.assertEqual([v["id"] for v in distinct([MINIMIST_PYSEC, MINIMIST])], ["GHSA-xvch-5gv4-984h"])
 
+    def test_bench_model_is_limited_to_the_allowlist(self):
+        self.assertEqual(handle(b'{"target": "pkg:npm/minimist@1.2.5", "model": "some/other"}', Src())[0], 400)
+        st, a = handle(b'{"target": "pkg:npm/minimist@1.2.5", "model": "nvidia/nemotron-3.5-bolt-e4b"}', Src(), NemotronLLM(key=""))
+        self.assertEqual(st, 200)
+
     def test_no_key_means_no_call(self):
         self.assertIsNone(NemotronLLM(key="")("s", "u"))
 

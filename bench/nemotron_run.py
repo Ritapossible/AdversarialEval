@@ -14,10 +14,11 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+MODELS = {"N1": "nvidia/nemotron-3.5-bolt-e4b", "N2": "nvidia/nemotron-3-ultra-550b-a55b"}  # amendment 1
 
 
-def call(url: str, target: str) -> tuple[int, dict | None, str | None, int]:
-    req = urllib.request.Request(url, json.dumps({"target": target}).encode(), method="POST",
+def call(url: str, target: str, model: str | None = None) -> tuple[int, dict | None, str | None, int]:
+    req = urllib.request.Request(url, json.dumps({"target": target, **({"model": model} if model else {})}).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "adversarialeval-bench/1.0"})
     t0 = time.time()
     try:
@@ -32,7 +33,7 @@ def call(url: str, target: str) -> tuple[int, dict | None, str | None, int]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["N0", "N1"])
+    ap.add_argument("--arm", required=True, choices=["N0", "N1", "N2"])
     ap.add_argument("--url", default="https://adversarialeval.vercel.app/api/miner")
     a = ap.parse_args()
     out = HERE / "out" / "nemotron" / a.arm
@@ -42,7 +43,7 @@ def main() -> None:
     cases = json.loads((HERE / "cases-v2.json").read_text())["cases"]
     with open(out / "calls.ndjson", "w") as f:
         for c in cases:
-            http, result, err, ms = call(a.url, c["target"])
+            http, result, err, ms = call(a.url, c["target"], MODELS.get(a.arm))
             rec = {"case": c["id"], "miner_id": f"nemotron-{a.arm}", "miner": f"nemotron-reviewer ({a.arm})", "rank": None,
                    "target": c["target"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "http": http,
                    "wall_ms": ms, "free": True, "result": result, "error": err}
