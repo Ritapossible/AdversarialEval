@@ -151,6 +151,33 @@ The smoke run on 29 Nov ([`evidence/2026-11-29-smoke.json`](evidence/2026-11-29-
 
 Each call had a receipt, and the run cost $0.03.
 
+## Sources for the agent setup
+
+Every Hermes and OpenClaw detail above comes from the projects' own files, read on 29 Nov 2026 and
+pinned here to those exact commits.
+
+**Hermes Agent** (`NousResearch/hermes-agent` @ `0e389af`):
+- [`cli-config.yaml.example`, line 1673](https://github.com/NousResearch/hermes-agent/blob/0e389af6fa8095b2da4e2e948271154f8eced678/cli-config.yaml.example#L1673): `mcp_servers`, with
+  `command`, `args`, `env` and `timeout`.
+- [`tools/mcp_tool_schema.py`, lines 151 to 163](https://github.com/NousResearch/hermes-agent/blob/0e389af6fa8095b2da4e2e948271154f8eced678/tools/mcp_tool_schema.py#L151-L163): tool names
+  are `mcp__<server>__<tool>`, with hyphens turned into underscores.
+- [`website/docs/user-guide/features/mcp.md`, line 904](https://github.com/NousResearch/hermes-agent/blob/0e389af6fa8095b2da4e2e948271154f8eced678/website/docs/user-guide/features/mcp.md#L904):
+  `hermes mcp test <name>`.
+- [`website/docs/user-guide/features/skills.md`, lines 790 to 812](https://github.com/NousResearch/hermes-agent/blob/0e389af6fa8095b2da4e2e948271154f8eced678/website/docs/user-guide/features/skills.md#L790-L812):
+  installing skills from GitHub paths and from `/.well-known/skills/index.json`.
+- [`CONTRIBUTING.md`, lines 57 to 66](https://github.com/NousResearch/hermes-agent/blob/0e389af6fa8095b2da4e2e948271154f8eced678/CONTRIBUTING.md#L57-L66): community skills belong in a
+  Skills Hub, not in the core repository.
+
+**OpenClaw** (`openclaw/openclaw` @ `159176a`):
+- [`docs/gateway/config-extensions.md`, MCP section](https://github.com/openclaw/openclaw/blob/159176a33a674e7481b9841a35b36b40c365d396/docs/gateway/config-extensions.md#L14):
+  `mcp.servers` and `openclaw mcp set`.
+- [`docs/cli/mcp/transports.md`, stdio transport](https://github.com/openclaw/openclaw/blob/159176a33a674e7481b9841a35b36b40c365d396/docs/cli/mcp/transports.md#L21): `command`,
+  `args` and `env` for a local server.
+- [`docs/tools/skills.md`, gating](https://github.com/openclaw/openclaw/blob/159176a33a674e7481b9841a35b36b40c365d396/docs/tools/skills.md#L521): `metadata.openclaw.requires`,
+  `homepage`, nested YAML metadata, and workspace `skills/` folders.
+- [`docs/tools/creating-skills.md`, publishing to ClawHub](https://github.com/openclaw/openclaw/blob/159176a33a674e7481b9841a35b36b40c365d396/docs/tools/creating-skills.md#L207):
+  `clawhub login` and `clawhub skill publish`.
+
 ## Limits
 
 - **Testnet only.** It spends test USDC, and nothing here is production usage.
@@ -158,7 +185,7 @@ Each call had a receipt, and the run cost $0.03.
   verified.
 - **We didn't run Hermes or OpenClaw themselves here.** The cloud sandbox doesn't allow installing a
   full agent with shell access. The install steps follow each project's own documentation and
-  source:
+  source ([links](#sources-for-the-agent-setup)):
   - Hermes: `mcp_servers` in `~/.hermes/config.yaml`, tool names `mcp__<server>__<tool>`, and
     `hermes mcp test`;
   - OpenClaw: `openclaw mcp set`, skill gating through `metadata.openclaw`, and ClawHub publishing.
