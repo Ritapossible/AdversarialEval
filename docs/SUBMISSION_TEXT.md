@@ -45,6 +45,14 @@ It never acts on a paid answer it hasn't checked.
 Benchmark behind it: 3,680 paid calls to the security miners. The best miner was right 83% of the
 time, against 67% for a free lookup; the default route followed rank 1.
 
+**Also built on it (29 Nov, NVIDIA, OpenClaw and Hermes use cases):**
+- **Nemotron Security Reviewer:** an NVIDIA Nemotron miner grounded in OSV, registered on Telegraph
+  as miner 6231. It scored 33 of 36 on the 46-case benchmark in 1.2 s; the best existing miner
+  scored 83% in 9.1 s.
+- **Telegraph Guard:** one MCP tool and skill for OpenClaw and Hermes agents. On 8 real tasks, a
+  Nemotron agent without it made 3 unsafe installs, including the Solana key-stealer; with it, it
+  got 8 of 8, for $0.08.
+
 **Telegraph integration:**
 - Anjoman (`/engine/ask`, escrow), with receipts on every answer;
 - x402 payments on Solana devnet (USDC), all confirmed on-chain;
@@ -56,7 +64,7 @@ time, against 67% for a free lookup; the default route followed rank 1.
 - Website: https://adversarialeval.vercel.app/dependency-guard
 - Repo: https://github.com/Ritapossible/AdversarialEval
 - Track summary: https://github.com/Ritapossible/AdversarialEval/blob/main/tracks/apps-and-agents.md
-- Demo videos: in-app Polymarket demo `[add]` · Qwen code test https://x.com/RitaCryptoTips/status/2126612379286786350 · prediction markets https://x.com/RitaCryptoTips/status/2126711423908614492 · Solana packages `[add]`
+- Demo videos: NVIDIA, OpenClaw and Hermes https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard · in-app Polymarket demo `[add]` · Qwen code test https://x.com/RitaCryptoTips/status/2126612379286786350 · prediction markets https://x.com/RitaCryptoTips/status/2126711423908614492 · Solana packages `[add]`
 - Evidence anchor (Solana devnet): https://explorer.solana.com/tx/2oUMB8Phnj98LWP2WzgxHwSvvmrRnVdvGDQXkMR4K3H5Vq2Q3mZMTn8W6RcU2J8pAE8pGQKzUqEWM9PvKhVskhvN?cluster=devnet
 
 **How to run it:**

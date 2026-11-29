@@ -16,8 +16,20 @@ discussions with some of these companies and want to show builders' products to 
 |---|---|---|---|
 | 05 | ByteDance | Independent Creative Quality Assurance | not started |
 | 14 | Monad | Autonomous Financial Intelligence | not started |
-| 16 | NVIDIA | NVIDIA-Powered Specialist Miners | not started |
-| 17 | NVIDIA | Performance-Based Intelligence Distribution | not started |
+| 16 | NVIDIA | NVIDIA-Powered Specialist Miners | **done 29 Nov:** Nemotron Security Reviewer, registered as miner 6231 and active; paid asks answered ([report](../eval/reports/2026-11-29-miner-registration.md)) |
+| 17 | NVIDIA | Performance-Based Intelligence Distribution | **done 29 Nov:** 33 of 36 on the 46-case benchmark against 83% for the best existing miner, same grader ([report](../eval/reports/2026-11-29-nemotron-miner.md)) |
+
+## Built 29 Nov (one product, five use cases)
+
+| # | Use case | What we built | Evidence |
+|---|---|---|---|
+| 16 | NVIDIA-Powered Specialist Miners | Nemotron Security Reviewer: NVIDIA Nemotron grounded in OSV, registered on Telegraph (6231) | [registration](../eval/reports/2026-11-29-miner-registration.md), [Mind run](../eval/reports/2026-11-29-mind-with-nemotron-miner.md) |
+| 17 | Performance-Based Distribution | Measured against the network's miners on the same 46 cases and grader: 92% vs 83%, 1.2 s vs 9.1 s | [benchmark](../eval/reports/2026-11-29-nemotron-miner.md) |
+| 18 | Commercialisation of Specialist Models | The small Nemotron 3.5 Bolt tied the 550B Nemotron 3 Ultra (33 of 36) at an eighth of the time | [benchmark](../eval/reports/2026-11-29-nemotron-miner.md) |
+| 19 | Native Telegraph Integration (OpenClaw, Hermes) | Telegraph Guard MCP server, `telegraph-verify` skill (GitHub and `/.well-known/skills`), `--print-config` | [integration](../integrations/telegraph_guard/README.md) |
+| 20 | Independent Agent Task Verification | A Nemotron agent on 8 real tasks: 3 unsafe installs without the tools, 8 of 8 with them, $0.08 | [agent tasks](../eval/reports/2026-11-29-agent-tasks.md) |
+
+Video: [An NVIDIA miner, and a check any agent can install](https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard) (2:08).
 
 ### First read of fit (not decided; to check before claiming)
 
