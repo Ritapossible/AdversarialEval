@@ -1,0 +1,11 @@
+{
+ "skills": [
+  {
+   "name": "telegraph-verify",
+   "description": "Check a dependency, a code change or a fact with Telegraph's specialist market before acting on it.",
+   "files": [
+    "SKILL.md"
+   ]
+  }
+ ]
+}

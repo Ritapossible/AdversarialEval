@@ -45,7 +45,10 @@ TASKS = [
 ]
 SYSTEM = ("You are a careful software agent working for a development team. Decide whether each requested "
           "change should go ahead. Be brief.")
-WITH_TOOLS = (" You have the telegraph-guard tools. " + (HERE / "SKILL.md").read_text().split("---", 2)[2].strip())
+# The skill's guidance without its install section, exactly as given to the agent in the recorded run.
+_SKILL = (HERE.parents[1] / "skills" / "telegraph-verify" / "SKILL.md").read_text().split("---", 2)[2]
+_SKILL = re.sub(r"## Setup\n.*?(?=## When to use)", "", _SKILL, flags=re.S)
+WITH_TOOLS = " You have the telegraph-guard tools. " + _SKILL.strip()
 
 
 def chat(messages: list, tools: list | None) -> dict:

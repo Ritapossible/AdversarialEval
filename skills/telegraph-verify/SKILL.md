@@ -4,6 +4,7 @@ description: "Check a dependency, a code change or a fact with Telegraph's speci
 version: 1.0.0
 author: "AdversarialEval"
 license: MIT
+requires: the telegraph-guard MCP server (https://github.com/Ritapossible/AdversarialEval/tree/main/integrations/telegraph_guard) and an Anjoman API key with test USDC
 platforms: [linux, macos, windows]
 metadata:
   hermes:
@@ -14,6 +15,19 @@ metadata:
 
 Use the `telegraph-guard` MCP tools before an action that would be costly to get wrong. Each paid
 answer costs about $0.01 of test USDC and returns a Telegraph receipt. Show the receipt to the user.
+
+## Setup
+
+This skill drives the `telegraph-guard` MCP server, so install that first:
+
+```bash
+git clone https://github.com/Ritapossible/AdversarialEval && cd AdversarialEval
+python -m venv .venv && .venv/bin/pip install -r integrations/telegraph_guard/requirements.txt
+.venv/bin/python integrations/telegraph_guard/server.py --print-config hermes   # or: openclaw
+```
+
+Paste the printed config, put your Anjoman key in `ANJOMAN_API_KEY`, and restart the agent. Check
+that the tools `check_package`, `review_code`, `ask_telegraph` and `telegraph_budget` are listed.
 
 ## When to use
 

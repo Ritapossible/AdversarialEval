@@ -79,7 +79,7 @@ def print_config(agent: str) -> None:
     py, server = sys.executable, str(HERE / "server.py")
     if agent == "hermes":
         print(f"""# Add to ~/.hermes/config.yaml, then copy the skill:
-#   mkdir -p ~/.hermes/skills/telegraph-verify && cp {HERE / 'SKILL.md'} ~/.hermes/skills/telegraph-verify/
+#   mkdir -p ~/.hermes/skills/telegraph-verify && cp {HERE.parents[1] / 'skills' / 'telegraph-verify' / 'SKILL.md'} ~/.hermes/skills/telegraph-verify/
 mcp_servers:
   telegraph-guard:
     command: {json.dumps(py)}
@@ -91,7 +91,7 @@ mcp_servers:
     elif agent == "openclaw":
         cfg = {"command": py, "args": [server], "env": {"ANJOMAN_API_KEY": "your-anjoman-key", "TELEGRAPH_MAX_USD": "0.50"}}
         print(f"openclaw mcp set telegraph-guard '{json.dumps(cfg)}'\n"
-              f"mkdir -p <workspace>/skills/telegraph-verify && cp {HERE / 'SKILL.md'} <workspace>/skills/telegraph-verify/")
+              f"mkdir -p <workspace>/skills/telegraph-verify && cp {HERE.parents[1] / 'skills' / 'telegraph-verify' / 'SKILL.md'} <workspace>/skills/telegraph-verify/")
     else:
         sys.exit("--print-config takes hermes or openclaw")
 

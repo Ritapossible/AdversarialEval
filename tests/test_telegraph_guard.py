@@ -141,5 +141,17 @@ class Tools(unittest.TestCase):
         self.assertEqual(budget_status(b)["spent_usd"], 0.02)
 
 
+class Skill(unittest.TestCase):
+    def test_published_skill_copies_match_and_index_is_valid(self):
+        import json
+        canon = (ROOT / "skills/telegraph-verify/SKILL.md").read_text()
+        self.assertEqual((ROOT / "site/.well-known/skills/telegraph-verify/SKILL.md").read_text(), canon)
+        idx = json.loads((ROOT / "site/.well-known/skills/index.json").read_text())
+        self.assertEqual([s["name"] for s in idx["skills"]], ["telegraph-verify"])
+        self.assertIn("name: telegraph-verify", canon)
+        for tool in ("check_package", "review_code", "ask_telegraph", "telegraph_budget"):
+            self.assertIn(tool, canon)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

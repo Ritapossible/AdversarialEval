@@ -54,11 +54,11 @@ mcp_servers:
       TELEGRAPH_MAX_USD: "0.50"
 ```
 
-Then add the skill, so the agent knows when to verify:
+Then add the skill, so the agent knows when to verify. Use either of these:
 
 ```bash
-mkdir -p ~/.hermes/skills/telegraph-verify
-cp integrations/telegraph_guard/SKILL.md ~/.hermes/skills/telegraph-verify/
+hermes skills install Ritapossible/AdversarialEval/skills/telegraph-verify          # from GitHub
+hermes skills install well-known:https://adversarialeval.vercel.app/.well-known/skills/telegraph-verify
 ```
 
 ### OpenClaw
@@ -66,8 +66,12 @@ cp integrations/telegraph_guard/SKILL.md ~/.hermes/skills/telegraph-verify/
 ```bash
 openclaw mcp set telegraph-guard '{"command":"/path/to/AdversarialEval/.venv/bin/python","args":["/path/to/AdversarialEval/integrations/telegraph_guard/server.py"],"env":{"ANJOMAN_API_KEY":"your-anjoman-key","TELEGRAPH_MAX_USD":"0.50"}}'
 mkdir -p <workspace>/skills/telegraph-verify
-cp integrations/telegraph_guard/SKILL.md <workspace>/skills/telegraph-verify/
+cp skills/telegraph-verify/SKILL.md <workspace>/skills/telegraph-verify/
 ```
+
+The skill ([`skills/telegraph-verify/SKILL.md`](../../skills/telegraph-verify/SKILL.md)) is
+also served at `https://adversarialeval.vercel.app/.well-known/skills/index.json`, the Agent Skills
+discovery convention that Hermes searches.
 
 ### Any other MCP client
 
