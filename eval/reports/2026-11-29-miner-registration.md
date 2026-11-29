@@ -56,9 +56,22 @@ addresses one miner. Each ask was paid with x402 on Solana devnet, at $0.01 test
 ## Limits
 
 - **Testnet.** The asks were ours, to show the full path works, and are not independent demand.
-- **Rank isn't known yet.** The node scores a miner after validation; position 19 in the queue on
-  29 Nov. Rank, spot checks and any routed traffic will be reported in a follow-up from the node
-  API.
+- **Rank isn't known yet.** The node scores a miner after validation. See the follow-up below.
 - **The verdict choice for minimist 1.2.5.** The model chose "Needs changes" for a critical
   advisory. The grader counts both "Insecure" and "Needs changes" as vulnerable, but a stricter
   buyer might expect "Insecure" for a critical issue.
+
+## Follow-up: validated (node API, 29 Nov 14:33 UTC)
+
+`GET /api/miners/6231`, raw output in
+[`raw/2026-11-29-miner-6231-validated.json`](raw/2026-11-29-miner-6231-validated.json):
+
+- **Validation for `SECURITY_REVIEW_GENERAL`: `approved`,** on a graded basis, decided at 12:02:05
+  UTC on the first attempt.
+  - The node asked 5 questions; the miner answered 5.
+  - 5 were graded, and **4 passed**.
+- **Routable:** yes.
+- **Requests served:** 11 (`GET /api/miners?limit=3000`).
+- **Scored:** not yet. `scored: false` until the network's next scoring epoch includes it.
+
+We can't see which 5 questions the node asked, or which one failed. We did not try to find out (rule 2).
