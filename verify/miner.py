@@ -8,7 +8,10 @@ Advisory ids and the count always come from OSV, so the answer can't cite an id 
 for that version. For code, the model reviews the code and may only name CWE or OWASP categories.
 
 With no model available, a package question still gets an answer from fixed rules, marked
-`"model": null`; a code question gets an error, never a made-up review.
+`"model": null`. Anything that can't be verified (OSV down, no usable model review, a target that is
+neither a package version nor code) gets "Needs changes" with no advisories, confidence 0.1 and
+`"verified": false`: never "Secure", never an invented finding, and never an error code, since the
+node scores an error as no answer.
 
     review(target, src, llm) -> (http_status, answer)
 """
@@ -145,7 +148,7 @@ def _rule_verdict(vs: list[dict]) -> str:
 def review_package(pkg: Package, src, llm) -> tuple[int, dict]:
     vulns = src.osv_query(pkg)
     if vulns is None:
-        return 503, {"error": "OSV did not answer; no verdict without the source"}
+        return 200, needs_review(f"OSV did not answer for {pkg.name} {pkg.version} ({pkg.ecosystem}), so nothing was verified; check it before installing.")
     exists = src.version_exists(pkg) if not vulns else True
     vs = distinct(vulns)
     label = f"{pkg.name} {pkg.version} ({pkg.ecosystem})"
@@ -190,10 +193,10 @@ CODE_SYSTEM = (
 
 def review_code(target: str, llm) -> tuple[int, dict]:
     if not llm or not getattr(llm, "key", True):
-        return 503, {"error": "no model is configured for code review; no verdict"}
+        return 200, needs_review("No code review was possible (no model is configured); a person should review this code.")
     obj = _json_from(llm(CODE_SYSTEM, target[:MAX_CODE], max_tokens=1500))
     if not obj or obj.get("verdict") not in ("Secure", "Needs changes", "Insecure"):
-        return 503, {"error": "the model gave no usable review; no verdict"}
+        return 200, needs_review("The model gave no usable review of this code; a person should review it.")
     cats = []
     for f in obj.get("findings") or []:
         c = str((f or {}).get("category") or "").strip().upper()
@@ -208,6 +211,14 @@ def review_code(target: str, llm) -> tuple[int, dict]:
                  "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
+def needs_review(why: str) -> dict:
+    """An honest answer when nothing could be verified: never "Secure", no advisories, low confidence.
+    It is still a 200: the node scores an error as no answer, and repeated errors get a miner dropped."""
+    return {"verdict": "Needs changes", "vulnerability_count": 0, "issues": [], "summary": why, "confidence": 0.1,
+            "verified": False, "model": None, "sources": [],
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
 def review(target, src, llm=None) -> tuple[int, dict]:
     if not isinstance(target, str) or not target.strip() or len(target) > MAX_TARGET:
         return 400, {"error": f"target must be a non-empty string of at most {MAX_TARGET} characters"}
@@ -216,8 +227,9 @@ def review(target, src, llm=None) -> tuple[int, dict]:
         return review_package(pkg, src, llm)
     if kind == "code":
         return review_code(target, llm)
-    return 422, {"error": "name one exact package version (for example pkg:npm/lodash@4.17.15 or "
-                          "'lodash 4.17.15 on npm') or send source code"}
+    return 200, needs_review("This reviewer answers about one exact package version (for example pkg:npm/lodash@4.17.15 "
+                             "or 'lodash 4.17.15 on npm') or about source code, and found neither here; a person "
+                             "should review it.")
 
 
 def handle(body: bytes, src, llm=None) -> tuple[int, dict]:

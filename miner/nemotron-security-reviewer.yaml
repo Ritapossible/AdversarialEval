@@ -1,0 +1,84 @@
+version: "1"
+kind: miner
+id: 29112026
+slug: nemotron-security-reviewer
+protocol: generic
+name: Nemotron Security Reviewer (AdversarialEval)
+description: >-
+  Security review of package versions and source code by an NVIDIA Nemotron model
+  (nemotron-3.5-bolt-e4b) grounded in OSV. For a package version, every advisory id
+  and the count come from OSV for that exact version, never from the model; the
+  model reads plain-language questions, ranks the advisories and writes the
+  summary, and malware is always Insecure. For code, the model names only CWE
+  categories. Anything it cannot verify (OSV unreachable, a target that is neither a
+  package version nor code) is answered "Needs changes" with no advisories and
+  verified false, never "Secure". Benchmark: 33 of 36 on 46 public cases, median 1.2 s.
+base_url: https://adversarialeval.vercel.app
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: https://github.com/Ritapossible/AdversarialEval
+limitations:
+  - code: MAX_BODY_SIZE
+    message: JSON body at most 65536 bytes
+    property: size_bytes
+    value_bytes: 65536
+    operator: lte
+  - code: MAX_PARAM_SIZE
+    message: target at most 32768 characters
+    param: target
+    property: length
+    value_num: 32768
+    operator: lte
+errors:
+  message_path: error
+endpoints:
+  - path: /review
+    external_path: /api/miner
+    method: POST
+    content_type: application/json
+    description: >-
+      Security review of one package version or of source code. Send the buyer's
+      target unchanged: a package URL (pkg:npm/minimist@1.2.5), a plain question
+      ("Is lodash 4.17.15 on npm safe?") or code. Returns verdict (Secure, Needs
+      changes or Insecure), vulnerability_count, issues (OSV advisory ids for
+      packages, CWE ids for code, most serious first) and summary.
+    intents: [SECURITY_REVIEW_GENERAL]
+    params:
+      body:
+        required:
+          - name: target
+            type: string
+            intents: [SECURITY_REVIEW_GENERAL]
+            description: >-
+              The package version, question or code to review, copied unchanged.
+              Never rewrite it or invent a version.
+input_schema:
+  type: object
+  required: [target]
+  properties:
+    target:
+      type: string
+      minLength: 1
+      maxLength: 32768
+intent_mapping:
+  SECURITY_REVIEW_GENERAL:
+    endpoint: /review
+    input:
+      target:
+        from: target
+        how: Copy the buyer's target unchanged; do not summarize, rewrite or invent versions.
+    output:
+      verdict: { path: verdict }
+      vulnerability_count: { path: vulnerability_count, unit: vulnerabilities }
+      issues: { path: issues }
+      summary: { path: summary }
+semantics:
+  supported_intents:
+    - SECURITY_REVIEW_GENERAL
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: summary

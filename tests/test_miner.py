@@ -72,8 +72,7 @@ class Miner(unittest.TestCase):
 
     def test_osv_down_gives_no_verdict(self):
         st, a = review("pkg:npm/down@1.0.0", Src(), None)
-        self.assertEqual(st, 503)
-        self.assertNotIn("verdict", a)
+        self.assertEqual((st, a["verdict"], a["issues"], a["verified"]), (200, "Needs changes", [], False))
 
     def test_model_reads_plain_language(self):
         llm = Fake(extract='{"kind":"package","ecosystem":"npm","name":"minimist","version":"1.2.5"}',
@@ -85,7 +84,7 @@ class Miner(unittest.TestCase):
     def test_model_may_not_invent_a_version_or_name(self):
         llm = Fake(extract='{"kind":"package","ecosystem":"npm","name":"minimist","version":"1.2.5"}')
         st, a = review("Is minimist safe?", Src(), llm)  # no version in the question
-        self.assertEqual(st, 422)
+        self.assertEqual((st, a["verdict"], a["vulnerability_count"], a["verified"]), (200, "Needs changes", 0, False))
 
     def test_model_cannot_add_ids_or_drop_malware(self):
         llm = Fake(judge='{"verdict":"Needs changes","order":["CVE-2099-0001","MAL-2025-1234"],'
@@ -111,13 +110,14 @@ class Miner(unittest.TestCase):
 
     def test_code_without_a_model_is_refused(self):
         st, a = review("def f(x):\n    return eval(x)\n", Src(), NemotronLLM(key=""))
-        self.assertEqual(st, 503)
+        self.assertEqual((st, a["verdict"], a["issues"], a["confidence"]), (200, "Needs changes", [], 0.1))
 
     def test_bad_requests(self):
         self.assertEqual(handle(b"not json", Src())[0], 400)
         self.assertEqual(handle(b'{"target": ""}', Src())[0], 400)
         self.assertEqual(handle(json.dumps({"target": "x" * 40000}).encode(), Src())[0], 400)
-        self.assertEqual(handle(b'{"target": "hello there"}', Src())[0], 422)
+        st, a = handle(b'{"target": "hello there"}', Src())
+        self.assertEqual((st, a["verdict"], a["verified"]), (200, "Needs changes", False))
 
     def test_answer_fields_match_the_intent(self):
         st, a = handle(b'{"target": "pkg:npm/minimist@1.2.5"}', Src())
