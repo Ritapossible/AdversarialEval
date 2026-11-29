@@ -1,33 +1,79 @@
 # Commercial use cases (from Ahmed, 29 Nov 2026)
 
-Ahmed has opened a Commercial Use Cases thread on Discord with 21 opportunities across Tencent,
-ByteDance, Virtuals, Visa, Monad, NVIDIA, OpenClaw and Hermes. Some of these companies are already
-talking with the organizers, who plan to show builders' products to them.
+Ahmed opened a Commercial Use Cases thread on Discord with 21 opportunities across Tencent,
+ByteDance, Virtuals, Visa, Monad, NVIDIA, OpenClaw and Hermes. The organizers are already in
+discussions with some of these companies and want to show builders' products to them.
 
-**Priority from the organizers:** Tencent, ByteDance and Virtuals first.
+- **Priority (organizers):** Tencent, ByteDance and Virtuals.
+- **Recommended for us (Ahmed's DM, 29 Nov):** #05, #14, #16 and #17, "given your experience".
+- **Order:** finish current use cases first (ours: Alibaba, Solana, Animoca Minds), then pick up
+  unclaimed ones here.
+- It is part of Season II, under the existing tracks, prizes and rules.
 
-**What he asked for:**
-- separate products, each with its own commercial purpose;
-- reuse existing components, with no need to start from scratch;
-- one app can cover several use cases;
-- Miners and Evaluators builders should also build apps and agents, or collaborate;
-- post what we take on in the thread, and tag him if blocked.
+## Our four recommended use cases
 
-## Recommended for us (Ahmed's DM, 29 Nov)
-
-He'd "particularly encourage" these four, given our experience:
-
-| # | Company | Title and brief | Status |
+| # | Company | Use case | Status |
 |---|---|---|---|
-| 05 | ByteDance | _details to get_ | not started |
-| 14 | Monad | _details to get_ | not started |
-| 16 | NVIDIA | _details to get_ | not started |
-| 17 | NVIDIA | _details to get_ | not started |
+| 05 | ByteDance | Independent Creative Quality Assurance | not started |
+| 14 | Monad | Autonomous Financial Intelligence | not started |
+| 16 | NVIDIA | NVIDIA-Powered Specialist Miners | not started |
+| 17 | NVIDIA | Performance-Based Intelligence Distribution | not started |
 
-His DM also listed: #04 to #06 ByteDance, #10 and #11 Visa, #13 to #15 Monad, #16 and #17 NVIDIA.
-We replied on 29 Nov asking for each one's problem, first version, deadline and reward, and contact.
+### First read of fit (not decided; to check before claiming)
 
-## Tencent (priority company; details as posted)
+- **#17: strongest fit.** We already measured miners by independent accuracy: 3,680 paid calls,
+  the best miner right 83% of the time against 67% for a free lookup, while the default route
+  followed rank 1. What's new: NVIDIA-powered providers competing on the same tasks.
+- **#16: good fit.** It asks for "independent evaluation material", which is our Evaluators work
+  (264 public pairs, the paid benchmark). What's new: a miner running an NVIDIA model or inference
+  service, which we haven't built (our miner was marked not pursued). It needs NVIDIA access.
+- **#14: partial fit.** We have x402 payments on Solana and verified market resolution. What's new:
+  DeFi data (rates, liquidity, protocol risk) and settlement on Monad. Check that Telegraph's x402
+  supports Monad first.
+- **#05: weakest fit.** Our checks are text-only. It needs image and video evaluation (product
+  appearance, text in images, visual continuity). What carries over: checking output against the
+  customer's original requirements, and measuring rejections and cost.
+- **Also close to what we have** (not recommended to us, listed for reference): #03 (Tencent agent
+  verification), #08 (ACP job evaluation), #12 (verified procurement), #20 (agent task
+  verification). Each is "check the answer before acting on it", which is Dependency.Guard.
+
+## What the organizers are looking for (as posted)
+
+Across all these use cases:
+- Actual working functionality using the relevant ecosystem.
+- Real intelligence consumption through Telegraph, with receipts.
+- Independently sourced evidence and measurable results.
+- A clear commercial purpose: who would use it, why they would pay and how it could generate
+  recurring revenue.
+- A repository, walkthrough video, actual results and a live demonstration where applicable.
+- Applications listed on Anjoman where relevant.
+- Clearly distinguish sandbox or testnet demonstrations from production functionality.
+
+You don't need to build everything from scratch. Extend your existing applications, reuse Miners
+and Evaluators, and collaborate with other contributors. One application can address several of
+these use cases. Working agents, integrations and reproducible workflows are equally valuable.
+Don't spend time building unnecessary frontends if you can demonstrate the complete functionality
+without one.
+
+## How to get involved (as posted)
+
+Reply in the thread with:
+1. the use case number you're picking;
+2. what you intend to build or extend;
+3. any Miners, Evaluators or other capabilities you need;
+4. your repository, progress and results as you develop them.
+
+If you identify something even more commercially valuable for any of these ecosystems, share it in
+the thread. Tag Ahmed directly for guidance, access to intelligence providers or help.
+
+Links: [Missions](https://anjoman.ai/dashboard/hackathon/season-2/missions) ·
+[Bounties](https://github.com/telegraphprotocol/bounties) ·
+[Rules](https://anjoman.ai/dashboard/hackathon/season-2/rules) ·
+[Apps](https://anjoman.ai/dashboard/apps)
+
+## All 21 use cases (as posted)
+
+### Tencent
 
 **01. Enterprise Decision Assurance.** Build a Hunyuan-powered enterprise agent that independently
 investigates suppliers, investments, contracts and counterparties before businesses make important
@@ -47,13 +93,127 @@ correctly and completely fulfilled its assigned task, verify consequential claim
 information and obtain additional intelligence where necessary. Demonstrate this across several
 different enterprise tasks.
 
-**Early fit (not decided):** #03 is closest to what we already have. Dependency.Guard already
-checks a paid or model-written answer against public sources before anyone acts on it, and the
-Qwen code test does the same for an agent's work. #01 could reuse the same check for
-counterparty and contract claims.
+### ByteDance
+
+**04. Autonomous Advertising Campaigns.** Build an agent that takes a real product and marketing
+objective and produces a complete advertising campaign using ByteDance's Seedance, Seedream or
+other relevant models. Use Telegraph to investigate the product, competitors, customer
+preferences, pricing and market trends before generating advertisements. Independently assess
+whether the resulting content accurately represents the product and meets the campaign
+requirements.
+
+**05. Independent Creative Quality Assurance.** Build a system that independently evaluates
+AI-generated videos and images against the customer's original requirements. Check product
+appearance, factual claims, text accuracy, brand consistency and visual continuity. Identify
+specific problems and demonstrate how they can be corrected. Measure whether this reduces rejected
+generations, manual review and the cost of producing commercially usable content.
+
+**06. Continuous Creative Intelligence.** Build an agent that continuously monitors products,
+competitors, prices, customer preferences and market trends. Identify when existing advertising
+campaigns become outdated or commercially less relevant, then use ByteDance's generative models to
+produce updated creative material based on independently sourced intelligence. Think of something
+advertisers and e-commerce businesses could use continuously rather than just once.
+
+### Virtuals
+
+**07. Telegraph Intelligence Marketplace for ACP.** Make Telegraph's specialist intelligence
+accessible to agents through Virtuals' Agent Commerce Protocol. An agent should be able to
+discover and purchase independently ranked intelligence without having to integrate individual
+providers. Demonstrate actual ACP jobs using intelligence purchased through Telegraph, including
+payments, receipts and completed results.
+
+**08. Independent Agent Commerce Evaluation.** Build an independent ACP evaluator that determines
+whether an agent has actually fulfilled a purchased job. For example, if an agent purchases a
+corporate due diligence report, independently verify its claims, supporting evidence and
+completeness before accepting the work. Demonstrate correct, incorrect and incomplete submissions,
+and show how the evaluator distinguishes between them.
+
+**09. Autonomous Intelligence Businesses.** Build a Virtuals agent that operates an actual
+commercial intelligence business. It could sell investment research, security investigations,
+market intelligence, corporate due diligence or another valuable service through ACP. The agent
+purchases specialist intelligence through Telegraph, verifies and delivers the finished work,
+receives payment and tracks its revenue, expenditure and operating margins. Think about building
+an agent that could genuinely attract paying customers and operate profitably.
+
+### Visa
+
+**10. Visa CLI × Telegraph: Intelligence Purchasing.** Enable agents to purchase specialist
+intelligence through Telegraph using Visa CLI or its supported machine payment infrastructure.
+Demonstrate an agent completing a commercially valuable task by purchasing multiple pieces of
+independently ranked intelligence within an authorised budget. Show the complete workflow, payment
+evidence, intelligence receipts and final results.
+
+**11. Autonomous Paid Commercial Work.** Build an agent that accepts a commercial task, purchases
+the intelligence necessary to complete it using Visa-supported payment infrastructure, verifies
+its work and earns revenue from the completed task. Demonstrate the economics of the entire
+workflow, including what the customer pays, what the intelligence costs and whether the agent can
+operate profitably.
+
+**12. Verified Autonomous Procurement.** Build an agent that independently investigates merchants,
+suppliers, products, pricing and contractual conditions before making an authorised payment. After
+the purchase, verify whether the merchant actually delivered what was agreed. Demonstrate an
+unsuitable purchase being prevented, an appropriate purchase being completed and the resulting
+deliverable being independently assessed.
+
+### Monad
+
+**13. Telegraph x402 Settlement Integration.** Build a reusable integration enabling agents and
+applications to purchase Telegraph intelligence through x402 with settlement on Monad. Demonstrate
+multiple applications consuming intelligence through the same integration, with confirmed
+transactions and actual results. The integration should be reusable by other developers.
+
+**14. Autonomous Financial Intelligence.** Build an agent that continuously investigates DeFi
+positions, lending rates, liquidity, protocol risks, market movements and financial opportunities.
+Use independently ranked intelligence through Telegraph to produce actionable findings, with
+intelligence payments settled on Monad. Think about something traders, funds or institutions would
+pay to use regularly.
+
+**15. Machine-Operated Intelligence Businesses.** Build an autonomous commercial agent that
+purchases specialist intelligence, verifies results and sells valuable services to customers or
+other agents, with payments settled on Monad. Demonstrate actual paid intelligence consumption,
+recurring tasks and the economics of operating the service.
+
+### NVIDIA
+
+**16. NVIDIA-Powered Specialist Miners.** Deploy NVIDIA-powered models or inference services as
+Telegraph Miners competing on specific commercial tasks. Rather than offering another generic model
+endpoint, identify tasks where specialised models can provide particularly accurate, fast or
+economical intelligence. Contribute independent evaluation material and demonstrate actual
+intelligence consumption.
+
+**17. Performance-Based Intelligence Distribution.** Demonstrate how agents can discover and
+purchase NVIDIA-powered intelligence based on its independently measured performance. Have
+multiple providers compete on the same tasks, with transparent rankings, actual results and paid
+requests. The opportunity is to create another distribution channel for developers operating
+NVIDIA-powered intelligence services.
+
+**18. Commercialisation of Specialist Models.** Investigate whether smaller, specialised
+NVIDIA-powered models can outperform more expensive general-purpose models on particular commercial
+tasks. Deploy them as Miners, independently evaluate their performance and demonstrate how they
+could attract paying customers based on accuracy, latency and cost.
+
+### OpenClaw & Hermes
+
+**19. Native Telegraph Integration.** Build native Telegraph skills, plugins or MCP integrations
+for OpenClaw and Hermes. Users should be able to install Telegraph into their existing agents and
+immediately access specialist intelligence without manually integrating individual APIs, models or
+providers. Publish installation instructions, working examples and contribute upstream wherever
+possible.
+
+**20. Independent Agent Task Verification.** Enable OpenClaw and Hermes agents to independently
+verify consequential claims, investigate uncertain answers, identify missing intelligence and
+recover incomplete results through Telegraph. Demonstrate several real tasks where specialist
+intelligence makes the agent materially more capable or reliable.
+
+**21. Continuous Autonomous Intelligence.** Build agents within OpenClaw or Hermes that
+continuously perform commercially valuable tasks such as investment monitoring, business
+intelligence, security investigations or market research. The agents should automatically
+discover and purchase relevant specialist intelligence within authorised budgets, verify their
+findings and notify users when something significant happens.
 
 ## Next
 
 1. Finish the MiniCheck adapter registration (`eval/RULE-minicheck-registration.md`).
-2. Get the details for #05, #14, #16 and #17, then choose, and claim them in the thread.
+2. Choose among #05, #14, #16 and #17 (and check the open questions above: NVIDIA access, Monad
+   x402 support), then claim in the thread with what we'll build.
 3. Final submission by Dec 1, 23:59 UTC.
