@@ -33,6 +33,7 @@ Telegraph Hackathon Season II · **Evaluators** track and **Apps & Agents** trac
 - [The problem](#the-problem)
 - [Results: Apps & Agents (Dependency.Guard)](#results-apps--agents-dependencyguard)
 - [Results: Evaluators](#results-evaluators)
+- [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -110,6 +111,21 @@ quote. It missed our own registration bar, so the adapter is not registered. A M
 trained under a rule frozen in advance scored 60% on the same test, below the network's 70% floor,
 and is not registered either ([report](eval/reports/2026-11-29-minicheck-adapter.md)). Benchmark and Mind
 results are on testnet, with small samples; each report states its limits.
+
+## Results: Miner (NVIDIA Nemotron)
+
+The **Nemotron Security Reviewer** is a `SECURITY_REVIEW_GENERAL` miner for NVIDIA use cases 16 to 18
+([`miner/`](miner/README.md)), live at `POST https://adversarialeval.vercel.app/api/miner`. An NVIDIA
+Nemotron model reads the question, ranks advisories and reviews code. Every advisory id and count
+comes from OSV, so the model can't invent one.
+
+| Result | Evidence |
+|---|---|
+| On the 46 public benchmark cases (rule frozen before any run), **33 of 36 right**, including **9 of 12 code cases**, with a median of **1.2 s**. The best existing miner on the same cases scored 83%, with a median of 9.1 s. The small Nemotron 3.5 Bolt tied the 550B Nemotron 3 Ultra (33 of 36) at about an eighth of the time. Package cases favour OSV readers, so code is the fair test. | [`2026-11-29-nemotron-miner.md`](eval/reports/2026-11-29-nemotron-miner.md) |
+
+**Disclosure:** our 164 pool rows help rank `SECURITY_REVIEW` miners, including this one. No row was
+written for it ([details](miner/README.md#disclosure-a-conflict-of-interest)). Check it all without
+a wallet: [`REPRODUCE.md`](REPRODUCE.md).
 
 ## Evidence you can check
 

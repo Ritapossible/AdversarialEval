@@ -13,6 +13,7 @@ description: >-
   categories. Anything it cannot verify (OSV unreachable, a target that is neither a
   package version nor code) is answered "Needs changes" with no advisories and
   verified false, never "Secure". Benchmark: 33 of 36 on 46 public cases, median 1.2 s.
+  Disclosure: the same team contributes SECURITY_REVIEW evaluation material.
 base_url: https://adversarialeval.vercel.app
 rate_limit_per_sec: 2
 cache_ttl_sec: 300
