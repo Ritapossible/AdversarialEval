@@ -110,6 +110,10 @@ verifiable way, so a scorer can't win by rewarding length or keywords.
   frozen by hash and scored once. That is below our own pre-registered 80% bar, and we report it
   as it is.
 - Not registered: it missed our own bar, and we kept to the rule (final decision, 28 Nov).
+- When the network moved to the MiniCheck foundation (28 Nov), we trained one new adapter under a
+  rule frozen before training. It scored 60% (24 of 40) on the same independent test, below the
+  network's 70% floor, so it is not registered either
+  ([report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-29-minicheck-adapter.md)).
 
 **Adoption:** another team's miner on #198 reports its accuracy on our 264 public pairs.
 

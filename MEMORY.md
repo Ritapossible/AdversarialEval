@@ -221,6 +221,8 @@ curl -s "$N/engine/v1/intents/SECURITY_REVIEW"
 | 11-23 | Miner output is untrusted data: the connector passes the Mind only structured fields; the Mind keeps a standing rule (hosts allowlist, credential destinations) | A miner can write instructions into its answer, and the Mind holds the Anjoman key and an HTTP tool |
 | 11-23 | Rotate the Anjoman key after the hackathon (owner) | It was stored by typing it into the Mind's chat, so it may persist in Minds' history |
 | 11-29 | Record Ahmed's recommended commercial use cases (#05, #14, #16, #17); start them after the MiniCheck registration and the final submission | He asked us to build separate products on our existing components; the registration is already under way |
+| 11-29 | MiniCheck adapter: one frozen run (rule `b547009`), validation 48.3%, test 60% (Fexx 13/20, Lino 11/20) < 70%: **not registered**. Kaggle executor and `tools/register_wasm.py` kept, tested | Rule frozen before training; no retuning |
+| 11-29 | Build the Nemotron Security Reviewer miner (`verify/miner.py`, `/api/miner`) for NVIDIA use cases 16 and 17; needs `NVIDIA_API_KEY` in Vercel and here | Ahmed's top recommendations; reuses OSV checks, benchmark and grader |
 | 11-23 | Commit email left unchanged; using GitHub's noreply address for future commits is the owner's call | It is already public in 150+ commits, so rewriting files would hide nothing |
 
 ---

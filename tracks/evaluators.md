@@ -93,3 +93,6 @@ bash scripts/train.sh cpu-v3 --epochs 6 --lr 0.0002 --seed 7   # about 40 minute
 - Validation pairs share an author with the training pairs, so they overstate real accuracy.
 - Failure types absent from training are not learned (37 to 39% held out).
 - Independent test 77.5%, below our 80% bar; the adapter is not registered.
+- On the new MiniCheck foundation (28 Nov), one adapter trained under a rule frozen in advance
+  scored 60% on the same test, below the network's 70% floor; not registered
+  ([report](../eval/reports/2026-11-29-minicheck-adapter.md)).

@@ -106,7 +106,9 @@ chain (x402 on Solana) or to Anjoman's ledger.
 | A shortcut found and fixed: a model trained on hand-written pairs preferred any "vulnerable" answer (100% vs 0% on version pairs); balanced minimal pairs removed it. | [`2026-11-10-cpu-v1-seed7.md`](eval/reports/2026-11-10-cpu-v1-seed7.md) |
 
 The validation figures are on same-author data; the independent test (77.5%) is the figure to
-quote. It missed our own registration bar, so the adapter is not registered. Benchmark and Mind
+quote. It missed our own registration bar, so the adapter is not registered. A MiniCheck adapter
+trained under a rule frozen in advance scored 60% on the same test, below the network's 70% floor,
+and is not registered either ([report](eval/reports/2026-11-29-minicheck-adapter.md)). Benchmark and Mind
 results are on testnet, with small samples; each report states its limits.
 
 ## Evidence you can check
