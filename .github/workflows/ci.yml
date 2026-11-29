@@ -53,6 +53,8 @@ jobs:
         run: python tests/test_guard.py
       - name: miner (offline)
         run: python tests/test_miner.py
+      - name: Telegraph Guard MCP tools (offline)
+        run: python tests/test_telegraph_guard.py
       - name: Mind test cases and scoring
         run: python tests/test_mind.py
       - name: Truth source tests
