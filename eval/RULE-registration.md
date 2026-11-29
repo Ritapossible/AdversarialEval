@@ -104,3 +104,12 @@ frozen rule gave on 24 Nov. The reasons:
 
 The Evaluators entry is the 164 eligible pool rows, the public dataset and the adapter's measured
 results, reported as they are.
+
+## Decision change (2026-11-29)
+
+On 28 Nov the network moved to a new shared foundation (MiniCheck), which makes every older
+adapter, ours included, incompatible and leaves `SECURITY_REVIEW` with no champion. The docs also
+showed that a free, temporary host is enough. The owner has decided to train a new MiniCheck
+adapter and register it if it meets a new rule, frozen before training:
+`eval/RULE-minicheck-registration.md`. The ModernBERT adapter above is still not registered, and
+its 77.5% result is unchanged.
