@@ -34,6 +34,12 @@ git clone https://github.com/Ritapossible/AdversarialEval && cd AdversarialEval
 python -m venv .venv && .venv/bin/pip install -r integrations/telegraph_guard/requirements.txt
 ```
 
+**Get your config with real paths filled in:**
+
+```bash
+.venv/bin/python integrations/telegraph_guard/server.py --print-config hermes     # or: openclaw
+```
+
 ### Hermes Agent
 
 Add the server to `~/.hermes/config.yaml`:
@@ -67,6 +73,29 @@ cp integrations/telegraph_guard/SKILL.md <workspace>/skills/telegraph-verify/
 
 Run `python integrations/telegraph_guard/server.py` as a stdio server, with `ANJOMAN_API_KEY` set
 in its environment.
+
+## Package names agents actually write
+
+`check_package` reads one exact version, in any of these forms:
+- `pkg:npm/minimist@1.2.5`
+- `lodash@4.17.21 (npm)`
+- `npm:@solana/web3.js@1.95.6`
+- `npm install lodash@4.17.21`
+- `jinja2==3.1.5`
+- `pip install jinja2==3.1.5`
+- `minimist 1.2.5 on npm`
+
+Some inputs are refused, free and with a hint saying what to send:
+- **ranges or tags** (`^1.2.5`, `18.x`, `latest`), because they aren't the version that will be
+  installed;
+- **a bare `name@version` with no ecosystem.**
+
+The reply's `checked` field shows the exact version that was checked.
+
+**What the check is for** ([`evidence/2026-11-29-missing-version.json`](evidence/2026-11-29-missing-version.json)):
+asked about `lodash@99.0.0 (npm)`, a version that was never published, the paid answer said
+**"Secure", 0 vulnerabilities**. The free check found "lodash 99.0.0 is not published on npm" and
+returned **FLAG**, so the agent asks a person instead of installing it.
 
 ## Check it works
 

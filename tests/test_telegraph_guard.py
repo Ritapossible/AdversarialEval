@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from integrations.telegraph_guard.tools import Budget, ask_telegraph, budget_status, check_package, review_code  # noqa: E402
+from integrations.telegraph_guard.tools import (Budget, ask_telegraph, budget_status, check_package,  # noqa: E402
+                                               normalize_target, review_code)
 
 ADV = {"id": "GHSA-xvch-5gv4-984h", "aliases": ["CVE-2021-44906"], "summary": "Prototype Pollution in minimist",
        "database_specific": {"severity": "CRITICAL"},
@@ -66,6 +67,28 @@ class Tools(unittest.TestCase):
         r = check_package("is minimist ok?", Budget(0.5), Src(), ask)
         self.assertEqual(r["decision"], "REFUSED")
         self.assertEqual(ask.calls, [])
+
+    def test_agents_ways_of_naming_a_version_are_read(self):
+        for t, want in [("lodash@99.0.0 (npm)", "pkg:npm/lodash@99.0.0"), ("npm:lodash@4.17.21", "pkg:npm/lodash@4.17.21"),
+                        ("@solana/web3.js@1.95.6 (npm)", "pkg:npm/@solana/web3.js@1.95.6"),
+                        ("npm install lodash@4.17.21", "pkg:npm/lodash@4.17.21"), ("jinja2==3.1.5", "pkg:pypi/jinja2@3.1.5"),
+                        ("pip install Jinja2==3.1.5", "pkg:pypi/jinja2@3.1.5"), ("minimist 1.2.5 on npm", "pkg:npm/minimist@1.2.5"),
+                        ("golang:github.com/gin-gonic/gin@v1.9.0", "pkg:golang/github.com/gin-gonic/gin@1.9.0"),
+                        ("Is lodash version 4.17.15 from npm safe?", "pkg:npm/lodash@4.17.15")]:
+            self.assertEqual(normalize_target(t)[0], want, t)
+
+    def test_ranges_tags_and_missing_ecosystems_are_refused_free(self):
+        ask = answering({})
+        for t in ["pkg:npm/minimist@^1.2.5", "react@18.x (npm)", "lodash@latest (npm)", "lodash@4.17.21", "lodash",
+                  "pkg:conda/numpy@1.0.0", "lodash@>=4 (npm)"]:
+            r = check_package(t, Budget(0.5), Src(), ask)
+            self.assertEqual(r["decision"], "REFUSED", t)
+            self.assertIn("Nothing was bought", r["reason"])
+        self.assertEqual(ask.calls, [])
+
+    def test_the_checked_purl_is_reported(self):
+        r = check_package("minimist 1.2.5 on npm", Budget(0.5), Src(), answering({"verdict": "Insecure", "vulnerability_count": 1}))
+        self.assertEqual((r["checked"], r["decision"]), ("pkg:npm/minimist@1.2.5", "BLOCK"))
 
     def test_no_answer_means_flag_and_review(self):
         self.assertEqual(check_package("pkg:npm/minimist@1.2.5", Budget(0.5), Src(), failing(401, 0.0))["decision"], "FLAG")

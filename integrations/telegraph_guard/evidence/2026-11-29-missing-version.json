@@ -1,0 +1,24 @@
+{
+ "at": "2026-11-29",
+ "tool": "check_package",
+ "input": "lodash@99.0.0 (npm)",
+ "why": "the target form the agent wrote in task 6, refused before the normaliser; re-checked after it",
+ "result": {
+  "decision": "FLAG",
+  "reason": "the paid answer is contradicted by public data: a person decides",
+  "checked": "pkg:npm/lodash@99.0.0",
+  "check": "contradicted",
+  "checks_failed": [
+   "lodash 99.0.0 is not published on npm"
+  ],
+  "answer": {
+   "verdict": "Secure",
+   "vulnerability_count": 0,
+   "advisory_ids": []
+  },
+  "osv_ids": [],
+  "provider_id": "905227",
+  "cost_usd": 0.02,
+  "receipt": "0x57b7de7fd103fa1040ea89e40584a98bf1d119a94e2aa22a038bb9ada0f2d9ee"
+ }
+}

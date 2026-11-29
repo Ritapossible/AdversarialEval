@@ -2,7 +2,9 @@
 """Telegraph Guard MCP server: Telegraph's specialist intelligence for OpenClaw, Hermes or any MCP agent,
 checked before the agent acts on it.
 
-    python integrations/telegraph_guard/server.py          # stdio MCP server
+    python integrations/telegraph_guard/server.py                       # stdio MCP server
+    python integrations/telegraph_guard/server.py --print-config hermes   # config to paste, real paths filled in
+    python integrations/telegraph_guard/server.py --print-config openclaw
 
 Environment:
     ANJOMAN_API_KEY     your Anjoman key (anjoman.ai); pays for each answer from your escrow balance
@@ -12,6 +14,7 @@ Testnet only (test USDC). Each paid answer costs about $0.01 and returns a Teleg
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -36,7 +39,9 @@ def check_package(target: str) -> dict:
     Buys one security answer from Telegraph's ranked market (about $0.01), checks it free against
     OSV and the package registry, and returns PASS, BLOCK or FLAG with the advisories, the provider
     and the receipt. Act only on PASS; BLOCK means do not install; FLAG means ask the user.
-    target: one exact version, e.g. "pkg:npm/minimist@1.2.5", "pkg:pypi/jinja2@3.1.5" or "lodash 4.17.15 (npm)".
+    target: one exact version with its ecosystem, e.g. "pkg:npm/minimist@1.2.5", "lodash@4.17.21 (npm)",
+    "jinja2==3.1.5" or "npm:@solana/web3.js@1.95.6". Ranges (^1.2, 18.x, latest) are refused: give
+    the version that will be installed. The reply's "checked" field shows the exact version checked.
     """
     return _check(target, BUDGET, SRC)
 
@@ -70,5 +75,29 @@ def telegraph_budget() -> dict:
     return budget_status(BUDGET, anjoman_balance())
 
 
+def print_config(agent: str) -> None:
+    py, server = sys.executable, str(HERE / "server.py")
+    if agent == "hermes":
+        print(f"""# Add to ~/.hermes/config.yaml, then copy the skill:
+#   mkdir -p ~/.hermes/skills/telegraph-verify && cp {HERE / 'SKILL.md'} ~/.hermes/skills/telegraph-verify/
+mcp_servers:
+  telegraph-guard:
+    command: {json.dumps(py)}
+    args: [{json.dumps(server)}]
+    env:
+      ANJOMAN_API_KEY: "your-anjoman-key"
+      TELEGRAPH_MAX_USD: "0.50"
+""".rstrip())
+    elif agent == "openclaw":
+        cfg = {"command": py, "args": [server], "env": {"ANJOMAN_API_KEY": "your-anjoman-key", "TELEGRAPH_MAX_USD": "0.50"}}
+        print(f"openclaw mcp set telegraph-guard '{json.dumps(cfg)}'\n"
+              f"mkdir -p <workspace>/skills/telegraph-verify && cp {HERE / 'SKILL.md'} <workspace>/skills/telegraph-verify/")
+    else:
+        sys.exit("--print-config takes hermes or openclaw")
+
+
 if __name__ == "__main__":
-    mcp.run()
+    if len(sys.argv) == 3 and sys.argv[1] == "--print-config":
+        print_config(sys.argv[2])
+    else:
+        mcp.run()

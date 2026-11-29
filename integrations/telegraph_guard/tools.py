@@ -122,18 +122,65 @@ def _untrusted(value, depth: int = 0):
     return value if isinstance(value, (int, float, bool)) or value is None else str(value)[:300]
 
 
+_ECO = {"npm": "npm", "node": "npm", "pypi": "pypi", "pip": "pypi", "python": "pypi", "maven": "maven",
+        "go": "golang", "golang": "golang", "cargo": "cargo", "crates.io": "cargo", "crates": "cargo", "rust": "cargo",
+        "gem": "gem", "rubygems": "gem", "ruby": "gem"}
+_NAME = r"(@?[A-Za-z0-9][\w.\-]*(?:/[\w.\-]+)*)"
+_VER = r"v?(\d[\w.\-+]*)"
+_RANGE = re.compile(r"[\^~<>=*|,\s]|^x$|\.x\b|\.\*|latest|next", re.I)
+
+
+def normalize_target(target: str) -> tuple[str | None, str]:
+    """The exact purl an agent meant, or (None, why). Reads a form only when its ecosystem is unambiguous."""
+    t = (target or "").strip().strip("`'\"")
+    m = re.match(r"^pkg:([a-z]+)/(.+)@([^@\s]+)$", t)
+    if m:
+        eco, name, ver = m.groups()
+    else:
+        forms = [
+            (rf"^{_NAME}@{_VER}\s*\(\s*([\w.]+)\s*\)$", lambda g: (g[2], g[0], g[1])),             # lodash@4.17.21 (npm)
+            (rf"^([\w.]+)\s*[:/]\s*{_NAME}(?:@|==)\s*{_VER}$", lambda g: (g[0], g[1], g[2])),      # npm:lodash@4.17.21
+            (rf"^{_NAME}\s+{_VER}\s+(?:on|from|in)\s+([\w.]+)$", lambda g: (g[2], g[0], g[1])),     # minimist 1.2.5 on npm
+            (rf"^(?:npm|pnpm|yarn)\s+(?:install|i|add)\s+{_NAME}@{_VER}$", lambda g: ("npm", g[0], g[1])),
+            (rf"^(?:pip3?|uv pip|poetry)\s+(?:install|add)\s+{_NAME}==\s*{_VER}$", lambda g: ("pypi", g[0], g[1])),
+            (rf"^{_NAME}==\s*{_VER}$", lambda g: ("pypi", g[0], g[1])),                             # jinja2==3.1.5
+        ]
+        for pat, pick in forms:
+            m2 = re.match(pat, t, re.I)
+            if m2:
+                eco, name, ver = pick(m2.groups())
+                break
+        else:
+            p = parse_target(t)  # the shared parser's own forms: "lodash 4.17.15 (npm)", "Is X version V from npm ...?"
+            if p is None:
+                hint = " Say which ecosystem: npm, PyPI, Maven, Go, crates.io or RubyGems." if re.search(r"@\d|\s\d", t) else ""
+                return None, ("give one exact package version, e.g. pkg:npm/minimist@1.2.5, 'lodash 4.17.21 (npm)' or "
+                              f"jinja2==3.1.5.{hint} Nothing was bought.")
+            eco, name, ver = p.purl_type, p.name, p.version
+    eco = _ECO.get(str(eco).lower(), str(eco).lower())
+    if eco not in ("npm", "pypi", "maven", "golang", "cargo", "gem"):
+        return None, f"unsupported ecosystem '{eco}'; use npm, PyPI, Maven, Go, crates.io or RubyGems. Nothing was bought."
+    if _RANGE.search(ver):
+        return None, f"'{ver}' is a range or tag, not one exact version: give the version you will install. Nothing was bought."
+    if eco == "pypi":
+        name = re.sub(r"[-_.]+", "-", name).lower()  # PyPI names are case- and separator-insensitive
+    purl = f"pkg:{eco}/{name}@{ver}"
+    return (purl, "") if parse_target(purl) else (None, f"could not read '{t}' as one package version. Nothing was bought.")
+
+
 def check_package(target: str, budget: Budget, src, ask=anjoman_ask, miner: str | None = None) -> dict:
     """Dependency.Guard: should the agent install this exact package version?"""
-    if not isinstance(target, str) or parse_target(target) is None:
-        return {"decision": "REFUSED", "reason": "give one exact package version, e.g. pkg:npm/minimist@1.2.5 or "
-                                                  "'lodash 4.17.15 (npm)'; nothing was bought"}
+    purl, why = normalize_target(target if isinstance(target, str) else "")
+    if purl is None:
+        return {"decision": "REFUSED", "reason": why}
+    target = purl
     a = _paid(budget, ask, "SECURITY_REVIEW_GENERAL", {"target": target}, miner)
     if not a.get("ok"):
         return {"decision": "FLAG", "reason": f"no paid answer ({a.get('error')}); a person decides", "cost_usd": a.get("cost_usd")}
     fields = safe_fields(a.get("result"))
     v = verify(target, a.get("result") if isinstance(a.get("result"), dict) else None, src)
     decision, reason = decide(v.label, fields)
-    return {"decision": decision, "reason": reason, "check": v.label,
+    return {"decision": decision, "reason": reason, "checked": target, "check": v.label,
             "checks_failed": [c.detail[:200] for c in v.checks if c.status == "fail"],
             "answer": fields, "osv_ids": v.osv_ids[:20], "provider_id": _provider(a),
             "cost_usd": a.get("cost_usd"), "receipt": a.get("receipt"),
