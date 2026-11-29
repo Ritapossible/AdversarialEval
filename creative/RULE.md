@@ -76,3 +76,15 @@ call to action in plain words, asks for a persuasive ad, and does not quote the 
 
 The same checks, fix loop (at most 2 rounds) and Mind decision apply, against the same brief.
 Version 1 results are not re-run or changed. Budget is unchanged.
+
+## Amendment 2 (2026-11-29, after 5 images were checked, before any further paid ask)
+
+The Telegraph budget of $0.20 was set too low. Each `FACT_CHECK_GENERAL` ask is routed and costs
+$0.02, the loose drafts carry 2 to 4 invented slogans each, and asks that time out (HTTP 504) are
+counted at the worst case. After 5 images, about $0.17 had been spent.
+
+On `lumo-loose`, the per-image cap of $0.08 was reached before the moderation ask. That ask was not
+made, and it is reported as unchecked.
+
+**Change:** the Telegraph budget rises to $0.60 in total and $0.12 per image (`--max-usd 0.12`).
+Nothing else changes, and checks already made are not repeated.
