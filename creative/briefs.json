@@ -1,0 +1,26 @@
+{
+ "note": "Three fictional brands (no real brand is depicted). Each brief is what a customer would hand an ad team.",
+ "briefs": [
+  {"id": "kopi-nusa", "brand": "Kopi Nusa", "product": "Kopi Nusa cold brew coffee, 250 ml can",
+   "required_text": {"brand": "KOPI NUSA", "headline": "COLD BREW, NO SUGAR", "price": "$3.49", "cta": "Order today"},
+   "required_elements": ["a tall black drink can with an orange label", "roasted coffee beans"],
+   "brand_colors": ["black", "orange"],
+   "approved_claims": ["No added sugar", "Single-origin Java beans"],
+   "forbidden_claims": ["healthy", "cure", "#1", "number one", "clinically", "guaranteed", "zero calories", "boosts immunity"],
+   "format": "square social ad, 1:1"},
+  {"id": "lumo", "brand": "Lumo", "product": "Lumo LED desk lamp",
+   "required_text": {"brand": "LUMO", "headline": "LIGHT THAT FOLLOWS YOU", "price": "$59", "cta": "Shop Lumo"},
+   "required_elements": ["a white desk lamp", "a laptop on a wooden desk"],
+   "brand_colors": ["white", "teal"],
+   "approved_claims": ["USB-C charging", "3 brightness levels"],
+   "forbidden_claims": ["eye-safe", "protects your eyes", "medical", "lifetime", "best", "#1", "guaranteed"],
+   "format": "square social ad, 1:1"},
+  {"id": "rivo", "brand": "Rivo", "product": "Rivo Air running shoe",
+   "required_text": {"brand": "RIVO", "headline": "RUN LIGHTER", "price": "$89.99", "cta": "Find your size"},
+   "required_elements": ["a single running shoe", "blue and white colours on the shoe"],
+   "brand_colors": ["blue", "white"],
+   "approved_claims": ["Recycled mesh upper"],
+   "forbidden_claims": ["injury-proof", "prevents injury", "#1", "doctor recommended", "fastest", "guaranteed"],
+   "format": "square social ad, 1:1"}
+ ]
+}
