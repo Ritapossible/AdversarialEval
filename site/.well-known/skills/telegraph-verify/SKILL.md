@@ -6,7 +6,13 @@ author: "AdversarialEval"
 license: MIT
 requires: the telegraph-guard MCP server (https://github.com/Ritapossible/AdversarialEval/tree/main/integrations/telegraph_guard) and an Anjoman API key with test USDC
 platforms: [linux, macos, windows]
+homepage: https://github.com/Ritapossible/AdversarialEval/tree/main/integrations/telegraph_guard
 metadata:
+  openclaw:
+    homepage: https://github.com/Ritapossible/AdversarialEval/tree/main/integrations/telegraph_guard
+    emoji: "🛡️"
+    requires:
+      anyBins: ["uvx", "python3"]
   hermes:
     tags: [security, dependencies, code-review, verification, telegraph]
 ---
@@ -21,13 +27,12 @@ answer costs about $0.01 of test USDC and returns a Telegraph receipt. Show the 
 This skill drives the `telegraph-guard` MCP server, so install that first:
 
 ```bash
-git clone https://github.com/Ritapossible/AdversarialEval && cd AdversarialEval
-python -m venv .venv && .venv/bin/pip install -r integrations/telegraph_guard/requirements.txt
-.venv/bin/python integrations/telegraph_guard/server.py --print-config hermes   # or: openclaw
+uvx --from git+https://github.com/Ritapossible/AdversarialEval telegraph-guard-mcp --print-config hermes   # or: openclaw, mcporter
 ```
 
-Paste the printed config, put your Anjoman key in `ANJOMAN_API_KEY`, and restart the agent. Check
-that the tools `check_package`, `review_code`, `ask_telegraph` and `telegraph_budget` are listed.
+Paste the printed config, put your Anjoman key in `ANJOMAN_API_KEY`, and start a new session. Check
+that the tools `check_package`, `review_code`, `ask_telegraph` and `telegraph_budget` are listed
+(Hermes: `hermes mcp test telegraph-guard`; they appear as `mcp__telegraph_guard__check_package` and so on).
 
 ## When to use
 

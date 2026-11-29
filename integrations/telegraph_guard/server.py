@@ -20,9 +20,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,  # noqa: E402
-                   review_code as _review)
+try:  # installed package (uvx / pip)
+    from .tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,
+                        review_code as _review)
+except ImportError:  # run as a script from a clone
+    sys.path.insert(0, str(HERE))
+    from tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,  # noqa: E402
+                       review_code as _review)
+SKILL_URL = "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/main/skills/telegraph-verify/SKILL.md"
+GIT = "git+https://github.com/Ritapossible/AdversarialEval"
 
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 from verify.sources import LiveSources  # noqa: E402
@@ -75,29 +81,48 @@ def telegraph_budget() -> dict:
     return budget_status(BUDGET, anjoman_balance())
 
 
+def _launch() -> tuple[str, list[str]]:
+    """How an agent should start this server: from the clone if there is one, else with uvx from GitHub."""
+    if (HERE.parents[1] / "verify" / "core.py").exists() and (HERE.parents[1] / ".git").exists():
+        return sys.executable, [str(HERE / "server.py")]
+    return "uvx", ["--from", GIT, "telegraph-guard-mcp"]
+
+
 def print_config(agent: str) -> None:
-    py, server = sys.executable, str(HERE / "server.py")
+    py, args = _launch()
+    skill = HERE.parents[1] / "skills" / "telegraph-verify" / "SKILL.md"
+    get_skill = f"cp {skill}" if skill.exists() else f"curl -fsSL {SKILL_URL} -o"
+    env = {"ANJOMAN_API_KEY": "your-anjoman-key", "TELEGRAPH_MAX_USD": "0.50"}
     if agent == "hermes":
-        print(f"""# Add to ~/.hermes/config.yaml, then copy the skill:
-#   mkdir -p ~/.hermes/skills/telegraph-verify && cp {HERE.parents[1] / 'skills' / 'telegraph-verify' / 'SKILL.md'} ~/.hermes/skills/telegraph-verify/
+        print(f"""# 1. Add to ~/.hermes/config.yaml, then start a new session. Check it with: hermes mcp test telegraph-guard
+#    The tools appear as mcp__telegraph_guard__check_package, ...review_code, ...ask_telegraph, ...telegraph_budget
 mcp_servers:
   telegraph-guard:
     command: {json.dumps(py)}
-    args: [{json.dumps(server)}]
+    args: {json.dumps(args)}
+    timeout: 120
     env:
       ANJOMAN_API_KEY: "your-anjoman-key"
       TELEGRAPH_MAX_USD: "0.50"
-""".rstrip())
+# 2. Add the skill (when to verify, and what to do with each answer):
+#    hermes skills install Ritapossible/AdversarialEval/skills/telegraph-verify""")
     elif agent == "openclaw":
-        cfg = {"command": py, "args": [server], "env": {"ANJOMAN_API_KEY": "your-anjoman-key", "TELEGRAPH_MAX_USD": "0.50"}}
-        print(f"openclaw mcp set telegraph-guard '{json.dumps(cfg)}'\n"
-              f"mkdir -p <workspace>/skills/telegraph-verify && cp {HERE.parents[1] / 'skills' / 'telegraph-verify' / 'SKILL.md'} <workspace>/skills/telegraph-verify/")
+        cfg = {"command": py, "args": args, "env": env}
+        print(f"# 1. Register the server (OpenClaw's own MCP config):\nopenclaw mcp set telegraph-guard '{json.dumps(cfg)}'\n"
+              f"# 2. Add the skill to your workspace:\nmkdir -p <workspace>/skills/telegraph-verify && "
+              f"{get_skill} <workspace>/skills/telegraph-verify/SKILL.md")
+    elif agent == "mcporter":
+        print(json.dumps({"mcpServers": {"telegraph-guard": {"command": [py, *args], "env": env}}}, indent=2))
     else:
-        sys.exit("--print-config takes hermes or openclaw")
+        sys.exit("--print-config takes hermes, openclaw or mcporter")
 
 
-if __name__ == "__main__":
+def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "--print-config":
         print_config(sys.argv[2])
     else:
         mcp.run()
+
+
+if __name__ == "__main__":
+    main()

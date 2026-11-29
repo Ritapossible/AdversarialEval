@@ -26,57 +26,90 @@ models to integrate.
 
 ## Install
 
-You need Python 3.11+, this repository, and an Anjoman API key with test USDC
-([anjoman.ai](https://anjoman.ai)).
+You need [`uv`](https://docs.astral.sh/uv/) (or Python 3.11+) and an Anjoman API key with test USDC
+([anjoman.ai](https://anjoman.ai)). No clone is needed: `uvx` runs the server straight from GitHub.
+
+**Print the exact config for your agent:**
 
 ```bash
-git clone https://github.com/Ritapossible/AdversarialEval && cd AdversarialEval
-python -m venv .venv && .venv/bin/pip install -r integrations/telegraph_guard/requirements.txt
-```
-
-**Get your config with real paths filled in:**
-
-```bash
-.venv/bin/python integrations/telegraph_guard/server.py --print-config hermes     # or: openclaw
+uvx --from git+https://github.com/Ritapossible/AdversarialEval telegraph-guard-mcp --print-config hermes     # or: openclaw, mcporter
 ```
 
 ### Hermes Agent
 
-Add the server to `~/.hermes/config.yaml`:
+1. Add the server to `~/.hermes/config.yaml`:
 
-```yaml
-mcp_servers:
-  telegraph-guard:
-    command: /path/to/AdversarialEval/.venv/bin/python
-    args: ["/path/to/AdversarialEval/integrations/telegraph_guard/server.py"]
-    env:
-      ANJOMAN_API_KEY: "your-anjoman-key"
-      TELEGRAPH_MAX_USD: "0.50"
-```
+   ```yaml
+   mcp_servers:
+     telegraph-guard:
+       command: "uvx"
+       args: ["--from", "git+https://github.com/Ritapossible/AdversarialEval", "telegraph-guard-mcp"]
+       timeout: 120
+       env:
+         ANJOMAN_API_KEY: "your-anjoman-key"
+         TELEGRAPH_MAX_USD: "0.50"
+   ```
 
-Then add the skill, so the agent knows when to verify. Use either of these:
+2. Add the skill, so the agent knows when to verify. Use either of these:
 
-```bash
-hermes skills install Ritapossible/AdversarialEval/skills/telegraph-verify          # from GitHub
-hermes skills install well-known:https://adversarialeval.vercel.app/.well-known/skills/telegraph-verify
-```
+   ```bash
+   hermes skills install Ritapossible/AdversarialEval/skills/telegraph-verify
+   hermes skills install well-known:https://adversarialeval.vercel.app/.well-known/skills/telegraph-verify
+   ```
+
+3. Start a new session and check it: `hermes mcp test telegraph-guard`. Hermes names the tools
+   `mcp__telegraph_guard__check_package`, `mcp__telegraph_guard__review_code`,
+   `mcp__telegraph_guard__ask_telegraph` and `mcp__telegraph_guard__telegraph_budget`. The prefix is
+   `mcp__<server>__<tool>`, with the hyphen in the server name turned into an underscore.
 
 ### OpenClaw
 
+1. Register the server with OpenClaw's own MCP config, then add the skill to your workspace:
+
+   ```bash
+   openclaw mcp set telegraph-guard '{"command":"uvx","args":["--from","git+https://github.com/Ritapossible/AdversarialEval","telegraph-guard-mcp"],"env":{"ANJOMAN_API_KEY":"your-anjoman-key","TELEGRAPH_MAX_USD":"0.50"}}'
+   mkdir -p <workspace>/skills/telegraph-verify
+   curl -fsSL https://raw.githubusercontent.com/Ritapossible/AdversarialEval/main/skills/telegraph-verify/SKILL.md \
+     -o <workspace>/skills/telegraph-verify/SKILL.md
+   ```
+
+2. Check it: `openclaw skills check` should list `telegraph-verify` as ready. The skill gates only on
+   `uvx` or `python3` being on `PATH`.
+
+**Or through mcporter.** Print the config with `--print-config mcporter`, save it as
+`config/mcporter.json`, then:
+
 ```bash
-openclaw mcp set telegraph-guard '{"command":"/path/to/AdversarialEval/.venv/bin/python","args":["/path/to/AdversarialEval/integrations/telegraph_guard/server.py"],"env":{"ANJOMAN_API_KEY":"your-anjoman-key","TELEGRAPH_MAX_USD":"0.50"}}'
-mkdir -p <workspace>/skills/telegraph-verify
-cp skills/telegraph-verify/SKILL.md <workspace>/skills/telegraph-verify/
+mcporter list telegraph-guard --schema
+mcporter call telegraph-guard.check_package --args '{"target":"lodash@4.17.21 (npm)"}'
+mcporter call telegraph-guard.review_code --args '{"code":"os.system(\"ping -c 1 \" + host)"}'
 ```
 
-The skill ([`skills/telegraph-verify/SKILL.md`](../../skills/telegraph-verify/SKILL.md)) is
-also served at `https://adversarialeval.vercel.app/.well-known/skills/index.json`, the Agent Skills
-discovery convention that Hermes searches.
+### From a clone (to read or change the code)
+
+```bash
+git clone https://github.com/Ritapossible/AdversarialEval && cd AdversarialEval
+python -m venv .venv && .venv/bin/pip install -r integrations/telegraph_guard/requirements.txt
+.venv/bin/python integrations/telegraph_guard/server.py --print-config hermes   # fills in this clone's paths
+```
 
 ### Any other MCP client
 
-Run `python integrations/telegraph_guard/server.py` as a stdio server, with `ANJOMAN_API_KEY` set
-in its environment.
+Run `uvx --from git+https://github.com/Ritapossible/AdversarialEval telegraph-guard-mcp` as a stdio
+server, with `ANJOMAN_API_KEY` in its environment.
+
+### Publishing the skill
+
+- **GitHub and well-known.** The skill ([`skills/telegraph-verify/SKILL.md`](../../skills/telegraph-verify/SKILL.md))
+  installs straight from GitHub. It is also served at
+  `https://adversarialeval.vercel.app/.well-known/skills/index.json`, the Agent Skills discovery
+  convention that Hermes searches.
+- **ClawHub**, OpenClaw's registry, needs the owner's account:
+
+  ```bash
+  npm i -g clawhub && clawhub login
+  clawhub skill publish ./skills/telegraph-verify
+  ```
 
 ## Package names agents actually write
 
@@ -123,8 +156,15 @@ Each call had a receipt, and the run cost $0.03.
 - **Testnet only.** It spends test USDC, and nothing here is production usage.
 - **Code reviews are one opinion.** Public data can't settle code, so a review is never labelled
   verified.
-- **We didn't run Hermes or OpenClaw themselves here.** The install steps follow each project's own
-  documentation (Hermes `mcp_servers` in `~/.hermes/config.yaml`, OpenClaw `openclaw mcp set`).
-  The tools were tested end to end over stdio MCP, the same protocol both use.
+- **We didn't run Hermes or OpenClaw themselves here.** The cloud sandbox doesn't allow installing a
+  full agent with shell access. The install steps follow each project's own documentation and
+  source:
+  - Hermes: `mcp_servers` in `~/.hermes/config.yaml`, tool names `mcp__<server>__<tool>`, and
+    `hermes mcp test`;
+  - OpenClaw: `openclaw mcp set`, skill gating through `metadata.openclaw`, and ClawHub publishing.
+
+  The packaged server was tested end to end over stdio MCP, the protocol both use. It was started
+  with `uvx` from the package, listed its tools, and made a paid `check_package` call: PASS, with a
+  receipt.
 - **Disclosure:** `review_code` defaults to our own miner. Pass a different miner through
   `ask_telegraph` to compare.

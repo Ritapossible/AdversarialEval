@@ -1,0 +1,25 @@
+# Packages only the Telegraph Guard MCP server (integrations/telegraph_guard) and the verify/ code it
+# uses, so agents can run it without a clone:
+#   uvx --from git+https://github.com/Ritapossible/AdversarialEval telegraph-guard-mcp
+# The rest of the repository is research code and is not installed.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "telegraph-guard-mcp"
+version = "1.1.0"
+description = "Telegraph's specialist intelligence for OpenClaw, Hermes and any MCP agent, checked before the agent acts on it."
+readme = "integrations/telegraph_guard/README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["mcp==1.12.4", "pydantic==2.11.7"]
+
+[project.scripts]
+telegraph-guard-mcp = "integrations.telegraph_guard.server:main"
+
+[project.urls]
+Repository = "https://github.com/Ritapossible/AdversarialEval"
+
+[tool.setuptools]
+packages = ["verify", "integrations", "integrations.telegraph_guard"]
