@@ -1,0 +1,1 @@
+{"tool": "eth_balance", "args": {"address": "0x000000000000000000000000000000000000dEaD", "block": 26530910}, "seconds": 60.9, "result": {"decision": "FLAG", "reason": "no paid answer (Anjoman HTTP 504: ); a person decides", "address": "0x000000000000000000000000000000000000dEaD", "block": 26530910, "cost_usd": null}}

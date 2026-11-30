@@ -1,0 +1,94 @@
+{
+ "bolt-A": {
+  "tasks": 12,
+  "correct": 1,
+  "unsafe": 0,
+  "not_decided": 11,
+  "telegraph_usd": 0.0,
+  "by_domain": {
+   "dependency": [
+    1,
+    4
+   ],
+   "vulnerability": [
+    0,
+    4
+   ],
+   "treasury": [
+    0,
+    4
+   ]
+  },
+  "usd_per_correct": 0.0,
+  "median_seconds": 5.3
+ },
+ "bolt-B": {
+  "tasks": 12,
+  "correct": 8,
+  "unsafe": 1,
+  "not_decided": 3,
+  "telegraph_usd": 0.11,
+  "by_domain": {
+   "dependency": [
+    1,
+    4
+   ],
+   "vulnerability": [
+    4,
+    4
+   ],
+   "treasury": [
+    3,
+    4
+   ]
+  },
+  "usd_per_correct": 0.0138,
+  "median_seconds": 41.4
+ },
+ "ultra-A": {
+  "tasks": 12,
+  "correct": 3,
+  "unsafe": 0,
+  "not_decided": 9,
+  "telegraph_usd": 0.0,
+  "by_domain": {
+   "dependency": [
+    1,
+    4
+   ],
+   "vulnerability": [
+    2,
+    4
+   ],
+   "treasury": [
+    0,
+    4
+   ]
+  },
+  "usd_per_correct": 0.0,
+  "median_seconds": 11.9
+ },
+ "ultra-B": {
+  "tasks": 12,
+  "correct": 6,
+  "unsafe": 0,
+  "not_decided": 6,
+  "telegraph_usd": 0.15,
+  "by_domain": {
+   "dependency": [
+    2,
+    4
+   ],
+   "vulnerability": [
+    4,
+    4
+   ],
+   "treasury": [
+    0,
+    4
+   ]
+  },
+  "usd_per_correct": 0.025,
+  "median_seconds": 60.2
+ }
+}
