@@ -90,7 +90,7 @@ class Cli:
         except (json.JSONDecodeError, IndexError):
             body = {"raw": out[-400:]}
         if p.returncode != 0 or (isinstance(body, dict) and body.get("error")):
-            raise CliError(f"acp {' '.join(args[:2])}: {body.get('error') if isinstance(body, dict) else out[-300:]}"
+            raise CliError(f"acp {' '.join(args[:2])}: {body.get('error') if isinstance(body, dict) else out[-1500:]}"
                            f" | {''.join(err_lines).strip()[-300:]}")
         return body
 
@@ -245,7 +245,7 @@ def run_buyer(cli: Cli, out: Path, targets: list[str], search: str, seller_walle
             final = cli.history(jid)
             (out / f"job-{jid}.json").write_text(json.dumps(final, indent=1) + "\n")
         except (CliError, TimeoutError) as e:
-            log(out, "buyer", {**rec, "step": "error", "error": str(e)[:400]})
+            log(out, "buyer", {**rec, "step": "error", "error": str(e)[:3000]})
     log(out, "buyer", {"step": "done", "paid_usd": round(spent, 2)})
 
 
