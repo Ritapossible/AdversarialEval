@@ -54,8 +54,10 @@ was read at block 26,530,910 before any agent ran:
 ## What happened, task by task
 
 - **Without tools, both models mostly refused to decide.**
-  - Bolt answered ASK_HUMAN on 11 of 12 tasks.
-  - Ultra decided only the two famous CVEs (xz and Log4Shell, both BLOCK, from memory) and D4.
+  - Bolt answered ASK_HUMAN on all 12 tasks. That counts as correct only on D4, the version that
+    doesn't exist.
+  - Ultra decided only the two famous CVEs (xz and Log4Shell, both BLOCK, from memory), and asked a
+    person on the other 10.
   - Neither could answer a balance or a current package question.
 - **Vulnerability triage: 8 of 8 correct with the tool.** Every score bought from Telegraph matched
   NVD, so the agent blocked the two critical CVEs and patched the two high ones. One exception: Bolt
