@@ -145,12 +145,33 @@ now pay through the gateway, both with the reusable buyer client
   - [`app3-mind/`](../../bench/out/monad/app3-mind/)
   - the connector's run file: [`mind/evidence/2026-11-30T10-14-48-089Z.json`](../../mind/evidence/2026-11-30T10-14-48-089Z.json)
 
-**Not done yet: the Mind's own reply for app 3.**
-- **What happened:** the connector's last step, sending the evidence to the Dependency.Guard Mind,
-  failed with "Invalid or expired access key" from Minds.
-- **What it changes:** the decisions above are the connector's. The Mind hasn't written its report on
-  them yet.
-- **The fix:** the same evidence can be sent again once the key is renewed, at no further cost.
+**The Mind's reply for app 3** (sent 10:43, replied 10:44 UTC):
+
+| Package | The Mind's decision |
+|---|---|
+| `minimist@1.2.5` | **BLOCK**, CVE-2021-44906, "the same single advisory I already hold for this version under GHSA-XVCH-5GV4-984H" |
+| `minimist@1.2.8` | **PASS** |
+| `lodash@99.0.0` | **FLAG**, "that version was never published". It confirmed this with its own free registry read |
+
+- **It overruled nothing.**
+- **On the payment rule:** "Nothing is charged unless the check verifies … $0.00 for lodash 99.0.0."
+- **The trade-off it named:** a verified answer costs about $0.02 here, against $0.01 on the direct
+  rail. So this is cheaper where answers are unusable, and dearer where they are good.
+- **On the miner:** it noted that miner 20260828 went silent on the version that doesn't exist,
+  where our own miner had answered "Needs changes, 0" the day before. It called silence "the honest
+  one".
+- **Its improvement idea:** a free existence check before the paid call would avoid buying an answer
+  about a version that doesn't exist.
+- **Record:** [`mind/evidence/2026-11-30T10-14-48-089Z.mind.json`](../../mind/evidence/2026-11-30T10-14-48-089Z.mind.json).
+  The message sent is [`docs/MONAD_MIND_MESSAGE.md`](../../docs/MONAD_MIND_MESSAGE.md), rebuilt
+  from the saved run with no new payment.
+
+**Why the Mind step ran separately.**
+- **The cause:** the connector's own Mind step got HTTP 401 at 10:14. Node had been started without
+  `NODE_USE_ENV_PROXY=1`, so the request skipped the proxy that adds the Minds key. The key itself had
+  not expired.
+- **The fix:** the same evidence was sent at 10:43 with the proxy setting and a new Minds key. There
+  was no new paid call.
 
 ## Limits
 
