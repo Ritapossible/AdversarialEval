@@ -163,11 +163,13 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 
 ## Demo videos
 
-All seven play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
+All nine play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
 a short description. The recordings are real; the narration is a synthetic voice.
 
 | Video | Length | Also on |
 |---|---|---|
+| **[Apps & Agents submission demo](https://adversarialeval.vercel.app/videos#apps-agents-demo)** (30 Nov) | 4:00 | |
+| **[Evaluators submission demo](https://adversarialeval.vercel.app/videos#evaluators-demo)** (30 Nov) | 2:19 | |
 | [One Mind checks everything we built](https://adversarialeval.vercel.app/videos#mind-live-demo) (live in the app: NVIDIA miner, ByteDance ads, the lesson for agents, 29 Nov) | 1:49 | |
 | [An NVIDIA miner, and a check any agent can install](https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard) (NVIDIA, OpenClaw and Hermes, 29 Nov) | 2:08 | |
 | [Settling real Polymarket markets inside the Mind](https://adversarialeval.vercel.app/videos#polymarket-in-app) (live in the app, 28 Nov) | 1:11 | |
