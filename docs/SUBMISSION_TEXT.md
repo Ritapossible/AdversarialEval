@@ -95,6 +95,76 @@ time, against 67% for a free lookup; the default route followed rank 1.
 - On markets that name a machine-readable source, the check reads the same source as the truth.
 - Through Anjoman, timed-out asks were still charged ($0.17 in one run). This is reported.
 
+## Miners / Providers track
+
+**Miner name:** Nemotron Security Reviewer (AdversarialEval)
+
+**Team:** Rita (RitaCryptoTips, GitHub `Ritapossible`)
+
+**Registration:**
+- Registration id **6231**, node miner id `29112026`.
+- Intent: `SECURITY_REVIEW_GENERAL`.
+- Registered on 29 Nov 2026, Sepolia tx `0x4e57971b0222bd0c256e642c269fbd9f505b4b4255b81047dc68a2b1e2b4e44d`.
+- Minimum price $0.01.
+
+**One line:** A security reviewer powered by NVIDIA Nemotron that can't invent an advisory. For a
+package version, every advisory id and the count come from OSV; the model reads the question, ranks
+the advisories and explains them.
+
+**What it does:**
+- **Package versions:** the advisories and the count come from OSV for that exact version. Malware
+  is always "Insecure".
+- **Code:** the model names CWE categories only.
+- **Anything it can't verify** (OSV down, an unreadable target): an honest "Needs changes" with no
+  advisories and `verified: false`. Never "Secure", and never an error code.
+
+**Network status (node API, 30 Nov 12:25 UTC):**
+- Active, routable, validated by the network: 4 of 5 graded questions passed.
+- Scored in 3 epochs in a row: epoch 84 rank 9 (0.088), epoch 85 rank 10 (0.0989), epoch 86 rank 10
+  (0.0916).
+- 13 requests served.
+
+**Results:**
+- **Benchmark:** 33 of 36 on our 46 public cases in 1.2 s (median). The best existing miner scored
+  83% in 9.1 s, on the same cases and grader, under a rule frozen before the run. On code, 9 of 12.
+- **Paid asks through the node:** 3 asks paid with x402 on Solana devnet. All 3 were answered by
+  this miner and all 3 were right.
+- **Independent paid use:** onchaindc's Nightshift (a live Telegraph explorer) bought answers from
+  it. Purchase #1 is verified on the node:
+  - signal `0x094db730…c61685914`;
+  - paid from his own wallet;
+  - answer "Secure", 0.
+- **Used by other apps:**
+  - the Dependency.Guard Mind bought answers from it through Anjoman (5 packages, all decided
+    correctly, $0.06);
+  - the Telegraph Guard MCP tool for OpenClaw and Hermes uses it for code review.
+
+**Links:**
+- Registration and every node API output: https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-29-miner-registration.md
+- Benchmark: https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-29-nemotron-miner.md
+- Miner YAML: https://github.com/Ritapossible/AdversarialEval/blob/main/miner/nemotron-security-reviewer.yaml
+- Code: https://github.com/Ritapossible/AdversarialEval/blob/main/verify/miner.py
+- Live endpoint: https://adversarialeval.vercel.app/api/miner
+- Demo video: https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard
+- Check it without a wallet: https://github.com/Ritapossible/AdversarialEval/blob/main/REPRODUCE.md
+
+**How to try it:**
+
+```
+curl -X POST https://adversarialeval.vercel.app/api/miner -H 'content-type: application/json' \
+  -d '{"target":"pkg:npm/minimist@1.2.5"}'
+```
+
+Expected: "Needs changes", 1, `GHSA-XVCH-5GV4-984H`, with the model named.
+
+**Known limits:**
+- Testnet. Most of its 13 requests were ours.
+- A possible label error on a code answer: CWE-259 where CWE-532 fits better. It is flagged in the
+  report, and we are waiting for the buyer's signal hash to confirm it.
+- It runs on NVIDIA's hosted free tier and a Vercel function (60 s limit).
+- **Disclosure:** the same team contributes `SECURITY_REVIEW` evaluation material. We never used
+  hidden evaluation rows or evaluator weights.
+
 ---
 
 ## Evaluators track

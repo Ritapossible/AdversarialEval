@@ -116,3 +116,12 @@ and Nightshift's page for the miner shows the same figures.
 **A possible error of ours, flagged:** logging sensitive information is usually **CWE-532**, and
 CWE-259 means a hard-coded password. Without the code we can't tell whether the label is wrong. If
 it is, the miner named the right problem with the wrong CWE id, and we report it as a weakness.
+
+**Epoch 86 (30 Nov, 12:25 UTC):** rank 10, score 0.0916, scored at 10:14 UTC. It is the third
+scored epoch in a row:
+- epoch 84: rank 9, 0.088;
+- epoch 85: rank 10, 0.0989;
+- epoch 86: rank 10, 0.0916.
+
+Status: active, validated (4 of 5), 13 requests served. Raw output:
+[`raw/2026-11-30-miner-6231-epoch86.json`](raw/2026-11-30-miner-6231-epoch86.json).
