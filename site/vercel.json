@@ -8,6 +8,9 @@
     },
     "api/miner.py": {
       "maxDuration": 60
+    },
+    "api/monad.py": {
+      "maxDuration": 60
     }
   },
   "cleanUrls": true,
