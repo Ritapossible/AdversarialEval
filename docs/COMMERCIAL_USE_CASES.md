@@ -238,3 +238,4 @@ findings and notify users when something significant happens.
 | # | Company | Use case | Status |
 |---|---|---|---|
 | 23 | NVIDIA | Agent Ecosystem × Telegraph | **done 30 Nov:** a NeMo Agent Toolkit workflow with checked Telegraph tools (packages against OSV, CVSS against NVD, balances against an Ethereum node). Small Nemotron: 8/12 correct with the tools, 1/12 without, $0.014 per correct task ([report](../eval/reports/2026-11-30-nemo-agent-toolkit.md)) |
+| 49 | P2P.org / Ethereum | Institutional Blockchain Infrastructure Assurance | **done 30 Nov:** 11 public Ethereum RPC providers judged by quorum over 6 rounds; no wrong values, but only 1 provider answered everything and 3 return `null` for an existing receipt. Telegraph matched the providers on all 3 balances it answered (one historical) but answered only 3 of 8 asks ([report](../eval/reports/2026-11-30-rpc-assurance.md)) |

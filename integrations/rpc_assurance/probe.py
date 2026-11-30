@@ -44,7 +44,7 @@ ADDRESSES = {  # balances read at H
 }
 OLD_BLOCK = 24_000_000  # 12 Dec 2025: beyond most public nodes' recent state
 OLD_ADDRESSES = {"vitalik": ADDRESSES["vitalik"], "weth": ADDRESSES["weth"]}
-OLD_TX = "0xa94e96a83d0c8ec8726d5393b832f2973bdb16249f8c84b01672b5a150010836"  # first tx of block 24,000,000
+OLD_TX = "0xa94e96a83d0c8ec8726d5393b832f2973bdb16249f8c84b01672b5a150010836"  # public-constant: first tx of block 24,000,000
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 TOTAL_SUPPLY = "0x18160ddd"
 TELEGRAPH_ADDRESS = "vitalik"  # the address Telegraph is asked about at H each round

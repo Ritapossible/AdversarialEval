@@ -1,0 +1,296 @@
+{
+ "rounds": 6,
+ "providers": [
+  "publicnode",
+  "drpc",
+  "flashbots",
+  "blastapi",
+  "mevblocker",
+  "tenderly",
+  "cloudflare",
+  "llamarpc",
+  "merkle",
+  "onfinality",
+  "1rpc"
+ ],
+ "queries": 48,
+ "queries_with_quorum": 46,
+ "scorecard": {
+  "publicnode": {
+   "asked": 48,
+   "answered": 30,
+   "correct": 30,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "archive_unavailable": 12,
+    "missing_data": 6
+   },
+   "availability": 0.625,
+   "correct_of_judged": 1.0,
+   "p50_ms": 136,
+   "p95_ms": 409,
+   "max_head_lag": 0
+  },
+  "drpc": {
+   "asked": 48,
+   "answered": 16,
+   "correct": 16,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "rate_limited": 32
+   },
+   "availability": 0.333,
+   "correct_of_judged": 1.0,
+   "p50_ms": 152,
+   "p95_ms": 169,
+   "max_head_lag": 0
+  },
+  "flashbots": {
+   "asked": 48,
+   "answered": 29,
+   "correct": 29,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "method_unsupported": 6,
+    "archive_unavailable": 7,
+    "missing_data": 6
+   },
+   "availability": 0.604,
+   "correct_of_judged": 1.0,
+   "p50_ms": 157,
+   "p95_ms": 217,
+   "max_head_lag": 0
+  },
+  "blastapi": {
+   "asked": 48,
+   "answered": 44,
+   "correct": 43,
+   "divergent": 0,
+   "unjudged": 1,
+   "errors": {
+    "rate_limited": 4
+   },
+   "availability": 0.917,
+   "correct_of_judged": 1.0,
+   "p50_ms": 132,
+   "p95_ms": 180,
+   "max_head_lag": 0
+  },
+  "mevblocker": {
+   "asked": 48,
+   "answered": 40,
+   "correct": 39,
+   "divergent": 0,
+   "unjudged": 1,
+   "errors": {
+    "timeout": 8
+   },
+   "availability": 0.833,
+   "correct_of_judged": 1.0,
+   "p50_ms": 234,
+   "p95_ms": 435,
+   "max_head_lag": 0
+  },
+  "tenderly": {
+   "asked": 48,
+   "answered": 48,
+   "correct": 46,
+   "divergent": 0,
+   "unjudged": 2,
+   "errors": {},
+   "availability": 1.0,
+   "correct_of_judged": 1.0,
+   "p50_ms": 99,
+   "p95_ms": 373,
+   "max_head_lag": 1
+  },
+  "cloudflare": {
+   "asked": 48,
+   "answered": 0,
+   "correct": 0,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "server_error": 42,
+    "missing_data": 6
+   },
+   "availability": 0.0,
+   "correct_of_judged": null,
+   "p50_ms": null,
+   "p95_ms": null,
+   "max_head_lag": null
+  },
+  "llamarpc": {
+   "asked": 48,
+   "answered": 0,
+   "correct": 0,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "server_error": 48
+   },
+   "availability": 0.0,
+   "correct_of_judged": null,
+   "p50_ms": null,
+   "p95_ms": null,
+   "max_head_lag": null
+  },
+  "merkle": {
+   "asked": 48,
+   "answered": 5,
+   "correct": 5,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "rate_limited": 43
+   },
+   "availability": 0.104,
+   "correct_of_judged": 1.0,
+   "p50_ms": 225,
+   "p95_ms": 373,
+   "max_head_lag": null
+  },
+  "onfinality": {
+   "asked": 48,
+   "answered": 0,
+   "correct": 0,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "rate_limited": 47,
+    "other": 1
+   },
+   "availability": 0.0,
+   "correct_of_judged": null,
+   "p50_ms": null,
+   "p95_ms": null,
+   "max_head_lag": null
+  },
+  "1rpc": {
+   "asked": 48,
+   "answered": 0,
+   "correct": 0,
+   "divergent": 0,
+   "unjudged": 0,
+   "errors": {
+    "rate_limited": 48
+   },
+   "availability": 0.0,
+   "correct_of_judged": null,
+   "p50_ms": null,
+   "p95_ms": null,
+   "max_head_lag": null
+  }
+ },
+ "divergences": {},
+ "strategies": {
+  "single provider: publicnode": 30,
+  "single provider: cloudflare": 0,
+  "single provider: drpc": 16,
+  "provider quorum": 46,
+  "quorum + Telegraph attester": 46,
+  "queries": 48
+ },
+ "telegraph": [
+  {
+   "round": 0,
+   "query": "balance:vitalik@26531210",
+   "gwei": null,
+   "miner_id": "190150",
+   "cost_usd": 0.02,
+   "receipt": "0x04b394181c2d827305b7d9578f6402b278b69b6394858c8f10f3be72e6175093",
+   "ms": 28138,
+   "vs_quorum": "no answer",
+   "providers_agreeing": 0,
+   "error": null
+  },
+  {
+   "round": 0,
+   "query": "balance:vitalik@24000000",
+   "gwei": 7538360873.564146,
+   "miner_id": "20260828",
+   "cost_usd": 0.01,
+   "receipt": "0x6846d12abd71ca88c7148a293eb6d0d7aa4691681a23fdf343e9bfbe0f21e4de",
+   "ms": 56714,
+   "vs_quorum": "agrees",
+   "providers_agreeing": 3,
+   "error": null
+  },
+  {
+   "round": 0,
+   "query": "balance:weth@24000000",
+   "gwei": null,
+   "miner_id": "20260828",
+   "cost_usd": 0.01,
+   "receipt": "0x9557d76864f298c8cdd7aa9d51264b724c32fe280901d4f04a6fdafb36bbfa79",
+   "ms": 57643,
+   "vs_quorum": "no answer",
+   "providers_agreeing": 0,
+   "error": null
+  },
+  {
+   "round": 1,
+   "query": "balance:vitalik@26531224",
+   "gwei": 5801590281.237777,
+   "miner_id": "20260828",
+   "cost_usd": 0.01,
+   "receipt": "0xfa0c745b1cef3248108f4e2f4617de99efdeaad723dc8d8e24c96785972669e1",
+   "ms": 54369,
+   "vs_quorum": "agrees",
+   "providers_agreeing": 5,
+   "error": null
+  },
+  {
+   "round": 2,
+   "query": "balance:vitalik@26531233",
+   "gwei": null,
+   "miner_id": "190150",
+   "cost_usd": 0.02,
+   "receipt": "0x3d246a015b0db2c04a77e6937dbb688040f3dc2187a54fa065b6744b39453e31",
+   "ms": 26676,
+   "vs_quorum": "no answer",
+   "providers_agreeing": 0,
+   "error": null
+  },
+  {
+   "round": 3,
+   "query": "balance:vitalik@26531239",
+   "gwei": null,
+   "miner_id": null,
+   "cost_usd": null,
+   "receipt": null,
+   "ms": 60637,
+   "vs_quorum": "no answer",
+   "providers_agreeing": 0,
+   "error": "Anjoman HTTP 504: "
+  },
+  {
+   "round": 4,
+   "query": "balance:vitalik@26531248",
+   "gwei": 5801590281.237777,
+   "miner_id": "20260828",
+   "cost_usd": 0.01,
+   "receipt": "0xec82c16c843ba3762a5ec3ef28e4484e0c1f94321e8a7ccbf9df1e563f5969db",
+   "ms": 57961,
+   "vs_quorum": "agrees",
+   "providers_agreeing": 4,
+   "error": null
+  },
+  {
+   "round": 5,
+   "query": "balance:vitalik@26531257",
+   "gwei": null,
+   "miner_id": "190150",
+   "cost_usd": 0.02,
+   "receipt": "0x6c10212bd8412baa17182c39da1a03a3cd1031dd7e91e9fea6c80850af3fed3f",
+   "ms": 49420,
+   "vs_quorum": "no answer",
+   "providers_agreeing": 0,
+   "error": null
+  }
+ ],
+ "telegraph_usd": 0.1
+}
