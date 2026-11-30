@@ -129,3 +129,7 @@ for an answer that couldn't be checked.
   1, and stated here. On the ranked route, Telegraph timed out (job 83100).
 - **5 jobs and 4 packages.** This demonstrates the workflow; it is not a rate.
 - **The buyer's check covers package versions only** (OSV and the registries).
+- **The seller doesn't run all the time.** It ran from this project's session for these jobs, and
+  it is not hosted anywhere permanent. A job sent to it now gets no answer and expires after the
+  30-minute SLA; ACP then refunds the buyer. Hosting it permanently and graduating it from ACP's
+  sandbox (a Virtuals review of about 7 working days) are the next steps.
