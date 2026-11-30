@@ -101,3 +101,7 @@ Telegraph network, asked the miner a code-review question through Nightshift's p
 - Nightshift's explorer page for the miner shows the same epoch-84 score as the node.
 - We have his screenshot, not his receipt hash, so we don't claim the exact request beyond what it
   shows. Thank you, onchaindc.
+
+**Epoch 85 (30 Nov, 07:35 UTC):** rank 10, score 0.0989, up from 0.088 in epoch 84. The node API
+output is in [`raw/2026-11-30-miner-6231-epoch85.json`](raw/2026-11-30-miner-6231-epoch85.json),
+and Nightshift's page for the miner shows the same figures.
