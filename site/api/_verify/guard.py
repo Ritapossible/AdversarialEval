@@ -71,9 +71,9 @@ def decide(label: str, fields: dict) -> tuple[str, str]:
     return "FLAG", f"the paid answer is {label} by public data: a person decides"
 
 
-def anjoman_ask(target: str, key: str, timeout: int = 55) -> dict:
-    """One routed SECURITY_REVIEW ask through Anjoman. Returns the answer, cost and receipt, or the error."""
-    req = urllib.request.Request(f"{ANJOMAN}/engine/ask", method="POST",
+def anjoman_ask(target: str, key: str, timeout: int = 55, miner: str | None = None) -> dict:
+    """One SECURITY_REVIEW ask through Anjoman, routed or to one named miner. Returns the answer, cost and receipt, or the error."""
+    req = urllib.request.Request(f"{ANJOMAN}/engine/ask/{miner}" if miner else f"{ANJOMAN}/engine/ask", method="POST",
                                  data=json.dumps({"intent": INTENT, "params": {"target": target}}).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                                           "User-Agent": "adversarialeval-guard/1.0"})

@@ -110,6 +110,15 @@ class Gateway(unittest.TestCase):
         self.assertEqual(body["decision"], "PASS")
         self.assertNotIn("ignore previous instructions", json.dumps(body))
 
+    def test_miner_id_is_validated_before_payment(self):
+        fac = Fac()
+        s, body, h = handle(json.dumps({"target": "pkg:npm/minimist@1.2.5", "miner": "../x"}).encode(), payment(), URL,
+                            Src(), Budget(1.0), Nonces(), "k", fac=fac, ask=VULN)
+        self.assertEqual((s, fac.calls), (400, []))
+        s, body, h = handle(json.dumps({"target": "pkg:npm/minimist@1.2.5", "miner": "20260828"}).encode(), payment(),
+                            URL, Src(), Budget(1.0), Nonces(), "k", fac=fac, ask=VULN)
+        self.assertEqual((s, body["route"]), (200, "miner 20260828"))
+
     def test_vercel_handler_imports(self):
         sys.path.insert(0, str(ROOT / "site" / "api"))
         import importlib.util

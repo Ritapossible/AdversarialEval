@@ -91,6 +91,9 @@ def main() -> None:
     ap.add_argument("targets", nargs="*")
     ap.add_argument("--url", default="https://adversarialeval.vercel.app/api/monad")
     ap.add_argument("--out")
+    ap.add_argument("--miner", help="ask one named Telegraph miner instead of the ranked route")
+    ap.add_argument("--negative", action="store_true",
+                    help="after the targets: an underpaid payment, then a replay of the last settled payment")
     ap.add_argument("--max-usd", type=float, default=0.20)
     ap.add_argument("--address", action="store_true")
     ap.add_argument("--balance", action="store_true")
@@ -105,8 +108,10 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     spent = 0.0
+    extra = {"miner": a.miner} if a.miner else {}
+    last = None
     for t in a.targets:
-        s, h, pr = post(a.url, {"target": t})
+        s, h, pr = post(a.url, {"target": t, **extra})
         rec = {"target": t, "first_status": s, "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if s != 402:
             rec["reply"] = pr
@@ -118,7 +123,10 @@ def main() -> None:
                 sys.exit(f"refusing to pay: terms {req} or cap {a.max_usd} reached")
             before = balance(acct.address)
             t0 = time.time()
-            s2, h2, body = post(a.url, {"target": t}, {"PAYMENT-SIGNATURE": sign(acct, req, pr["resource"])})
+            sig = sign(acct, req, pr["resource"])
+            s2, h2, body = post(a.url, {"target": t, **extra}, {"PAYMENT-SIGNATURE": sig})
+            if body.get("charged"):
+                last = (t, sig)
             rec.update(terms=req, status=s2, seconds=round(time.time() - t0, 1), reply=body,
                        payment_response=json.loads(base64.b64decode(h2.get("payment-response", "e30="))),
                        buyer_usdc_before=before)
@@ -130,6 +138,22 @@ def main() -> None:
                   f"tx={body.get('monad_tx')} {rec['seconds']}s")
         with open(out / "calls.ndjson", "a") as f:
             f.write(json.dumps(rec) + "\n")
+    if a.negative:
+        t = a.targets[0]
+        s, h, pr = post(a.url, {"target": t, **extra})
+        cheap = dict(pr["accepts"][0], amount="10000")
+        tests = [("underpaid", sign(acct, cheap, pr["resource"]))]
+        if last:
+            tests.append(("replay", last[1]))
+        for name, sig in tests:
+            before = balance(acct.address)
+            s2, h2, body = post(a.url, {"target": last[0] if name == "replay" else t, **extra}, {"PAYMENT-SIGNATURE": sig})
+            time.sleep(4)
+            rec = {"negative": name, "status": s2, "reply": body, "buyer_usdc_before": before,
+                   "buyer_usdc_after": balance(acct.address), "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            print(name, s2, body.get("error"), "moved", rec["buyer_usdc_before"] - rec["buyer_usdc_after"])
+            with open(out / "calls.ndjson", "a") as f:
+                f.write(json.dumps(rec) + "\n")
     print(f"charged ${spent:.2f} in total")
 
 

@@ -57,3 +57,25 @@ After the 6 targets, two negative checks:
 - The replay guard is per server instance. The Monad nonce stops a second settlement on-chain, but
   two instances could each buy a Telegraph answer for one signature. Our daily spending cap bounds
   that.
+
+## Amendment 1 (2026-11-30, after run 1, before any further paid call)
+
+**Run 1 result, kept as it is** (`bench/out/monad/run1/`): all 6 routed asks came back FLAG and none
+was charged.
+- 4 timed out at Anjoman after 55 s.
+- 2 were wrong answers from the routed rank-1 miner.
+
+So the "not charged" half of the guarantee was shown, but the settlement half was not.
+
+**Change.** The buyer may name a miner in the body (`{"target": …, "miner": "<id>"}`), the way a
+buyer addresses one miner on the node (`/engine/ask/<id>`). Without `miner`, the gateway uses the
+ranked route as before.
+
+**Run 2:** the same 6 targets, in the same order, with miner `20260828` (a1-preflight). It was the
+best independent miner in our paid benchmark (90/108, 83%), and it is not ours. Same expectations
+and caps.
+
+**Negative checks,** after run 2, with miner `20260828`:
+- **Underpaid:** a payment signed for $0.01 must buy nothing.
+- **Replayed:** a signed payment that was already settled, sent again, must buy nothing and move no
+  USDC.
