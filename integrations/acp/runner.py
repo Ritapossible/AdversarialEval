@@ -59,13 +59,18 @@ class Cli:
         p = subprocess.Popen([self.bin, *args, "--json"], env=self.env, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True)
         err_lines: list[str] = []
+        seen: set[str] = set()
 
         def read_err():
             for line in p.stderr:
                 err_lines.append(line)
-                m = re.search(r"https?://\S*virtuals\S*", line)
-                if m and ("approv" in "".join(err_lines[-4:]).lower()):
-                    msg = f"APPROVAL NEEDED ({' '.join(args[:2])}): {m.group(0)}"
+                m = re.search(r"https?://\S*approve\S*", line)
+                ident = re.search(r"Approval(?: ID:)?\s+([0-9a-f]{8}-[0-9a-f-]{27})", line)
+                url = m.group(0) if m else (
+                    f"https://app.virtuals.io/wallet/approve-transaction?id={ident.group(1)}" if ident else None)
+                if url and url not in seen:
+                    seen.add(url)
+                    msg = f"APPROVAL NEEDED ({' '.join(args[:2])}): {url}"
                     print(msg, flush=True)
                     if self.approvals:
                         with open(self.approvals, "a") as f:
