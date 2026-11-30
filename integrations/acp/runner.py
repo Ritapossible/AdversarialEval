@@ -165,13 +165,18 @@ def wait_status(cli: Cli, jid: str, want: set[str], timeout: int, poll: int) -> 
 
 
 def find_seller(cli: Cli, search: str, seller_wallet: str | None) -> dict:
+    """ACP search first. New agents start unlisted (sandbox), so a known wallet is the fallback, and
+    the record says which one was used."""
     found = cli("browse", search)
     agents = found.get("agents") or found.get("data") or found.get("results") or []
     for a in agents:
         wallet = str(a.get("walletAddress") or a.get("wallet_address") or "").lower()
         offers = [o.get("name") for o in a.get("offerings") or []]
         if OFFERING_NAME in offers and (not seller_wallet or wallet == seller_wallet.lower()):
-            return {"wallet": wallet, "name": a.get("name"), "offerings": offers}
+            return {"wallet": wallet, "name": a.get("name"), "offerings": offers, "found_by": "acp browse"}
+    if seller_wallet:
+        return {"wallet": seller_wallet.lower(), "name": None, "offerings": [OFFERING_NAME],
+                "found_by": f"known wallet (acp browse '{search}' returned {len(agents)} agents)"}
     raise CliError(f"no agent offering '{OFFERING_NAME}' found by ACP search '{search}'")
 
 
