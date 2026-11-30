@@ -53,9 +53,28 @@ time, against 67% for a free lookup; the default route followed rank 1.
   Nemotron agent without it made 3 unsafe installs, including the Solana key-stealer; with it, it
   got 8 of 8, for $0.08.
 
+**Built on it on 30 Nov (Monad and Virtuals use cases):**
+- **Monad gateway (#13):**
+  - Agents pay $0.02 in USDC on Monad testnet (x402 v2). The payment settles only when Telegraph's
+    answer passes the free check; a wrong or missing answer costs nothing.
+  - Three of our apps pay through it with one reusable client: a buyer script, the Telegraph Guard
+    MCP tool and the Dependency.Guard Mind.
+  - 9 checked answers were charged ($0.18), every one confirmed on Monad, and every FLAG was free.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-monad-gateway.md)
+- **Virtuals ACP (#07):**
+  - An ACP seller ("Telegraph Intel") sells Telegraph security answers that are checked against OSV
+    before delivery.
+  - Our buyer agent completes a job, releasing the escrow, only when it reproduces the decision
+    from OSV itself. Otherwise it rejects the job and gets a refund.
+  - 5 real ACP jobs on Base mainnet: 3 completed and paid, 2 unverified answers refunded. Every
+    escrow movement is checked on Base.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-acp-virtuals.md)
+
 **Telegraph integration:**
 - Anjoman (`/engine/ask`, escrow), with receipts on every answer;
-- x402 payments on Solana devnet (USDC), all confirmed on-chain;
+- x402 payments on Solana devnet (USDC), all confirmed on-chain, and x402 on Monad testnet
+  through our gateway;
+- Virtuals ACP jobs on Base mainnet, with Telegraph receipts in every delivery;
 - the node's public miner listings, used to check provider independence by payout address;
 - the hosted Verified Ask (`/api/verify`).
 
