@@ -106,9 +106,56 @@ buyer's balance from Monad testnet itself.
 - **Routing matters.** The ranked route timed out 4 times and was wrong twice. One independent miner
   answered all 6 in under 10 s.
 
+## Three apps, one integration (amendment 2, 10:14 UTC)
+
+Use case 13 asks for several applications buying through the same integration. Two more of our apps
+now pay through the gateway, both with the reusable buyer client
+[`integrations/monad_pay/client.py`](../../integrations/monad_pay/client.py).
+
+**The client:**
+- **Caps before signing:** it checks the terms (exact USDC on Monad testnet) and a per-call cap and a
+  total cap, and refuses anything else unsigned.
+- **Signing:** it signs locally; the key never leaves the process.
+- **Install:** `pip install "telegraph-guard-mcp[monad]"`.
+
+| App | How it pays | Target | Decision | Charged | Monad transaction |
+|---|---|---|---|---|---|
+| 1. The buyer script | `bench/monad_buy.py` | 6 targets, run 2 above | 4 BLOCK, 1 PASS, 1 FLAG | $0.10 | 5 transactions above |
+| 2. Telegraph Guard MCP | the tool `check_package_on_monad`, over stdio as OpenClaw or Hermes calls it | `@solana/web3.js@1.95.6` | **BLOCK** (CVE-2024-54134, MAL-2024-11183) | $0.02 | [`0x14e730a7…66f9a1`](https://testnet.monadscan.com/tx/0x14e730a7943a92f6a0e4b20dd447abdfefcb2407a816e8c01d37ae9d9166f9a1) |
+| | | `jinja2==3.1.5` (the agent's own format) | **BLOCK** (CVE-2025-27516) | $0.02 | [`0x9b4fb263…af8dcb5`](https://testnet.monadscan.com/tx/0x9b4fb263872cde9889231728691949d776fd4e695a45b99b1c1adffa6af8dcb5) |
+| | | `lodash@99.0.0 (npm)` | FLAG | **$0** | none |
+| 3. The Dependency.Guard connector | `guard.mjs --pay monad`, with every answer checked again locally | `minimist@1.2.5` | **BLOCK** (CVE-2021-44906) | $0.02 | [`0x97d9b2c9…645e37ff`](https://testnet.monadscan.com/tx/0x97d9b2c9f75b79cb27859abaf99360edbc3d925d840080bd07fd2477645e37ff) |
+| | | `minimist@1.2.8` | **PASS** | $0.02 | [`0x7f2f580b…75d976`](https://testnet.monadscan.com/tx/0x7f2f580bc2845f8176c47e47270f1dcf6e6fbf75a69c9cb4a95099439d75d976) |
+| | | `lodash@99.0.0` | FLAG | **$0** | none |
+
+- **Every decision matches the frozen expectations.**
+- **Timing:** 12 to 16 s per call through the MCP server, and 5 to 13 s through the connector.
+- **The connector agreed with the gateway on all 3.** Its own check found the same result.
+
+**Reconciled on Monad** (`bench/monad_reconcile.py`):
+
+| App | Result |
+|---|---|
+| App 2 | 2 of 2 charged transfers confirmed; the free call moved nothing; $0.04 |
+| App 3 | 2 of 2 charged transfers confirmed; the run's balance moved exactly $0.04, the two transfers (19.86 to 19.82 USDC) |
+
+- **Across all runs:** 9 charged calls and $0.18 confirmed on Monad. Every free call moved nothing.
+- **Raw records:**
+  - [`app2-mcp/`](../../bench/out/monad/app2-mcp/)
+  - [`app3-mind/`](../../bench/out/monad/app3-mind/)
+  - the connector's run file: [`mind/evidence/2026-11-30T10-14-48-089Z.json`](../../mind/evidence/2026-11-30T10-14-48-089Z.json)
+
+**Not done yet: the Mind's own reply for app 3.**
+- **What happened:** the connector's last step, sending the evidence to the Dependency.Guard Mind,
+  failed with "Invalid or expired access key" from Minds.
+- **What it changes:** the decisions above are the connector's. The Mind hasn't written its report on
+  them yet.
+- **The fix:** the same evidence can be sent again once the key is renewed, at no further cost.
+
 ## Limits
 
-- **Testnet, and our own buyer.** This shows the path works; it is not independent demand.
+- **Testnet, and our own buyer.** All three apps are ours, paying from one buyer wallet. This shows the
+  path works; it is not independent demand.
 - **Run 2 names a miner we chose** from our own earlier benchmark. That is allowed under amendment 1,
   and stated here.
 - **The replay guard is per server instance.** A replayed payment can't settle twice on-chain, but

@@ -15,7 +15,7 @@ discussions with some of these companies and want to show builders' products to 
 | # | Company | Use case | Status |
 |---|---|---|---|
 | 05 | ByteDance | Independent Creative Quality Assurance | **done 29 Nov:** Seedream ads read by NVIDIA Nemotron VL, checked against the brief, claims through Telegraph, decided by the Mind ([report](../eval/reports/2026-11-29-creative-qa.md)) |
-| 13 | Monad | Telegraph x402 Settlement Integration | **in progress 30 Nov:** the Monad gateway (`/api/monad`) takes x402 v2 USDC on Monad testnet and settles only for an answer the free check verified; 5 charged and 1 free, all confirmed on Monad ([report](../eval/reports/2026-11-30-monad-gateway.md)). One application consumes it so far; the use case asks for several |
+| 13 | Monad | Telegraph x402 Settlement Integration | **done 30 Nov:** the Monad gateway (`/api/monad`) takes x402 v2 USDC on Monad testnet and settles only for an answer the free check verified; three of our apps (a buyer script, the Telegraph Guard MCP tool, the Dependency.Guard connector) pay through it with one reusable client; 9 charged answers and every free FLAG confirmed on Monad ([report](../eval/reports/2026-11-30-monad-gateway.md)) |
 | 14 | Monad | Autonomous Financial Intelligence | payment path built (see #13); the DeFi agent is not built |
 | 16 | NVIDIA | NVIDIA-Powered Specialist Miners | **done 29 Nov:** Nemotron Security Reviewer, registered as miner 6231 and active; paid asks answered ([report](../eval/reports/2026-11-29-miner-registration.md)) |
 | 17 | NVIDIA | Performance-Based Intelligence Distribution | **done 29 Nov:** 33 of 36 on the 46-case benchmark against 83% for the best existing miner, same grader ([report](../eval/reports/2026-11-29-nemotron-miner.md)) |
