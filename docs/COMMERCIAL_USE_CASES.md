@@ -232,3 +232,9 @@ findings and notify users when something significant happens.
 2. Choose among #05, #14, #16 and #17 (and check the open questions above: NVIDIA access, Monad
    x402 support), then claim in the thread with what we'll build.
 3. Final submission by Dec 1, 23:59 UTC.
+
+## Additional use cases (30 Nov): status
+
+| # | Company | Use case | Status |
+|---|---|---|---|
+| 23 | NVIDIA | Agent Ecosystem × Telegraph | **done 30 Nov:** a NeMo Agent Toolkit workflow with checked Telegraph tools (packages against OSV, CVSS against NVD, balances against an Ethereum node). Small Nemotron: 8/12 correct with the tools, 1/12 without, $0.014 per correct task ([report](../eval/reports/2026-11-30-nemo-agent-toolkit.md)) |
