@@ -22,7 +22,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
+import threading
 import sys
 import time
 from pathlib import Path
@@ -44,22 +46,47 @@ class CliError(Exception):
 class Cli:
     """A thin wrapper: one acp command, --json, parsed. Nothing secret is passed or printed."""
 
-    def __init__(self, config_dir: str, acp_bin: str | None = None, timeout: int = 300):
+    def __init__(self, config_dir: str, acp_bin: str | None = None, timeout: int = 900):
         self.env = {**os.environ, "ACP_CONFIG_DIR": config_dir}
         self.env.pop("IS_TESTNET", None)
         self.bin, self.timeout = acp_bin or os.environ.get("ACP_BIN", "acp"), timeout
 
+    approvals: Path | None = None  # where approval links are written as soon as they appear
+
     def __call__(self, *args: str) -> dict:
-        p = subprocess.run([self.bin, *args, "--json"], env=self.env, capture_output=True, text=True,
-                           timeout=self.timeout)
-        out = (p.stdout or "").strip()
+        """Run one command. stderr is read live: an approval link the CLI asks a person to open is
+        printed and saved at once, instead of being hidden until the command gives up."""
+        p = subprocess.Popen([self.bin, *args, "--json"], env=self.env, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True)
+        err_lines: list[str] = []
+
+        def read_err():
+            for line in p.stderr:
+                err_lines.append(line)
+                m = re.search(r"https?://\S*virtuals\S*", line)
+                if m and ("approv" in "".join(err_lines[-4:]).lower()):
+                    msg = f"APPROVAL NEEDED ({' '.join(args[:2])}): {m.group(0)}"
+                    print(msg, flush=True)
+                    if self.approvals:
+                        with open(self.approvals, "a") as f:
+                            f.write(time.strftime("%H:%M:%SZ ", time.gmtime()) + msg + "\n")
+        t = threading.Thread(target=read_err, daemon=True)
+        t.start()
+        try:
+            out, _ = p.communicate(timeout=self.timeout)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            raise CliError(f"acp {' '.join(args[:2])}: no result in {self.timeout}s; "
+                           f"stderr: {''.join(err_lines)[-300:]}")
+        t.join(timeout=2)
+        out = (out or "").strip()
         try:
             body = json.loads(out.splitlines()[-1]) if out else {}
         except (json.JSONDecodeError, IndexError):
             body = {"raw": out[-400:]}
         if p.returncode != 0 or (isinstance(body, dict) and body.get("error")):
             raise CliError(f"acp {' '.join(args[:2])}: {body.get('error') if isinstance(body, dict) else out[-300:]}"
-                           f"{(' | ' + p.stderr.strip()[-300:]) if p.stderr.strip() and not out else ''}")
+                           f" | {''.join(err_lines).strip()[-300:]}")
         return body
 
     def jobs(self) -> list[dict]:
@@ -106,7 +133,7 @@ def run_seller(cli: Cli, out: Path, max_jobs: int, poll: int, idle_exit: int, gu
     while len(state["submitted"]) < max_jobs:
         try:
             jobs = cli.jobs()
-        except (CliError, subprocess.TimeoutExpired) as e:
+        except CliError as e:
             log(out, "seller", {"error": str(e)[:300]})
             time.sleep(poll)
             continue
@@ -212,7 +239,7 @@ def run_buyer(cli: Cli, out: Path, targets: list[str], search: str, seller_walle
                                "deliverable": deliverable_of(h)})
             final = cli.history(jid)
             (out / f"job-{jid}.json").write_text(json.dumps(final, indent=1) + "\n")
-        except (CliError, TimeoutError, subprocess.TimeoutExpired) as e:
+        except (CliError, TimeoutError) as e:
             log(out, "buyer", {**rec, "step": "error", "error": str(e)[:400]})
     log(out, "buyer", {"step": "done", "paid_usd": round(spent, 2)})
 
@@ -235,6 +262,7 @@ def main() -> None:
     from verify.sources import LiveSources
     src = LiveSources(None, timeout=20)
     cli = Cli(a.config_dir)
+    cli.approvals = a.out / "approvals.txt"
     if a.role == "seller":
         from verify.guard import Budget, guard
         budget = Budget(float(os.environ.get("ACP_TELEGRAPH_MAX_USD", "0.20")))
