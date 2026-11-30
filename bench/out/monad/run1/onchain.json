@@ -1,0 +1,44 @@
+{
+  "run": "bench/out/monad/run1",
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "all_confirmed": true,
+  "charged_usdc_onchain": 0.0,
+  "calls": [
+    {
+      "call": "pkg:npm/minimist@1.2.5",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/minimist@1.2.8",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/lodash@4.17.15",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/@solana/web3.js@1.95.6",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "pkg:pypi/requests@2.31.0",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/lodash@99.0.0",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "run": "bench/out/monad/run2",
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "all_confirmed": true,
+  "charged_usdc_onchain": 0.1,
+  "calls": [
+    {
+      "call": "pkg:npm/minimist@1.2.5",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0x719e41c03eb181481d69b6e4ecf292cd243ae809793e23dd1c0453eab6b3843d",
+      "block": 84063408,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/minimist@1.2.8",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0xa36955b51556adbe7a65139b9847d234436e5e7836449e46a12b373cef6a96f0",
+      "block": 84063451,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/lodash@4.17.15",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0x5005ed8fc68990bd286406cf76f9415759de1c7cd05f270da9adc95c8cd4248f",
+      "block": 84063495,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/@solana/web3.js@1.95.6",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0xc345de73537f11be6882e4f4d88ece0bfafbf9d379a0ce0e52c2bfb8e168dbcb",
+      "block": 84063539,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:pypi/requests@2.31.0",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0x2d8f235cadb7093c245ca77ee0f07f8d283c0f68e059f3c6ff5cf30216bb0a31",
+      "block": 84063587,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/lodash@99.0.0",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "underpaid",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    },
+    {
+      "call": "replay",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    }
+  ]
+}
