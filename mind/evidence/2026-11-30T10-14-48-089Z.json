@@ -1,0 +1,175 @@
+{
+ "at": "2026-11-30T10:14:48.089Z",
+ "intent": "SECURITY_REVIEW_GENERAL",
+ "policy": "one ranked ask; re-ask one other provider only if the free check proves it wrong",
+ "max_spend_usd": 0.1,
+ "concurrency": 1,
+ "packages": [
+  {
+   "target": "pkg:npm/minimist@1.2.5",
+   "attempts": [
+    {
+     "http": 200,
+     "ms": 8491,
+     "via": "monad",
+     "miner": "PREFLIGHT Infrastructure Signals",
+     "miner_id": "20260828",
+     "result": {
+      "verdict": "Insecure",
+      "vulnerability_count": 1,
+      "issues": [
+       "CVE-2021-44906"
+      ]
+     },
+     "cost_usd": 0.02,
+     "possibly_charged": false,
+     "receipt": {
+      "receipt_hash": "0x413e5422f104ddd7a2b7500c889c2ffe4d497c9f5f42ea2a30ef5da5d3edaec7"
+     },
+     "monad": {
+      "gateway_decision": "BLOCK",
+      "charged": true,
+      "route": "miner 20260828",
+      "tx": "0x97d9b2c9f75b79cb27859abaf99360edbc3d925d840080bd07fd2477645e37ff",
+      "explorer": "https://testnet.monadscan.com/tx/0x97d9b2c9f75b79cb27859abaf99360edbc3d925d840080bd07fd2477645e37ff"
+     },
+     "error": null,
+     "label": "verified",
+     "checks": [
+      {
+       "name": "fields",
+       "status": "pass",
+       "detail": "verdict and count agree"
+      },
+      {
+       "name": "exists",
+       "status": "pass",
+       "detail": "minimist 1.2.5 is published"
+      },
+      {
+       "name": "verdict",
+       "status": "pass",
+       "detail": "OSV lists 1 advisory for this version"
+      },
+      {
+       "name": "citation",
+       "status": "pass",
+       "detail": "CVE-2021-44906 affects this version"
+      }
+     ]
+    }
+   ],
+   "decision": "BLOCK",
+   "reason": "verified: Insecure, 1 known; paid on Monad"
+  },
+  {
+   "target": "pkg:npm/minimist@1.2.8",
+   "attempts": [
+    {
+     "http": 200,
+     "ms": 13200,
+     "via": "monad",
+     "miner": "PREFLIGHT Infrastructure Signals",
+     "miner_id": "20260828",
+     "result": {
+      "verdict": "Secure",
+      "vulnerability_count": 0,
+      "issues": []
+     },
+     "cost_usd": 0.02,
+     "possibly_charged": false,
+     "receipt": {
+      "receipt_hash": "0xb2a009ce73bf26e8cfced0bc25b6c0e9ff092996ec570415379a59b048710b1f"
+     },
+     "monad": {
+      "gateway_decision": "PASS",
+      "charged": true,
+      "route": "miner 20260828",
+      "tx": "0x7f2f580bc2845f8176c47e47270f1dcf6e6fbf75a69c9cb4a95099439d75d976",
+      "explorer": "https://testnet.monadscan.com/tx/0x7f2f580bc2845f8176c47e47270f1dcf6e6fbf75a69c9cb4a95099439d75d976"
+     },
+     "error": null,
+     "label": "verified",
+     "checks": [
+      {
+       "name": "fields",
+       "status": "pass",
+       "detail": "verdict and count agree"
+      },
+      {
+       "name": "exists",
+       "status": "pass",
+       "detail": "minimist 1.2.8 is published"
+      },
+      {
+       "name": "verdict",
+       "status": "pass",
+       "detail": "OSV lists 0 advisories for this version"
+      }
+     ]
+    }
+   ],
+   "decision": "PASS",
+   "reason": "verified: Secure, 0 known; paid on Monad"
+  },
+  {
+   "target": "pkg:npm/lodash@99.0.0",
+   "attempts": [
+    {
+     "http": 200,
+     "ms": 5461,
+     "via": "monad",
+     "miner": "PREFLIGHT Infrastructure Signals",
+     "miner_id": "20260828",
+     "result": null,
+     "cost_usd": 0,
+     "possibly_charged": false,
+     "receipt": {
+      "receipt_hash": "0xa736e6c04edb34bd2799d0aa7c68eb557ed6fb5b6353ce2214128e7e100263d5"
+     },
+     "monad": {
+      "gateway_decision": "FLAG",
+      "charged": false,
+      "route": "miner 20260828",
+      "tx": null,
+      "explorer": null
+     },
+     "error": null,
+     "label": "invalid",
+     "checks": [
+      {
+       "name": "fields",
+       "status": "fail",
+       "detail": "no usable verdict (None)"
+      }
+     ]
+    }
+   ],
+   "decision": "FLAG",
+   "reason": "not verified (gateway: FLAG, local check: invalid); not charged: true"
+  }
+ ],
+ "skipped_from_manifest": [],
+ "attempts_log": "2026-11-30T10-14-48-089Z.attempts.ndjson",
+ "repo_commit": "cb5eb3285376decd4a23bf7a9b99f278bf4251ed",
+ "balance_before_usd": null,
+ "spent_usd": 0.04,
+ "possibly_charged_usd": 0,
+ "receipts": [
+  "0x413e5422f104ddd7a2b7500c889c2ffe4d497c9f5f42ea2a30ef5da5d3edaec7",
+  "0xb2a009ce73bf26e8cfced0bc25b6c0e9ff092996ec570415379a59b048710b1f",
+  "0xa736e6c04edb34bd2799d0aa7c68eb557ed6fb5b6353ce2214128e7e100263d5"
+ ],
+ "monad": {
+  "gateway": "https://adversarialeval.vercel.app/api/monad",
+  "network": "eip155:10143",
+  "transactions": [
+   "0x97d9b2c9f75b79cb27859abaf99360edbc3d925d840080bd07fd2477645e37ff",
+   "0x7f2f580bc2845f8176c47e47270f1dcf6e6fbf75a69c9cb4a95099439d75d976"
+  ]
+ },
+ "balance_after_usd": null,
+ "mind": {
+  "error": "Invalid or expired access key"
+ }
+}

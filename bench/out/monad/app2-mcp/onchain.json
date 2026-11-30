@@ -1,0 +1,42 @@
+{
+  "run": "bench/out/monad/app2-mcp",
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "all_confirmed": true,
+  "charged_usdc_onchain": 0.04,
+  "calls": [
+    {
+      "call": "pkg:npm/@solana/web3.js@1.95.6",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0x14e730a7943a92f6a0e4b20dd447abdfefcb2407a816e8c01d37ae9d9166f9a1",
+      "block": 84067595,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "jinja2==3.1.5",
+      "charged": true,
+      "balance_moved_usdc": 0.02,
+      "tx": "0x9b4fb263872cde9889231728691949d776fd4e695a45b99b1c1adffa6af8dcb5",
+      "block": 84067638,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "lodash@99.0.0 (npm)",
+      "charged": false,
+      "balance_moved_usdc": 0.0,
+      "confirmed": true
+    }
+  ]
+}

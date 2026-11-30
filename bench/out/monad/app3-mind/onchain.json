@@ -1,0 +1,49 @@
+{
+  "run": "bench/out/monad/app3-mind",
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "all_confirmed": true,
+  "charged_usdc_onchain": 0.04,
+  "calls": [
+    {
+      "call": "pkg:npm/minimist@1.2.5",
+      "charged": true,
+      "balance_moved_usdc": null,
+      "tx": "0x97d9b2c9f75b79cb27859abaf99360edbc3d925d840080bd07fd2477645e37ff",
+      "block": 84067741,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/minimist@1.2.8",
+      "charged": true,
+      "balance_moved_usdc": null,
+      "tx": "0x7f2f580bc2845f8176c47e47270f1dcf6e6fbf75a69c9cb4a95099439d75d976",
+      "block": 84067787,
+      "status": "0x1",
+      "transfer": {
+        "from": "0x1e0f855fac3b5199730bf9542d7207bb9698b282",
+        "to": "0xa0c8e08b6911f034b1bff4770668033097096c1c",
+        "usdc": 0.02
+      },
+      "confirmed": true
+    },
+    {
+      "call": "pkg:npm/lodash@99.0.0",
+      "charged": false,
+      "balance_moved_usdc": null,
+      "confirmed": null
+    },
+    {
+      "call": "run balance",
+      "charged": null,
+      "balance_moved_usdc": 0.04,
+      "confirmed": true,
+      "note": "the run's balance change equals the charged transfers"
+    }
+  ]
+}

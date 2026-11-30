@@ -5,7 +5,8 @@
 
 For each call in <run>/calls.ndjson: a charged call must have a transaction that succeeded on Monad
 testnet and moved exactly the price in USDC from the buyer to the gateway; an uncharged call must
-have moved no USDC (balance before = after). Writes <run>/onchain.json and prints the totals.
+have moved no USDC (balance before = after). Calls without per-call balances (the Mind connector)
+are checked by their transactions, and the run's total balance change is checked separately. Writes <run>/onchain.json and prints the totals.
 """
 from __future__ import annotations
 
@@ -34,9 +35,10 @@ def main() -> None:
     for line in open(run / "calls.ndjson"):
         c = json.loads(line)
         reply = c.get("reply") or {}
-        moved = (c.get("buyer_usdc_before") or 0) - (c.get("buyer_usdc_after") or 0)
+        per_call = "buyer_usdc_before" in c and "buyer_usdc_after" in c
+        moved = c["buyer_usdc_before"] - c["buyer_usdc_after"] if per_call else None
         row = {"call": c.get("target") or c.get("negative"), "charged": bool(reply.get("charged")),
-               "balance_moved_usdc": moved / 1e6}
+               "balance_moved_usdc": moved / 1e6 if per_call else None}
         tx = reply.get("monad_tx")
         if row["charged"]:
             rc = rpc("eth_getTransactionReceipt", [tx])
@@ -44,19 +46,29 @@ def main() -> None:
             amounts = [(("0x" + lg["topics"][1][-40:]), ("0x" + lg["topics"][2][-40:]), int(lg["data"], 16))
                        for lg in transfers]
             good = (rc["status"] == "0x1" and len(amounts) == 1 and amounts[0][1] == PAY_TO
-                    and amounts[0][2] == int(c["terms"]["amount"]) and moved == int(c["terms"]["amount"]))
+                    and amounts[0][2] == int(c["terms"]["amount"]) and (not per_call or moved == int(c["terms"]["amount"])))
             row.update(tx=tx, block=int(rc["blockNumber"], 16), status=rc["status"],
                        transfer={"from": amounts[0][0], "to": amounts[0][1], "usdc": amounts[0][2] / 1e6} if amounts else None,
                        confirmed=good)
             total += amounts[0][2] if good else 0
         else:
-            row["confirmed"] = moved == 0
-        ok &= row["confirmed"]
+            row["confirmed"] = moved == 0 if per_call else None  # checked by the run's total balance instead
+        ok &= row["confirmed"] is not False
         rows.append(row)
+    bal = run / "balance.json"  # a run-level balance, for calls without per-call balances
+    if bal.exists():
+        b = json.loads(bal.read_text())
+        run_moved = b["buyer_usdc_before"] - b["buyer_usdc_after"]
+        ok &= run_moved == total
+        rows.append({"call": "run balance", "charged": None, "balance_moved_usdc": run_moved / 1e6,
+                     "confirmed": run_moved == total, "note": "the run's balance change equals the charged transfers"})
     out = {"run": str(run), "rpc": RPC, "all_confirmed": ok, "charged_usdc_onchain": total / 1e6, "calls": rows}
     (run / "onchain.json").write_text(json.dumps(out, indent=2) + "\n")
     for r in rows:
-        print(f"{r['call']:34} charged={r['charged']!s:5} moved={r['balance_moved_usdc']:.2f} confirmed={r['confirmed']}")
+        mv = "n/a" if r["balance_moved_usdc"] is None else f"{r['balance_moved_usdc']:.2f}"
+        print(f"{r['call']:34} charged={r['charged']!s:5} moved={mv} confirmed={r['confirmed']}")
+    if bal.exists():
+        print(f"run balance moved ${run_moved / 1e6:.2f}, charged transfers ${total / 1e6:.2f}")
     print(f"all confirmed: {ok}; ${total / 1e6:.2f} moved on Monad")
 
 

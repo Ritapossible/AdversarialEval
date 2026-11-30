@@ -1,0 +1,1 @@
+{"buyer_usdc_before": 19860000, "buyer_usdc_after": 19820000, "read": "bench/monad_buy.py --balance, right before and after the Mind run"}
