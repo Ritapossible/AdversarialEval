@@ -1,0 +1,2 @@
+13:23:54Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=5a6c6b03-682a-40a4-8960-2ac257c570d0
+13:23:54Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=5a6c6b03-682a-40a4-8960-2ac257c570d0
