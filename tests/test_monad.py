@@ -128,5 +128,65 @@ class Gateway(unittest.TestCase):
         self.assertTrue(hasattr(mod, "handler"))
 
 
+class Client(unittest.TestCase):
+    """integrations/monad_pay/client.py against the gateway logic, offline (the facilitator faked)."""
+
+    def setUp(self):
+        import tempfile
+        from integrations.monad_pay.client import MonadGatewayClient
+        self.kf = tempfile.NamedTemporaryFile("w", delete=False)
+        self.kf.write("0x" + "4" * 64)
+        self.kf.close()
+        self.fac, self.nonces = Fac(), Nonces()
+
+        def post(url, body, headers=None):  # the real gateway handler, in process
+            s, b, h = handle(json.dumps(body).encode(), (headers or {}).get("PAYMENT-SIGNATURE"), URL, Src(),
+                             Budget(1.0), self.nonces, "k", fac=self.fac, ask=self.ask)
+            return s, {k.lower(): v for k, v in h.items()}, b
+        self.ask = VULN
+        self.make = lambda **kw: MonadGatewayClient(self.kf.name, gateway=URL, post=post, **kw)
+
+    def test_pays_and_reports_the_settlement(self):
+        c = self.make()
+        r = c.check("pkg:npm/minimist@1.2.5")
+        self.assertEqual((r["decision"], r["charged"], c.spent), ("BLOCK", True, 0.02))
+        self.assertTrue(r["payment_response"]["success"])
+
+    def test_flag_is_free_and_not_counted(self):
+        self.ask = answer("Secure", 0)
+        c = self.make()
+        r = c.check("pkg:npm/minimist@1.2.5")
+        self.assertEqual((r["decision"], r["charged"], c.spent), ("FLAG", False, 0.0))
+
+    def test_caps_refuse_before_signing(self):
+        from integrations.monad_pay.client import GatewayRefused
+        with self.assertRaises(GatewayRefused):
+            self.make(max_usd_per_call=0.01).check("pkg:npm/minimist@1.2.5")
+        c = self.make(max_usd_total=0.03)
+        c.check("pkg:npm/minimist@1.2.5")
+        with self.assertRaises(GatewayRefused):
+            c.check("pkg:npm/minimist@1.2.5")
+        self.assertEqual(self.fac.calls.count("verify"), 1)  # the refused calls never reached the facilitator
+
+    def test_signature_is_a_real_eip3009_authorization(self):
+        from eth_account import Account
+        from eth_account.messages import encode_typed_data
+        from integrations.monad_pay.client import sign_authorization
+        acct = Account.from_key("0x" + "4" * 64)
+        req = requirements(URL)
+        p = json.loads(base64.b64decode(sign_authorization(acct, req, {"url": URL})))
+        a = p["payload"]["authorization"]
+        typed = {"types": {"EIP712Domain": [{"name": "name", "type": "string"}, {"name": "version", "type": "string"},
+                                            {"name": "chainId", "type": "uint256"}, {"name": "verifyingContract", "type": "address"}],
+                           "TransferWithAuthorization": [{"name": n, "type": t} for n, t in (
+                               ("from", "address"), ("to", "address"), ("value", "uint256"), ("validAfter", "uint256"),
+                               ("validBefore", "uint256"), ("nonce", "bytes32"))]},
+                 "primaryType": "TransferWithAuthorization",
+                 "domain": {"name": "USDC", "version": "2", "chainId": 10143, "verifyingContract": req["asset"]},
+                 "message": {**a, "value": int(a["value"]), "validAfter": int(a["validAfter"]), "validBefore": int(a["validBefore"])}}
+        signer = Account.recover_message(encode_typed_data(full_message=typed), signature=p["payload"]["signature"])
+        self.assertEqual((signer, a["to"], a["value"]), (acct.address, PAY_TO, PRICE))
+
+
 if __name__ == "__main__":
     unittest.main()

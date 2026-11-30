@@ -15,6 +15,9 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = ["mcp==1.12.4", "pydantic==2.11.7"]
 
+[project.optional-dependencies]
+monad = ["eth-account==0.13.7"]
+
 [project.scripts]
 telegraph-guard-mcp = "integrations.telegraph_guard.server:main"
 
@@ -22,4 +25,4 @@ telegraph-guard-mcp = "integrations.telegraph_guard.server:main"
 Repository = "https://github.com/Ritapossible/AdversarialEval"
 
 [tool.setuptools]
-packages = ["verify", "integrations", "integrations.telegraph_guard"]
+packages = ["verify", "integrations", "integrations.telegraph_guard", "integrations.monad_pay"]

@@ -241,3 +241,30 @@ def anjoman_balance() -> float | None:
             return float(json.loads(r.read()).get("effectiveBalance"))
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, TypeError):
         return None
+
+
+def check_package_on_monad(target: str, client, miner: str | None = None) -> dict:
+    """Dependency.Guard paid in USDC on Monad testnet through the Monad gateway (x402 v2).
+
+    The gateway buys the Telegraph answer and checks it; the buyer is charged $0.02 only when the
+    check verified it (PASS or BLOCK). client: an integrations.monad_pay.client.MonadGatewayClient.
+    """
+    purl, why = normalize_target(target if isinstance(target, str) else "")
+    if purl is None:
+        return {"decision": "REFUSED", "reason": why}
+    if client is None:
+        return {"decision": "REFUSED", "reason": "Monad payments are not configured: set MONAD_BUYER_KEY_FILE "
+                                                 "to a key file holding test USDC on Monad testnet. Nothing was bought."}
+    try:
+        r = client.check(purl, miner)
+    except Exception as e:  # noqa: BLE001  the gateway or the chain; never let it look like a PASS
+        return {"decision": "FLAG", "reason": f"Monad payment or gateway failed ({str(e)[:160]}); a person decides",
+                "charged": False}
+    if r.get("http") != 200 or r.get("decision") not in ("PASS", "BLOCK", "FLAG"):
+        return {"decision": "FLAG", "reason": f"no usable answer from the gateway ({r.get('error')}); a person decides",
+                "charged": bool(r.get("charged"))}
+    keep = ("decision", "reason", "check", "answer", "osv_ids", "provider", "receipt", "route", "charged",
+            "price_usd", "monad_tx", "monad_explorer")
+    return {"checked": purl, **{k: r.get(k) for k in keep if r.get(k) is not None},
+            "rule": "charged $0.02 on Monad only when verified (PASS or BLOCK); FLAG is free"}
+

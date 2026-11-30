@@ -16,7 +16,7 @@ from pathlib import Path
 
 RPC = "https://testnet-rpc.monad.xyz"
 USDC = "0x534b2f3a21130d7a60830c2df862319e593943a3"
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # public-constant: keccak("Transfer(address,address,uint256)")
 PAY_TO = "0xa0c8e08b6911f034b1bff4770668033097096c1c"
 
 

@@ -79,3 +79,29 @@ and caps.
 - **Underpaid:** a payment signed for $0.01 must buy nothing.
 - **Replayed:** a signed payment that was already settled, sent again, must buy nothing and move no
   USDC.
+
+## Amendment 2 (2026-11-30, after run 2, before any further paid call): more apps, one integration
+
+Use case 13 asks for several applications buying through the same integration. Two more of our
+apps now pay through the gateway with the reusable buyer client
+[`integrations/monad_pay/client.py`](../integrations/monad_pay/client.py):
+
+- **App 2, the Telegraph Guard MCP server:** the new tool `check_package_on_monad`, called over stdio
+  as OpenClaw or Hermes would call it.
+- **App 3, the Dependency.Guard Mind:** the connector with `--pay monad`. It checks each gateway
+  answer again locally (any disagreement is FLAG), and the Mind writes the decision.
+
+Both use the same buyer wallet and miner `20260828`, as in run 2. Each sends an `X-Client` name.
+
+| App | Target | Expected |
+|---|---|---|
+| 2 (MCP) | `pkg:npm/@solana/web3.js@1.95.6` | BLOCK, charged |
+| 2 (MCP) | `jinja2==3.1.5` (PyPI, the agent's own format) | BLOCK, charged (OSV: GHSA-cpwx-vrp4-4pq7) |
+| 2 (MCP) | `lodash@99.0.0 (npm)` | FLAG, not charged |
+| 3 (Mind) | `pkg:npm/minimist@1.2.5` | BLOCK, charged |
+| 3 (Mind) | `pkg:npm/minimist@1.2.8` | PASS, charged |
+| 3 (Mind) | `pkg:npm/lodash@99.0.0` | FLAG, not charged |
+
+- **Caps:** at most $0.12 from the buyer, and $0.10 for each app.
+- **Reconciliation:** the same as before. Every charged call must be a confirmed $0.02 transfer on
+  Monad, and every free call must move nothing.

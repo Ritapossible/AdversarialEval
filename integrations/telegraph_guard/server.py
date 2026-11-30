@@ -9,6 +9,8 @@ checked before the agent acts on it.
 Environment:
     ANJOMAN_API_KEY     your Anjoman key (anjoman.ai); pays for each answer from your escrow balance
     TELEGRAPH_MAX_USD   spending cap for this session (default 0.50)
+    MONAD_BUYER_KEY_FILE  optional: a key file with test USDC on Monad testnet, for check_package_on_monad
+    MONAD_MAX_USD       cap for Monad payments this session (default 0.20)
 
 Testnet only (test USDC). Each paid answer costs about $0.01 and returns a Telegraph receipt.
 """
@@ -22,11 +24,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 try:  # installed package (uvx / pip)
     from .tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,
-                        review_code as _review)
+                        check_package_on_monad as _check_monad, review_code as _review)
 except ImportError:  # run as a script from a clone
     sys.path.insert(0, str(HERE))
     from tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,  # noqa: E402
-                       review_code as _review)
+                       check_package_on_monad as _check_monad, review_code as _review)
 SKILL_URL = "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/main/skills/telegraph-verify/SKILL.md"
 GIT = "git+https://github.com/Ritapossible/AdversarialEval"
 
@@ -50,6 +52,33 @@ def check_package(target: str) -> dict:
     the version that will be installed. The reply's "checked" field shows the exact version checked.
     """
     return _check(target, BUDGET, SRC)
+
+
+_MONAD = {}
+
+
+def _monad_client():
+    """Created on first use, only if MONAD_BUYER_KEY_FILE is set. The key stays in this process."""
+    if "c" not in _MONAD:
+        kf = os.environ.get("MONAD_BUYER_KEY_FILE")
+        if not kf:
+            return None
+        from integrations.monad_pay.client import MonadGatewayClient
+        _MONAD["c"] = MonadGatewayClient(kf, max_usd_per_call=0.05, client="telegraph-guard-mcp",
+                                         max_usd_total=float(os.environ.get("MONAD_MAX_USD", "0.20")))
+    return _MONAD["c"]
+
+
+@mcp.tool()
+def check_package_on_monad(target: str, miner: str | None = None) -> dict:
+    """Like check_package, but paid in USDC on Monad testnet (x402), and charged only if verified.
+
+    Pays the Monad gateway $0.02 for one Telegraph security answer that the gateway checks against
+    OSV and the registry. The payment settles on Monad only for PASS or BLOCK; a FLAG costs nothing.
+    Returns the decision, the Telegraph receipt and the Monad transaction. Act only on PASS.
+    target: one exact version, as for check_package. miner: optional numeric Telegraph miner id.
+    """
+    return _check_monad(target, _monad_client(), miner)
 
 
 @mcp.tool()
