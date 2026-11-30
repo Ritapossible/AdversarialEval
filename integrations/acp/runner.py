@@ -269,11 +269,14 @@ def main() -> None:
     cli = Cli(a.config_dir)
     cli.approvals = a.out / "approvals.txt"
     if a.role == "seller":
-        from verify.guard import Budget, guard
+        from verify.guard import Budget, anjoman_ask, guard
         budget = Budget(float(os.environ.get("ACP_TELEGRAPH_MAX_USD", "0.20")))
         key = os.environ.get("ANJOMAN_API_KEY", "proxy-injected")
+        miner = os.environ.get("ACP_TELEGRAPH_MINER")  # a named miner, or the ranked route when unset
+        ask = (lambda t, k: anjoman_ask(t, k, miner=miner)) if miner else None
+        log(a.out, "seller", {"step": "started", "telegraph_route": f"miner {miner}" if miner else "ranked route"})
         run_seller(cli, a.out, a.max_jobs, a.poll, a.idle_exit,
-                   lambda body, s: guard(body, s, budget, key=key), src)
+                   lambda body, s: guard(body, s, budget, ask=ask, key=key), src)
     else:
         if not a.targets:
             sys.exit("give at least one target purl")

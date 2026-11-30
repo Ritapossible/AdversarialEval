@@ -1,1 +1,3 @@
 {"time_utc": "2026-11-30T14:13:48Z", "step": "stopped", "reason": "idle for 3000s"}
+{"time_utc": "2026-11-30T14:58:26Z", "job": "83100", "step": "budget_set", "target": "pkg:npm/minimist@1.2.5", "usd": 0.01}
+{"time_utc": "2026-11-30T14:59:58Z", "job": "83100", "step": "submitted", "target": "pkg:npm/minimist@1.2.5", "decision": "FLAG", "check": "no answer", "telegraph": {"intent": "SECURITY_REVIEW_GENERAL", "receipt": null, "provider": null, "cost_usd": null}, "seconds": 65.6}

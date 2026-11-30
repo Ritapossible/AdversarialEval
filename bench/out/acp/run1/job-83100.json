@@ -1,0 +1,79 @@
+{
+ "jobId": "83100",
+ "chainId": 8453,
+ "protocol": "v2",
+ "status": "rejected",
+ "entryCount": 6,
+ "entries": [
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.created",
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83100"
+   },
+   "chainId": 8453,
+   "timestamp": 1796050654817,
+   "onChainJobId": "83100"
+  },
+  {
+   "from": "0x9bb3b685ab51bad2bba2cb17271ba5b0f44a0e8a",
+   "kind": "message",
+   "chainId": 8453,
+   "content": "{\"target\":\"pkg:npm/minimist@1.2.5\"}",
+   "timestamp": 1796050656240,
+   "contentType": "requirement",
+   "onChainJobId": "83100"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "budget.set",
+    "amount": 0.01,
+    "onChainJobId": "83100"
+   },
+   "chainId": 8453,
+   "timestamp": 1796050705909,
+   "onChainJobId": "83100"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.funded",
+    "amount": 0.01,
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83100"
+   },
+   "chainId": 8453,
+   "timestamp": 1796050721581,
+   "onChainJobId": "83100"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.submitted",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "deliverable": "{\"service\":\"Telegraph Intelligence (AdversarialEval): verified package security check\",\"target\":\"pkg:npm/minimist@1.2.5\",\"decision\":\"FLAG\",\"reason\":\"Anjoman unreachable: The read operation timed out\",\"check\":\"no answer\",\"answer\":null,\"osv_ids\":[],\"telegraph\":{\"intent\":\"SECURITY_REVIEW_GENERAL\",\"receipt\":null,\"provider\":null,\"cost_usd\":null},\"rule\":\"verified + no known vulnerability = PASS; verified + vulnerable = BLOCK; anything unconfirmed = FLAG\",\"checked_at\":\"2026-11-30T14:59:48Z\"}",
+    "onChainJobId": "83100",
+    "deliverableHash": "0xaf9b8e5fa541d797a7d72278b7f415b6b0793cabc77b5ed5a02ca90dcc20979d"
+   },
+   "chainId": 8453,
+   "timestamp": 1796050797931,
+   "onChainJobId": "83100"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.rejected",
+    "reason": "0x7aef1bd2ea70f72a834f8eb891a1c631268269cf29eab239be7d0bebad769c39",
+    "rejector": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83100"
+   },
+   "chainId": 8453,
+   "timestamp": 1796050817560,
+   "onChainJobId": "83100"
+  }
+ ]
+}

@@ -51,3 +51,21 @@ is FLAG and rejected (refunded). That counts as the payment rule working, not as
 - The full ACP job history for every job, saved as returned by `acp job history`.
 - The buyer's USDC before and after, and the escrow movements on Base, checked on-chain.
 - Raw records: `bench/out/acp/`.
+
+## Amendment 1 (2026-11-30, after job 83100, before any further job)
+
+**Job 83100 is kept as it is.** It went through the full lifecycle on Base mainnet:
+1. created;
+2. price set ($0.01);
+3. funded;
+4. delivered FLAG, because Telegraph's ranked route gave no answer within 55 s;
+5. rejected, with the escrow returned to the buyer.
+
+So the refund half of the rule was shown, but the paid half was not.
+
+**Change.** The seller buys from one named miner, through Anjoman's direct route
+(`/engine/ask/<id>`), instead of the ranked route. This matches amendment 1 of the Monad gateway
+rule. The miner is `20260828` (a1-preflight): the best independent miner in our paid benchmark
+(83%), and not ours. It is set with `ACP_TELEGRAPH_MINER`.
+
+**Run 2:** the same 4 targets, in the same order, with the same expectations and caps.
