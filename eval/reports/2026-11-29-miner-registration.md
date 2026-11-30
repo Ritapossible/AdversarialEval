@@ -75,3 +75,29 @@ addresses one miner. Each ask was paid with x402 on Solana devnet, at $0.01 test
 - **Scored:** not yet. `scored: false` until the network's next scoring epoch includes it.
 
 We can't see which 5 questions the node asked, or which one failed. We did not try to find out (rule 2).
+
+## Follow-up: first network score, and first independent use (30 Nov, 07:27 UTC)
+
+**Scored.** From the node API (`GET /api/miners/6231` and `GET /api/miners?limit=3000`):
+- **Epoch 84, `SECURITY_REVIEW_GENERAL`: rank 9, score 0.088**, scored at 04:59 UTC, 30 Nov. That
+  is the miner's first scored epoch.
+- **Requests served:** 13.
+- **For context, the same epoch as the node lists it:** rank 2 scored 0.1712, rank 3 0.1662,
+  rank 4 0.1538 and rank 8 0.0904. Ranks 1 and 5 to 7 aren't in the node's miner listing for this
+  intent.
+
+Raw output: [`raw/2026-11-30-miner-6231.json`](raw/2026-11-30-miner-6231.json) and
+[`raw/2026-11-30-epoch84-security-review-scores.json`](raw/2026-11-30-epoch84-security-review-scores.json).
+
+We don't see how the score is computed, or which answers it graded. The network's evaluation layer
+publishes it, and we did not look for its hidden questions (rule 2).
+
+**First independent use.** **onchaindc** (Discord), who builds
+[Nightshift](https://nightshift-telegraph.vercel.app/miners), a live explorer and terminal for the
+Telegraph network, asked the miner a code-review question through Nightshift's paid flow on 30 Nov.
+- His screenshot shows the answer "Answered by Nemotron Security Reviewer (AdversarialEval). Paid
+  0.01 USDC": verdict secure, vulnerability count 0, for a configuration-generator snippet.
+- He gave permission on Discord to mention and credit this.
+- Nightshift's explorer page for the miner shows the same epoch-84 score as the node.
+- We have his screenshot, not his receipt hash, so we don't claim the exact request beyond what it
+  shows. Thank you, onchaindc.

@@ -1,0 +1,76 @@
+{
+ "fetched_from": "https://devnode.telegraphprotocol.com/api/miners?limit=3000",
+ "fetched_at": "2026-11-30T07:27Z",
+ "epoch_84_security_review_general": [
+  {
+   "slug": "salence",
+   "id": "905227",
+   "scores": [
+    {
+     "intent_id": "SECURITY_REVIEW_GENERAL",
+     "epoch_id": 84,
+     "rank": 2,
+     "score": 0.1712,
+     "scored_at": "2026-11-30T04:59:03.777804Z"
+    }
+   ],
+   "total_requests_served": null
+  },
+  {
+   "slug": "secrev-nvd-kw",
+   "id": "77007",
+   "scores": [
+    {
+     "intent_id": "SECURITY_REVIEW_GENERAL",
+     "epoch_id": 84,
+     "rank": 3,
+     "score": 0.1662,
+     "scored_at": "2026-11-30T04:59:03.777804Z"
+    }
+   ],
+   "total_requests_served": null
+  },
+  {
+   "slug": "pr-guard-sentinel",
+   "id": "731001",
+   "scores": [
+    {
+     "intent_id": "SECURITY_REVIEW_GENERAL",
+     "epoch_id": 84,
+     "rank": 8,
+     "score": 0.0904,
+     "scored_at": "2026-11-30T04:59:03.777804Z"
+    }
+   ],
+   "total_requests_served": null
+  },
+  {
+   "slug": "nemotron-security-reviewer",
+   "id": "29112026",
+   "scores": [
+    {
+     "intent_id": "SECURITY_REVIEW_GENERAL",
+     "epoch_id": 84,
+     "rank": 9,
+     "score": 0.088,
+     "scored_at": "2026-11-30T04:59:03.777804Z"
+    }
+   ],
+   "total_requests_served": 13
+  },
+  {
+   "slug": "secrev-ghsa",
+   "id": "77003",
+   "scores": [
+    {
+     "intent_id": "SECURITY_REVIEW_GENERAL",
+     "epoch_id": 84,
+     "rank": 4,
+     "score": 0.1538,
+     "scored_at": "2026-11-30T04:59:03.777804Z"
+    }
+   ],
+   "total_requests_served": null
+  }
+ ]
+}
