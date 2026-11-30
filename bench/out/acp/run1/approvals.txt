@@ -1,6 +1,0 @@
-13:23:54Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=5a6c6b03-682a-40a4-8960-2ac257c570d0
-13:23:54Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=5a6c6b03-682a-40a4-8960-2ac257c570d0
-13:39:21Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=1b5ca194-b768-4de9-8826-a2db00e8724d
-14:17:47Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=8c3fe6f1-b91c-44b5-a875-6cd6fe2b0ef3
-14:55:01Z APPROVAL NEEDED (client create-job): https://app.virtuals.io/wallet/approve-transaction?id=f9692dbb-b4c1-4d7b-85e3-663fb547cc9b
-14:57:56Z APPROVAL NEEDED (provider set-budget): https://app.virtuals.io/wallet/approve-transaction?id=2dbe2901-acb7-473a-bc5c-d1eb76ce4e58

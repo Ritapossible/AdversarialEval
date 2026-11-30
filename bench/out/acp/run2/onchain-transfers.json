@@ -1,0 +1,105 @@
+{
+ "rpc": [
+  "https://base-rpc.publicnode.com"
+ ],
+ "usdc_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+ "from_block": 64299488,
+ "to_block": 64305488,
+ "transfers": [
+  {
+   "block": 64301729,
+   "tx": "0x8cbb4b5c9fe261987a6d34e9de9de0efb9441db083c669f9559d3adc5ea75858",
+   "from": "buyer",
+   "to": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "usdc": 0.01
+  },
+  {
+   "block": 64302209,
+   "tx": "0x87323ada4e76ed47aa64a29c07bf6da535a291f46da66f66400fe242ee2097af",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "buyer",
+   "usdc": 0.01
+  },
+  {
+   "block": 64303508,
+   "tx": "0x8d502bb89810782873f0258deb770aa5a297125777638509a7286d9df2ecf530",
+   "from": "buyer",
+   "to": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "usdc": 0.01
+  },
+  {
+   "block": 64303760,
+   "tx": "0xe9a1b1c319b883808b6560a08392fa53e03ac4ce40da068c41594fdab2aa4a77",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "buyer",
+   "usdc": 0.0005
+  },
+  {
+   "block": 64303760,
+   "tx": "0xe9a1b1c319b883808b6560a08392fa53e03ac4ce40da068c41594fdab2aa4a77",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "seller",
+   "usdc": 0.009
+  },
+  {
+   "block": 64304044,
+   "tx": "0x9561d435f90b2874e9abb29bbf18be4afa44f5dae20e926a387a38966b7c068c",
+   "from": "buyer",
+   "to": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "usdc": 0.01
+  },
+  {
+   "block": 64304292,
+   "tx": "0x8651548013154938bcec458d930f2504da40d813ca6e3c2d346e89ba0e5625a3",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "buyer",
+   "usdc": 0.0005
+  },
+  {
+   "block": 64304292,
+   "tx": "0x8651548013154938bcec458d930f2504da40d813ca6e3c2d346e89ba0e5625a3",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "seller",
+   "usdc": 0.009
+  },
+  {
+   "block": 64304514,
+   "tx": "0xa65942d495bb3a48a6cb426424c8181ad69d8762295314df4830ff72bd4129a8",
+   "from": "buyer",
+   "to": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "usdc": 0.01
+  },
+  {
+   "block": 64304754,
+   "tx": "0x266b7c9887411ab9a394c1b3e9576c7a1be4f06954c228a6a17580f72ea696ca",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "buyer",
+   "usdc": 0.0005
+  },
+  {
+   "block": 64304754,
+   "tx": "0x266b7c9887411ab9a394c1b3e9576c7a1be4f06954c228a6a17580f72ea696ca",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "seller",
+   "usdc": 0.009
+  },
+  {
+   "block": 64305034,
+   "tx": "0x7d5b0a637ebd62532b197d651d892ac25281c4cda073ac8b2619a3e67d6e05b2",
+   "from": "buyer",
+   "to": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "usdc": 0.01
+  },
+  {
+   "block": 64305283,
+   "tx": "0x442e1d0b376df363bf4c854e37b45f1cd43427cd929733220966ceb2ca4a192c",
+   "from": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+   "to": "buyer",
+   "usdc": 0.01
+  }
+ ],
+ "net_usdc": {
+  "buyer": -0.0285,
+  "seller": 0.027
+ }
+}

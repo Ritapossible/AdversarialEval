@@ -1,1 +1,10 @@
 {"time_utc": "2026-11-30T15:03:39Z", "step": "started", "telegraph_route": "miner 20260828"}
+{"time_utc": "2026-11-30T15:04:18Z", "job": "83102", "step": "budget_set", "target": "pkg:npm/minimist@1.2.5", "usd": 0.01}
+{"time_utc": "2026-11-30T15:05:10Z", "job": "83102", "step": "submitted", "target": "pkg:npm/minimist@1.2.5", "decision": "BLOCK", "check": "verified", "telegraph": {"intent": "SECURITY_REVIEW_GENERAL", "receipt": "0x5926fe6ed0b5817628c97d7fedff7a4d141e0006a65941bda9f78555ff96ca2c", "provider": "PREFLIGHT Infrastructure Signals", "cost_usd": 0.01}, "seconds": 23.4}
+{"time_utc": "2026-11-30T15:05:59Z", "job": "83103", "step": "budget_set", "target": "pkg:npm/minimist@1.2.8", "usd": 0.01}
+{"time_utc": "2026-11-30T15:07:03Z", "job": "83103", "step": "submitted", "target": "pkg:npm/minimist@1.2.8", "decision": "PASS", "check": "verified", "telegraph": {"intent": "SECURITY_REVIEW_GENERAL", "receipt": "0x346d23d7d19cb5e2938095a9cc3f243e747333707d1d80f5fc8684428a73be6f", "provider": "PREFLIGHT Infrastructure Signals", "cost_usd": 0.01}, "seconds": 24.2}
+{"time_utc": "2026-11-30T15:07:42Z", "job": "83105", "step": "budget_set", "target": "pkg:npm/@solana/web3.js@1.95.6", "usd": 0.01}
+{"time_utc": "2026-11-30T15:08:35Z", "job": "83105", "step": "submitted", "target": "pkg:npm/@solana/web3.js@1.95.6", "decision": "BLOCK", "check": "verified", "telegraph": {"intent": "SECURITY_REVIEW_GENERAL", "receipt": "0xbc9a3f7a79625a230ca19235d4624115099b755a0aee9c8cb9a9740a54ab5997", "provider": "PREFLIGHT Infrastructure Signals", "cost_usd": 0.01}, "seconds": 25.1}
+{"time_utc": "2026-11-30T15:09:24Z", "job": "83106", "step": "budget_set", "target": "pkg:npm/lodash@99.0.0", "usd": 0.01}
+{"time_utc": "2026-11-30T15:10:16Z", "job": "83106", "step": "submitted", "target": "pkg:npm/lodash@99.0.0", "decision": "FLAG", "check": "invalid", "telegraph": {"intent": "SECURITY_REVIEW_GENERAL", "receipt": "0x1a444509cfddfd5bfaa3953f11477a17c5723402731ba25ced48747ad353330f", "provider": "PREFLIGHT Infrastructure Signals", "cost_usd": 0.01}, "seconds": 24.1}
+{"time_utc": "2026-11-30T15:10:24Z", "step": "stopped", "reason": "--max-jobs 4 reached"}

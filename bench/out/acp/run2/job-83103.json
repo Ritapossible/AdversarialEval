@@ -1,0 +1,79 @@
+{
+ "jobId": "83103",
+ "chainId": 8453,
+ "protocol": "v2",
+ "status": "completed",
+ "entryCount": 6,
+ "entries": [
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.created",
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83103"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051141421,
+   "onChainJobId": "83103"
+  },
+  {
+   "from": "0x9bb3b685ab51bad2bba2cb17271ba5b0f44a0e8a",
+   "kind": "message",
+   "chainId": 8453,
+   "content": "{\"target\":\"pkg:npm/minimist@1.2.8\"}",
+   "timestamp": 1796051142575,
+   "contentType": "requirement",
+   "onChainJobId": "83103"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "budget.set",
+    "amount": 0.01,
+    "onChainJobId": "83103"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051159560,
+   "onChainJobId": "83103"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.funded",
+    "amount": 0.01,
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83103"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051184796,
+   "onChainJobId": "83103"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.submitted",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "deliverable": "{\"service\":\"Telegraph Intelligence (AdversarialEval): verified package security check\",\"target\":\"pkg:npm/minimist@1.2.8\",\"decision\":\"PASS\",\"reason\":\"verified: no known vulnerability for this version\",\"check\":\"verified\",\"answer\":{\"verdict\":\"Secure\",\"vulnerability_count\":0,\"advisory_ids\":[]},\"osv_ids\":[],\"telegraph\":{\"intent\":\"SECURITY_REVIEW_GENERAL\",\"receipt\":\"0x346d23d7d19cb5e2938095a9cc3f243e747333707d1d80f5fc8684428a73be6f\",\"provider\":\"PREFLIGHT Infrastructure Signals\",\"cost_usd\":0.01},\"rule\":\"verified + no known vulnerability = PASS; verified + vulnerable = BLOCK; anything unconfirmed = FLAG\",\"checked_at\":\"2026-11-30T15:06:52Z\"}",
+    "onChainJobId": "83103",
+    "deliverableHash": "0x31ec9babab558c7155de4502672b950317e4859c1a2ff28d1092542f15a846df"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051222816,
+   "onChainJobId": "83103"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.completed",
+    "reason": "0x0ef62f9906e7e20e43cec8f6b045fb838d1fc02787d05dbb29e4bf02fd59a755",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83103"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051234455,
+   "onChainJobId": "83103"
+  }
+ ]
+}

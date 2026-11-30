@@ -1,0 +1,79 @@
+{
+ "jobId": "83102",
+ "chainId": 8453,
+ "protocol": "v2",
+ "status": "completed",
+ "entryCount": 6,
+ "entries": [
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.created",
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83102"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051035532,
+   "onChainJobId": "83102"
+  },
+  {
+   "from": "0x9bb3b685ab51bad2bba2cb17271ba5b0f44a0e8a",
+   "kind": "message",
+   "chainId": 8453,
+   "content": "{\"target\":\"pkg:npm/minimist@1.2.5\"}",
+   "timestamp": 1796051036937,
+   "contentType": "requirement",
+   "onChainJobId": "83102"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "budget.set",
+    "amount": 0.01,
+    "onChainJobId": "83102"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051058763,
+   "onChainJobId": "83102"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.funded",
+    "amount": 0.01,
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83102"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051077401,
+   "onChainJobId": "83102"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.submitted",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "deliverable": "{\"service\":\"Telegraph Intelligence (AdversarialEval): verified package security check\",\"target\":\"pkg:npm/minimist@1.2.5\",\"decision\":\"BLOCK\",\"reason\":\"verified vulnerable\",\"check\":\"verified\",\"answer\":{\"verdict\":\"Insecure\",\"vulnerability_count\":1,\"advisory_ids\":[\"CVE-2021-44906\"]},\"osv_ids\":[\"GHSA-xvch-5gv4-984h\"],\"telegraph\":{\"intent\":\"SECURITY_REVIEW_GENERAL\",\"receipt\":\"0x5926fe6ed0b5817628c97d7fedff7a4d141e0006a65941bda9f78555ff96ca2c\",\"provider\":\"PREFLIGHT Infrastructure Signals\",\"cost_usd\":0.01},\"rule\":\"verified + no known vulnerability = PASS; verified + vulnerable = BLOCK; anything unconfirmed = FLAG\",\"checked_at\":\"2026-11-30T15:04:58Z\"}",
+    "onChainJobId": "83102",
+    "deliverableHash": "0x687f89a0921b096b3c62c79060112dd50bcbc3125c8b619ac6434a0bbb086e18"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051108687,
+   "onChainJobId": "83102"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.completed",
+    "reason": "0xe811f1263d674074135d47e38eb9ad4fbc28291f0bf21e6806eb97eaf190ff42",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83102"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051127938,
+   "onChainJobId": "83102"
+  }
+ ]
+}

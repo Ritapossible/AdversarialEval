@@ -1,0 +1,79 @@
+{
+ "jobId": "83105",
+ "chainId": 8453,
+ "protocol": "v2",
+ "status": "completed",
+ "entryCount": 6,
+ "entries": [
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.created",
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83105"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051246812,
+   "onChainJobId": "83105"
+  },
+  {
+   "from": "0x9bb3b685ab51bad2bba2cb17271ba5b0f44a0e8a",
+   "kind": "message",
+   "chainId": 8453,
+   "content": "{\"target\":\"pkg:npm/@solana/web3.js@1.95.6\"}",
+   "timestamp": 1796051248394,
+   "contentType": "requirement",
+   "onChainJobId": "83105"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "budget.set",
+    "amount": 0.01,
+    "onChainJobId": "83105"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051261501,
+   "onChainJobId": "83105"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.funded",
+    "amount": 0.01,
+    "client": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83105"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051279138,
+   "onChainJobId": "83105"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.submitted",
+    "provider": "0x21256F9bEBa0d6fF2D8d763B75bceC7e46a07eAB",
+    "deliverable": "{\"service\":\"Telegraph Intelligence (AdversarialEval): verified package security check\",\"target\":\"pkg:npm/@solana/web3.js@1.95.6\",\"decision\":\"BLOCK\",\"reason\":\"verified vulnerable\",\"check\":\"verified\",\"answer\":{\"verdict\":\"Insecure\",\"vulnerability_count\":2,\"advisory_ids\":[\"CVE-2024-54134\",\"MAL-2024-11183\"]},\"osv_ids\":[\"GHSA-jcxm-7wvp-g6p5\",\"MAL-2024-11183\"],\"telegraph\":{\"intent\":\"SECURITY_REVIEW_GENERAL\",\"receipt\":\"0xbc9a3f7a79625a230ca19235d4624115099b755a0aee9c8cb9a9740a54ab5997\",\"provider\":\"PREFLIGHT Infrastructure Signals\",\"cost_usd\":0.01},\"rule\":\"verified + no known vulnerability = PASS; verified + vulnerable = BLOCK; anything unconfirmed = FLAG\",\"checked_at\":\"2026-11-30T15:08:25Z\"}",
+    "onChainJobId": "83105",
+    "deliverableHash": "0x83dff66eae1165d27fc47d44c93e94d09d4e33a91ec345cc7a8d6dfaf95732cf"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051314745,
+   "onChainJobId": "83105"
+  },
+  {
+   "kind": "system",
+   "event": {
+    "type": "job.completed",
+    "reason": "0xe811f1263d674074135d47e38eb9ad4fbc28291f0bf21e6806eb97eaf190ff42",
+    "evaluator": "0x9Bb3b685AB51BAD2BBA2CB17271bA5b0F44a0E8a",
+    "onChainJobId": "83105"
+   },
+   "chainId": 8453,
+   "timestamp": 1796051326708,
+   "onChainJobId": "83105"
+  }
+ ]
+}

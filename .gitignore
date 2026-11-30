@@ -37,3 +37,6 @@ mind/evidence/.*.txt
 # Python packaging leftovers (pip/uvx install from a local path)
 build/
 *.egg-info/
+
+# ACP approval links are one-time links tied to the owner wallet: kept locally, never published
+bench/out/acp/*/approvals.txt
