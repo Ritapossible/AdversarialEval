@@ -318,6 +318,10 @@ As of 28 Nov 2026:
   independent test set) ([details](data/authoring/security_review/author_test/README.md)).
 - Chrysolite494, for the guide to connecting a Mind to Anjoman
   ([SETUP.md](https://github.com/investor567768/telegraph-supplier-detective/blob/main/SETUP.md)).
+- onchaindc, builder of [Nightshift](https://nightshift-telegraph.vercel.app/miners), a live
+  explorer and terminal for the Telegraph network. He made the first independent paid purchase from
+  our miner 6231, shared his receipts so we could verify it on the node, and gave permission to
+  credit him ([verification](eval/reports/2026-11-29-miner-registration.md)).
 - [Minds by Animoca Brands](https://hellominds.ai), where Dependency.Guard runs; package data
   from [deps.dev](https://deps.dev) and [rubygems.org](https://rubygems.org).
 
