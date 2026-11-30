@@ -105,3 +105,14 @@ Telegraph network, asked the miner a code-review question through Nightshift's p
 **Epoch 85 (30 Nov, 07:35 UTC):** rank 10, score 0.0989, up from 0.088 in epoch 84. The node API
 output is in [`raw/2026-11-30-miner-6231-epoch85.json`](raw/2026-11-30-miner-6231-epoch85.json),
 and Nightshift's page for the miner shows the same figures.
+
+**The independent purchases, verified (30 Nov, 09:00 UTC).** onchaindc shared his receipts.
+
+| Purchase | Verification |
+|---|---|
+| #1, receipt `0x145bfa4a…3120865a` | **Verified on the node.** The settlement proof (base64, decoded) names miner `6231`, `SECURITY_REVIEW_GENERAL`, 10000 uusdc ($0.01), epoch 85, and payer `0x099df58b…6d59ad39`, which is not our wallet. The node's signal `0x094db730…c61685914` records the request (code from his own repository) and our miner's answer: "Secure", 0, model `nvidia/nemotron-3.5-bolt-e4b`. Raw, with his code trimmed: [`raw/2026-11-30-nightshift-purchase-signal.json`](raw/2026-11-30-nightshift-purchase-signal.json) |
+| #2, receipt `0xe71f64f8…8575b2b5` | **Receipt hash and screenshot only.** The node looks answers up by signal hash, not receipt hash, and the signal hash for #2 wasn't shared. The screenshot shows "Insecure", 1 issue, **CWE-259**, for code that logs a private key's presence. |
+
+**A possible error of ours, flagged:** logging sensitive information is usually **CWE-532**, and
+CWE-259 means a hard-coded password. Without the code we can't tell whether the label is wrong. If
+it is, the miner named the right problem with the wrong CWE id, and we report it as a weakness.

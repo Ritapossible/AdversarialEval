@@ -1,0 +1,92 @@
+{
+ "signal_hash": "0x094db73085928a02d9c22b6d0509b1d7ae6cb07ed4326cc7664d447c61685914",
+ "kind": "direct_result",
+ "signal": {
+  "id": "6f671548-68d2-40f8-8ec3-11c86d1f9761",
+  "signal_hash": "0x094db73085928a02d9c22b6d0509b1d7ae6cb07ed4326cc7664d447c61685914",
+  "kind": "direct_result",
+  "wallet_address": "0x099df58b82602332d09f64b09dfeab6b6d59ad39",
+  "miner_slug": "nemotron-security-reviewer",
+  "subnet_id": "29112026",
+  "intent_id": "SECURITY_REVIEW_GENERAL",
+  "result_id": "bdc52a21-7606-4956-bbc1-2d6fe580879d",
+  "created_at": "2026-11-30T06:47:07.673414Z"
+ },
+ "payload": {
+  "intent_id": "SECURITY_REVIEW_GENERAL",
+  "miner_slug": "nemotron-security-reviewer",
+  "subnet_id": "29112026",
+  "wallet_address": "0x099df58b82602332d09f64b09dfeab6b6d59ad39",
+  "request": "[intent] SECURITY_REVIEW_GENERAL \u2192 {\"target\":\"#!/usr/bin/env python3 \\\"\\\"\\\"Generate the NIGHTSHIFT miner.yaml files (12  \u2026 [trimmed: the buyer's code, which is in his own public repo]",
+  "response": {
+   "checked_at": "2026-11-30T06:47:05Z",
+   "confidence": 0.6,
+   "issues": [],
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "sources": [],
+   "summary": "The provided code snippet is a configuration generator and does not contain any exploitable security weaknesses.",
+   "verdict": "Secure",
+   "vulnerability_count": 0
+  },
+  "timestamp": "2026-11-30T06:47:05.184762786Z"
+ },
+ "result": {
+  "id": "bdc52a21-7606-4956-bbc1-2d6fe580879d",
+  "type": "direct",
+  "source": "user",
+  "status": "success",
+  "created_at": "2026-11-30T06:47:07.670028Z",
+  "signal_hash": "0x094db73085928a02d9c22b6d0509b1d7ae6cb07ed4326cc7664d447c61685914",
+  "routing_mode": "auto",
+  "question": {
+   "hash": "cbd2f4c6007bb3ad74d52fffb0f637f82524b4040ac6784f0c0e9564113e573f",
+   "text": "[intent] SECURITY_REVIEW_GENERAL \u2192 {\"target\":\"#!/usr/bin/env python3 \\\"\\\"\\\"Generate the NIGHTSHIFT miner.yaml files (12 miners / 13 intents).  House pattern mirrors nightshift-fx/nightshift-cve: self-hosted endpoint on the production app, verbatim `query` param plus intent-specific optional params, input_schema for the node's request builder, signal_mapping on verdict/confidence/reason, honest limitations. Usage: python3 tools/gen_miner_yamls.py   (run from the CORPTRACE repo root) \\\"\\\"\\\" from __future__ import annotations  import io from pathlib import Path  import yaml  BASE = \\\"https://nightshift-telegraph.vercel.app\\\" REPO = \\\"https://github.com/onchaindc/CORPTRACE\\\" OUT = Path(\\\"miners\\\")   def ep(name: str, description: str, intents: list[str], extra_params: list[dict] | None = None) -\\u003e dict:     required = [         {             \\\"name\\\": \\\"query\\\",             \\\"type\\\": \\\"string\\\",             \\\"intents\\\": [\\\"*\\\"],             \\\"description\\\": \\\"The full question in plain language, kept verbatim. \\\"             + description.split(\\\"\\\\n\\\")[0].strip(),         }     ]     params: dict = {\\\"query\\\": {\\\"required\\\": required}}     if extra_params:         params[\\\"query\\\"][\\\"optional\\\"] = extra_params     return {         \\\"path\\\": f\\\"/api/miner/{name}\\\",         \\\"external_path\\\": f\\\"/api/miner/{name}\\\",         \\\"method\\\": \\\"GET\\\",         \\\"description\\\": description,         \\\"intents\\\": intents,         \\\"params\\\": params,     }\"}",
+   "category": "",
+   "interest_score": 0,
+   "affected_pct": 0,
+   "audience_pct": 0,
+   "source_url": ""
+  },
+  "routing": {
+   "subnet_id": "29112026",
+   "subnet_name": "Nemotron Security Reviewer (AdversarialEval)",
+   "miner_slug": "nemotron-security-reviewer",
+   "reasoning": "Intent: miner nemotron-security-reviewer given by the caller\nMiner: The user asked a question that has been classified with the intent SECURITY_REVIEW_GENERAL. The Nemotron Security Reviewer miner has an endpoint '/review' that explicitly serves this intent. The provided 'target' parameter contains the code to be reviewed, which is directly mapped to the 'target' field of the '/review' endpoint's request body.",
+   "intent": "SECURITY_REVIEW_GENERAL"
+  },
+  "execution": {
+   "result": {
+    "checked_at": "2026-11-30T06:47:05Z",
+    "confidence": 0.6,
+    "issues": [],
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "sources": [],
+    "summary": "The provided code snippet is a configuration generator and does not contain any exploitable security weaknesses.",
+    "verdict": "Secure",
+    "vulnerability_count": 0
+   },
+   "cost_usd": 0.01,
+   "duration_ms": 2293,
+   "timestamp": "2026-11-30T06:47:05.184762786Z"
+  }
+ },
+ "verification": {
+  "algorithm": "keccak256",
+  "commitment": "payload",
+  "verified": true
+ },
+ "fetched_from": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x094db73085928a02d9c22b6d0509b1d7ae6cb07ed4326cc7664d447c61685914",
+ "fetched_at": "2026-11-30T09:00Z",
+ "settlement_proof_decoded": {
+  "receipt_hash": "0x145bfa4ad38f56035c7b5d27c825c7813af18c0d3cef84bf660bce1e3120865a",
+  "rail": "escrow",
+  "payer": "0x099df58b82602332d09f64b09dfeab6b6d59ad39",
+  "miner": "6231",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "amount_uusdc": "10000",
+  "epoch_id": 85,
+  "settlement": "epoch",
+  "chain": "telegraph",
+  "timestamp": 1796021227
+ }
+}
