@@ -23,9 +23,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 try:  # installed package (uvx / pip)
+    from .verified import cve_severity as _cve, eth_balance as _balance
     from .tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,
                         check_package_on_monad as _check_monad, review_code as _review)
 except ImportError:  # run as a script from a clone
+    sys.path.insert(0, str(HERE.parents[1]))
+    from integrations.telegraph_guard.verified import cve_severity as _cve, eth_balance as _balance  # noqa: E402
     sys.path.insert(0, str(HERE))
     from tools import (Budget, anjoman_balance, ask_telegraph as _ask, budget_status, check_package as _check,  # noqa: E402
                        check_package_on_monad as _check_monad, review_code as _review)
@@ -36,11 +39,30 @@ from mcp.server.fastmcp import FastMCP  # noqa: E402
 from verify.sources import LiveSources  # noqa: E402
 
 BUDGET = Budget(float(os.environ.get("TELEGRAPH_MAX_USD", "0.50")))
+LOG = os.environ.get("TELEGRAPH_GUARD_LOG")  # optional: append every tool call and result as one JSON line
+
+
+def _logged(fn):
+    """Record each tool call and its result when TELEGRAPH_GUARD_LOG is set (for benchmarks and audits)."""
+    import functools
+    import time as _t
+
+    @functools.wraps(fn)
+    def wrap(*args, **kwargs):
+        t0 = _t.time()
+        out = fn(*args, **kwargs)
+        if LOG:
+            with open(LOG, "a") as f:
+                f.write(json.dumps({"tool": fn.__name__, "args": kwargs or list(args), "seconds": round(_t.time() - t0, 1),
+                                    "result": out}, default=str) + "\n")
+        return out
+    return wrap
 SRC = LiveSources(None, timeout=20)
 mcp = FastMCP("telegraph-guard")
 
 
 @mcp.tool()
+@_logged
 def check_package(target: str) -> dict:
     """Before installing a dependency: should this exact package version be installed?
 
@@ -70,6 +92,7 @@ def _monad_client():
 
 
 @mcp.tool()
+@_logged
 def check_package_on_monad(target: str, miner: str | None = None) -> dict:
     """Like check_package, but paid in USDC on Monad testnet (x402), and charged only if verified.
 
@@ -82,6 +105,7 @@ def check_package_on_monad(target: str, miner: str | None = None) -> dict:
 
 
 @mcp.tool()
+@_logged
 def review_code(code: str) -> dict:
     """Before shipping code that handles untrusted input: a paid security review (about $0.01).
 
@@ -93,6 +117,7 @@ def review_code(code: str) -> dict:
 
 
 @mcp.tool()
+@_logged
 def ask_telegraph(intent: str, params: dict, miner: str | None = None) -> dict:
     """Ask Telegraph's ranked market any question by intent (about $0.01), with a receipt.
 
@@ -105,6 +130,31 @@ def ask_telegraph(intent: str, params: dict, miner: str | None = None) -> dict:
 
 
 @mcp.tool()
+@_logged
+def cve_severity(cve_id: str) -> dict:
+    """Before triaging a vulnerability: how severe is this CVE, checked against NVD (about $0.01)?
+
+    Buys the CVSS score from Telegraph's ranked market, then checks it free against every CVSS
+    v3/v4 score NVD lists. Returns BLOCK (verified, 9.0 or above), PATCH (verified, below 9.0) or
+    FLAG (not verified: ask a person), with the receipt. cve_id: e.g. "CVE-2024-3094".
+    """
+    return _cve(cve_id, BUDGET)
+
+
+@mcp.tool()
+@_logged
+def eth_balance(address: str, block: int) -> dict:
+    """An Ethereum address's ETH balance at a block, checked against an Ethereum node (about $0.01).
+
+    Buys the balance from Telegraph's ranked market, then checks it free with eth_getBalance at the
+    same block. Returns CONFIRMED with the balance, or FLAG (not verified: ask a person), with the
+    receipt. Use a recent block: public nodes keep only recent state.
+    """
+    return _balance(address, block, BUDGET)
+
+
+@mcp.tool()
+@_logged
 def telegraph_budget() -> dict:
     """What this session has spent on Telegraph answers, its cap, and the Anjoman balance."""
     return budget_status(BUDGET, anjoman_balance())
