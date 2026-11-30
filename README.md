@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="AdversarialEval logo" width="160">
+</p>
+
 # AdversarialEval
 
 **Checking paid AI answers before anyone acts on them.** On Telegraph, agents buy answers from
