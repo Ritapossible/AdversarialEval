@@ -33,5 +33,17 @@
   "anchored_at": "2026-11-28T19:21:40.319Z",
   "payer": "AeM9DFuWEN5jpCL4BA3q9byjCsEwyXeWWmV6kx1C6NtE",
   "explorer": "https://explorer.solana.com/tx/2oUMB8Phnj98LWP2WzgxHwSvvmrRnVdvGDQXkMR4K3H5Vq2Q3mZMTn8W6RcU2J8pAE8pGQKzUqEWM9PvKhVskhvN?cluster=devnet"
+ },
+ {
+  "network": "solana-devnet",
+  "tx": "5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj",
+  "slot": 528278214,
+  "memo": "AdversarialEval evidence v1 manifest_sha256=c3077dd72fc9d267bca6bc77f8c623943f37dbf192f09bb691e9455f6282506b sig_sha256=3549b2c98ff370d21fa24f00de2fd6debc9ffe0cba2f8d9a159ccbd9f8222ff2 files=423 commit=c8ed053e0098",
+  "files": 423,
+  "manifest_commit": "c8ed053e0098444e6798e4ae0f2e0ed3c5d72b52",
+  "repo_commit_when_anchored": "b0973491d9fe8fa45f1b49a92d99a6937e3218ba",
+  "anchored_at": "2026-12-01T10:39:29.319Z",
+  "payer": "AeM9DFuWEN5jpCL4BA3q9byjCsEwyXeWWmV6kx1C6NtE",
+  "explorer": "https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet"
  }
 ]

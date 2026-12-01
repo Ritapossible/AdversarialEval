@@ -105,7 +105,7 @@ time, against 67% for a free lookup; the default route followed rank 1.
 - Track summary: https://github.com/Ritapossible/AdversarialEval/blob/main/tracks/apps-and-agents.md
 - **Demo video for this entry (4:00): https://adversarialeval.vercel.app/videos#apps-agents-demo**
 - Other demo videos: live in the Mind (NVIDIA miner, ByteDance ads) https://adversarialeval.vercel.app/videos#mind-live-demo · NVIDIA, OpenClaw and Hermes https://adversarialeval.vercel.app/videos#nvidia-telegraph-guard · in-app Polymarket demo `[add]` · Qwen code test https://x.com/RitaCryptoTips/status/2126612379286786350 · prediction markets https://x.com/RitaCryptoTips/status/2126711423908614492 · Solana packages `[add]`
-- Evidence anchor (Solana devnet): https://explorer.solana.com/tx/2oUMB8Phnj98LWP2WzgxHwSvvmrRnVdvGDQXkMR4K3H5Vq2Q3mZMTn8W6RcU2J8pAE8pGQKzUqEWM9PvKhVskhvN?cluster=devnet
+- Evidence anchor (Solana devnet): https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet
 
 **How to run it:**
 - **Prerequisites:** Node 20+, Python 3.11+, an Anjoman API key with a funded testnet balance
