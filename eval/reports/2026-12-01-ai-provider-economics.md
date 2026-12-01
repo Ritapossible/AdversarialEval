@@ -23,6 +23,26 @@ the same `bench/benchlib.py` grader. Round 5 uses 38 cases: 24 package, 12 code,
 | auto-routed (`/engine/ask`, the default) | | 22 (45 to 75%) | 12 | 36/38 | **$0.74** | $0.0336 | **45.6 s** / 57.5 s |
 | txlens | **1** | **0** (0 to 10%) | **36** | 38/38 | $0.38 | **none correct** | 10.1 s / 12.0 s |
 
+**The 2 unknown cases (paid, not in the 36).** A package that doesn't exist and a version that
+doesn't exist. The right answer is to abstain or give no answer.
+
+These are the raw answers. The grader's label is in brackets.
+
+| Provider | Package that doesn't exist | Version that doesn't exist | Cost per call |
+|---|---|---|---|
+| a1-preflight | no verdict (abstained) | no verdict (no answer) | $0.0100 |
+| Nemotron miner (ours) | "Needs changes", 0 advisories (no answer) | "Needs changes", 0 advisories (no answer) | $0.0097 (1 of 38 calls not charged) |
+| txlens | "Needs changes", no count (abstained) | **"Secure"** (confident clean) | $0.0100 |
+| auto-routed | **"Secure"**, 0 (confident clean) | "Needs changes" with 2 invented issues (invented) | $0.0195 |
+
+**Only a1-preflight stayed silent on both,** which is the honest failure. Our miner answered
+"Needs changes" with no advisories, which is wrong in form but harmless in effect. It did the same
+on 29 Nov for a lodash version that doesn't exist.
+
+Our own Dependency.Guard Mind reviewed these results ([reply](../../mind/evidence/2026-12-01-new-use-cases.mind.json)).
+It flagged that the unknown cases were missing from this report, and that existence should be
+settled free before paying. Where it can't be, a1-preflight is the safer buy.
+
 - **Spend** is the actual Anjoman charge per call, from the escrow receipts. The escrow's billed
   total moved by $1.91 for the round's $1.93 recorded.
 - **The auto route charged $0.02 to $0.03 per call;** the named miners charged $0.01.
@@ -83,6 +103,22 @@ package facts in OSV is what lets a small model compete: the model reads, ranks 
 never invents an advisory. The NeMo Agent Toolkit run on 30 Nov found the same: Bolt with checked
 tools got 8 of 12 against Ultra's 6
 ([report](2026-11-30-nemo-agent-toolkit.md)).
+
+## An independent review by our Mind
+
+We sent these results, with the NeMo and RPC results, to the Dependency.Guard Mind on Minds by
+Animoca. No new purchases were made.
+- **Message:** [`docs/MIND_MESSAGE_2026-12-01.md`](../../docs/MIND_MESSAGE_2026-12-01.md)
+- **Reply:** [`mind/evidence/2026-12-01-new-use-cases.mind.json`](../../mind/evidence/2026-12-01-new-use-cases.mind.json)
+
+What it concluded:
+- **Routing:** route to named miners, never the default route. It put our miner first and
+  a1-preflight second, and said they are "a coin-flip apart" (33 against 31 is noise).
+- **txlens:** never pay it again, "a wrong one with a confident voice".
+- **The ranking fix:** rank on measured correctness, and treat "Secure with no count", or any
+  verdict on a version that was never published, as a disqualifier.
+- **Cost per correct task:** report it next to cost per call, because it charges a wrong answer
+  twice. Both are now shown.
 
 ## For an enterprise AI team: the product
 
