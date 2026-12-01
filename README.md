@@ -12,9 +12,12 @@ becoming a decision:
 - a paid benchmark of the live market;
 - a free answer checker (Verified Ask);
 - **Dependency.Guard**, a Mind on Minds by Animoca that checks every paid answer against public
-  sources before it ships, pays or settles anything.
+  sources before it ships, pays or settles anything;
+- an **NVIDIA Nemotron miner** registered on Telegraph (6231), and tools that let OpenClaw, Hermes
+  and NVIDIA NeMo agents buy checked answers;
+- payments that settle only for checked answers, on **Monad** (x402) and **Virtuals ACP** (Base).
 
-Telegraph Hackathon Season II · **Evaluators** track and **Apps & Agents** track (Mission 10, Model Economy) · testnet · Licence: MIT
+Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), **Evaluators** and **Miners** tracks · testnet, plus 5 ACP jobs on Base mainnet · Licence: MIT
 
 | | |
 |---|---|
@@ -40,6 +43,7 @@ Telegraph Hackathon Season II · **Evaluators** track and **Apps & Agents** trac
 - [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
 - [Results: Telegraph Guard for OpenClaw and Hermes (MCP)](#results-telegraph-guard-for-openclaw-and-hermes-mcp)
 - [Results: Creative QA for ByteDance-generated ads](#results-creative-qa-for-bytedance-generated-ads)
+- [Results: commercial use cases, 30 Nov to 1 Dec](#results-commercial-use-cases-30-nov-to-1-dec)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -128,7 +132,8 @@ comes from OSV, so the model can't invent one.
 | Result | Evidence |
 |---|---|
 | **Through the Dependency.Guard Mind:** 5 packages asked to this miner via Anjoman, checked by Verified Ask, decided by the Mind: 3 BLOCK, 1 PASS, 1 FLAG (a version that doesn't exist), all right, $0.06. The Mind credited exact advisory ids and counts, and flagged one answer shape ("Needs changes, 0" for a missing version). | [`2026-11-29-mind-with-nemotron-miner.md`](eval/reports/2026-11-29-mind-with-nemotron-miner.md) |
-| **Scored by the network in its first epoch:** rank 9 on `SECURITY_REVIEW_GENERAL` (epoch 84, score 0.088), 13 requests served. **First independent use:** another builder, onchaindc, bought an answer from it through his Nightshift explorer (credited with permission). | [follow-up](eval/reports/2026-11-29-miner-registration.md#follow-up-first-network-score-and-first-independent-use-30-nov-0727-utc) |
+| **Re-measured on 1 Dec against the market** (152 paid calls, same cases and grader as 22 Nov): **the most accurate of 4 providers (33/36) and the cheapest per correct task ($0.011)**. The node's rank 1 scored 0/36 on the same cases. | [`2026-12-01-ai-provider-economics.md`](eval/reports/2026-12-01-ai-provider-economics.md) |
+| **Scored by the network:** epochs 84 to 89 at ranks 9 to 10 on `SECURITY_REVIEW_GENERAL` (latest score 0.0941). **First independent use:** onchaindc's Nightshift explorer bought answers from it. Purchase #1 is verified on the node (credited with permission). | [registration and follow-ups](eval/reports/2026-11-29-miner-registration.md) |
 | **Registered and active** on Telegraph as miner 6231 (node id `29112026`), indexed 29 Nov 11:52 UTC, `compatible: true`. Three paid asks sent straight to it through the node, paid in USDC on Solana devnet and reconciled on-chain, were all answered by it correctly. | [`2026-11-29-miner-registration.md`](eval/reports/2026-11-29-miner-registration.md) |
 | On the 46 public benchmark cases (rule frozen before any run), **33 of 36 right**, including **9 of 12 code cases**, with a median of **1.2 s**. The best existing miner on the same cases scored 83%, with a median of 9.1 s. The small Nemotron 3.5 Bolt tied the 550B Nemotron 3 Ultra (33 of 36) at about an eighth of the time. Package cases favour OSV readers, so code is the fair test. | [`2026-11-29-nemotron-miner.md`](eval/reports/2026-11-29-nemotron-miner.md) |
 
@@ -139,9 +144,14 @@ a wallet: [`REPRODUCE.md`](REPRODUCE.md).
 ## Results: Telegraph Guard for OpenClaw and Hermes (MCP)
 
 [`integrations/telegraph_guard/`](integrations/telegraph_guard/README.md) is one MCP server that gives any
-OpenClaw or Hermes agent Telegraph's market, checked before acting. Its tools are `check_package`
-(Dependency.Guard), `review_code` (the NVIDIA miner), `ask_telegraph` (any intent) and
-`telegraph_budget`. There is a spending cap, every answer has a receipt, and miner text is treated
+OpenClaw, Hermes or NVIDIA NeMo agent Telegraph's market, checked before acting. Its tools are:
+- `check_package`, checked against OSV and the registry;
+- `cve_severity`, checked against NVD;
+- `eth_balance`, checked against an Ethereum node;
+- `review_code`, by the NVIDIA miner;
+- `check_package_on_monad`, paid on Monad;
+- `ask_telegraph`, for any intent;
+- `telegraph_budget`. There is a spending cap, every answer has a receipt, and miner text is treated
 as untrusted. A `SKILL.md` tells the agent when to verify. Use cases 19 and 20.
 
 | Result | Evidence |
@@ -158,11 +168,29 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 |---|---|
 | With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's careful review agreed with the QA on 7 of 11, and still passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
 
+## Results: commercial use cases, 30 Nov to 1 Dec
+
+The same idea, applied to the organisers' commercial use cases. Each run's rule was frozen before
+the first paid call, and every spend is reconciled.
+
+| Use case | Result | Evidence |
+|---|---|---|
+| **#13 Monad: x402 settlement** | A gateway takes USDC on Monad testnet and settles only when the Telegraph answer passes the check. Three of our apps pay through one reusable client. 9 checked answers were charged ($0.18), all confirmed on Monad, and every FLAG was free | [`2026-11-30-monad-gateway.md`](eval/reports/2026-11-30-monad-gateway.md) |
+| **#07 Virtuals ACP** | A seller agent sells checked Telegraph security answers; the buyer releases escrow only after reproducing the decision. 5 real ACP jobs on **Base mainnet**: 3 completed and paid, 2 unverified answers refunded, every escrow move checked on Base | [`2026-11-30-acp-virtuals.md`](eval/reports/2026-11-30-acp-virtuals.md) |
+| **#23 NVIDIA NeMo Agent Toolkit** | A NAT workflow whose agent buys answers checked against OSV, NVD or an Ethereum node. Small Nemotron: **8/12 with the tools, 1/12 without**, $0.014 per correct task. Every wrong routed answer became a FLAG | [`2026-11-30-nemo-agent-toolkit.md`](eval/reports/2026-11-30-nemo-agent-toolkit.md) |
+| **#22 NVIDIA: AI provider economics** | The 22 Nov workload re-measured (152 paid calls). NVIDIA Nemotron miner: 33/36, $0.011 per correct task. Node rank 1: **0/36**. Default route: about 3x the cost per correct task. Small Bolt matches the 550B Ultra at about 9x the speed | [`2026-12-01-ai-provider-economics.md`](eval/reports/2026-12-01-ai-provider-economics.md) |
+| **#49 P2P.org / Ethereum: RPC assurance** | 11 public Ethereum RPC providers judged by quorum. No wrong values, but 3 silently return nothing for a receipt that exists. A quorum confirmed 46/48 queries; a common default provider alone, 30/48. Telegraph matched to the wei when it answered (3 of 8) | [`2026-11-30-rpc-assurance.md`](eval/reports/2026-11-30-rpc-assurance.md) |
+| **#25, #53, #57**, from existing work | **#25:** our NIM-backed miner plus a [provider kit](docs/NIM_PROVIDER_KIT.md). **#53:** Virtuals' ACP contract on Base carries every ERC-8183 job function, checked by selector. **#57:** the Mind, plus the same checks sold as miner 6231. Each lists what isn't covered | [`2026-12-01-claims-25-53-57.md`](eval/reports/2026-12-01-claims-25-53-57.md) |
+
+The Dependency.Guard Mind reviewed the #22, #23 and #49 results. Its advice was "Named miners, never
+the default route", and it caught a gap in our #22 report, now fixed
+([reply](mind/evidence/2026-12-01-new-use-cases.mind.json)).
+
 ## Evidence you can check
 
 | Result | Evidence |
 |---|---|
-| **Signed evidence:** every report and run file is fingerprinted and the list is signed (Ed25519); `node tools/evidence_manifest.mjs verify` (also run in CI) fails if any signed result changes. | [`evidence/`](evidence/) |
+| **Signed evidence:** every report and run file up to 28 Nov is fingerprinted and the list is signed (Ed25519); `node tools/evidence_manifest.mjs verify` (also run in CI) fails if any signed result changes. Later reports are committed in git with their raw records and on-chain transactions. | [`evidence/`](evidence/) |
 | **Evidence anchored on Solana**: the Ed25519-signed manifest of all 338 evidence files (reports, raw runs, payments) is hashed into a Solana devnet memo, so anyone can check the evidence existed unchanged on 28 Nov 2026. Check it with `node tools/anchor_evidence.mjs verify`. | [latest transaction](https://explorer.solana.com/tx/2oUMB8Phnj98LWP2WzgxHwSvvmrRnVdvGDQXkMR4K3H5Vq2Q3mZMTn8W6RcU2J8pAE8pGQKzUqEWM9PvKhVskhvN?cluster=devnet) · [`evidence/ANCHORS.json`](evidence/ANCHORS.json) |
 | **How independent are the providers?** 37 miners are listed for `SECURITY_REVIEW_GENERAL`, but they pay out to 13 addresses, and two addresses run 26 of them; the 32 miners that answered in round 4 belong to 9 payout identities. | [`2026-11-24-provider-independence.md`](eval/reports/2026-11-24-provider-independence.md) |
 
@@ -276,6 +304,8 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 | Path | Contents |
 |---|---|
+| `integrations/` | Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`) |
+| `miner/`, `creative/` | The NVIDIA Nemotron miner's descriptor and README; the ByteDance creative QA |
 | `mind/` | Dependency.Guard: setup guide, connectors (`connector/guard.mjs`, `connector/markets.mjs`), with/without-Telegraph tests, every run's evidence with receipts (`evidence/`) |
 | `verify/` | Verified Ask: checks, public sources with an evidence cache, HTTP API, replay |
 | `bench/` | Paid market benchmark: pre-registered rules, cases, runners (Anjoman and Solana x402), scorer, raw calls, on-chain reconciliation |
@@ -292,13 +322,15 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-As of 28 Nov 2026:
-- **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Every test above is
-  done, reported and signed, with the evidence anchored on Solana.
+As of 1 Dec 2026:
+- **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
+  are done for 05, 07, 13, 16 to 20, 22, 23 and 49, with 25, 53 and 57 covered by existing work.
+- **Miners:** the NVIDIA Nemotron Security Reviewer is registered (6231), validated, scored each
+  epoch, and bought independently.
 - **Evaluators:** 164 pool rows are eligible. The dataset is released (v1.0). The adapter scored
   77.5% on the independent test and is not registered, because it missed our own bar.
-- **Progress:** posted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198))
-  and in the Discord #showcase thread.
+- **Progress:** submitted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198)),
+  with follow-ups, and posted in the Discord #showcase and commercial use case threads.
 - **Final submission:** through anjoman.ai by 1 Dec 2026, 23:59 UTC
   ([checklist](docs/SUBMISSION_CHECKLIST.md)).
 

@@ -97,6 +97,20 @@ it didn't, and the Mind on its own matched every result. On markets whose rules 
 machine-readable source, the check reads the same source as the truth, so it is right there by
 construction. The finding is how often paid answers alone would have settled money wrongly.
 
+**Commercial use cases, 29 Nov to 1 Dec (each rule frozen before any paid call)**
+
+| Use case | Result | Report |
+|---|---|---|
+| 05 ByteDance: creative QA of Seedream ads | 9 invented claims and a "$89,99" price caught; the Mind approved one ad per brief | [report](../eval/reports/2026-11-29-creative-qa.md) |
+| 16 to 18 NVIDIA: a Nemotron miner | registered (6231), validated, scored every epoch, bought independently | [Miners track](miners.md) |
+| 19, 20 OpenClaw and Hermes: Telegraph Guard (MCP) | a Nemotron agent: 3 unsafe installs without it, 8/8 with it, $0.08 | [report](../eval/reports/2026-11-29-agent-tasks.md) |
+| 13 Monad: x402 settlement | pay on Monad only for checked answers; 3 apps, 9 charged ($0.18) on Monad, every FLAG free | [report](../eval/reports/2026-11-30-monad-gateway.md) |
+| 07 Virtuals: ACP | 5 real ACP jobs on Base mainnet: 3 paid, 2 unverified answers refunded | [report](../eval/reports/2026-11-30-acp-virtuals.md) |
+| 23 NVIDIA: NeMo Agent Toolkit | small Nemotron: 8/12 with checked tools, 1/12 without, $0.014 per correct task | [report](../eval/reports/2026-11-30-nemo-agent-toolkit.md) |
+| 22 NVIDIA: AI provider economics | 152 paid calls: the NVIDIA miner was best ($0.011 per correct task); node rank 1 scored 0/36 | [report](../eval/reports/2026-12-01-ai-provider-economics.md) |
+| 49 P2P.org / Ethereum: RPC assurance | 11 RPCs by quorum: 46/48 confirmed against 30/48 for a single default | [report](../eval/reports/2026-11-30-rpc-assurance.md) |
+| 25, 53, 57 | covered by existing work, checked (ERC-8183 verified on-chain) | [claims](../eval/reports/2026-12-01-claims-25-53-57.md) |
+
 ## Reproduce
 
 ```bash
