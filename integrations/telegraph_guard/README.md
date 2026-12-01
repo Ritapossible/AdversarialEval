@@ -195,3 +195,13 @@ pinned here to those exact commits.
   receipt.
 - **Disclosure:** `review_code` defaults to our own miner. Pass a different miner through
   `ask_telegraph` to compare.
+
+## Checking an answer yourself
+
+Every paid answer includes:
+- `receipt`: the Anjoman escrow receipt;
+- `signal_hash` and `verify_url`: when the network returns a signal, the link is
+  `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`, the node's own record of the
+  request and the answer.
+
+So a person, or another agent, can confirm what was bought without trusting this server.

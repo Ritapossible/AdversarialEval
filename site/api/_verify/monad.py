@@ -149,7 +149,7 @@ def handle(body: bytes, payment_header: str | None, resource_url: str, src, budg
 
     status, g = guard(json.dumps({"target": target}).encode(), src, budget, ask=ask, key=key)
     result = {k: g.get(k) for k in ("target", "decision", "reason", "check", "answer", "osv_ids",
-                                    "provider", "receipt", "error") if g.get(k) is not None}
+                                    "provider", "receipt", "signal_hash", "verify_url", "error") if g.get(k) is not None}
     result["telegraph_cost_usd"] = g.get("cost_usd")
     result["payer"] = v.get("payer")
     result["route"] = f"miner {miner}" if miner else "ranked route"

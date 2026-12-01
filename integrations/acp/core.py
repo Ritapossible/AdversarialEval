@@ -60,7 +60,8 @@ def build_deliverable(target: str, guard_status: int, g: dict, now: float | None
         "answer": g.get("answer") if ok else None,
         "osv_ids": (g.get("osv_ids") or [])[:20] if ok else [],
         "telegraph": {"intent": INTENT, "receipt": g.get("receipt"), "provider": g.get("provider"),
-                      "cost_usd": g.get("cost_usd")},
+                      "cost_usd": g.get("cost_usd"), "signal_hash": g.get("signal_hash"),
+                      "verify_url": g.get("verify_url")},
         "rule": "verified + no known vulnerability = PASS; verified + vulnerable = BLOCK; anything unconfirmed = FLAG",
         "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now or time.time())),
     }

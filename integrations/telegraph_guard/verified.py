@@ -20,7 +20,7 @@ import ssl
 import urllib.error
 import urllib.request
 
-from .tools import Budget, _paid, _provider, anjoman_ask
+from .tools import Budget, _paid, _provider, anjoman_ask, proof
 
 CVE_ID = re.compile(r"^CVE-\d{4}-\d{4,7}$")
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
@@ -103,7 +103,7 @@ def cve_severity(cve_id: str, budget: Budget, ask=anjoman_ask, nvd=nvd_scores, m
     else:
         decision, reason = "FLAG", f"the paid answer is {check} ({why}); a person decides"
     return {"decision": decision, "reason": reason, "cve_id": cve, "cvss_score": score, "check": check,
-            "nvd_scores": truth, "provider_id": _provider(a), "cost_usd": a.get("cost_usd"), "receipt": a.get("receipt"),
+            "nvd_scores": truth, "provider_id": _provider(a), "cost_usd": a.get("cost_usd"), **proof(a),
             "rule": f"verified against NVD; BLOCK at CVSS >= {BLOCK_AT}, PATCH below; anything unverified = FLAG"}
 
 
@@ -131,7 +131,7 @@ def eth_balance(address: str, block: int, budget: Budget, ask=anjoman_ask, chain
     else:
         check, why = "contradicted", f"the node says {wei / 1e9} Gwei"
     out = {"address": address, "block": block, "balance_gwei": gwei, "balance_eth": None, "check": check,
-           "provider_id": _provider(a), "cost_usd": a.get("cost_usd"), "receipt": a.get("receipt"),
+           "provider_id": _provider(a), "cost_usd": a.get("cost_usd"), **proof(a),
            "rule": "verified against eth_getBalance at the same block; anything unverified = FLAG"}
     if check == "verified":
         out.update(decision="CONFIRMED", balance_eth=gwei / 1e9, reason=f"verified: {gwei / 1e9} ETH at block {block}")

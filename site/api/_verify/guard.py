@@ -83,8 +83,10 @@ def anjoman_ask(target: str, key: str, timeout: int = 55, miner: str | None = No
             body = json.loads(resp.read())
         r = body.get("result") or {}
         cost = r.get("cost_usd_total", r.get("cost_usd"))
+        sig = r.get("signal_hash")
         return {"ok": True, "result": r.get("result"), "cost_usd": float(cost) if cost is not None else None,
-                "receipt": (body.get("receipt") or {}).get("receipt_hash"), "miner": r.get("miner_name")}
+                "receipt": (body.get("receipt") or {}).get("receipt_hash"), "miner": r.get("miner_name"),
+                "signal_hash": sig if isinstance(sig, str) and re.match(r"^0x[0-9a-fA-F]{64}$", sig) else None}
     except urllib.error.HTTPError as e:
         return {"ok": False, "status": e.code, "error": f"Anjoman HTTP {e.code}", "cost_usd": 0.0}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
@@ -118,4 +120,7 @@ def guard(body: bytes, src, budget: Budget, ask=None, key: str | None = None, wo
     decision, reason = decide(v.label, fields)
     return 200, {"target": target, "decision": decision, "reason": reason, "check": v.label,
                  "answer": fields, "osv_ids": v.osv_ids[:20], "cost_usd": spent, "receipt": a.get("receipt"),
-                 "provider": a.get("miner")}
+                 "provider": a.get("miner"),
+                 **({"signal_hash": a["signal_hash"],
+                     "verify_url": f"https://devnode.telegraphprotocol.com/engine/v1/signal/{a['signal_hash']}"}
+                    if a.get("signal_hash") else {})}

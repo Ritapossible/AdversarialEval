@@ -206,6 +206,19 @@ class Verified(unittest.TestCase):
         self.assertEqual(eth_balance("vitalik.eth", 1, Budget(1.0))["decision"], "REFUSED")
 
 
+class Proof(unittest.TestCase):
+    def test_signal_hash_and_node_link_reach_the_caller(self):
+        from integrations.telegraph_guard.verified import cve_severity
+        sig = "0x" + "e" * 64
+        ask = lambda i, p, m=None: {"ok": True, "result": {"cve_id": p["cve_id"], "cvss_score": 10.0},
+                                    "miner_id": "302", "cost_usd": 0.01, "receipt": "0x" + "b" * 64, "signal_hash": sig}
+        r = cve_severity("CVE-2024-3094", Budget(1.0), ask=ask, nvd=lambda c: [10.0])
+        self.assertEqual(r["signal_hash"], sig)
+        self.assertTrue(r["verify_url"].endswith("/engine/v1/signal/" + sig))
+        bad = lambda i, p, m=None: {**ask(i, p), "signal_hash": "javascript:alert(1)"}
+        self.assertNotIn("verify_url", cve_severity("CVE-2024-3094", Budget(1.0), ask=bad, nvd=lambda c: [10.0]))
+
+
 class Skill(unittest.TestCase):
     def test_published_skill_copies_match_and_index_is_valid(self):
         import json

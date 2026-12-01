@@ -263,6 +263,16 @@ flowchart TB
 For a paid answer, the same idea is one step: buy the answer, check it against the public source
 that settles it, then decide. Never act on an answer the check can't confirm.
 
+This is Telegraph's own definition of a working application, "machine requests intelligence →
+Telegraph routes to ranked supply → the paid request/receipt is visible → the machine consumes the
+result → the workflow continues"
+([`docs/H2.md`](https://github.com/telegraphprotocol/bounties/blob/main/docs/H2.md)), with one step
+added before "consumes": **check**. Every paid answer our tools return carries:
+- its escrow receipt;
+- the node's `signal_hash`;
+- a `verify_url` (`/engine/v1/signal/<hash>`), where anyone can see the request and answer as the
+  network stored them.
+
 ## Getting started
 
 Requirements: Python 3.10+, Node 22+ (it reads `NODE_USE_ENV_PROXY` behind a proxy), Go 1.25+ (the Stage 1 check and executor only), and about
