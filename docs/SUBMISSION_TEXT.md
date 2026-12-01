@@ -70,6 +70,26 @@ time, against 67% for a free lookup; the default route followed rank 1.
     escrow movement is checked on Base.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-acp-virtuals.md)
 
+**Built on it for the additional use cases (30 Nov to 1 Dec):**
+- **NVIDIA NeMo Agent Toolkit (#23):**
+  - A NAT workflow whose agent buys Telegraph answers that are checked first: packages against OSV,
+    CVSS against NVD, balances against an Ethereum node.
+  - The small Nemotron got 8/12 tasks right with it and 1/12 without, at $0.014 per correct task.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-nemo-agent-toolkit.md)
+- **AI provider economics (#22):**
+  - The same security workload was re-measured with 152 paid calls.
+  - Our NVIDIA Nemotron miner was the most accurate (33/36) and cheapest per correct task ($0.011).
+  - The node's rank 1 got 0/36, and the default route cost 3x per correct task.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-01-ai-provider-economics.md)
+- **Ethereum RPC assurance (#49, P2P.org):**
+  - 11 public providers were judged by quorum: no wrong values, but 3 silently return nothing for an
+    existing receipt.
+  - Telegraph matched the providers exactly whenever it answered.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-rpc-assurance.md)
+- **Also covered by existing work:** #25 NIM distribution (with a provider kit), #53 ERC-8183
+  agentic commerce (Virtuals' ACP contract, checked on-chain) and #57 Minds.
+  [Claims](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-01-claims-25-53-57.md)
+
 **Telegraph integration:**
 - Anjoman (`/engine/ask`, escrow), with receipts on every answer;
 - x402 payments on Solana devnet (USDC), all confirmed on-chain, and x402 on Monad testnet
