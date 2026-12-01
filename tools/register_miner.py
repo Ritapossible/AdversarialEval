@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Register the Nemotron Security Reviewer miner on Telegraph (Sepolia), signed locally with the burner.
+"""Register a miner on Telegraph (Sepolia), signed locally. Defaults: the Nemotron Security Reviewer.
+
+    python tools/register_miner.py --yaml-url <pinned raw URL> --local my-miner.yaml --intents MY_INTENT \
+        --health-url https://my-host/health --key-file ~/.my.key            # any NIM-backed miner, dry run
 
     python tools/register_miner.py --yaml-url <raw URL pinned to a commit>            # dry run
     python tools/register_miner.py --yaml-url <...> --send                            # approve the bond, register
@@ -36,27 +39,35 @@ def main() -> None:
     ap.add_argument("--yaml-url", required=True, help="raw.githubusercontent.com URL pinned to a commit")
     ap.add_argument("--fee-address", help="payout address (default: the burner)")
     ap.add_argument("--send", action="store_true")
+    # reusable for any NIM-backed (or other) miner; the defaults register the Nemotron Security Reviewer
+    ap.add_argument("--local", type=Path, default=LOCAL, help="the local copy of the hosted YAML, checked byte for byte")
+    ap.add_argument("--intents", default=",".join(INTENTS), help="comma-separated intent ids the miner serves")
+    ap.add_argument("--health-url", default="https://adversarialeval.vercel.app/api/miner",
+                    help="GET endpoint that must report model_configured: true; empty to skip")
+    ap.add_argument("--key-file", default="/root/.adversarialeval/burner.key", help="the registering key, read locally")
     a = ap.parse_args()
     if "raw.githubusercontent.com" in a.yaml_url and not any(len(p) == 40 for p in a.yaml_url.split("/")):
         raise SystemExit("pin the YAML URL to a full commit sha so the bytes behind the hash can't change")
 
-    acct = Account.from_key(open("/root/.adversarialeval/burner.key").read().strip())
+    intents = [i.strip() for i in a.intents.split(",") if i.strip()]
+    acct = Account.from_key(open(a.key_file).read().strip())
     fee = a.fee_address or acct.address
     hosted = urllib.request.urlopen(a.yaml_url, timeout=60).read()
     h = hashlib.sha256(hosted).digest()
-    if h != hashlib.sha256(LOCAL.read_bytes()).digest():
-        raise SystemExit("the hosted YAML differs from miner/nemotron-security-reviewer.yaml: refusing")
-    with urllib.request.urlopen("https://adversarialeval.vercel.app/api/miner", timeout=30) as r:
-        health = json.loads(r.read())
-    if not health.get("model_configured"):
-        raise SystemExit("the live miner has no model configured: set NVIDIA_API_KEY in Vercel first")
+    if h != hashlib.sha256(a.local.read_bytes()).digest():
+        raise SystemExit(f"the hosted YAML differs from {a.local}: refusing")
+    if a.health_url:
+        with urllib.request.urlopen(a.health_url, timeout=30) as r:
+            health = json.loads(r.read())
+        if not health.get("model_configured"):
+            raise SystemExit("the live miner has no model configured (e.g. set NVIDIA_API_KEY for its NIM) first")
 
     bal = decode(["uint256"], call(BOND_TOKEN, calldata("balanceOf(address)", ["address"], [acct.address])))[0]
     allowance = decode(["uint256"], call(BOND_TOKEN, calldata("allowance(address,address)", ["address", "address"], [acct.address, DIAMOND])))[0]
     print(f"author {acct.address} · bond token {bal / 1e6} · allowance {allowance / 1e6}")
-    print(f"yaml {a.yaml_url}\nsha256 0x{h.hex()} (matches the local file) · fee address {fee} · intents {INTENTS}")
+    print(f"yaml {a.yaml_url}\nsha256 0x{h.hex()} (matches the local file) · fee address {fee} · intents {intents}")
     reg = calldata("registerMiner(string,bytes32,address,uint256,string[])", ["string", "bytes32", "address", "uint256", "string[]"],
-                   [a.yaml_url, h, fee, MIN_PRICE, INTENTS])
+                   [a.yaml_url, h, fee, MIN_PRICE, intents])
     if allowance >= BOND:
         rid = decode(["uint256"], call(DIAMOND, reg, acct.address))[0]
         print("registerMiner simulated OK: registration id would be", rid)
@@ -74,7 +85,7 @@ def main() -> None:
     r = send(acct, DIAMOND, reg)
     print(json.dumps({"registration_id": rid, "tx": r["transactionHash"], "block": int(r["blockNumber"], 16),
                       "yaml_url": a.yaml_url, "yaml_sha256": "0x" + h.hex(), "fee_address": fee,
-                      "intents": INTENTS, "min_price_usdc": MIN_PRICE}, indent=1))
+                      "intents": intents, "min_price_usdc": MIN_PRICE}, indent=1))
     print(f"check: curl -s https://devnode.telegraphprotocol.com/api/miners/{rid}")
 
 

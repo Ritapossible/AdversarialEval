@@ -1,0 +1,55 @@
+{
+ "chain": "base-mainnet",
+ "proxy": "0x238e541bfefd82238730d00a2208e5497f1832e0",
+ "eip1967_implementation": "0x8e86fbef4a4c927561cb6447ced77fffbf3b77bc",
+ "implementation_code_bytes": 14185,
+ "read_at_block": 64575113,
+ "rpc": "https://base-rpc.publicnode.com",
+ "erc8183_functions": [
+  {
+   "signature": "setProvider(uint256,address)",
+   "selector": "0xd0fae591",
+   "present": true
+  },
+  {
+   "signature": "setProvider(uint256,address,bytes)",
+   "selector": "0xc9a84bb9",
+   "present": false
+  },
+  {
+   "signature": "createJob(address,address,uint256,string,address)",
+   "selector": "0x41528812",
+   "present": true
+  },
+  {
+   "signature": "setBudget(uint256,uint256,bytes)",
+   "selector": "0xdd4ae9d4",
+   "present": true
+  },
+  {
+   "signature": "fund(uint256,uint256,bytes)",
+   "selector": "0xd2e13f50",
+   "present": true
+  },
+  {
+   "signature": "submit(uint256,bytes32,bytes)",
+   "selector": "0x9e63798d",
+   "present": true
+  },
+  {
+   "signature": "complete(uint256,bytes32,bytes)",
+   "selector": "0xd75bbdf3",
+   "present": true
+  },
+  {
+   "signature": "reject(uint256,bytes32,bytes)",
+   "selector": "0x41dd26f5",
+   "present": true
+  },
+  {
+   "signature": "claimRefund(uint256)",
+   "selector": "0x5b7baf64",
+   "present": true
+  }
+ ]
+}
