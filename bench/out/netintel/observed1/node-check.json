@@ -1,0 +1,182 @@
+{
+ "checked": "2026-12-02",
+ "node": "https://devnode.telegraphprotocol.com",
+ "signals": [
+  {
+   "city": "Orlando, FL",
+   "date": "2024-10-09",
+   "signal_hash": "0x435f12fe71b13797f9be1a81d6b36ecfb1146b82973ab63f74252d6d82b1b5de",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x435f12fe71b13797f9be1a81d6b36ecfb1146b82973ab63f74252d6d82b1b5de",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Tampa, FL",
+   "date": "2024-10-09",
+   "signal_hash": "0x3f44d3089f8c7bbe6e448381f6174aa3608608321306bf47c92827d5a085f211",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3f44d3089f8c7bbe6e448381f6174aa3608608321306bf47c92827d5a085f211",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Clearwater, FL",
+   "date": "2024-10-09",
+   "signal_hash": "0x1cccf8dd7b11fe77ba8b9b3cdca589972f1cdfc788d1be63ceabea51ee9569bd",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x1cccf8dd7b11fe77ba8b9b3cdca589972f1cdfc788d1be63ceabea51ee9569bd",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Los Angeles, CA",
+   "date": "2024-10-09",
+   "signal_hash": "0x260a1867cac2e56d38dc9e6dc1bddf2ad8f4222fdd7ae11a855e597010963ecc",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x260a1867cac2e56d38dc9e6dc1bddf2ad8f4222fdd7ae11a855e597010963ecc",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "San Jose, CA",
+   "date": "2024-10-09",
+   "signal_hash": "0x8aec170a854c93158f96f74226ed4b08a0da510d266e84e5595142d0c22bf077",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x8aec170a854c93158f96f74226ed4b08a0da510d266e84e5595142d0c22bf077",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Houston, TX",
+   "date": "2024-07-08",
+   "signal_hash": "0x7efa0f89c0fb606aa35f3cdbaf9832937fa8b501c76e3523a4dce8724ba65267",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x7efa0f89c0fb606aa35f3cdbaf9832937fa8b501c76e3523a4dce8724ba65267",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Pasadena, TX",
+   "date": "2024-07-08",
+   "signal_hash": "0x72cf91bc59a48474598a64397ed98ea5d89d64ad2d1fee3d8d4743462c72ecf8",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x72cf91bc59a48474598a64397ed98ea5d89d64ad2d1fee3d8d4743462c72ecf8",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Spring, TX",
+   "date": "2024-07-08",
+   "signal_hash": "0xd3f67ead34f2d54a155250dd837d4301ba6a25b7d52e0bcdd69b6cd115cd0201",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xd3f67ead34f2d54a155250dd837d4301ba6a25b7d52e0bcdd69b6cd115cd0201",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Conroe, TX",
+   "date": "2024-07-08",
+   "signal_hash": "0xd46cf231ef0aa68537d66c00d02d203a670bfd5b5b85a3329db340168df4643a",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xd46cf231ef0aa68537d66c00d02d203a670bfd5b5b85a3329db340168df4643a",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "San Jose, CA",
+   "date": "2024-07-08",
+   "signal_hash": "0xae7f5f8cb9e85f281e17ddd294bc78dd5207624833761a46f561463c01d08ff7",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xae7f5f8cb9e85f281e17ddd294bc78dd5207624833761a46f561463c01d08ff7",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Morgan Hill, CA",
+   "date": "2024-07-08",
+   "signal_hash": "0x591b9e99173cc556b72311dd42ba487989e0d235873d1e019b4eb410380833a1",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x591b9e99173cc556b72311dd42ba487989e0d235873d1e019b4eb410380833a1",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Clearwater, FL",
+   "date": "2024-10-03",
+   "signal_hash": "0xd3617e48471b5720bd66ab5ed2e7507b27d0a4db81fec343cce41c454ff50b0c",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xd3617e48471b5720bd66ab5ed2e7507b27d0a4db81fec343cce41c454ff50b0c",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Clearwater, FL",
+   "date": "2024-10-10",
+   "signal_hash": "0xa36058a471bdb9c8d91e05ca2bc883995a0d1306960b04e09317b4de0152d5f9",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xa36058a471bdb9c8d91e05ca2bc883995a0d1306960b04e09317b4de0152d5f9",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Clearwater, FL",
+   "date": "2024-10-11",
+   "signal_hash": "0xcea39975940803a4b033ab4cddda804cea47a5e11cc979d1f3a72964e5c0185a",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xcea39975940803a4b033ab4cddda804cea47a5e11cc979d1f3a72964e5c0185a",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-06",
+   "signal_hash": "0xe317f168ead5c8f73a3c2c86753e72742743af6529b121a0322af7ef95032777",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xe317f168ead5c8f73a3c2c86753e72742743af6529b121a0322af7ef95032777",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-07",
+   "signal_hash": "0xbc059f4980df1be2581a9bab1cc95754b984d9564fe9472bf54c0fa64f692d58",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xbc059f4980df1be2581a9bab1cc95754b984d9564fe9472bf54c0fa64f692d58",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-08",
+   "signal_hash": "0x3e54046fd3819d4bcc7a9aee3d068a84834fcc15de6d307a94c724c616452e97",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3e54046fd3819d4bcc7a9aee3d068a84834fcc15de6d307a94c724c616452e97",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-19",
+   "signal_hash": "0x33d273ffcbc7da5bfb984663cc393f2f077b419f9a92db5d86b02ba376c4ffcc",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x33d273ffcbc7da5bfb984663cc393f2f077b419f9a92db5d86b02ba376c4ffcc",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-21",
+   "signal_hash": "0xcd9c3e7d56e0f985d4bdbb0a861cba79c78cce9c02b0a5d5a2cb0f0f249cfcfa",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xcd9c3e7d56e0f985d4bdbb0a861cba79c78cce9c02b0a5d5a2cb0f0f249cfcfa",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-29",
+   "signal_hash": "0x2c57de5e79a1ef4d477aa5633d2366948e44b2c37ee537e52e8d63a65aa4d2b6",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x2c57de5e79a1ef4d477aa5633d2366948e44b2c37ee537e52e8d63a65aa4d2b6",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-30",
+   "signal_hash": "0x58013d96757889e7ed7b905f9d33a8e38ef542e4320b847c342d0c042b872150",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x58013d96757889e7ed7b905f9d33a8e38ef542e4320b847c342d0c042b872150",
+   "found_on_node": true,
+   "kind": "direct_result"
+  },
+  {
+   "city": "Frisco, CO",
+   "date": "2024-07-31",
+   "signal_hash": "0x60e4d8ab440a8c65614a544ad59c9584d004531910646f60ad4d0156cab34624",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x60e4d8ab440a8c65614a544ad59c9584d004531910646f60ad4d0156cab34624",
+   "found_on_node": true,
+   "kind": "direct_result"
+  }
+ ]
+}

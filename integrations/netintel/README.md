@@ -43,6 +43,8 @@ Statseeker (/api/v2.1: cdt_device, cdt_port)          customer catalog (sites, s
 | `evidence.py` | Buys weather from Telegraph, checks it against the archive, caches every answer so nothing is bought twice |
 | `sla.py` | Availability from 5-minute reachability, contract exclusions, credit tiers, three decision modes |
 | `scenarios.py` | The deterministic simulator for the fictional retail, pharmacy and contract scenarios |
+| `atlas.py` | Real reachability from public RIPE Atlas probes, turned into Statseeker 5-minute values (an interval RIPE Atlas didn't measure is `None`, never an outage) |
+| `observed.py` | The real scenarios: each site is one real probe; only the business layer is fictional |
 
 **The safety rule:**
 - Bought evidence decides only when it agrees with the independent record: maximum temperature
@@ -54,8 +56,10 @@ Statseeker (/api/v2.1: cdt_device, cdt_port)          customer catalog (sites, s
 
 ```bash
 python -m integrations.netintel.scenarios                       # rebuild the simulated estates
+python -m integrations.netintel.observed --offline              # rebuild the real scenarios from the cached RIPE Atlas results
 python tests/test_netintel.py                                   # offline tests
 ANJOMAN_API_KEY=... python bench/netintel_run.py --out runs/today   # all three arms; about $0.05 of Telegraph
+ANJOMAN_API_KEY=... python bench/netintel_run.py --set observed --out runs/real   # real telemetry; about $0.32
 ```
 
 **On your own Statseeker server:**
@@ -74,7 +78,9 @@ Confirm the `cdt_port` field names on your server with `GET /api/v2.1/cdt_port/d
 
 ## Limits
 
-- **Proven on simulated telemetry with real weather,** not on a customer network.
+- **Tested on simulated telemetry, then on real reachability.** The real run used RIPE Atlas probes
+  that went dark in Hurricanes Milton and Beryl ([report](../../eval/reports/2026-12-02-statseeker-netintel-observed.md)).
+  It has not been run on a customer's own Statseeker server.
 - **Weather is the only external evidence today.** Carrier status and DNS are the next sources.
 - **The thresholds** (99% loss for down, 5% for degraded, 90% for saturation) are defaults to tune
   per estate.

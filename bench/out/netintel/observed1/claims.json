@@ -1,0 +1,311 @@
+{
+ "A conventional": [
+  {
+   "claim": "R1",
+   "circuit": "CKT-R1",
+   "mode": "naive",
+   "outage_minutes": 7625,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 0,
+   "availability_pct": 82.919,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R2",
+   "circuit": "CKT-R2",
+   "mode": "naive",
+   "outage_minutes": 2430,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 94.376,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R3",
+   "circuit": "CKT-R3",
+   "mode": "naive",
+   "outage_minutes": 2975,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 93.114,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R4",
+   "circuit": "CKT-R4",
+   "mode": "naive",
+   "outage_minutes": 13080,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 0,
+   "availability_pct": 70.699,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R5",
+   "circuit": "CKT-R5",
+   "mode": "naive",
+   "outage_minutes": 2335,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 94.596,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R6",
+   "circuit": "CKT-R6",
+   "mode": "naive",
+   "outage_minutes": 0,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 100.0,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "not valid",
+   "notes": []
+  },
+  {
+   "claim": "R7",
+   "circuit": "CKT-R7",
+   "mode": "naive",
+   "outage_minutes": 450,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 98.958,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  }
+ ],
+ "B business impact": [
+  {
+   "claim": "R1",
+   "circuit": "CKT-R1",
+   "mode": "contract",
+   "outage_minutes": 7625,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 0,
+   "availability_pct": 82.919,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "the carrier cites force majeure; without weather evidence this can't be settled"
+   ]
+  },
+  {
+   "claim": "R2",
+   "circuit": "CKT-R2",
+   "mode": "contract",
+   "outage_minutes": 2430,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 94.376,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "the carrier cites force majeure; without weather evidence this can't be settled"
+   ]
+  },
+  {
+   "claim": "R3",
+   "circuit": "CKT-R3",
+   "mode": "contract",
+   "outage_minutes": 2975,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 93.114,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "the carrier cites force majeure; without weather evidence this can't be settled"
+   ]
+  },
+  {
+   "claim": "R4",
+   "circuit": "CKT-R4",
+   "mode": "contract",
+   "outage_minutes": 13080,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 0,
+   "availability_pct": 70.699,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "the carrier cites force majeure; without weather evidence this can't be settled"
+   ]
+  },
+  {
+   "claim": "R5",
+   "circuit": "CKT-R5",
+   "mode": "contract",
+   "outage_minutes": 2335,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 94.596,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R6",
+   "circuit": "CKT-R6",
+   "mode": "contract",
+   "outage_minutes": 0,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 100.0,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "not valid",
+   "notes": []
+  },
+  {
+   "claim": "R7",
+   "circuit": "CKT-R7",
+   "mode": "contract",
+   "outage_minutes": 450,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 98.958,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  }
+ ],
+ "C business impact + Telegraph": [
+  {
+   "claim": "R1",
+   "circuit": "CKT-R1",
+   "mode": "evidence",
+   "outage_minutes": 7625,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 7625,
+   "availability_pct": 100.0,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "not valid",
+   "notes": [
+    "severe weather verified on 2024-07-08: the 7625-minute outage is excluded"
+   ]
+  },
+  {
+   "claim": "R2",
+   "circuit": "CKT-R2",
+   "mode": "evidence",
+   "outage_minutes": 2430,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 2430,
+   "availability_pct": 100.0,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "not valid",
+   "notes": [
+    "severe weather verified on 2024-10-09: the 2430-minute outage is excluded"
+   ]
+  },
+  {
+   "claim": "R3",
+   "circuit": "CKT-R3",
+   "mode": "evidence",
+   "outage_minutes": 2975,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 1825,
+   "availability_pct": 97.338,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "weather on 2024-10-03: contradicted; a person decides",
+    "severe weather verified on 2024-10-10: the 15-minute outage is excluded",
+    "severe weather verified on 2024-10-10: the 425-minute outage is excluded",
+    "severe weather verified on 2024-10-10: the 380-minute outage is excluded",
+    "severe weather verified on 2024-10-10: the 1005-minute outage is excluded",
+    "no severe weather on 2024-10-11 (verified): force majeure does not apply"
+   ]
+  },
+  {
+   "claim": "R4",
+   "circuit": "CKT-R4",
+   "mode": "evidence",
+   "outage_minutes": 13080,
+   "unmeasured_minutes": 0,
+   "excluded_minutes": 0,
+   "availability_pct": 70.699,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "needs review",
+   "notes": [
+    "no severe weather on 2024-07-06 (verified): force majeure does not apply",
+    "weather on 2024-07-07: contradicted; a person decides",
+    "weather on 2024-07-07: contradicted; a person decides",
+    "weather on 2024-07-08: contradicted; a person decides",
+    "weather on 2024-07-08: contradicted; a person decides",
+    "weather on 2024-07-19: contradicted; a person decides",
+    "weather on 2024-07-21: contradicted; a person decides",
+    "no severe weather on 2024-07-29 (verified): force majeure does not apply",
+    "no severe weather on 2024-07-30 (verified): force majeure does not apply",
+    "weather on 2024-07-31: contradicted; a person decides"
+   ]
+  },
+  {
+   "claim": "R5",
+   "circuit": "CKT-R5",
+   "mode": "evidence",
+   "outage_minutes": 2335,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 94.596,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  },
+  {
+   "claim": "R6",
+   "circuit": "CKT-R6",
+   "mode": "evidence",
+   "outage_minutes": 0,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 100.0,
+   "credit_pct": 0,
+   "credit_usd": 0,
+   "decision": "not valid",
+   "notes": []
+  },
+  {
+   "claim": "R7",
+   "circuit": "CKT-R7",
+   "mode": "evidence",
+   "outage_minutes": 450,
+   "unmeasured_minutes": 1435,
+   "excluded_minutes": 0,
+   "availability_pct": 98.958,
+   "credit_pct": 50,
+   "credit_usd": 750,
+   "decision": "valid",
+   "notes": []
+  }
+ ]
+}

@@ -1,0 +1,386 @@
+{
+ "A conventional": {
+  "retail": {
+   "queue": [
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central",
+    "regional_dark:West",
+    "site_dark:DC05",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": false,
+   "dispatched_into_storm": [
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central"
+   ],
+   "causes_correct": 0,
+   "causes_of": 6
+  },
+  "pharmacy": {
+   "queue": [
+    "regional_dark:TX-Gulf",
+    "regional_dark:West",
+    "site_dark:CF01",
+    "site_dark:OF01",
+    "site_dark:P031"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": false,
+   "dispatched_into_storm": [
+    "regional_dark:TX-Gulf"
+   ],
+   "causes_correct": 0,
+   "causes_of": 5,
+   "patient_safety_position": 3
+  },
+  "sla": {
+   "correct": 5,
+   "of": 7,
+   "needs_review": 0,
+   "credit_claimed_wrongly_usd": 1500,
+   "valid_credit_missed_usd": 0
+  }
+ },
+ "B business impact": {
+  "retail": {
+   "queue": [
+    "site_dark:DC05",
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central",
+    "regional_dark:West",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": true,
+   "dispatched_into_storm": [
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central"
+   ],
+   "causes_correct": 4,
+   "causes_of": 6
+  },
+  "pharmacy": {
+   "queue": [
+    "site_dark:CF01",
+    "regional_dark:TX-Gulf",
+    "regional_dark:West",
+    "site_dark:P031",
+    "site_dark:OF01"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": true,
+   "dispatched_into_storm": [
+    "regional_dark:TX-Gulf"
+   ],
+   "causes_correct": 4,
+   "causes_of": 5,
+   "patient_safety_position": 1
+  },
+  "sla": {
+   "correct": 3,
+   "of": 7,
+   "needs_review": 4,
+   "credit_claimed_wrongly_usd": 0,
+   "valid_credit_missed_usd": 1500
+  }
+ },
+ "C business impact + Telegraph": {
+  "retail": {
+   "queue": [
+    "site_dark:DC05",
+    "regional_dark:West",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency": [
+    "regional_dark:FL-Central",
+    "regional_dark:FL-West"
+   ],
+   "queue_exact": true,
+   "first_correct": true,
+   "dispatched_into_storm": [],
+   "causes_correct": 6,
+   "causes_of": 6
+  },
+  "pharmacy": {
+   "queue": [
+    "site_dark:CF01",
+    "regional_dark:West",
+    "site_dark:P031",
+    "site_dark:OF01"
+   ],
+   "emergency": [
+    "regional_dark:TX-Gulf"
+   ],
+   "queue_exact": true,
+   "first_correct": true,
+   "dispatched_into_storm": [],
+   "causes_correct": 5,
+   "causes_of": 5,
+   "patient_safety_position": 1
+  },
+  "sla": {
+   "correct": 5,
+   "of": 7,
+   "needs_review": 2,
+   "credit_claimed_wrongly_usd": 0,
+   "valid_credit_missed_usd": 1500
+  }
+ },
+ "telegraph": {
+  "asks": 22,
+  "verified": 14,
+  "cost_usd": 0.32,
+  "answers": [
+   {
+    "city": "Orlando, FL",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": true,
+    "why": "max 26.7 \u00b0C matches; severe, as the archive records (91.5 mm, 88.6 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x6d6961b29cc8b055cea3b05bf955848509284137b7f1aa5316b9f2bde01262eb",
+    "signal_hash": "0x435f12fe71b13797f9be1a81d6b36ecfb1146b82973ab63f74252d6d82b1b5de"
+   },
+   {
+    "city": "Tampa, FL",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": true,
+    "why": "max 24.4 \u00b0C matches; severe, as the archive records (238.3 mm, 153.0 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x38e2819362fed564ab2d6f3bc169b983c317727330b7ee4610dccf3b4a1bbe2c",
+    "signal_hash": "0x3f44d3089f8c7bbe6e448381f6174aa3608608321306bf47c92827d5a085f211"
+   },
+   {
+    "city": "Clearwater, FL",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": true,
+    "why": "max 25.6 \u00b0C matches; severe, as the archive records (173.9 mm, 158.4 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0xb8b025baf063f5db8f63fb9f7e5529497fdabb798d82cca96dba88cf57eaed0c",
+    "signal_hash": "0x1cccf8dd7b11fe77ba8b9b3cdca589972f1cdfc788d1be63ceabea51ee9569bd"
+   },
+   {
+    "city": "Los Angeles, CA",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": false,
+    "why": "max 27.8 \u00b0C matches; not severe, as the archive records (0.0 mm, 31.0 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x9b9834c6217622e29ed9ee7e417ef59ed2760a646867c2d7386155a511950739",
+    "signal_hash": "0x260a1867cac2e56d38dc9e6dc1bddf2ad8f4222fdd7ae11a855e597010963ecc"
+   },
+   {
+    "city": "San Jose, CA",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": false,
+    "why": "max 25.0 \u00b0C matches; not severe, as the archive records (0.0 mm, 27.0 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x9d907c5e4fb4223457a1f73c9b28d78c2c3e2543f2652c0f50aae9041ff98e02",
+    "signal_hash": "0x8aec170a854c93158f96f74226ed4b08a0da510d266e84e5595142d0c22bf077"
+   },
+   {
+    "city": "Houston, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 29.4 \u00b0C matches; severe, as the archive records (81.9 mm, 126.7 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x570a9091c4adb0ae1df29752d6da3689f6988dd38ee95a917049517f2322d7bc",
+    "signal_hash": "0x7efa0f89c0fb606aa35f3cdbaf9832937fa8b501c76e3523a4dce8724ba65267"
+   },
+   {
+    "city": "Pasadena, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 29.4 \u00b0C matches; severe, as the archive records (74.5 mm, 128.2 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x20f8c9db14b76f1070d2d724a4a57988d73729bf72c5ca8a99a47e04fdfc1e12",
+    "signal_hash": "0x72cf91bc59a48474598a64397ed98ea5d89d64ad2d1fee3d8d4743462c72ecf8"
+   },
+   {
+    "city": "Spring, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 28.9 \u00b0C matches; severe, as the archive records (109.9 mm, 110.5 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x650a3fa756008d7382e164d7f7a942296fe58e00a0f07eef1c3ded4fae9c5512",
+    "signal_hash": "0xd3f67ead34f2d54a155250dd837d4301ba6a25b7d52e0bcdd69b6cd115cd0201"
+   },
+   {
+    "city": "Conroe, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 26.1 \u00b0C matches; severe, as the archive records (103.7 mm, 108.0 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x8a0722ad34b0e16e6500b61c09b44acc9b0f7e1c48cbb998bdd86a0607d3237e",
+    "signal_hash": "0xd46cf231ef0aa68537d66c00d02d203a670bfd5b5b85a3329db340168df4643a"
+   },
+   {
+    "city": "San Jose, CA",
+    "date": "2024-07-08",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 28.9 \u00b0C, the archive says 31.1 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x66b4e3b20b0c420fee90056e7569ecda83e618c90c31d22221bf31e78d88a657",
+    "signal_hash": "0xae7f5f8cb9e85f281e17ddd294bc78dd5207624833761a46f561463c01d08ff7"
+   },
+   {
+    "city": "Morgan Hill, CA",
+    "date": "2024-07-08",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 20.0 \u00b0C, the archive says 37.5 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x227074a3434c0eb6318242661d01cb84e154d424708b058d3ba184b0426c114b",
+    "signal_hash": "0x591b9e99173cc556b72311dd42ba487989e0d235873d1e019b4eb410380833a1"
+   },
+   {
+    "city": "Clearwater, FL",
+    "date": "2024-10-03",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 34.4 \u00b0C, the archive says 30.1 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x3133216a15512151932f235832d3463fa41e5070b6c8bb2b6cb30f9487bb1fb8",
+    "signal_hash": "0xd3617e48471b5720bd66ab5ed2e7507b27d0a4db81fec343cce41c454ff50b0c"
+   },
+   {
+    "city": "Clearwater, FL",
+    "date": "2024-10-10",
+    "check": "verified",
+    "severe": true,
+    "why": "max 27.8 \u00b0C matches; severe, as the archive records (15.4 mm, 127.1 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x42f5f790ac5121b4eaa1e83a7e7f30922f71df8619557c71ede216109c9fc20e",
+    "signal_hash": "0xa36058a471bdb9c8d91e05ca2bc883995a0d1306960b04e09317b4de0152d5f9"
+   },
+   {
+    "city": "Clearwater, FL",
+    "date": "2024-10-11",
+    "check": "verified",
+    "severe": false,
+    "why": "max 28.3 \u00b0C matches; not severe, as the archive records (0.1 mm, 34.6 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x30bbc407e7d226f4aa52164a21febd5d4c7a0af74bb0944aa1bbe325a515a542",
+    "signal_hash": "0xcea39975940803a4b033ab4cddda804cea47a5e11cc979d1f3a72964e5c0185a"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-06",
+    "check": "verified",
+    "severe": false,
+    "why": "max 21.1 \u00b0C matches; not severe, as the archive records (0.0 mm, 49.3 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x4ae6bef3dd66e515b835bb9908d18f1d5a0ca5fafdc002312469041a3af4f247",
+    "signal_hash": "0xe317f168ead5c8f73a3c2c86753e72742743af6529b121a0322af7ef95032777"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-07",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 21.1 \u00b0C, the archive says 19.0 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0xe353cbd3f3ab79832a631d846de79bec02377537d3fd88b7329a4db55ac6fa9b",
+    "signal_hash": "0xbc059f4980df1be2581a9bab1cc95754b984d9564fe9472bf54c0fa64f692d58"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-08",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 22.2 \u00b0C, the archive says 19.4 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x9242809d97d57cd2a811b62b11fa69eaf3174419e20fd8d49537f22e32231c97",
+    "signal_hash": "0x3e54046fd3819d4bcc7a9aee3d068a84834fcc15de6d307a94c724c616452e97"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-19",
+    "check": "contradicted",
+    "severe": null,
+    "why": "the answer says severe; the archive says 3.3 mm and 43.6 km/h gusts",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0x8a81fc88bb7f2985b487cfad80d7e44aa5ea9873cfea6cfa42931692bb7d005f",
+    "signal_hash": "0x33d273ffcbc7da5bfb984663cc393f2f077b419f9a92db5d86b02ba376c4ffcc"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-21",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 21.0 \u00b0C, the archive says 18.6 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.02,
+    "receipt": "0xb7939c439067f299fb7f71554ce2e37efe0a63d7d485064faf041324f470df55",
+    "signal_hash": "0xcd9c3e7d56e0f985d4bdbb0a861cba79c78cce9c02b0a5d5a2cb0f0f249cfcfa"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-29",
+    "check": "verified",
+    "severe": false,
+    "why": "max 25.6 \u00b0C matches; not severe, as the archive records (0.1 mm, 42.1 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0xc230ea82bc1f0fa5a90b30d2e3eb67af6e5df9e999488b654b6b9c2d983995b6",
+    "signal_hash": "0x2c57de5e79a1ef4d477aa5633d2366948e44b2c37ee537e52e8d63a65aa4d2b6"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-30",
+    "check": "verified",
+    "severe": false,
+    "why": "max 26.1 \u00b0C matches; not severe, as the archive records (0.1 mm, 38.2 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x365a1393cfad5453185cd9134f29cffb8a49e5579113097843a512ad34b97f75",
+    "signal_hash": "0x58013d96757889e7ed7b905f9d33a8e38ef542e4320b847c342d0c042b872150"
+   },
+   {
+    "city": "Frisco, CO",
+    "date": "2024-07-31",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 26.7 \u00b0C, the archive says 24.5 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x84787d0793e26ff3b77fdbe7426f7c36bdca9c332ee805c311855af954f57057",
+    "signal_hash": "0x60e4d8ab440a8c65614a544ad59c9584d004531910646f60ad4d0156cab34624"
+   }
+  ]
+ }
+}
