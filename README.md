@@ -43,7 +43,7 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 - [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
 - [Results: Telegraph Guard for OpenClaw and Hermes (MCP)](#results-telegraph-guard-for-openclaw-and-hermes-mcp)
 - [Results: Creative QA for ByteDance-generated ads](#results-creative-qa-for-bytedance-generated-ads)
-- [Results: commercial use cases, 30 Nov to 1 Dec](#results-commercial-use-cases-30-nov-to-1-dec)
+- [Results: commercial use cases, 30 Nov to 1 Dec](#results-commercial-use-cases-30-nov-to-2-dec)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -168,7 +168,7 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 |---|---|
 | With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's careful review agreed with the QA on 7 of 11, and still passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
 
-## Results: commercial use cases, 30 Nov to 1 Dec
+## Results: commercial use cases, 30 Nov to 2 Dec
 
 The same idea, applied to the organisers' commercial use cases. Each run's rule was frozen before
 the first paid call, and every spend is reconciled.
@@ -180,6 +180,7 @@ the first paid call, and every spend is reconciled.
 | **#23 NVIDIA NeMo Agent Toolkit** | A NAT workflow whose agent buys answers checked against OSV, NVD or an Ethereum node. Small Nemotron: **8/12 with the tools, 1/12 without**, $0.014 per correct task. Every wrong routed answer became a FLAG | [`2026-11-30-nemo-agent-toolkit.md`](eval/reports/2026-11-30-nemo-agent-toolkit.md) |
 | **#22 NVIDIA: AI provider economics** | The 22 Nov workload re-measured (152 paid calls). NVIDIA Nemotron miner: 33/36, $0.011 per correct task. Node rank 1: **0/36**. Default route: about 3x the cost per correct task. Small Bolt matches the 550B Ultra at about 9x the speed | [`2026-12-01-ai-provider-economics.md`](eval/reports/2026-12-01-ai-provider-economics.md) |
 | **#49 P2P.org / Ethereum: RPC assurance** | 11 public Ethereum RPC providers judged by quorum. No wrong values, but 3 silently return nothing for a receipt that exists. A quorum confirmed 46/48 queries; a common default provider alone, 30/48. Telegraph matched to the wei when it answered (3 of 8) | [`2026-11-30-rpc-assurance.md`](eval/reports/2026-11-30-rpc-assurance.md) |
+| **#39, #40, #41, #44 Statseeker: network business-impact intelligence** | Statseeker telemetry turned into business-impact incidents, root causes, a recovery queue and carrier-credit decisions; Telegraph weather, checked against the archive, settles "was it the storm?". With it: both recovery queues exactly right, no field team sent into a hurricane (conventional monitoring: 2 of 2), 8/8 root causes, 5/6 credit claims (conventional: 3/6, with $1,650 claimed wrongly) | [`2026-12-02-statseeker-netintel.md`](eval/reports/2026-12-02-statseeker-netintel.md) |
 | **#25, #53, #57**, from existing work | **#25:** our NIM-backed miner plus a [provider kit](docs/NIM_PROVIDER_KIT.md). **#53:** Virtuals' ACP contract on Base carries every ERC-8183 job function, checked by selector. **#57:** the Mind, plus the same checks sold as miner 6231. Each lists what isn't covered | [`2026-12-01-claims-25-53-57.md`](eval/reports/2026-12-01-claims-25-53-57.md) |
 
 The Dependency.Guard Mind reviewed the #22, #23 and #49 results. Its advice was "Named miners, never
@@ -314,7 +315,7 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 | Path | Contents |
 |---|---|
-| `integrations/` | Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`) |
+| `integrations/` | Statseeker network intelligence (`netintel/`), Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`) |
 | `miner/`, `creative/` | The NVIDIA Nemotron miner's descriptor and README; the ByteDance creative QA |
 | `mind/` | Dependency.Guard: setup guide, connectors (`connector/guard.mjs`, `connector/markets.mjs`), with/without-Telegraph tests, every run's evidence with receipts (`evidence/`) |
 | `verify/` | Verified Ask: checks, public sources with an evidence cache, HTTP API, replay |
@@ -332,9 +333,9 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-As of 1 Dec 2026:
+As of 2 Dec 2026:
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
-  are done for 05, 07, 13, 16 to 20, 22, 23 and 49, with 25, 53 and 57 covered by existing work.
+  are done for 05, 07, 13, 16 to 20, 22, 23, 39, 40, 41, 44 and 49, with 25, 53 and 57 covered by existing work.
 - **Miners:** the NVIDIA Nemotron Security Reviewer is registered (6231), validated, scored each
   epoch, and bought independently.
 - **Evaluators:** 164 pool rows are eligible. The dataset is released (v1.0). The adapter scored
