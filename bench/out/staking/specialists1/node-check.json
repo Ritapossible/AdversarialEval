@@ -1,0 +1,195 @@
+{
+ "checked": "2026-12-02",
+ "node": "https://devnode.telegraphprotocol.com",
+ "signals": [
+  {
+   "validator": 237298,
+   "miner": "6301",
+   "signal_hash": "0x7048d8973f56274eef70493c3d60e3f98026f2b17e293e8c25c2f73f0901f93b",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x7048d8973f56274eef70493c3d60e3f98026f2b17e293e8c25c2f73f0901f93b",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6057",
+   "signal_hash": "0xfa0deb20791a7b4087d606d413d0fc572e6e4637aa43856d5eb89191a85a3f6a",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xfa0deb20791a7b4087d606d413d0fc572e6e4637aa43856d5eb89191a85a3f6a",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6056",
+   "signal_hash": "0xfd1c604783b3c309bf952fb64b026bd2671b0d78124022291c93819a771bdf01",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xfd1c604783b3c309bf952fb64b026bd2671b0d78124022291c93819a771bdf01",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6033",
+   "signal_hash": "0xd4f7eacea8b530589e6b01a7ed37553844c91894ae6c3db0649a567447a3fa4e",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xd4f7eacea8b530589e6b01a7ed37553844c91894ae6c3db0649a567447a3fa4e",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6307",
+   "signal_hash": "0x18040f75c628eece8755c56c9ccfea0ac86ab267fbdb1b49dd1c7a723d0e8423",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x18040f75c628eece8755c56c9ccfea0ac86ab267fbdb1b49dd1c7a723d0e8423",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6270",
+   "signal_hash": "0x14e39cacba7b05a7cedd350d6aa5300a3524a34f9548084043ae4cf140a239aa",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x14e39cacba7b05a7cedd350d6aa5300a3524a34f9548084043ae4cf140a239aa",
+   "found_on_node": true
+  },
+  {
+   "validator": 237298,
+   "miner": "6204",
+   "signal_hash": "0x4ae0dcd8d42cc6b9ef267b7da8309e0a3d80065baead4fe9a1c1064161c85995",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x4ae0dcd8d42cc6b9ef267b7da8309e0a3d80065baead4fe9a1c1064161c85995",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6301",
+   "signal_hash": "0x475cc2ff0e4848d3c46438044c93c5c5131402cc903da087285613c883dc286c",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x475cc2ff0e4848d3c46438044c93c5c5131402cc903da087285613c883dc286c",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6057",
+   "signal_hash": "0x9d6904c8ac9bd4a2d7ebae3a486a5a5998f2baee4350f5200c4d712069124952",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x9d6904c8ac9bd4a2d7ebae3a486a5a5998f2baee4350f5200c4d712069124952",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6056",
+   "signal_hash": "0x19d2e63529b7f1f1a4d59adc646967dc177779f825c473e140a6b2b5394409ef",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x19d2e63529b7f1f1a4d59adc646967dc177779f825c473e140a6b2b5394409ef",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6033",
+   "signal_hash": "0xf82503955f90d8b2388f6adc44748ca5aebf2c77294b628ae960b54a01e273cc",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xf82503955f90d8b2388f6adc44748ca5aebf2c77294b628ae960b54a01e273cc",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6307",
+   "signal_hash": "0x1134b80f84641bd4ffd8c703b37343ddfe379dba4599c7fb4aab66e062281b81",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x1134b80f84641bd4ffd8c703b37343ddfe379dba4599c7fb4aab66e062281b81",
+   "found_on_node": true
+  },
+  {
+   "validator": 2373555,
+   "miner": "6204",
+   "signal_hash": "0xe2b3afe624d549bb289ce03ec775fcc6ee8cdfb677469ee8970ad6681989c20e",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xe2b3afe624d549bb289ce03ec775fcc6ee8cdfb677469ee8970ad6681989c20e",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6301",
+   "signal_hash": "0x7d6b9f40f3ab3ea06038acd2e03ce4c8df8164a32e4fb3ab981c3803cce31e19",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x7d6b9f40f3ab3ea06038acd2e03ce4c8df8164a32e4fb3ab981c3803cce31e19",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6057",
+   "signal_hash": "0x9fa3cc801f2f30834f1cbb8e54faf9f3514b4bb1873711904727cfa047d8ef9a",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x9fa3cc801f2f30834f1cbb8e54faf9f3514b4bb1873711904727cfa047d8ef9a",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6056",
+   "signal_hash": "0xc0677de20494f73441bfcd8eb45164ba7f448ecaa18e6270e73c14f923c7186a",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xc0677de20494f73441bfcd8eb45164ba7f448ecaa18e6270e73c14f923c7186a",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6033",
+   "signal_hash": "0xb1f3624b190ff77448386b9e291506b6422fbc04098a049578e9ca583a5b5065",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xb1f3624b190ff77448386b9e291506b6422fbc04098a049578e9ca583a5b5065",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6307",
+   "signal_hash": "0x8d722f4e30e6d01ee2d6679f50767228343f9c53e945b10476202189d5d2e2a6",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x8d722f4e30e6d01ee2d6679f50767228343f9c53e945b10476202189d5d2e2a6",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6270",
+   "signal_hash": "0x8a7bb7789b6bd16ceabb7be859af08a9e73e1db57fccef82fd348019de1ab3b3",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x8a7bb7789b6bd16ceabb7be859af08a9e73e1db57fccef82fd348019de1ab3b3",
+   "found_on_node": true
+  },
+  {
+   "validator": 12330,
+   "miner": "6204",
+   "signal_hash": "0xe233464fb9b1c8bcd87fd0a87cc37e854130e154642fb7a4eaa8135eef4ec2ff",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xe233464fb9b1c8bcd87fd0a87cc37e854130e154642fb7a4eaa8135eef4ec2ff",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6301",
+   "signal_hash": "0x2f4b571087db01d77ddf324c53b4ee00a104e404cbf385b99b8abefe58a045e4",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x2f4b571087db01d77ddf324c53b4ee00a104e404cbf385b99b8abefe58a045e4",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6057",
+   "signal_hash": "0xdd7e4b72d1a17949ff58ddc9c02d8cff18f730f7ffb4e7c7450248f1cb1751ff",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xdd7e4b72d1a17949ff58ddc9c02d8cff18f730f7ffb4e7c7450248f1cb1751ff",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6056",
+   "signal_hash": "0x6085dc258eb9d7a5f378f0b22609a9814191f3e1446fc72a95b8d3905555c547",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x6085dc258eb9d7a5f378f0b22609a9814191f3e1446fc72a95b8d3905555c547",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6033",
+   "signal_hash": "0x4a722c0a221d14c781851a9b229dbb0684f8e1cbbf3f64fab02a7d75df2bf103",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x4a722c0a221d14c781851a9b229dbb0684f8e1cbbf3f64fab02a7d75df2bf103",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6307",
+   "signal_hash": "0xae43814d3ea465113d5367f4c65f8d27359bbbf47f691687ea40edcb3eddcb15",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xae43814d3ea465113d5367f4c65f8d27359bbbf47f691687ea40edcb3eddcb15",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6270",
+   "signal_hash": "0x3416a440a78689fa551b18d4a5730d8289550b2e994dd22d73ee3d27ed13a4c1",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3416a440a78689fa551b18d4a5730d8289550b2e994dd22d73ee3d27ed13a4c1",
+   "found_on_node": true
+  },
+  {
+   "validator": 1729639,
+   "miner": "6204",
+   "signal_hash": "0x99f4d0fcf0b049185cbaf4c47640d6330fb1667d23fc4381888fc2aa91385aa8",
+   "verify_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x99f4d0fcf0b049185cbaf4c47640d6330fb1667d23fc4381888fc2aa91385aa8",
+   "found_on_node": true
+  }
+ ]
+}

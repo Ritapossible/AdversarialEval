@@ -53,8 +53,10 @@ class Beacon:
         """{index: (head, target, source, inactivity)} actual rewards in gwei, plus the ideal rewards by
         effective balance."""
         total, ideal = {}, {}
-        for i in range(0, len(ids), 5000):
-            d = _req(f"{self.base}/eth/v1/beacon/rewards/attestations/{epoch}", [str(x) for x in ids[i:i + 5000]])["data"]
+        for i in range(0, len(ids), 500):  # PublicNode rate-limits one large request (HTTP 429); 500 at a time is served
+            if i:
+                time.sleep(1)
+            d = _req(f"{self.base}/eth/v1/beacon/rewards/attestations/{epoch}", [str(x) for x in ids[i:i + 500]])["data"]
             for r in d["total_rewards"]:
                 total[int(r["validator_index"])] = tuple(int(r.get(k) or 0) for k in ("head", "target", "source", "inactivity"))
             for r in d["ideal_rewards"]:
