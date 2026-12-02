@@ -1,0 +1,188 @@
+{
+ "A conventional": {
+  "retail": {
+   "queue": [
+    "regional_dark:FL-West",
+    "device_down:S233:ap",
+    "interface_down:S105:Vlan20",
+    "saturation:DC07:Gi0/0"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": false,
+   "dispatched_into_storm": [
+    "regional_dark:FL-West"
+   ],
+   "causes_correct": 0,
+   "causes_of": 4
+  },
+  "pharmacy": {
+   "queue": [
+    "regional_dark:TX-Gulf",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50",
+    "circuit_loss:P061"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": false,
+   "dispatched_into_storm": [
+    "regional_dark:TX-Gulf"
+   ],
+   "causes_correct": 0,
+   "causes_of": 4,
+   "patient_safety_position": 4
+  },
+  "sla": {
+   "correct": 3,
+   "of": 6,
+   "needs_review": 0,
+   "credit_claimed_wrongly_usd": 1650,
+   "valid_credit_missed_usd": 0
+  }
+ },
+ "B business impact": {
+  "retail": {
+   "queue": [
+    "saturation:DC07:Gi0/0",
+    "regional_dark:FL-West",
+    "interface_down:S105:Vlan20",
+    "device_down:S233:ap"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": true,
+   "dispatched_into_storm": [
+    "regional_dark:FL-West"
+   ],
+   "causes_correct": 3,
+   "causes_of": 4
+  },
+  "pharmacy": {
+   "queue": [
+    "regional_dark:TX-Gulf",
+    "circuit_loss:P061",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50"
+   ],
+   "emergency": [],
+   "queue_exact": false,
+   "first_correct": false,
+   "dispatched_into_storm": [
+    "regional_dark:TX-Gulf"
+   ],
+   "causes_correct": 3,
+   "causes_of": 4,
+   "patient_safety_position": 2
+  },
+  "sla": {
+   "correct": 3,
+   "of": 6,
+   "needs_review": 3,
+   "credit_claimed_wrongly_usd": 0,
+   "valid_credit_missed_usd": 375
+  }
+ },
+ "C business impact + Telegraph": {
+  "retail": {
+   "queue": [
+    "saturation:DC07:Gi0/0",
+    "interface_down:S105:Vlan20",
+    "device_down:S233:ap"
+   ],
+   "emergency": [
+    "regional_dark:FL-West"
+   ],
+   "queue_exact": true,
+   "first_correct": true,
+   "dispatched_into_storm": [],
+   "causes_correct": 4,
+   "causes_of": 4
+  },
+  "pharmacy": {
+   "queue": [
+    "circuit_loss:P061",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50"
+   ],
+   "emergency": [
+    "regional_dark:TX-Gulf"
+   ],
+   "queue_exact": true,
+   "first_correct": true,
+   "dispatched_into_storm": [],
+   "causes_correct": 4,
+   "causes_of": 4,
+   "patient_safety_position": 1
+  },
+  "sla": {
+   "correct": 5,
+   "of": 6,
+   "needs_review": 1,
+   "credit_claimed_wrongly_usd": 0,
+   "valid_credit_missed_usd": 375
+  }
+ },
+ "telegraph": {
+  "asks": 5,
+  "verified": 4,
+  "cost_usd": 0.05,
+  "answers": [
+   {
+    "city": "Tampa, FL",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": true,
+    "why": "max 24.4 \u00b0C matches; severe, as the archive records (238.3 mm, 153.0 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x3f31348ea0d4bcceea3176dad8e23bc8d2e84541fe3ebb0f00e9395fb3bae44d",
+    "signal_hash": "0x46a998645bb4fb9b211118b23a76553c8cc9814b034b50994c739447ce1919bb"
+   },
+   {
+    "city": "St. Petersburg, FL",
+    "date": "2024-10-09",
+    "check": "verified",
+    "severe": true,
+    "why": "max 25.6 \u00b0C matches; severe, as the archive records (241.4 mm, 183.2 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x1a14ee351b00e02f7d42c9d2833f3d12e23ef22ae8e25bb75821f3ce6adeab58",
+    "signal_hash": "0x31bf60910418f34417f2e88d96b60093fd96bb41b4cc4cd5efd010673f558764"
+   },
+   {
+    "city": "Houston, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 29.4 \u00b0C matches; severe, as the archive records (81.9 mm, 126.7 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x9031fd561f85c2a1b6a4943b4cbc41ee59db3e42f6b6ed6c1e9d44711a75bba2",
+    "signal_hash": "0x185d6baf14c22c1e8aeb7d65f41e68fd54f718ad23ecb0cfa47ea78fd0da25d2"
+   },
+   {
+    "city": "Pasadena, TX",
+    "date": "2024-07-08",
+    "check": "verified",
+    "severe": true,
+    "why": "max 29.4 \u00b0C matches; severe, as the archive records (74.5 mm, 128.2 km/h gusts)",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0xc8264cb3b3a157b6b7bc88f843cf828b0aa7dba52f1da4fe91329234815040b7",
+    "signal_hash": "0x3749c6b74ff33ce2425da1af6ccd110d69c22a7def382f46e806b93591c2bb4b"
+   },
+   {
+    "city": "Seattle, WA",
+    "date": "2024-08-14",
+    "check": "contradicted",
+    "severe": null,
+    "why": "max 26.1 \u00b0C, the archive says 23.9 \u00b0C",
+    "miner_id": "6204",
+    "cost_usd": 0.01,
+    "receipt": "0x11973baf967398e35d004138ca0d77c05661e404ce3dc3c5a855eef746292428",
+    "signal_hash": "0x44c80c9734a94131663e718043f13b25536b1a3b202b2bbc3e50cb97ed2b44df"
+   }
+  ]
+ }
+}

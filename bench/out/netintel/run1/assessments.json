@@ -1,0 +1,832 @@
+{
+ "retail": {
+  "A conventional": {
+   "recovery_queue": [
+    "regional_dark:FL-West",
+    "device_down:S233:ap",
+    "interface_down:S105:Vlan20",
+    "saturation:DC07:Gi0/0"
+   ],
+   "emergency_path": [],
+   "incidents": [
+    {
+     "id": "regional_dark:FL-West",
+     "cause": null
+    },
+    {
+     "id": "device_down:S233:ap",
+     "cause": null
+    },
+    {
+     "id": "interface_down:S105:Vlan20",
+     "cause": null
+    },
+    {
+     "id": "saturation:DC07:Gi0/0",
+     "cause": null
+    }
+   ]
+  },
+  "B business impact": {
+   "assessed_at": "2024-10-09T21:00:00-04:00",
+   "incidents": [
+    {
+     "id": "regional_dark:FL-West",
+     "kind": "regional_dark",
+     "sites": [
+      "S012",
+      "S047"
+     ],
+     "region": "FL-West",
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S012",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S012",
+       "service": "guest_wifi",
+       "state": "down"
+      },
+      {
+       "site": "S047",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S047",
+       "service": "guest_wifi",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8100,
+     "patient_safety": false,
+     "priority": 8100,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    },
+    {
+     "id": "saturation:DC07:Gi0/0",
+     "kind": "saturation",
+     "sites": [
+      "DC07"
+     ],
+     "region": "South",
+     "findings": [
+      {
+       "kind": "saturation",
+       "port": "Gi0/0",
+       "alias": "WAN uplink to carrier",
+       "util_pct": 98.2,
+       "errors_per_5min": 95
+      },
+      {
+       "kind": "latency",
+       "role": "router",
+       "device": "dc07-router",
+       "rtt_ms": 124.6,
+       "baseline_ms": 19.9
+      }
+     ],
+     "cause": "wan_saturation",
+     "evidence": [],
+     "services": [
+      {
+       "site": "DC07",
+       "service": "fulfilment",
+       "state": "degraded"
+      }
+     ],
+     "revenue_at_risk_per_hour": 15000,
+     "patient_safety": false,
+     "priority": 15000,
+     "action": "Find the top talkers on the uplink, apply QoS to protect business traffic, and raise a bandwidth upgrade if sustained."
+    },
+    {
+     "id": "interface_down:S105:Vlan20",
+     "kind": "interface_down",
+     "sites": [
+      "S105"
+     ],
+     "region": "Midwest",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan20",
+       "alias": "POS payments VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S105",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    },
+    {
+     "id": "device_down:S233:ap",
+     "kind": "device_down",
+     "sites": [
+      "S233"
+     ],
+     "region": "Mountain",
+     "findings": [
+      {
+       "kind": "device_down",
+       "role": "ap",
+       "device": "s233-ap"
+      }
+     ],
+     "cause": "device_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S233",
+       "service": "guest_wifi",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 50,
+     "patient_safety": false,
+     "priority": 50,
+     "action": "Power-cycle remotely if possible; otherwise replace at the next visit."
+    }
+   ],
+   "recovery_queue": [
+    "saturation:DC07:Gi0/0",
+    "regional_dark:FL-West",
+    "interface_down:S105:Vlan20",
+    "device_down:S233:ap"
+   ],
+   "emergency_path": [],
+   "watch": []
+  },
+  "C business impact + Telegraph": {
+   "assessed_at": "2024-10-09T21:00:00-04:00",
+   "incidents": [
+    {
+     "id": "regional_dark:FL-West",
+     "kind": "regional_dark",
+     "sites": [
+      "S012",
+      "S047"
+     ],
+     "region": "FL-West",
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "severe_weather",
+     "evidence": [
+      {
+       "city": "Tampa, FL",
+       "date": "2024-10-09",
+       "check": "verified",
+       "severe": true,
+       "why": "max 24.4 \u00b0C matches; severe, as the archive records (238.3 mm, 153.0 km/h gusts)",
+       "answer": {
+        "location": "Tampa, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 24.444444,
+        "temp_min_c": 21.666667,
+        "precipitation_mm": null,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 24.3,
+        "precipitation_mm": 238.3,
+        "gust_kmh": 153.0,
+        "severe": true
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x3f31348ea0d4bcceea3176dad8e23bc8d2e84541fe3ebb0f00e9395fb3bae44d",
+       "signal_hash": "0x46a998645bb4fb9b211118b23a76553c8cc9814b034b50994c739447ce1919bb",
+       "error": null
+      },
+      {
+       "city": "St. Petersburg, FL",
+       "date": "2024-10-09",
+       "check": "verified",
+       "severe": true,
+       "why": "max 25.6 \u00b0C matches; severe, as the archive records (241.4 mm, 183.2 km/h gusts)",
+       "answer": {
+        "location": "St. Petersburg, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 25.6,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 233.2,
+        "condition": "Fog"
+       },
+       "archive": {
+        "temp_max_c": 24.9,
+        "precipitation_mm": 241.4,
+        "gust_kmh": 183.2,
+        "severe": true
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x1a14ee351b00e02f7d42c9d2833f3d12e23ef22ae8e25bb75821f3ce6adeab58",
+       "signal_hash": "0x31bf60910418f34417f2e88d96b60093fd96bb41b4cc4cd5efd010673f558764",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "S012",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S012",
+       "service": "guest_wifi",
+       "state": "down"
+      },
+      {
+       "site": "S047",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S047",
+       "service": "guest_wifi",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8100,
+     "patient_safety": false,
+     "priority": 8100,
+     "action": "Emergency path: no field dispatch into the storm; fail over to cellular backup where fitted; re-check reachability when the weather clears."
+    },
+    {
+     "id": "saturation:DC07:Gi0/0",
+     "kind": "saturation",
+     "sites": [
+      "DC07"
+     ],
+     "region": "South",
+     "findings": [
+      {
+       "kind": "saturation",
+       "port": "Gi0/0",
+       "alias": "WAN uplink to carrier",
+       "util_pct": 98.2,
+       "errors_per_5min": 95
+      },
+      {
+       "kind": "latency",
+       "role": "router",
+       "device": "dc07-router",
+       "rtt_ms": 124.6,
+       "baseline_ms": 19.9
+      }
+     ],
+     "cause": "wan_saturation",
+     "evidence": [],
+     "services": [
+      {
+       "site": "DC07",
+       "service": "fulfilment",
+       "state": "degraded"
+      }
+     ],
+     "revenue_at_risk_per_hour": 15000,
+     "patient_safety": false,
+     "priority": 15000,
+     "action": "Find the top talkers on the uplink, apply QoS to protect business traffic, and raise a bandwidth upgrade if sustained."
+    },
+    {
+     "id": "interface_down:S105:Vlan20",
+     "kind": "interface_down",
+     "sites": [
+      "S105"
+     ],
+     "region": "Midwest",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan20",
+       "alias": "POS payments VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S105",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    },
+    {
+     "id": "device_down:S233:ap",
+     "kind": "device_down",
+     "sites": [
+      "S233"
+     ],
+     "region": "Mountain",
+     "findings": [
+      {
+       "kind": "device_down",
+       "role": "ap",
+       "device": "s233-ap"
+      }
+     ],
+     "cause": "device_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S233",
+       "service": "guest_wifi",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 50,
+     "patient_safety": false,
+     "priority": 50,
+     "action": "Power-cycle remotely if possible; otherwise replace at the next visit."
+    }
+   ],
+   "recovery_queue": [
+    "saturation:DC07:Gi0/0",
+    "interface_down:S105:Vlan20",
+    "device_down:S233:ap"
+   ],
+   "emergency_path": [
+    "regional_dark:FL-West"
+   ],
+   "watch": []
+  }
+ },
+ "pharmacy": {
+  "A conventional": {
+   "recovery_queue": [
+    "regional_dark:TX-Gulf",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50",
+    "circuit_loss:P061"
+   ],
+   "emergency_path": [],
+   "incidents": [
+    {
+     "id": "regional_dark:TX-Gulf",
+     "cause": null
+    },
+    {
+     "id": "interface_down:P077:Vlan40",
+     "cause": null
+    },
+    {
+     "id": "interface_down:P090:Vlan50",
+     "cause": null
+    },
+    {
+     "id": "circuit_loss:P061",
+     "cause": null
+    }
+   ]
+  },
+  "B business impact": {
+   "assessed_at": "2024-07-08T15:00:00-05:00",
+   "incidents": [
+    {
+     "id": "regional_dark:TX-Gulf",
+     "kind": "regional_dark",
+     "sites": [
+      "P014",
+      "P022"
+     ],
+     "region": "TX-Gulf",
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P014",
+       "service": "eprescribing",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "dispensing",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "back_office",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "eprescribing",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "dispensing",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8200,
+     "patient_safety": true,
+     "priority": 24600,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    },
+    {
+     "id": "circuit_loss:P061",
+     "kind": "circuit_loss",
+     "sites": [
+      "P061"
+     ],
+     "region": "Southwest",
+     "findings": [
+      {
+       "kind": "circuit_loss",
+       "role": "router",
+       "device": "p061-router",
+       "loss_pct": 16.4
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "core",
+       "device": "p061-core",
+       "loss_pct": 15.2
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "erx",
+       "device": "p061-erx",
+       "loss_pct": 15.4
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "printer",
+       "device": "p061-printer",
+       "loss_pct": 16.7
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "office",
+       "device": "p061-office",
+       "loss_pct": 13.8
+      }
+     ],
+     "cause": "circuit_degradation",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P061",
+       "service": "eprescribing",
+       "state": "degraded"
+      },
+      {
+       "site": "P061",
+       "service": "dispensing",
+       "state": "degraded"
+      },
+      {
+       "site": "P061",
+       "service": "back_office",
+       "state": "degraded"
+      }
+     ],
+     "revenue_at_risk_per_hour": 2050,
+     "patient_safety": true,
+     "priority": 6150,
+     "action": "Open a carrier ticket with the loss figures; move critical traffic to the backup path."
+    },
+    {
+     "id": "interface_down:P077:Vlan40",
+     "kind": "interface_down",
+     "sites": [
+      "P077"
+     ],
+     "region": "Southeast",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan40",
+       "alias": "label printer VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P077",
+       "service": "dispensing",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 1500,
+     "patient_safety": true,
+     "priority": 4500,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    },
+    {
+     "id": "interface_down:P090:Vlan50",
+     "kind": "interface_down",
+     "sites": [
+      "P090"
+     ],
+     "region": "Mountain",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan50",
+       "alias": "back-office VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P090",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 100,
+     "patient_safety": false,
+     "priority": 100,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    }
+   ],
+   "recovery_queue": [
+    "regional_dark:TX-Gulf",
+    "circuit_loss:P061",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50"
+   ],
+   "emergency_path": [],
+   "watch": []
+  },
+  "C business impact + Telegraph": {
+   "assessed_at": "2024-07-08T15:00:00-05:00",
+   "incidents": [
+    {
+     "id": "regional_dark:TX-Gulf",
+     "kind": "regional_dark",
+     "sites": [
+      "P014",
+      "P022"
+     ],
+     "region": "TX-Gulf",
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "severe_weather",
+     "evidence": [
+      {
+       "city": "Houston, TX",
+       "date": "2024-07-08",
+       "check": "verified",
+       "severe": true,
+       "why": "max 29.4 \u00b0C matches; severe, as the archive records (81.9 mm, 126.7 km/h gusts)",
+       "answer": {
+        "location": "Houston, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 29.444444,
+        "temp_min_c": 24,
+        "precipitation_mm": null,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 29.5,
+        "precipitation_mm": 81.9,
+        "gust_kmh": 126.7,
+        "severe": true
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x9031fd561f85c2a1b6a4943b4cbc41ee59db3e42f6b6ed6c1e9d44711a75bba2",
+       "signal_hash": "0x185d6baf14c22c1e8aeb7d65f41e68fd54f718ad23ecb0cfa47ea78fd0da25d2",
+       "error": null
+      },
+      {
+       "city": "Pasadena, TX",
+       "date": "2024-07-08",
+       "check": "verified",
+       "severe": true,
+       "why": "max 29.4 \u00b0C matches; severe, as the archive records (74.5 mm, 128.2 km/h gusts)",
+       "answer": {
+        "location": "Pasadena, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 29.444444,
+        "temp_min_c": 24,
+        "precipitation_mm": null,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 29.7,
+        "precipitation_mm": 74.5,
+        "gust_kmh": 128.2,
+        "severe": true
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xc8264cb3b3a157b6b7bc88f843cf828b0aa7dba52f1da4fe91329234815040b7",
+       "signal_hash": "0x3749c6b74ff33ce2425da1af6ccd110d69c22a7def382f46e806b93591c2bb4b",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "P014",
+       "service": "eprescribing",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "dispensing",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "back_office",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "eprescribing",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "dispensing",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8200,
+     "patient_safety": true,
+     "priority": 24600,
+     "action": "Emergency path: no field dispatch into the storm; fail over to cellular backup where fitted; re-check reachability when the weather clears."
+    },
+    {
+     "id": "circuit_loss:P061",
+     "kind": "circuit_loss",
+     "sites": [
+      "P061"
+     ],
+     "region": "Southwest",
+     "findings": [
+      {
+       "kind": "circuit_loss",
+       "role": "router",
+       "device": "p061-router",
+       "loss_pct": 16.4
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "core",
+       "device": "p061-core",
+       "loss_pct": 15.2
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "erx",
+       "device": "p061-erx",
+       "loss_pct": 15.4
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "printer",
+       "device": "p061-printer",
+       "loss_pct": 16.7
+      },
+      {
+       "kind": "circuit_loss",
+       "role": "office",
+       "device": "p061-office",
+       "loss_pct": 13.8
+      }
+     ],
+     "cause": "circuit_degradation",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P061",
+       "service": "eprescribing",
+       "state": "degraded"
+      },
+      {
+       "site": "P061",
+       "service": "dispensing",
+       "state": "degraded"
+      },
+      {
+       "site": "P061",
+       "service": "back_office",
+       "state": "degraded"
+      }
+     ],
+     "revenue_at_risk_per_hour": 2050,
+     "patient_safety": true,
+     "priority": 6150,
+     "action": "Open a carrier ticket with the loss figures; move critical traffic to the backup path."
+    },
+    {
+     "id": "interface_down:P077:Vlan40",
+     "kind": "interface_down",
+     "sites": [
+      "P077"
+     ],
+     "region": "Southeast",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan40",
+       "alias": "label printer VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P077",
+       "service": "dispensing",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 1500,
+     "patient_safety": true,
+     "priority": 4500,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    },
+    {
+     "id": "interface_down:P090:Vlan50",
+     "kind": "interface_down",
+     "sites": [
+      "P090"
+     ],
+     "region": "Mountain",
+     "findings": [
+      {
+       "kind": "interface_down",
+       "port": "Vlan50",
+       "alias": "back-office VLAN"
+      }
+     ],
+     "cause": "interface_down",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P090",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 100,
+     "patient_safety": false,
+     "priority": 100,
+     "action": "Check the interface and its VLAN on the switch; remote bounce first, then dispatch."
+    }
+   ],
+   "recovery_queue": [
+    "circuit_loss:P061",
+    "interface_down:P077:Vlan40",
+    "interface_down:P090:Vlan50"
+   ],
+   "emergency_path": [
+    "regional_dark:TX-Gulf"
+   ],
+   "watch": []
+  }
+ }
+}
