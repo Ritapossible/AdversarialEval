@@ -109,6 +109,8 @@ construction. The finding is how often paid answers alone would have settled mon
 | 23 NVIDIA: NeMo Agent Toolkit | small Nemotron: 8/12 with checked tools, 1/12 without, $0.014 per correct task | [report](../eval/reports/2026-11-30-nemo-agent-toolkit.md) |
 | 22 NVIDIA: AI provider economics | 152 paid calls: the NVIDIA miner was best ($0.011 per correct task); node rank 1 scored 0/36 | [report](../eval/reports/2026-12-01-ai-provider-economics.md) |
 | 49 P2P.org / Ethereum: RPC assurance | 11 RPCs by quorum: 46/48 confirmed against 30/48 for a single default | [report](../eval/reports/2026-11-30-rpc-assurance.md) |
+| 39, 40, 41, 44 Statseeker | real RIPE Atlas outages (Milton, Beryl, calm-weather outages): both queues exact, 0 crews into a hurricane, $1,500 of wrong claims blocked; version 2 decided 6/7 claims | [report](../eval/reports/2026-12-02-statseeker-netintel-observed.md), [v2](../eval/reports/2026-12-02-statseeker-netintel-observed-v2.md) |
+| 45, 47 P2P.org | P2P.org's 686 Lido validators, live from two beacon nodes: 0 missed source or target votes (network sample 0.56%); misses traced to other operators' blocks; stake specialists grouped by operator | [report](../eval/reports/2026-12-02-p2p-staking-assurance.md) |
 | 25, 53, 57 | covered by existing work, checked (ERC-8183 verified on-chain) | [claims](../eval/reports/2026-12-01-claims-25-53-57.md) |
 
 ## Reproduce

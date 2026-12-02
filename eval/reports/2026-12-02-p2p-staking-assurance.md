@@ -144,6 +144,30 @@ node.
 - **For buyers of data specialists:** check stake answers against the chain, and count agreement
   by operator, not by miner.
 
+## Mind review (`mind/evidence/2026-12-02-p2p-staking.mind.json`)
+
+The Dependency.Guard Mind reviewed this report with no new purchases.
+
+**Its arithmetic doubts resolve:**
+- The denominators are 23 epochs, not 24: 686 × 23 = 15,778, and 1,415 × 23 = 32,545, giving 0.559%.
+- The two-proportion z on those numbers is 9.41.
+- The archive check covered all 24 epochs × 2,101 validators, all active. So the first epoch is
+  **archive-confirmed** against Lodestar, even though it is left out of the scored results.
+
+**Accepted, and how to read the result:**
+- **Quote the zero as a bound.** 0 missed targets in 15,778 validator-epochs is a 95% upper bound of
+  about 0.02% (rule of three), about 25 times below the network sample. Don't quote 99.914% without
+  its window.
+- **The epoch is the unit, not the validator-epoch.** Misses cluster: all 54 head misses fall in 3
+  epochs. So the z-test overstates certainty, and the head-miss diagnosis rests on n = 3 events,
+  not 54.
+- **Window:** at least 7 days for an assurance snapshot, and 30 days before a custodian quotes a
+  figure. The archive check makes that possible.
+- **Other causes to rule out next:** slow import of the block before the empty slot; a client or
+  fork-choice difference on one host; "wrong head" against "right but late".
+- **Specialists:** count agreement by operator, and pin an approved list by fee address. A free unit
+  check and existence check should come before each paid ask.
+
 ## Limits
 
 - **The window is short:** 23 usable epochs, about 2.5 hours. No operator incident happened in it,

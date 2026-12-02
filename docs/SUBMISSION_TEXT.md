@@ -70,7 +70,7 @@ time, against 67% for a free lookup; the default route followed rank 1.
     escrow movement is checked on Base.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-acp-virtuals.md)
 
-**Built on it for the additional use cases (30 Nov to 1 Dec):**
+**Built on it for the additional use cases (30 Nov to 2 Dec):**
 - **NVIDIA NeMo Agent Toolkit (#23):**
   - A NAT workflow whose agent buys Telegraph answers that are checked first: packages against OSV,
     CVSS against NVD, balances against an Ethereum node.
@@ -86,6 +86,22 @@ time, against 67% for a free lookup; the default route followed rank 1.
     existing receipt.
   - Telegraph matched the providers exactly whenever it answered.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-rpc-assurance.md)
+- **Statseeker network intelligence (#39, #40, #41, #44), on real data:**
+  - Network outages come from public RIPE Atlas probes that went dark in Hurricanes Milton and
+    Beryl, and in calm-weather outages at the same moments, in Statseeker's API format.
+  - Weather bought from Telegraph is checked against an archive before it decides anything.
+  - Both recovery queues were exactly right, and no crew was sent into a hurricane (conventional
+    monitoring: 3). $1,500 of wrongly claimed carrier credits were blocked.
+  - Version 2 made the Mind's changes and decided 6 of 7 claims for $0.13.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-02-statseeker-netintel-observed.md) · [version 2](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-02-statseeker-netintel-observed-v2.md)
+- **P2P.org staking assurance and incidents (#45, #47):**
+  - P2P.org's 686 Lido validators come from the on-chain registry, which matches the chain exactly.
+  - They were read live every epoch from two beacon nodes, which agreed on all 23 complete epochs.
+  - P2P.org had 0 missed source or target votes, against 0.56% for a random network sample.
+  - Its few misses trace to other operators' missed blocks.
+  - The right stake answers from Telegraph came from one or two operators, not five. A generalist
+    reported 32 ETH for a 1,891 ETH validator.
+  - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-02-p2p-staking-assurance.md)
 - **Also covered by existing work:** #25 NIM distribution (with a provider kit), #53 ERC-8183
   agentic commerce (Virtuals' ACP contract, checked on-chain) and #57 Minds.
   [Claims](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-01-claims-25-53-57.md)

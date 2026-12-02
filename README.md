@@ -15,7 +15,10 @@ becoming a decision:
   sources before it ships, pays or settles anything;
 - an **NVIDIA Nemotron miner** registered on Telegraph (6231), and tools that let OpenClaw, Hermes
   and NVIDIA NeMo agents buy checked answers;
-- payments that settle only for checked answers, on **Monad** (x402) and **Virtuals ACP** (Base).
+- payments that settle only for checked answers, on **Monad** (x402) and **Virtuals ACP** (Base);
+- **assurance on real data** for the organisers' commercial use cases: network outages from public
+  RIPE Atlas probes for **Statseeker**, and P2P.org's own validators read live from two beacon
+  nodes for **P2P.org**.
 
 Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), **Evaluators** and **Miners** tracks · testnet, plus 5 ACP jobs on Base mainnet · Licence: MIT
 
@@ -170,8 +173,12 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 
 ## Results: commercial use cases, 30 Nov to 2 Dec
 
-The same idea, applied to the organisers' commercial use cases. Each run's rule was frozen before
-the first paid call, and every spend is reconciled.
+The same idea, applied to the organisers' commercial use cases. We chose depth over count:
+- every run's answer key was frozen before the first paid call;
+- the data is real wherever it exists;
+- every Telegraph answer is checked and its signal found on the node;
+- every spend is reconciled with the escrow;
+- the Dependency.Guard Mind reviews the newest results, and its objections go into the report.
 
 | Use case | Result | Evidence |
 |---|---|---|
@@ -181,7 +188,7 @@ the first paid call, and every spend is reconciled.
 | **#22 NVIDIA: AI provider economics** | The 22 Nov workload re-measured (152 paid calls). NVIDIA Nemotron miner: 33/36, $0.011 per correct task. Node rank 1: **0/36**. Default route: about 3x the cost per correct task. Small Bolt matches the 550B Ultra at about 9x the speed | [`2026-12-01-ai-provider-economics.md`](eval/reports/2026-12-01-ai-provider-economics.md) |
 | **#49 P2P.org / Ethereum: RPC assurance** | 11 public Ethereum RPC providers judged by quorum. No wrong values, but 3 silently return nothing for a receipt that exists. A quorum confirmed 46/48 queries; a common default provider alone, 30/48. Telegraph matched to the wei when it answered (3 of 8) | [`2026-11-30-rpc-assurance.md`](eval/reports/2026-11-30-rpc-assurance.md) |
 | **#39, #40, #41, #44 Statseeker: network business-impact intelligence** | Statseeker telemetry turned into business-impact incidents, root causes, a recovery queue and carrier-credit decisions; Telegraph weather, checked against the archive, settles "was it the storm?". With it: both recovery queues exactly right, no field team sent into a hurricane (conventional monitoring: 2 of 2), 8/8 root causes, 5/6 credit claims (conventional: 3/6, with $1,650 claimed wrongly). **Then on real telemetry:** RIPE Atlas probes that really went dark in Hurricanes Milton and Beryl and in calm-weather outages at the same moments, plus 7 real circuit-months. With Telegraph: both queues exact, 0 crews into 3 hurricane regions (conventional: 3), 11/11 causes, $1,500 of wrong claims blocked; 22 asks, $0.32, all 22 signals found on the node. **Version 2**, the Dependency.Guard Mind's changes bought fresh (numbers-only severity, verified calm, an elevation-aware check, weather bought only when it can change a credit): 6/7 claims, 1 to a person, 13 asks, $0.13 | [simulated](eval/reports/2026-12-02-statseeker-netintel.md), [**real data**](eval/reports/2026-12-02-statseeker-netintel-observed.md), [**v2**](eval/reports/2026-12-02-statseeker-netintel-observed-v2.md) |
-| **#45, #47 P2P.org: staking assurance and incident intelligence** | P2P.org's 686 Lido validators, identified from Lido's on-chain registry (it reconciles exactly with the beacon chain: 12,919 deposited, 12,233 withdrawn), recorded live every epoch from two independent beacon nodes (23 of 23 epochs identical; a public archive matched all 50,424 validator-epochs). P2P.org: 0 missed source or target votes, 99.914% of ideal against 99.012% for a random network sample; its 54 missed head votes trace to three other operators' missed blocks; 1 of 1 proposal produced. Telegraph specialists on stake: the right answers came from 1 or 2 operators, not 5; a generalist reported 32 ETH for a 1,891 ETH validator. 32 asks, $0.31 | [`2026-12-02-p2p-staking-assurance.md`](eval/reports/2026-12-02-p2p-staking-assurance.md) |
+| **#45, #47 P2P.org: staking assurance and incident intelligence** | P2P.org's 686 Lido validators, identified from Lido's on-chain registry (it reconciles exactly with the beacon chain: 12,919 deposited, 12,233 withdrawn), recorded live every epoch from two independent beacon nodes (23 of 23 epochs identical; a public archive matched all 50,424 validator-epochs). P2P.org: 0 missed source or target votes, 99.914% of ideal against 99.012% for a random network sample; its 54 missed head votes trace to three other operators' missed blocks; 1 of 1 proposal produced. Read as a bound: at most about 0.02% missed targets over a 2.5-hour window; the Mind asks for 7 to 30 days before a custodian quotes it. Telegraph specialists on stake: the right answers came from 1 or 2 operators, not 5; a generalist reported 32 ETH for a 1,891 ETH validator. 32 asks, $0.31 | [`2026-12-02-p2p-staking-assurance.md`](eval/reports/2026-12-02-p2p-staking-assurance.md) |
 | **#25, #53, #57**, from existing work | **#25:** our NIM-backed miner plus a [provider kit](docs/NIM_PROVIDER_KIT.md). **#53:** Virtuals' ACP contract on Base carries every ERC-8183 job function, checked by selector. **#57:** the Mind, plus the same checks sold as miner 6231. Each lists what isn't covered | [`2026-12-01-claims-25-53-57.md`](eval/reports/2026-12-01-claims-25-53-57.md) |
 
 The Dependency.Guard Mind reviewed the #22, #23 and #49 results. Its advice was "Named miners, never
@@ -316,7 +323,7 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 | Path | Contents |
 |---|---|
-| `integrations/` | Statseeker network intelligence (`netintel/`), Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`) |
+| `integrations/` | Statseeker network intelligence (`netintel/`), Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`), staking assurance (`staking/`) |
 | `miner/`, `creative/` | The NVIDIA Nemotron miner's descriptor and README; the ByteDance creative QA |
 | `mind/` | Dependency.Guard: setup guide, connectors (`connector/guard.mjs`, `connector/markets.mjs`), with/without-Telegraph tests, every run's evidence with receipts (`evidence/`) |
 | `verify/` | Verified Ask: checks, public sources with an evidence cache, HTTP API, replay |
@@ -336,14 +343,15 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 As of 2 Dec 2026:
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
-  are done for 05, 07, 13, 16 to 20, 22, 23, 39, 40, 41, 44 and 49, with 25, 53 and 57 covered by existing work.
+  are done for 05, 07, 13, 16 to 20, 22, 23, 39, 40, 41, 44, 45, 47 and 49 (17), with 25 and 53
+  covered by existing work and 14 and 57 partly covered.
 - **Miners:** the NVIDIA Nemotron Security Reviewer is registered (6231), validated, scored each
   epoch, and bought independently.
 - **Evaluators:** 164 pool rows are eligible. The dataset is released (v1.0). The adapter scored
   77.5% on the independent test and is not registered, because it missed our own bar.
 - **Progress:** submitted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198)),
   with follow-ups, and posted in the Discord #showcase and commercial use case threads.
-- **Final submission:** through anjoman.ai by 1 Dec 2026, 23:59 UTC
+- **Final submission:** through anjoman.ai by 3 Dec 2026, 23:59 UTC (the extended deadline)
   ([checklist](docs/SUBMISSION_CHECKLIST.md)).
 
 ## Acknowledgements
