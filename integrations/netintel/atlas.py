@@ -66,6 +66,12 @@ def platform_gaps(reference: list[list[list]], start: int, n: int) -> set[int]:
     return {i for i in range(n) if not seen[i]}
 
 
+def samples(rows: list[list], start: int, n: int) -> list[int]:
+    """How many probe results fall in each 5-minute interval (1 or 2 normally), so a reader can see how
+    much evidence a value rests on."""
+    return [len(x) for x in _buckets(rows, start, n)]
+
+
 def series(rows: list[list], start: int, n: int, gaps: set[int] = frozenset()) -> tuple[list, list]:
     """(ping_rtt, ping_lost_percent) as 5-minute values; None where RIPE Atlas has no data at all."""
     b = _buckets(rows, start, n)

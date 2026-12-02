@@ -122,6 +122,48 @@ class Observed(unittest.TestCase):
         self.assertEqual(judge_weather({"temp_max_c": 26.0, "wind_gust_kmh": 120}, truth)["severe"], True)
 
 
+class Version2(unittest.TestCase):
+    """The checks the Dependency.Guard Mind asked for (bench/RULE-netintel-observed-v2.md)."""
+    CALM = {"temp_max_c": 19.4, "precipitation_mm": 0.0, "gust_kmh": 41.8, "severe": False, "state": "calm",
+            "temp_max_band_c": [19.4, 23.1]}
+    WIND = {"temp_max_c": 26.4, "precipitation_mm": 15.4, "gust_kmh": 127.1, "severe": True, "state": "severe",
+            "temp_max_band_c": [26.4, 26.4]}
+
+    def test_numbers_not_words(self):
+        from integrations.netintel.evidence import judge_weather_v2 as j
+        r = j({"temp_max_c": 20.0, "precipitation_mm": 0.5, "condition": "THUNDERSTORM; LIGHT RAIN"}, self.CALM)
+        self.assertEqual((r["check"], r["severe"], r["calm"]), ("verified", False, True))
+        self.assertEqual(j({"temp_max_c": 20.0, "condition": "HEAVY RAIN"}, self.CALM)["check"], "incomplete")
+        self.assertEqual(j({"temp_max_c": 26.0, "precipitation_mm": 7.9}, self.WIND)["check"], "incomplete")
+
+    def test_elevation_band(self):
+        from integrations.netintel.evidence import judge_weather_v2 as j
+        self.assertEqual(j({"temp_max_c": 24.9, "precipitation_mm": 0}, self.CALM)["check"], "verified")    # a valley station
+        self.assertEqual(j({"temp_max_c": 25.2, "precipitation_mm": 0}, self.CALM)["check"], "contradicted")
+        self.assertEqual(j({"temp_max_c": 17.3, "precipitation_mm": 0}, self.CALM)["check"], "contradicted")
+
+    def test_not_severe_is_not_calm(self):
+        cat, dev, ports = load("observed-retail")
+        unsettled = lambda s: {"check": "verified", "severe": s["city"].endswith("FL"), "calm": False}  # noqa: E731
+        calm = lambda s: {"check": "verified", "severe": s["city"].endswith("FL"), "calm": not s["city"].endswith("FL")}  # noqa: E731
+        cause = lambda w: {i["id"]: i["cause"] for i in engine.assess(cat, dev, ports, w, require_calm=True)["incidents"]}  # noqa: E731
+        self.assertEqual(cause(unsettled)["regional_dark:West"], "regional_unexplained")
+        self.assertEqual(cause(calm)["regional_dark:West"], "regional_outage")
+
+    def test_materiality_gates_spending_not_measurement(self):
+        d = SC / "observed-sla"
+        contract = {**json.loads((d / "contract.json").read_text()), "min_outage_intervals": 2}
+        c = {x["claim"]: x for x in json.loads((d / "claims.json").read_text())}["R3"]
+        loss = {r["site"]: r["ping_lost_percent"]["vals"] for r in FixtureSource(d / "statseeker").get("cdt_device")}["R3"]
+        asked = []
+        w = lambda claim, day: asked.append(day) or {"check": "verified", "severe": day == "2024-10-10"}  # noqa: E731
+        r = sla.assess_claim(c, loss, contract, "evidence", w, material_only=True)
+        self.assertEqual(asked, ["2024-10-11"])         # the longest outage alone settles the credit
+        self.assertEqual((r["decision"], r["credit_usd"]), ("valid", 750))
+        self.assertEqual(r["outage_minutes"], 2970)     # every outage of 10 minutes or more still counted
+        self.assertEqual(len(sla.outages([100, 0, 100, 100], 2)), 1)
+
+
 class SLA(unittest.TestCase):
     def setUp(self):
         d = SC / "sla"

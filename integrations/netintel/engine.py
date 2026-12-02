@@ -130,6 +130,8 @@ ACTIONS = {
                       "re-check reachability when the weather clears.",
     "regional_outage": "Open a P1 with the carrier for every affected circuit and check utility power; "
                        "consider cellular failover.",
+    "regional_unexplained": "Treat as a carrier or power fault (P1, check utility power, cellular failover); "
+                            "the weather is not confirmed either way, so check it before dispatching.",
     "site_unreachable": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes.",
     "wan_saturation": "Find the top talkers on the uplink, apply QoS to protect business traffic, and raise "
                       "a bandwidth upgrade if sustained.",
@@ -149,14 +151,21 @@ def began_on(inc: dict, catalog: dict, site: dict) -> str:
     return start.date().isoformat()
 
 
-def classify(inc: dict, catalog: dict, weather=None) -> dict:
+def classify(inc: dict, catalog: dict, weather=None, require_calm: bool = False) -> dict:
     """Cause and the evidence behind it. weather(site) returns verified evidence, or None; the site passed
-    carries "date", the local day the blackout began."""
+    carries "date", the local day the blackout began.
+
+    require_calm (rule version 2): "regional_outage" (a carrier or power fault) needs verified calm weather
+    at every site. Otherwise the cause is "regional_unexplained": still actionable, but "not severe" is
+    not the same claim as "calm"."""
     if inc["kind"] == "regional_dark":
         sites = {s["id"]: s for s in catalog["sites"]}
         ev = [weather({**sites[s], "date": began_on(inc, catalog, sites[s])}) for s in inc["sites"]] if weather else []
-        if ev and all(e and e.get("check") == "verified" and e.get("severe") for e in ev):
+        verified = ev and all(e and e.get("check") == "verified" for e in ev)
+        if verified and all(e.get("severe") for e in ev):
             return {"cause": "severe_weather", "evidence": ev}
+        if require_calm and not (verified and all(e.get("calm") for e in ev)):
+            return {"cause": "regional_unexplained", "evidence": ev}
         return {"cause": "regional_outage", "evidence": ev}
     return {"cause": CAUSES[inc["kind"]], "evidence": []}
 
@@ -197,11 +206,11 @@ def impact(inc: dict, catalog: dict) -> dict:
             "priority": round(priority)}
 
 
-def assess(catalog: dict, devices: list[dict], ports: list[dict], weather=None) -> dict:
+def assess(catalog: dict, devices: list[dict], ports: list[dict], weather=None, require_calm: bool = False) -> dict:
     """The full assessment: every incident with cause, impact and action; the recovery queue; the emergency list."""
     incs = incidents(catalog, detect(catalog, devices, ports))
     for inc in incs:
-        inc.update(classify(inc, catalog, weather))
+        inc.update(classify(inc, catalog, weather, require_calm))
         inc.update(impact(inc, catalog))
         inc["action"] = ACTIONS[inc["cause"]]
     queue = sorted([i for i in incs if i["cause"] != "severe_weather" and i["services"]],

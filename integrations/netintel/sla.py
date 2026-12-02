@@ -24,15 +24,16 @@ from datetime import datetime, timedelta
 INTERVAL_S = 300
 
 
-def outages(loss: list) -> list[tuple[int, int]]:
-    """Contiguous runs of outage intervals as (start index, length)."""
+def outages(loss: list, min_intervals: int = 1) -> list[tuple[int, int]]:
+    """Contiguous runs of outage intervals as (start index, length), at least min_intervals long."""
     runs, start = [], None
     for i, x in enumerate(loss + [0]):
         down = isinstance(x, (int, float)) and x >= 99
         if down and start is None:
             start = i
         elif not down and start is not None:
-            runs.append((start, i - start))
+            if i - start >= min_intervals:
+                runs.append((start, i - start))
             start = None
     return runs
 
@@ -60,10 +61,16 @@ def credit(availability_pct: float, contract: dict) -> int:
     return pct
 
 
-def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=None) -> dict:
-    """Decide one claim. mode: naive | contract | evidence. weather(claim, date) returns checked evidence."""
+def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=None, material_only: bool = False) -> dict:
+    """Decide one claim. mode: naive | contract | evidence. weather(claim, date) returns checked evidence.
+
+    material_only (rule version 2) gates spending, never measurement: every outage still counts toward
+    availability, but weather is bought only while the answer could still change the credit. Outages are
+    asked about longest first; once counting or excluding all the unasked ones gives the same credit, the
+    rest are counted without asking.
+    contract["min_outage_intervals"] (default 1): the shortest run that counts as an outage."""
     n = sum(isinstance(x, (int, float)) for x in loss)  # intervals actually measured
-    runs = outages(loss)
+    runs = outages(loss, contract.get("min_outage_intervals", 1))
     excluded, notes, review = set(), [], False
     if mode in ("contract", "evidence"):
         maint = maintenance_mask(claim["month"], claim.get("maintenance_notified", []), len(loss))
@@ -77,7 +84,18 @@ def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=Non
                 review = True
                 notes.append("the carrier cites force majeure; without weather evidence this can't be settled")
             else:
-                for s, ln in runs:
+                unasked = sorted(runs, key=lambda r: -r[1]) if material_only else list(runs)
+                while unasked:
+                    if material_only:
+                        counted_now = sum(ln for _, ln in runs) - len(excluded)
+                        rest = sum(ln for _, ln in unasked)
+                        best = credit(round(100 * (1 - (counted_now - rest) / n), 3), contract)
+                        worst = credit(round(100 * (1 - counted_now / n), 3), contract)
+                        if best == worst:
+                            notes.append(f"{len(unasked)} outage(s), {rest * 5} minutes, counted without buying "
+                                         f"weather: no answer could change the credit")
+                            break
+                    s, ln = unasked.pop(0)
                     d = day_of(claim["month"], s, claim.get("utc_offset_hours", 0))
                     ev = weather(claim, d) if weather else None
                     if not ev or ev.get("check") != "verified":

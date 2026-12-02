@@ -119,12 +119,14 @@ def build_moment(spec: dict, offline: bool = False) -> None:
     gaps = atlas.platform_gaps(refs, start, n)
     devices, sites, sources = [], [], []
     for i, (sid, kind, city, region, probe) in enumerate(spec["sites"]):
-        rtt, loss = atlas.series(atlas.fetch(probe, start, stop, offline=offline), start, n, gaps)
+        raw = atlas.fetch(probe, start, stop, offline=offline)
+        rtt, loss = atlas.series(raw, start, n, gaps)
         did = 2001 + i
         lat, lon = CITY[city]
         devices.append({"id": did, "name": f"{sid.lower()}-router", "site": sid, "region": region, "sysLocation": city,
                         "ping_state": "down" if (loss[-1] or 0) >= 99 else "up",
-                        "ping_rtt": {"vals": rtt}, "ping_lost_percent": {"vals": loss}})
+                        "ping_rtt": {"vals": rtt}, "ping_lost_percent": {"vals": loss},
+                        "ping_samples": {"vals": atlas.samples(raw, start, n)}})
         sites.append({"id": sid, "name": f"{kind.replace('_', ' ')} {sid} {city}", "kind": kind, "city": city,
                       "lat": lat, "lon": lon, "utc_offset_hours": UTC_OFFSET[city[-2:]], "region": region,
                       "devices": {"router": did}})
@@ -141,6 +143,7 @@ def build_moment(spec: dict, offline: bool = False) -> None:
     (out / "source.json").write_text(json.dumps({
         "telemetry": "RIPE Atlas built-in measurement 1001 (IPv4 ping to a DNS root server, every 4 minutes), public data",
         "window_utc": [start, stop], "reference_probes": REFERENCE[spec["month"]],
+        "reference_reporting_min": min(sum(1 for r in refs if atlas.samples(r, start, n)[i]) for i in range(n)),
         "platform_gap_intervals": sorted(gaps), "sites": sources}, indent=1) + "\n")
     down = [d["site"] for d in devices if d["ping_state"] == "down"]
     print(f"{spec['name']}: {len(devices)} sites, {n} values each, down at the moment: {', '.join(down)}")
@@ -155,10 +158,12 @@ def build_sla(offline: bool = False) -> None:
         n = (stop - start) // atlas.INTERVAL_S
         refs = [atlas.fetch(p, start, stop, offline=offline) for p in REFERENCE[month]]
         gaps = atlas.platform_gaps(refs, start, n)
-        rtt, loss = atlas.series(atlas.fetch(probe, start, stop, offline=offline), start, n, gaps)
+        raw = atlas.fetch(probe, start, stop, offline=offline)
+        rtt, loss = atlas.series(raw, start, n, gaps)
         lat, lon = CITY[city]
         devices.append({"id": 9101 + i, "name": f"ckt-{cid.lower()}-ce", "site": cid, "sysLocation": city,
-                        "ping_rtt": {"vals": rtt}, "ping_lost_percent": {"vals": loss}})
+                        "ping_rtt": {"vals": rtt}, "ping_lost_percent": {"vals": loss},
+                        "ping_samples": {"vals": atlas.samples(raw, start, n)}})
         claims.append({"claim": cid, "circuit": f"CKT-{cid}", "site": cid, "city": city, "lat": lat, "lon": lon,
                        "month": month, "utc_offset_hours": offset, "maintenance_notified": [],
                        "carrier_response": response})
