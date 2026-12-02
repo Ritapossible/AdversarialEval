@@ -192,6 +192,7 @@ curl -s "$N/engine/v1/intents/SECURITY_REVIEW"
 
 | Date | Decision | Why |
 |---|---|---|
+| 12-02 | Deadline extended to Dec 3 23:59 UTC. Statseeker #39/#40/#41/#44 done: integrations/netintel (statseeker.py API v2.1 client + fixtures in envelope; engine.py incidents/causes/impact/queue; sla.py credits; evidence.py Telegraph WEATHER_FORECAST_VERIFY checked vs Open-Meteo archive, 2.0 C tolerance + severity agreement). Rule bench/RULE-netintel.md (90ab8bf). Run1: C exact queues both, 0 storm dispatch, 8/8 causes, 5/6 claims (Seattle contradicted 26.1 vs 23.9 C -> review); A 3/6 claims, $1,650 wrongly claimed; 5 asks $0.05 miner 6204. Escrow ~$1.47 | Weather settles "was it the storm?" |
 | 11-04 | Primary Intent `SECURITY_REVIEW`, stretch `SMART_CONTRACT_AUDIT` | The weakest security incumbent (71.43%), the most miners, a P1 bounty. SCA is greenfield coverage. |
 | 11-04 | Drop media forensics / deepfake | Text-only foundation; those answers are about images |
 | 11-04 | Public and pool datasets strictly disjoint | Don't leak hidden testing-half rows |
