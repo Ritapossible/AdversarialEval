@@ -299,3 +299,4 @@ curl -s "$N/engine/v1/intents/SECURITY_REVIEW"
 - If training used `--max-length < 512`, export with the same `--max-tokens`.
 - Only the reference `adapterexec` gives bit-exact scores. Native ONNX Runtime doesn't.
 - Bounty claims lapse without a `/progress` comment every 72 h.
+| 12-02 | Operator independence (node /api/miners fee_address): of the 5 validator sources that were 4/4 correct, ranked-route miner 6301 and named 6057, 6056, 6033 share ONE fee address (0x8b22...7287); Touchstone 6307 (0xa5a9...) is an aggregator that buys upstream. 5470, 5469, 5867 share another (0xbd6f...). So "5 specialists agree" is at most 2 operators. P2P report must group answers by operator, not miner | Agreement counts operators, not miners |
