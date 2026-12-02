@@ -1,0 +1,414 @@
+{
+ "epochs_used": [
+  493217,
+  493218,
+  493219,
+  493220,
+  493221,
+  493222,
+  493223,
+  493224,
+  493225,
+  493226,
+  493227,
+  493228,
+  493229,
+  493230,
+  493231,
+  493232,
+  493233,
+  493234,
+  493235,
+  493236,
+  493237,
+  493238,
+  493239
+ ],
+ "epochs_skipped": [
+  {
+   "epoch": 493215,
+   "why": {
+    "lighthouse": "https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/493215: HTTP Error 429: Too Many Requests",
+    "lodestar": "ok"
+   }
+  }
+ ],
+ "epochs_nodes_disagree": [],
+ "two_node_agreement": "23 of 23 complete epochs identical",
+ "validators_without_ideal_entry": [],
+ "portfolio": {
+  "validators": 686,
+  "validator_epochs": 15778,
+  "attestation_effectiveness_pct": 99.914,
+  "missed_source": 0,
+  "missed_target": 0,
+  "missed_head": 54,
+  "offline_validator_epochs": 0,
+  "missed_target_rate_pct": 0.0,
+  "shortfall_eth": 0.00011,
+  "shortfall_eth_per_validator_year": 0.000574
+ },
+ "baseline": {
+  "validators": 1415,
+  "validator_epochs": 32545,
+  "attestation_effectiveness_pct": 99.012,
+  "missed_source": 167,
+  "missed_target": 182,
+  "missed_head": 405,
+  "offline_validator_epochs": 165,
+  "missed_target_rate_pct": 0.559,
+  "shortfall_eth": 0.002973,
+  "shortfall_eth_per_validator_year": 0.007501
+ },
+ "gap": {
+  "missed_target_rate_pct": [
+   0.0,
+   0.559
+  ],
+  "z": -9.41
+ },
+ "incidents": {
+  "median_missed_target_rate": {
+   "portfolio": 0.0,
+   "baseline": 0.0049
+  },
+  "epochs": [],
+  "offline_validators": [
+   {
+    "group": "baseline",
+    "validator": 492287,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000327,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   },
+   {
+    "group": "baseline",
+    "validator": 1377786,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000317,
+    "exposure_eth_per_day_if_still_offline": 0.003552
+   },
+   {
+    "group": "baseline",
+    "validator": 902757,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000327,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   },
+   {
+    "group": "baseline",
+    "validator": 26985,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000327,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   },
+   {
+    "group": "baseline",
+    "validator": 1821214,
+    "longest_offline_epochs": 3,
+    "offline_epochs": 3,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 4.3e-05,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   },
+   {
+    "group": "baseline",
+    "validator": 28072,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000327,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   },
+   {
+    "group": "baseline",
+    "validator": 1331641,
+    "longest_offline_epochs": 23,
+    "offline_epochs": 23,
+    "of_epochs": 23,
+    "shortfall_so_far_eth": 0.000327,
+    "exposure_eth_per_day_if_still_offline": 0.003666
+   }
+  ],
+  "per_epoch": {
+   "portfolio": {
+    "493217": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493218": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493219": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493220": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493221": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493222": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493223": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493224": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493225": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493226": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493227": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493228": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493229": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493230": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493231": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493232": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493233": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493234": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493235": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493236": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493237": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493238": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    },
+    "493239": {
+     "validators": 686,
+     "missed_target": 0,
+     "rate": 0.0
+    }
+   },
+   "baseline": {
+    "493217": {
+     "validators": 1415,
+     "missed_target": 8,
+     "rate": 0.005653710247349823
+    },
+    "493218": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493219": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493220": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493221": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493222": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    },
+    "493223": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493224": {
+     "validators": 1415,
+     "missed_target": 8,
+     "rate": 0.005653710247349823
+    },
+    "493225": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    },
+    "493226": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493227": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493228": {
+     "validators": 1415,
+     "missed_target": 6,
+     "rate": 0.004240282685512367
+    },
+    "493229": {
+     "validators": 1415,
+     "missed_target": 19,
+     "rate": 0.01342756183745583
+    },
+    "493230": {
+     "validators": 1415,
+     "missed_target": 9,
+     "rate": 0.0063604240282685515
+    },
+    "493231": {
+     "validators": 1415,
+     "missed_target": 10,
+     "rate": 0.007067137809187279
+    },
+    "493232": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    },
+    "493233": {
+     "validators": 1415,
+     "missed_target": 9,
+     "rate": 0.0063604240282685515
+    },
+    "493234": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    },
+    "493235": {
+     "validators": 1415,
+     "missed_target": 8,
+     "rate": 0.005653710247349823
+    },
+    "493236": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    },
+    "493237": {
+     "validators": 1415,
+     "missed_target": 11,
+     "rate": 0.0077738515901060075
+    },
+    "493238": {
+     "validators": 1415,
+     "missed_target": 10,
+     "rate": 0.007067137809187279
+    },
+    "493239": {
+     "validators": 1415,
+     "missed_target": 7,
+     "rate": 0.0049469964664310955
+    }
+   }
+  }
+ },
+ "specialists": {
+  "asks": 32,
+  "cost_usd": 0.31,
+  "truth_nodes_agree": true,
+  "by_miner": {
+   "ranked": {
+    "correct": 4
+   },
+   "6057": {
+    "correct": 4
+   },
+   "6056": {
+    "correct": 4
+   },
+   "6033": {
+    "correct": 4
+   },
+   "6307": {
+    "correct": 4
+   },
+   "6270": {
+    "unit_error": 3,
+    "no_answer": 1
+   },
+   "5470": {
+    "no_answer": 4
+   },
+   "6204": {
+    "correct": 1,
+    "wrong": 3
+   }
+  },
+  "ranked_route_served_by": [
+   "6301"
+  ]
+ }
+}

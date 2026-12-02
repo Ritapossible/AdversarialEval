@@ -1,0 +1,272 @@
+{
+ "archive": "https://docs-demo.quiknode.pro",
+ "epochs_compared": 24,
+ "epochs_identical": 24,
+ "validator_epochs_compared": 50424,
+ "validator_epochs_different": 0,
+ "per_epoch": [
+  {
+   "epoch": 493215,
+   "live_nodes": [
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493217,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493218,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493219,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493220,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493221,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493222,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493223,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493224,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493225,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493226,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493227,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493228,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493229,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493230,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493231,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493232,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493233,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493234,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493235,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493236,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493237,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493238,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "epoch": 493239,
+   "live_nodes": [
+    "lighthouse",
+    "lodestar"
+   ],
+   "validators": 2101,
+   "identical": 2101,
+   "different": 0,
+   "examples": []
+  }
+ ]
+}

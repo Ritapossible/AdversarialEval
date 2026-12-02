@@ -1,0 +1,42 @@
+{
+ "source": "https://lodestar-mainnet.chainsafe.io",
+ "empty_slots_by_epoch": {
+  "493223": [
+   15783145
+  ],
+  "493233": [
+   15783479
+  ],
+  "493237": [
+   15783614
+  ],
+  "493224": []
+ },
+ "missed_proposers": {
+  "15783145": {
+   "proposer_index": 19160,
+   "p2p_org": false
+  },
+  "15783479": {
+   "proposer_index": 2078235,
+   "p2p_org": false
+  },
+  "15783614": {
+   "proposer_index": 2201260,
+   "p2p_org": false
+  }
+ },
+ "proposer_source": "https://docs-demo.quiknode.pro (archive) /eth/v1/validator/duties/proposer/{epoch}",
+ "p2p_org_proposals_in_window": {
+  "source": "archive proposer duties for epochs 493215-493239; block and its reward read from lodestar and the archive",
+  "duties": [
+   {
+    "epoch": 493237,
+    "slot": 15783615,
+    "validator_index": 238907,
+    "produced": true,
+    "consensus_reward_gwei": 89620538
+   }
+  ]
+ }
+}

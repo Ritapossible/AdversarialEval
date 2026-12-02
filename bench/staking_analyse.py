@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from integrations.staking.beacon import missed, shortfall_gwei  # noqa: E402
+from integrations.staking.beacon import NODES, Beacon, missed, shortfall_gwei  # noqa: E402
 
 GWEI = 1e9
 EPOCHS_PER_DAY = 225
@@ -40,7 +40,15 @@ def main() -> None:
     a = ap.parse_args()
     p = json.loads(a.portfolio.read_text())
     groups = {"portfolio": set(p["portfolio"]), "baseline": set(p["baseline"])}
-    used, skipped, disagree = [], [], []
+    # Each validator's effective balance, for its own ideal reward (compounding validators hold more than 32 ETH).
+    eb_file = a.live / "effective_balances.json"
+    if not eb_file.exists():
+        ids = sorted(groups["portfolio"] | groups["baseline"])
+        vals = Beacon(NODES["lodestar"]).validators(ids)
+        eb_file.write_text(json.dumps({"read_from": "lodestar, finalized state, after collection",
+                                       "effective_balance_gwei": {v["index"]: int(v["validator"]["effective_balance"]) for v in vals}}))
+    eb = {int(k): v for k, v in json.loads(eb_file.read_text())["effective_balance_gwei"].items()}
+    used, skipped, disagree, out_of_table = [], [], [], set()
     per = {g: defaultdict(list) for g in groups}          # validator -> [(epoch, missed dict, shortfall, ideal)]
     by_epoch = {g: {} for g in groups}
     for f in sorted(a.live.glob("*.json.gz")):
@@ -54,7 +62,6 @@ def main() -> None:
             continue
         used.append(e)
         tot, ideal = nodes["lighthouse"]["total"], {int(k): v for k, v in nodes["lighthouse"]["ideal"].items()}
-        ideal32 = ideal[32_000_000_000]
         for g, ids in groups.items():
             n = mt = 0
             for v in ids:
@@ -62,12 +69,17 @@ def main() -> None:
                 if r is None:
                     continue
                 m = missed(tuple(r))
-                per[g][v].append((e, m, shortfall_gwei(tuple(r), ideal32), sum(ideal32[:3])))
+                own = ideal.get(eb.get(v, 32_000_000_000))
+                if own is None:  # an effective balance the epoch's table doesn't list: leave it out, counted
+                    out_of_table.add(v)
+                    continue
+                per[g][v].append((e, m, shortfall_gwei(tuple(r), own), sum(own[:3])))
                 n += 1
                 mt += m["target"]
             by_epoch[g][e] = {"validators": n, "missed_target": mt, "rate": mt / n if n else 0}
     out = {"epochs_used": used, "epochs_skipped": skipped, "epochs_nodes_disagree": disagree,
-           "two_node_agreement": f"{len(used)} of {len(used) + len(disagree)} complete epochs identical"}
+           "two_node_agreement": f"{len(used)} of {len(used) + len(disagree)} complete epochs identical",
+           "validators_without_ideal_entry": sorted(out_of_table)}
     for g in groups:
         rows = [x for v in per[g].values() for x in v]
         n = len(rows)

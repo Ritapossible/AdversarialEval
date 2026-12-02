@@ -1,0 +1,45 @@
+{
+ "read_from": "https://devnode.telegraphprotocol.com/api/miners (2 Dec 2026)",
+ "miners": {
+  "6204": {
+   "name": "ChainSight \u2014 Universal Intelligence & Data Oracle",
+   "fee_address": "0xd4c73e9986c0b48eac22db24b5eef0c8ecef8ef9",
+   "base_url": "https://hub.shadrakbessanh.me"
+  },
+  "6301": {
+   "name": "Paydate Treasury Intelligence",
+   "fee_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+   "base_url": "https://paydate.vercel.app"
+  },
+  "6057": {
+   "name": "PublicNode Ethereum finalized validator effective balance",
+   "fee_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+   "base_url": "https://ethereum-beacon-api.publicnode.com"
+  },
+  "6270": {
+   "name": "Nightshift Beacon Validator Verify (chain state via Beacon API, keyless)",
+   "fee_address": "0x20d624a803680fd11c9f6c7548c61e24913fa1f2",
+   "base_url": "https://nightshift-telegraph.vercel.app"
+  },
+  "6056": {
+   "name": "ChainSafe Lodestar Ethereum finalized validator effective balance",
+   "fee_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+   "base_url": "https://lodestar-mainnet.chainsafe.io"
+  },
+  "6033": {
+   "name": "VerifyWire Independently Verified Beacon Balance",
+   "fee_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+   "base_url": "https://telegraph-verify.margyn.workers.dev"
+  },
+  "6307": {
+   "name": "Touchstone Validators",
+   "fee_address": "0xa5a9cb5551b81fdf45a2ed0461ce66d1041b9058",
+   "base_url": "https://touchstone-main.vercel.app"
+  },
+  "5470": {
+   "name": "QuickNode public Beacon API",
+   "fee_address": "0xbd6f696096cceeaff7406d802ba04500eeaf6976",
+   "base_url": "https://omni-chat.13.237.89.59.sslip.io"
+  }
+ }
+}
