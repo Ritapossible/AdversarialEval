@@ -181,7 +181,7 @@ def judge_weather_v2(answer: dict | None, truth: dict | None) -> dict:
                        f"({truth['precipitation_mm']} mm, {truth['gust_kmh']} km/h gusts)"}
     calm = said == "calm" and truth["state"] == "calm"
     return {"check": "verified", "severe": said == "severe", "calm": calm,
-            "why": f"max {t:.1f} °C fits {lo} to {hi} °C; {'severe' if said == 'severe' else 'calm' if calm else 'not severe, not calm'}, "
+            "why": f"max {t:.1f} °C is within {TEMP_TOLERANCE_C} °C of {lo} to {hi} °C; {'severe' if said == 'severe' else 'calm' if calm else 'not severe, not calm'}, "
                    f"as the archive records ({truth['precipitation_mm']} mm, {truth['gust_kmh']} km/h gusts)"}
 
 

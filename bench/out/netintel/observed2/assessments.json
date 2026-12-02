@@ -1,0 +1,1522 @@
+{
+ "retail": {
+  "A conventional": {
+   "recovery_queue": [
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central",
+    "regional_dark:West",
+    "site_dark:DC05",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency_path": [],
+   "incidents": [
+    {
+     "id": "regional_dark:FL-West",
+     "cause": null
+    },
+    {
+     "id": "regional_dark:FL-Central",
+     "cause": null
+    },
+    {
+     "id": "regional_dark:West",
+     "cause": null
+    },
+    {
+     "id": "site_dark:DC05",
+     "cause": null
+    },
+    {
+     "id": "site_dark:S051",
+     "cause": null
+    },
+    {
+     "id": "site_dark:S061",
+     "cause": null
+    }
+   ]
+  },
+  "B business impact": {
+   "assessed_at": "2024-10-10T02:00:00-04:00",
+   "incidents": [
+    {
+     "id": "regional_dark:FL-Central",
+     "kind": "regional_dark",
+     "sites": [
+      "S031",
+      "S032"
+     ],
+     "region": "FL-Central",
+     "dark_for_s": 11100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S031",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S032",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8000,
+     "patient_safety": false,
+     "priority": 8000,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    },
+    {
+     "id": "regional_dark:FL-West",
+     "kind": "regional_dark",
+     "sites": [
+      "S011",
+      "S012",
+      "S021",
+      "S022",
+      "S023"
+     ],
+     "region": "FL-West",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S011",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S012",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S021",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S022",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S023",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 20000,
+     "patient_safety": false,
+     "priority": 20000,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    },
+    {
+     "id": "site_dark:S051",
+     "kind": "site_dark",
+     "sites": [
+      "S051"
+     ],
+     "region": "Midwest",
+     "dark_for_s": 12900,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S051",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:S061",
+     "kind": "site_dark",
+     "sites": [
+      "S061"
+     ],
+     "region": "Northeast",
+     "dark_for_s": 7500,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S061",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:DC05",
+     "kind": "site_dark",
+     "sites": [
+      "DC05"
+     ],
+     "region": "Southeast",
+     "dark_for_s": 2100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "DC05",
+       "service": "fulfilment",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 30000,
+     "patient_safety": false,
+     "priority": 30000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "regional_dark:West",
+     "kind": "regional_dark",
+     "sites": [
+      "S041",
+      "S042"
+     ],
+     "region": "West",
+     "dark_for_s": 11100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S041",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S042",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8000,
+     "patient_safety": false,
+     "priority": 8000,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    }
+   ],
+   "recovery_queue": [
+    "site_dark:DC05",
+    "regional_dark:FL-West",
+    "regional_dark:FL-Central",
+    "regional_dark:West",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency_path": [],
+   "watch": []
+  },
+  "C business impact + Telegraph": {
+   "assessed_at": "2024-10-10T02:00:00-04:00",
+   "incidents": [
+    {
+     "id": "regional_dark:FL-Central",
+     "kind": "regional_dark",
+     "sites": [
+      "S031",
+      "S032"
+     ],
+     "region": "FL-Central",
+     "dark_for_s": 11100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "severe_weather",
+     "evidence": [
+      {
+       "city": "Orlando, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 26.7 \u00b0C fits 25.5 to 25.5 \u00b0C; severe, as the archive records (91.5 mm, 88.6 km/h gusts)",
+       "answer": {
+        "location": "Orlando, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 26.7,
+        "temp_min_c": 22.8,
+        "precipitation_mm": 142.5,
+        "condition": "Fog, Thunder"
+       },
+       "archive": {
+        "temp_max_c": 25.5,
+        "precipitation_mm": 91.5,
+        "gust_kmh": 88.6,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         25.5,
+         25.5
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x5cf24731b4e0dcb20edbc8654a493d52c4a60233a38ce3933ecb4e812964b0e8",
+       "signal_hash": "0x18239eada1664630297e93b640d42c90adf698745a24cb60be8bb80f04f44069",
+       "error": null
+      },
+      {
+       "city": "Orlando, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 26.7 \u00b0C fits 25.5 to 25.5 \u00b0C; severe, as the archive records (91.5 mm, 88.6 km/h gusts)",
+       "answer": {
+        "location": "Orlando, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 26.7,
+        "temp_min_c": 22.8,
+        "precipitation_mm": 142.5,
+        "condition": "Fog, Thunder"
+       },
+       "archive": {
+        "temp_max_c": 25.5,
+        "precipitation_mm": 91.5,
+        "gust_kmh": 88.6,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         25.5,
+         25.5
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x5cf24731b4e0dcb20edbc8654a493d52c4a60233a38ce3933ecb4e812964b0e8",
+       "signal_hash": "0x18239eada1664630297e93b640d42c90adf698745a24cb60be8bb80f04f44069",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "S031",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S032",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8000,
+     "patient_safety": false,
+     "priority": 8000,
+     "action": "Emergency path: no field dispatch into the storm; fail over to cellular backup where fitted; re-check reachability when the weather clears."
+    },
+    {
+     "id": "regional_dark:FL-West",
+     "kind": "regional_dark",
+     "sites": [
+      "S011",
+      "S012",
+      "S021",
+      "S022",
+      "S023"
+     ],
+     "region": "FL-West",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "severe_weather",
+     "evidence": [
+      {
+       "city": "Tampa, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 24.4 \u00b0C fits 24.3 to 24.3 \u00b0C; severe, as the archive records (238.3 mm, 153.0 km/h gusts)",
+       "answer": {
+        "location": "Tampa, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 24.4,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 290.3,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 24.3,
+        "precipitation_mm": 238.3,
+        "gust_kmh": 153.0,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         24.3,
+         24.3
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xd9ef2684bc0d5d117bdda8034967002508f10584a86815f0c07b5e7714c46805",
+       "signal_hash": "0x331916643130bb67ae9e5a2eb0a1fc58b8fe65b369fdd8cab78881e37e2541c3",
+       "error": null
+      },
+      {
+       "city": "Tampa, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 24.4 \u00b0C fits 24.3 to 24.3 \u00b0C; severe, as the archive records (238.3 mm, 153.0 km/h gusts)",
+       "answer": {
+        "location": "Tampa, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 24.4,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 290.3,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 24.3,
+        "precipitation_mm": 238.3,
+        "gust_kmh": 153.0,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         24.3,
+         24.3
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xd9ef2684bc0d5d117bdda8034967002508f10584a86815f0c07b5e7714c46805",
+       "signal_hash": "0x331916643130bb67ae9e5a2eb0a1fc58b8fe65b369fdd8cab78881e37e2541c3",
+       "error": null
+      },
+      {
+       "city": "Clearwater, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 25.6 \u00b0C fits 24.2 to 24.2 \u00b0C; severe, as the archive records (173.9 mm, 158.4 km/h gusts)",
+       "answer": {
+        "location": "Clearwater, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 25.6,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 233.2,
+        "condition": "Fog"
+       },
+       "archive": {
+        "temp_max_c": 24.2,
+        "precipitation_mm": 173.9,
+        "gust_kmh": 158.4,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         24.2,
+         24.2
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x96a3f48cc8a9f428796e3b2641e4fae0733fc28225cab79bc77571c7ca2225fe",
+       "signal_hash": "0x98c6fe402055f9b511dc2f9e71ae1661339bb008cd1c5911bf83f0b1c3758b9f",
+       "error": null
+      },
+      {
+       "city": "Clearwater, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 25.6 \u00b0C fits 24.2 to 24.2 \u00b0C; severe, as the archive records (173.9 mm, 158.4 km/h gusts)",
+       "answer": {
+        "location": "Clearwater, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 25.6,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 233.2,
+        "condition": "Fog"
+       },
+       "archive": {
+        "temp_max_c": 24.2,
+        "precipitation_mm": 173.9,
+        "gust_kmh": 158.4,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         24.2,
+         24.2
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x96a3f48cc8a9f428796e3b2641e4fae0733fc28225cab79bc77571c7ca2225fe",
+       "signal_hash": "0x98c6fe402055f9b511dc2f9e71ae1661339bb008cd1c5911bf83f0b1c3758b9f",
+       "error": null
+      },
+      {
+       "city": "Clearwater, FL",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -4,
+        "utc_window": [
+         "2024-10-09T04:00:00+00:00",
+         "2024-10-10T04:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 25.6 \u00b0C fits 24.2 to 24.2 \u00b0C; severe, as the archive records (173.9 mm, 158.4 km/h gusts)",
+       "answer": {
+        "location": "Clearwater, FL",
+        "date": "2024-10-09",
+        "temp_max_c": 25.6,
+        "temp_min_c": 21.7,
+        "precipitation_mm": 233.2,
+        "condition": "Fog"
+       },
+       "archive": {
+        "temp_max_c": 24.2,
+        "precipitation_mm": 173.9,
+        "gust_kmh": 158.4,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         24.2,
+         24.2
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x96a3f48cc8a9f428796e3b2641e4fae0733fc28225cab79bc77571c7ca2225fe",
+       "signal_hash": "0x98c6fe402055f9b511dc2f9e71ae1661339bb008cd1c5911bf83f0b1c3758b9f",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "S011",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S012",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S021",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S022",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S023",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 20000,
+     "patient_safety": false,
+     "priority": 20000,
+     "action": "Emergency path: no field dispatch into the storm; fail over to cellular backup where fitted; re-check reachability when the weather clears."
+    },
+    {
+     "id": "site_dark:S051",
+     "kind": "site_dark",
+     "sites": [
+      "S051"
+     ],
+     "region": "Midwest",
+     "dark_for_s": 12900,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S051",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:S061",
+     "kind": "site_dark",
+     "sites": [
+      "S061"
+     ],
+     "region": "Northeast",
+     "dark_for_s": 7500,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "S061",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 4000,
+     "patient_safety": false,
+     "priority": 4000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:DC05",
+     "kind": "site_dark",
+     "sites": [
+      "DC05"
+     ],
+     "region": "Southeast",
+     "dark_for_s": 2100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "DC05",
+       "service": "fulfilment",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 30000,
+     "patient_safety": false,
+     "priority": 30000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "regional_dark:West",
+     "kind": "regional_dark",
+     "sites": [
+      "S041",
+      "S042"
+     ],
+     "region": "West",
+     "dark_for_s": 11100,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [
+      {
+       "city": "Los Angeles, CA",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -7,
+        "utc_window": [
+         "2024-10-09T07:00:00+00:00",
+         "2024-10-10T07:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": false,
+       "calm": true,
+       "why": "max 27.8 \u00b0C fits 29.7 to 29.7 \u00b0C; calm, as the archive records (0.0 mm, 31.0 km/h gusts)",
+       "answer": {
+        "location": "Los Angeles, CA",
+        "date": "2024-10-09",
+        "temp_max_c": 27.8,
+        "temp_min_c": 15,
+        "precipitation_mm": 0,
+        "condition": null
+       },
+       "archive": {
+        "temp_max_c": 29.7,
+        "precipitation_mm": 0.0,
+        "gust_kmh": 31.0,
+        "severe": false,
+        "state": "calm",
+        "temp_max_band_c": [
+         29.7,
+         29.7
+        ],
+        "low_ground_m": null
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x2602f7944477748fc6ed05ab6aaa91e8965e780cf3c8e231ed9491cfe5c4b7d1",
+       "signal_hash": "0xca00541fc77ead5eb0ac2aabbf7dd69cdc44d9bcf228d7dd3b213a22b27e492d",
+       "error": null
+      },
+      {
+       "city": "San Jose, CA",
+       "date": "2024-10-09",
+       "asked_for": {
+        "local_day": "2024-10-09",
+        "utc_offset_hours": -7,
+        "utc_window": [
+         "2024-10-09T07:00:00+00:00",
+         "2024-10-10T07:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": false,
+       "calm": true,
+       "why": "max 25.6 \u00b0C fits 27.0 to 27.0 \u00b0C; calm, as the archive records (0.0 mm, 27.0 km/h gusts)",
+       "answer": {
+        "location": "San Jose, CA",
+        "date": "2024-10-09",
+        "temp_max_c": 25.6,
+        "temp_min_c": 15,
+        "precipitation_mm": 0,
+        "condition": "NO SIGNIFICANT WEATHER WAS OBSERVED."
+       },
+       "archive": {
+        "temp_max_c": 27.0,
+        "precipitation_mm": 0.0,
+        "gust_kmh": 27.0,
+        "severe": false,
+        "state": "calm",
+        "temp_max_band_c": [
+         27.0,
+         27.0
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x8d74afd98fc03d021c6bdb4f981c0a8d7083fff6771978771bae1537d4890533",
+       "signal_hash": "0xd1e9da1094ad1fae6cfa5acb4e87922760e13bb4f66fd0cd209b3d5c454f5459",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "S041",
+       "service": "payments",
+       "state": "down"
+      },
+      {
+       "site": "S042",
+       "service": "payments",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 8000,
+     "patient_safety": false,
+     "priority": 8000,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    }
+   ],
+   "recovery_queue": [
+    "site_dark:DC05",
+    "regional_dark:West",
+    "site_dark:S051",
+    "site_dark:S061"
+   ],
+   "emergency_path": [
+    "regional_dark:FL-Central",
+    "regional_dark:FL-West"
+   ],
+   "watch": []
+  }
+ },
+ "pharmacy": {
+  "A conventional": {
+   "recovery_queue": [
+    "regional_dark:TX-Gulf",
+    "regional_dark:West",
+    "site_dark:CF01",
+    "site_dark:OF01",
+    "site_dark:P031"
+   ],
+   "emergency_path": [],
+   "incidents": [
+    {
+     "id": "regional_dark:TX-Gulf",
+     "cause": null
+    },
+    {
+     "id": "regional_dark:West",
+     "cause": null
+    },
+    {
+     "id": "site_dark:CF01",
+     "cause": null
+    },
+    {
+     "id": "site_dark:OF01",
+     "cause": null
+    },
+    {
+     "id": "site_dark:P031",
+     "cause": null
+    }
+   ]
+  },
+  "B business impact": {
+   "assessed_at": "2024-07-08T13:00:00-05:00",
+   "incidents": [
+    {
+     "id": "site_dark:CF01",
+     "kind": "site_dark",
+     "sites": [
+      "CF01"
+     ],
+     "region": "Mountain",
+     "dark_for_s": 4500,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "CF01",
+       "service": "central_fill",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 20000,
+     "patient_safety": true,
+     "priority": 60000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:P031",
+     "kind": "site_dark",
+     "sites": [
+      "P031"
+     ],
+     "region": "Mountain-North",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P031",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 2500,
+     "patient_safety": true,
+     "priority": 7500,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:OF01",
+     "kind": "site_dark",
+     "sites": [
+      "OF01"
+     ],
+     "region": "Southeast",
+     "dark_for_s": 1800,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "OF01",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 500,
+     "patient_safety": false,
+     "priority": 500,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "regional_dark:TX-Gulf",
+     "kind": "regional_dark",
+     "sites": [
+      "P011",
+      "P012",
+      "P013",
+      "P014",
+      "P015"
+     ],
+     "region": "TX-Gulf",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P011",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P012",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P013",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P015",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 12500,
+     "patient_safety": true,
+     "priority": 37500,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    },
+    {
+     "id": "regional_dark:West",
+     "kind": "regional_dark",
+     "sites": [
+      "P021",
+      "P022"
+     ],
+     "region": "West",
+     "dark_for_s": 3000,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_outage",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P021",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 5000,
+     "patient_safety": true,
+     "priority": 15000,
+     "action": "Open a P1 with the carrier for every affected circuit and check utility power; consider cellular failover."
+    }
+   ],
+   "recovery_queue": [
+    "site_dark:CF01",
+    "regional_dark:TX-Gulf",
+    "regional_dark:West",
+    "site_dark:P031",
+    "site_dark:OF01"
+   ],
+   "emergency_path": [],
+   "watch": []
+  },
+  "C business impact + Telegraph": {
+   "assessed_at": "2024-07-08T13:00:00-05:00",
+   "incidents": [
+    {
+     "id": "site_dark:CF01",
+     "kind": "site_dark",
+     "sites": [
+      "CF01"
+     ],
+     "region": "Mountain",
+     "dark_for_s": 4500,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "CF01",
+       "service": "central_fill",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 20000,
+     "patient_safety": true,
+     "priority": 60000,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:P031",
+     "kind": "site_dark",
+     "sites": [
+      "P031"
+     ],
+     "region": "Mountain-North",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "P031",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 2500,
+     "patient_safety": true,
+     "priority": 7500,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "site_dark:OF01",
+     "kind": "site_dark",
+     "sites": [
+      "OF01"
+     ],
+     "region": "Southeast",
+     "dark_for_s": 1800,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "site_unreachable",
+     "evidence": [],
+     "services": [
+      {
+       "site": "OF01",
+       "service": "back_office",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 500,
+     "patient_safety": false,
+     "priority": 500,
+     "action": "Check site power and the carrier circuit; dispatch if not restored in 30 minutes."
+    },
+    {
+     "id": "regional_dark:TX-Gulf",
+     "kind": "regional_dark",
+     "sites": [
+      "P011",
+      "P012",
+      "P013",
+      "P014",
+      "P015"
+     ],
+     "region": "TX-Gulf",
+     "dark_for_s": 14400,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "severe_weather",
+     "evidence": [
+      {
+       "city": "Houston, TX",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -5,
+        "utc_window": [
+         "2024-07-08T05:00:00+00:00",
+         "2024-07-09T05:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 30.0 \u00b0C fits 29.5 to 29.5 \u00b0C; severe, as the archive records (81.9 mm, 126.7 km/h gusts)",
+       "answer": {
+        "location": "Houston, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 30,
+        "temp_min_c": 23.9,
+        "precipitation_mm": 168.9,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 29.5,
+        "precipitation_mm": 81.9,
+        "gust_kmh": 126.7,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         29.5,
+         29.5
+        ],
+        "low_ground_m": 8.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xedc5ec333b245d7034761bb96bd76e6f4d069685cad3dabbd50ff827584c2787",
+       "signal_hash": "0x49276bdcb1ae56bee6cebd5320de1d5ab25fbe27373b6a825310cc4b8ec26bc9",
+       "error": null
+      },
+      {
+       "city": "Pasadena, TX",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -5,
+        "utc_window": [
+         "2024-07-08T05:00:00+00:00",
+         "2024-07-09T05:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 30.0 \u00b0C fits 29.7 to 29.7 \u00b0C; severe, as the archive records (74.5 mm, 128.2 km/h gusts)",
+       "answer": {
+        "location": "Pasadena, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 30,
+        "temp_min_c": 23.9,
+        "precipitation_mm": 168.9,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 29.7,
+        "precipitation_mm": 74.5,
+        "gust_kmh": 128.2,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         29.7,
+         29.7
+        ],
+        "low_ground_m": 3.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x87f47e47616db99e214a6a26d8899ca59830ecc2b7ac3d1953e6a75ebd475238",
+       "signal_hash": "0x24d06a999077d74e82b524dbe468707754daff3fab84420ac03e2dac968c633c",
+       "error": null
+      },
+      {
+       "city": "Spring, TX",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -5,
+        "utc_window": [
+         "2024-07-08T05:00:00+00:00",
+         "2024-07-09T05:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 28.9 \u00b0C fits 27.8 to 27.8 \u00b0C; severe, as the archive records (109.9 mm, 110.5 km/h gusts)",
+       "answer": {
+        "location": "Spring, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 28.9,
+        "temp_min_c": 23.3,
+        "precipitation_mm": 119.9,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG; HAZE"
+       },
+       "archive": {
+        "temp_max_c": 27.8,
+        "precipitation_mm": 109.9,
+        "gust_kmh": 110.5,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         27.8,
+         27.8
+        ],
+        "low_ground_m": null
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x5a97196f4b5c9d229c695664901743aebc7a6a7eb601ae038c719d3db06b998f",
+       "signal_hash": "0x4d1b4382bd270406d237378126c760c9e0e0b1b2e5ab950da7c326b80739c907",
+       "error": null
+      },
+      {
+       "city": "Conroe, TX",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -5,
+        "utc_window": [
+         "2024-07-08T05:00:00+00:00",
+         "2024-07-09T05:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 26.1 \u00b0C fits 26.3 to 26.3 \u00b0C; severe, as the archive records (103.7 mm, 108.0 km/h gusts)",
+       "answer": {
+        "location": "Conroe, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 26.1,
+        "temp_min_c": 22.8,
+        "precipitation_mm": 129.8,
+        "condition": "Fog"
+       },
+       "archive": {
+        "temp_max_c": 26.3,
+        "precipitation_mm": 103.7,
+        "gust_kmh": 108.0,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         26.3,
+         26.3
+        ],
+        "low_ground_m": null
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x5d1f91da5e15ecd2ac06eb2f62df10c61260b0766b41a5deef41dff342c06ac9",
+       "signal_hash": "0x30b394ab15bd4434e93b87681c0a193807259f9e9d8e60951e4a53a3b16ca437",
+       "error": null
+      },
+      {
+       "city": "Houston, TX",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -5,
+        "utc_window": [
+         "2024-07-08T05:00:00+00:00",
+         "2024-07-09T05:00:00+00:00"
+        ]
+       },
+       "check": "verified",
+       "severe": true,
+       "calm": false,
+       "why": "max 30.0 \u00b0C fits 29.5 to 29.5 \u00b0C; severe, as the archive records (81.9 mm, 126.7 km/h gusts)",
+       "answer": {
+        "location": "Houston, TX",
+        "date": "2024-07-08",
+        "temp_max_c": 30,
+        "temp_min_c": 23.9,
+        "precipitation_mm": 168.9,
+        "condition": "HEAVY RAIN; RAIN; LIGHT RAIN; FOG"
+       },
+       "archive": {
+        "temp_max_c": 29.5,
+        "precipitation_mm": 81.9,
+        "gust_kmh": 126.7,
+        "severe": true,
+        "state": "severe",
+        "temp_max_band_c": [
+         29.5,
+         29.5
+        ],
+        "low_ground_m": 8.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xedc5ec333b245d7034761bb96bd76e6f4d069685cad3dabbd50ff827584c2787",
+       "signal_hash": "0x49276bdcb1ae56bee6cebd5320de1d5ab25fbe27373b6a825310cc4b8ec26bc9",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "P011",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P012",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P013",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P014",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P015",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 12500,
+     "patient_safety": true,
+     "priority": 37500,
+     "action": "Emergency path: no field dispatch into the storm; fail over to cellular backup where fitted; re-check reachability when the weather clears."
+    },
+    {
+     "id": "regional_dark:West",
+     "kind": "regional_dark",
+     "sites": [
+      "P021",
+      "P022"
+     ],
+     "region": "West",
+     "dark_for_s": 3000,
+     "findings": [
+      {
+       "kind": "site_dark"
+      }
+     ],
+     "cause": "regional_unexplained",
+     "evidence": [
+      {
+       "city": "San Jose, CA",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -7,
+        "utc_window": [
+         "2024-07-08T07:00:00+00:00",
+         "2024-07-09T07:00:00+00:00"
+        ]
+       },
+       "check": "contradicted",
+       "severe": null,
+       "calm": null,
+       "why": "max 28.9 \u00b0C, the archive says 31.1 to 31.1 \u00b0C (site to nearby low ground)",
+       "answer": {
+        "location": "San Jose, CA",
+        "date": "2024-07-08",
+        "temp_max_c": 28.9,
+        "temp_min_c": 17.2,
+        "precipitation_mm": 0,
+        "condition": "HAZE"
+       },
+       "archive": {
+        "temp_max_c": 31.1,
+        "precipitation_mm": 0.0,
+        "gust_kmh": 39.6,
+        "severe": false,
+        "state": "calm",
+        "temp_max_band_c": [
+         31.1,
+         31.1
+        ],
+        "low_ground_m": 0.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0x56af4c20f55ab4cf39f3c915551cdbd2726efc4ccd1e109c9b9eb476914c3e5d",
+       "signal_hash": "0x27b098442c529bf88c5c2029ec13d4decbac1ccb775d7498a300270a7408a659",
+       "error": null
+      },
+      {
+       "city": "Morgan Hill, CA",
+       "date": "2024-07-08",
+       "asked_for": {
+        "local_day": "2024-07-08",
+        "utc_offset_hours": -7,
+        "utc_window": [
+         "2024-07-08T07:00:00+00:00",
+         "2024-07-09T07:00:00+00:00"
+        ]
+       },
+       "check": "contradicted",
+       "severe": null,
+       "calm": null,
+       "why": "max 20.6 \u00b0C, the archive says 37.5 to 38.0 \u00b0C (site to nearby low ground)",
+       "answer": {
+        "location": "Morgan Hill, CA",
+        "date": "2024-07-08",
+        "temp_max_c": 20.6,
+        "temp_min_c": 12.2,
+        "precipitation_mm": 0,
+        "condition": "FOG; FOG W/VISIBILITY <= 1/4 MILE"
+       },
+       "archive": {
+        "temp_max_c": 37.5,
+        "precipitation_mm": 0.0,
+        "gust_kmh": 29.9,
+        "severe": false,
+        "state": "calm",
+        "temp_max_band_c": [
+         37.5,
+         38.0
+        ],
+        "low_ground_m": 22.0
+       },
+       "miner_id": "6204",
+       "cost_usd": 0.01,
+       "receipt": "0xc3402cc46d491e2ed935a72af7e00da22f2ee61a8b11940302f0ce267fbfd2b5",
+       "signal_hash": "0x13613c6309bf6c03def8d3116ed257e81e398ac86459a433e06c991bed4fedc2",
+       "error": null
+      }
+     ],
+     "services": [
+      {
+       "site": "P021",
+       "service": "e_prescriptions",
+       "state": "down"
+      },
+      {
+       "site": "P022",
+       "service": "e_prescriptions",
+       "state": "down"
+      }
+     ],
+     "revenue_at_risk_per_hour": 5000,
+     "patient_safety": true,
+     "priority": 15000,
+     "action": "Treat as a carrier or power fault (P1, check utility power, cellular failover); the weather is not confirmed either way, so check it before dispatching."
+    }
+   ],
+   "recovery_queue": [
+    "site_dark:CF01",
+    "regional_dark:West",
+    "site_dark:P031",
+    "site_dark:OF01"
+   ],
+   "emergency_path": [
+    "regional_dark:TX-Gulf"
+   ],
+   "watch": []
+  }
+ }
+}
