@@ -13,7 +13,9 @@ and Statseeker telemetry (cdt_device, cdt_port). Never the simulator's fault lis
    A site whose devices are all down is dark.
 2. Group into incidents. Dark sites in the same region at the same time form one regional incident.
 3. Classify the cause (use case 41). A regional blackout is "severe_weather" only when verified weather
-   evidence says so; otherwise "regional_outage", which may be a carrier or power fault.
+   evidence says so; otherwise "regional_outage", which may be a carrier or power fault. The weather asked
+   about is the site's local day on which the blackout began (the earliest site in the region to go dark;
+   at the latest the start of the window), so a storm that struck in the evening is asked about that day.
 4. Map business impact: each service at the site depends on device roles and interfaces. A down
    dependency stops the service; a degraded one halves it. Revenue at risk per hour adds up; a
    patient-safety service (pharmacy) triples the priority.
@@ -26,9 +28,10 @@ baseline_queue() is the conventional comparison: threshold alarms ranked by seve
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 TAIL = 6  # 30 minutes of 5-minute samples
+INTERVAL_S = 300
 
 
 def _vals(field) -> list:
@@ -51,7 +54,11 @@ def detect(catalog: dict, devices: list[dict], ports: list[dict]) -> dict[str, l
         site, role = role_of.get(d["id"], (d.get("site"), d.get("name")))
         loss, rtt = _vals(d.get("ping_lost_percent")), _vals(d.get("ping_rtt"))
         if loss and all(isinstance(x, (int, float)) and x >= 99 for x in loss[-3:]):
-            by_site[site].append({"kind": "device_down", "role": role, "device": d["name"]})
+            k = len(loss)
+            while k > 0 and isinstance(loss[k - 1], (int, float)) and loss[k - 1] >= 99:
+                k -= 1
+            by_site[site].append({"kind": "device_down", "role": role, "device": d["name"],
+                                  "down_for_s": (len(loss) - k) * INTERVAL_S})
             continue
         if (_mean(loss[-TAIL:]) or 0) >= 5:
             by_site[site].append({"kind": "circuit_loss", "role": role, "device": d["name"],
@@ -84,8 +91,11 @@ def incidents(catalog: dict, findings: dict[str, list[dict]]) -> list[dict]:
         by_region[sites[sid]["region"]].append(sid)
     for region, sids in sorted(by_region.items()):
         kind = "regional_dark" if len(sids) > 1 else "site_dark"
+        # a site is dark from when its last device went down; the region from its first dark site
+        dark_for = max(min(x["down_for_s"] for x in findings[sid] if x["kind"] == "device_down") for sid in sids)
         out.append({"id": f"{kind}:{region}" if len(sids) > 1 else f"site_dark:{sids[0]}", "kind": kind,
-                    "sites": sorted(sids), "region": region, "findings": [{"kind": "site_dark"}]})
+                    "sites": sorted(sids), "region": region, "dark_for_s": dark_for,
+                    "findings": [{"kind": "site_dark"}]})
         used.update(sids)
     for sid, fs in sorted(findings.items()):
         if sid in used or sid not in sites:
@@ -130,11 +140,21 @@ ACTIONS = {
 }
 
 
+def began_on(inc: dict, catalog: dict, site: dict) -> str:
+    """The site's local calendar day on which the incident began."""
+    end = datetime.fromisoformat(catalog["window"]["end"])
+    start = end - timedelta(seconds=inc.get("dark_for_s", 0))
+    if "utc_offset_hours" in site:  # otherwise the window's own offset
+        start = start.astimezone(timezone.utc) + timedelta(hours=site["utc_offset_hours"])
+    return start.date().isoformat()
+
+
 def classify(inc: dict, catalog: dict, weather=None) -> dict:
-    """Cause and the evidence behind it. weather(site) returns verified evidence, or None."""
+    """Cause and the evidence behind it. weather(site) returns verified evidence, or None; the site passed
+    carries "date", the local day the blackout began."""
     if inc["kind"] == "regional_dark":
         sites = {s["id"]: s for s in catalog["sites"]}
-        ev = [weather(sites[s]) for s in inc["sites"]] if weather else []
+        ev = [weather({**sites[s], "date": began_on(inc, catalog, sites[s])}) for s in inc["sites"]] if weather else []
         if ev and all(e and e.get("check") == "verified" and e.get("severe") for e in ev):
             return {"cause": "severe_weather", "evidence": ev}
         return {"cause": "regional_outage", "evidence": ev}

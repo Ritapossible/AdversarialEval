@@ -1,0 +1,87 @@
+{
+ "telemetry": "RIPE Atlas built-in measurement 1001 (IPv4 ping to a DNS root server, every 4 minutes), public data",
+ "window_utc": [
+  1720447200,
+  1720461600
+ ],
+ "reference_probes": [
+  52867,
+  34156,
+  33076,
+  3579,
+  3548
+ ],
+ "platform_gap_intervals": [],
+ "sites": [
+  {
+   "site": "P011",
+   "ripe_atlas_probe": 35701,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=35701&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P012",
+   "ripe_atlas_probe": 35594,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=35594&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P013",
+   "ripe_atlas_probe": 27214,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=27214&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P014",
+   "ripe_atlas_probe": 62396,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=62396&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P015",
+   "ripe_atlas_probe": 26735,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=26735&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P016",
+   "ripe_atlas_probe": 3579,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=3579&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P017",
+   "ripe_atlas_probe": 34691,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=34691&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P021",
+   "ripe_atlas_probe": 345,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=345&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P022",
+   "ripe_atlas_probe": 14226,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=14226&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "CF01",
+   "ripe_atlas_probe": 60822,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=60822&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P031",
+   "ripe_atlas_probe": 1194,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=1194&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "OF01",
+   "ripe_atlas_probe": 12144,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=12144&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P041",
+   "ripe_atlas_probe": 33076,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=33076&start=1720447200&stop=1720461600&format=json"
+  },
+  {
+   "site": "P051",
+   "ripe_atlas_probe": 34156,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=34156&start=1720447200&stop=1720461600&format=json"
+  }
+ ]
+}

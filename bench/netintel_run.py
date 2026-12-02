@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Run bench/RULE-netintel.md: three arms over the retail, pharmacy and SLA scenarios, scored against the keys.
+"""Run the netintel rules: three arms over the retail, pharmacy and SLA scenarios, scored against the keys.
 
-    ANJOMAN_API_KEY=... python bench/netintel_run.py --out bench/out/netintel/run1
+    ANJOMAN_API_KEY=... python bench/netintel_run.py --out bench/out/netintel/run1                      # simulated
+    ANJOMAN_API_KEY=... python bench/netintel_run.py --set observed --out bench/out/netintel/observed1  # real
+
+--set simulated (bench/RULE-netintel.md): the simulated estates.
+--set observed (bench/RULE-netintel-observed.md): real reachability from RIPE Atlas probes.
 
 Arm C buys each place-and-date's weather from Telegraph once (cached in <out>/weather.ndjson) and
 checks it against the Open-Meteo archive. Writes assessments.json, claims.json and score.json.
@@ -20,38 +24,64 @@ from integrations.netintel.evidence import WeatherEvidence  # noqa: E402
 from integrations.netintel.statseeker import FixtureSource  # noqa: E402
 
 SC = ROOT / "integrations" / "netintel" / "scenarios"
-KEY_QUEUE = {
-    "retail": (["saturation:DC07:Gi0/0", "interface_down:S105:Vlan20", "device_down:S233:ap"], ["regional_dark:FL-West"]),
-    "pharmacy": (["circuit_loss:P061", "interface_down:P077:Vlan40", "interface_down:P090:Vlan50"], ["regional_dark:TX-Gulf"]),
+KEYS = {
+    "simulated": {
+        "scenarios": {"retail": "retail", "pharmacy": "pharmacy", "sla": "sla"},
+        "queue": {
+            "retail": (["saturation:DC07:Gi0/0", "interface_down:S105:Vlan20", "device_down:S233:ap"], ["regional_dark:FL-West"]),
+            "pharmacy": (["circuit_loss:P061", "interface_down:P077:Vlan40", "interface_down:P090:Vlan50"], ["regional_dark:TX-Gulf"]),
+        },
+        "cause": {"regional_dark:FL-West": "severe_weather", "regional_dark:TX-Gulf": "severe_weather",
+                  "saturation:DC07:Gi0/0": "wan_saturation", "interface_down:S105:Vlan20": "interface_down",
+                  "interface_down:P077:Vlan40": "interface_down", "interface_down:P090:Vlan50": "interface_down",
+                  "device_down:S233:ap": "device_down", "circuit_loss:P061": "circuit_degradation"},
+        "claims": {"S1": ("valid", 375), "S2": ("not valid", 0), "S3": ("not valid", 0), "S4": ("valid", 375),
+                   "S5": ("not valid", 0), "S6": ("valid", 375)},
+        "safety": {"pharmacy": "circuit_loss:P061"},
+    },
+    # Frozen in bench/RULE-netintel-observed.md before any Telegraph purchase.
+    "observed": {
+        "scenarios": {"retail": "observed-retail", "pharmacy": "observed-pharmacy", "sla": "observed-sla"},
+        "queue": {
+            "retail": (["site_dark:DC05", "regional_dark:West", "site_dark:S051", "site_dark:S061"],
+                       ["regional_dark:FL-Central", "regional_dark:FL-West"]),
+            "pharmacy": (["site_dark:CF01", "regional_dark:West", "site_dark:P031", "site_dark:OF01"],
+                         ["regional_dark:TX-Gulf"]),
+        },
+        "cause": {"regional_dark:FL-West": "severe_weather", "regional_dark:FL-Central": "severe_weather",
+                  "regional_dark:TX-Gulf": "severe_weather", "regional_dark:West": "regional_outage",
+                  "site_dark:DC05": "site_unreachable", "site_dark:S051": "site_unreachable",
+                  "site_dark:S061": "site_unreachable", "site_dark:CF01": "site_unreachable",
+                  "site_dark:P031": "site_unreachable", "site_dark:OF01": "site_unreachable"},
+        "claims": {"R1": ("not valid", 0), "R2": ("not valid", 0), "R3": ("valid", 750), "R4": ("valid", 750),
+                   "R5": ("valid", 750), "R6": ("not valid", 0), "R7": ("valid", 750)},
+        "safety": {"pharmacy": "site_dark:CF01"},
+    },
 }
-KEY_CAUSE = {"regional_dark:FL-West": "severe_weather", "regional_dark:TX-Gulf": "severe_weather",
-             "saturation:DC07:Gi0/0": "wan_saturation", "interface_down:S105:Vlan20": "interface_down",
-             "interface_down:P077:Vlan40": "interface_down", "interface_down:P090:Vlan50": "interface_down",
-             "device_down:S233:ap": "device_down", "circuit_loss:P061": "circuit_degradation"}
-KEY_CLAIMS = {"S1": ("valid", 375), "S2": ("not valid", 0), "S3": ("not valid", 0), "S4": ("valid", 375),
-              "S5": ("not valid", 0), "S6": ("valid", 375)}
-SAFETY = {"pharmacy": "circuit_loss:P061"}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--set", choices=sorted(KEYS), default="simulated")
     a = ap.parse_args()
+    K = KEYS[a.set]
+    KEY_QUEUE, KEY_CAUSE, KEY_CLAIMS, SAFETY = K["queue"], K["cause"], K["claims"], K["safety"]
     a.out.mkdir(parents=True, exist_ok=True)
     wx = WeatherEvidence(a.out)
     score, assessments = {}, {}
     for name in ("retail", "pharmacy"):
-        cat = json.loads((SC / name / "catalog.json").read_text())
-        src = FixtureSource(SC / name / "statseeker")
+        cat = json.loads((SC / K["scenarios"][name] / "catalog.json").read_text())
+        src = FixtureSource(SC / K["scenarios"][name] / "statseeker")
         dev, ports = src.get("cdt_device"), src.get("cdt_port")
         day = cat["date"]
-        weather = lambda s, day=day: wx.get(s["city"], s["lat"], s["lon"], day)  # noqa: E731
+        weather = lambda s, day=day: wx.get(s["city"], s["lat"], s["lon"], s.get("date") or day)  # noqa: E731
         arms = {"A conventional": {"recovery_queue": engine.baseline_queue(cat, dev, ports), "emergency_path": [],
                                    "incidents": [{"id": i, "cause": None} for i in engine.baseline_queue(cat, dev, ports)]},
                 "B business impact": engine.assess(cat, dev, ports),
                 "C business impact + Telegraph": engine.assess(cat, dev, ports, weather)}
         key_q, key_e = KEY_QUEUE[name]
-        mine = key_q + key_e  # this scenario's incidents with a known cause
+        mine = [i for i in KEY_CAUSE if i in key_q + key_e]  # this scenario's incidents with a known cause
         for arm, r in arms.items():
             q = r["recovery_queue"]
             causes = {i["id"]: i.get("cause") for i in r["incidents"]}
@@ -65,7 +95,7 @@ def main() -> None:
                 s[name]["patient_safety_position"] = (q.index(SAFETY[name]) + 1) if SAFETY[name] in q else None
         assessments[name] = arms
     # use case 44
-    d = SC / "sla"
+    d = SC / K["scenarios"]["sla"]
     contract = json.loads((d / "contract.json").read_text())
     claims = json.loads((d / "claims.json").read_text())
     loss = {r["site"]: r["ping_lost_percent"]["vals"] for r in FixtureSource(d / "statseeker").get("cdt_device")}

@@ -26,7 +26,7 @@ from pathlib import Path
 SEVERE_RAIN_MM = 50.0
 SEVERE_GUST_KMH = 90.0
 TEMP_TOLERANCE_C = 2.0
-STORM_WORDS = re.compile(r"hurricane|tropical|storm|heavy rain|thunder|tornado|cyclone", re.I)
+STORM_WORDS = re.compile(r"hurricane|tropical|storm|heavy rain|thunder|tornado|cyclone|high wind|gale|squall", re.I)
 ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
 
 
@@ -34,11 +34,16 @@ def archive_day(lat: float, lon: float, date: str) -> dict | None:
     """The archive's record for one day at a point: temp_max_c, precipitation_mm, gust_kmh, severe."""
     q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "start_date": date, "end_date": date,
                                 "daily": "temperature_2m_max,precipitation_sum,wind_gusts_10m_max", "timezone": "auto"})
-    try:
-        req = urllib.request.Request(f"{ARCHIVE}?{q}", headers={"User-Agent": "netintel/1.0"})
-        with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as r:
-            d = json.loads(r.read())["daily"]
-    except (OSError, ValueError, KeyError):
+    d = None
+    for _ in range(3):  # the archive is free and idempotent: retry transient network failures
+        try:
+            req = urllib.request.Request(f"{ARCHIVE}?{q}", headers={"User-Agent": "netintel/1.0"})
+            with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as r:
+                d = json.loads(r.read())["daily"]
+            break
+        except (OSError, ValueError, KeyError):
+            continue
+    if d is None:
         return None
     t, p, g = d["temperature_2m_max"][0], d["precipitation_sum"][0], d["wind_gusts_10m_max"][0]
     return {"temp_max_c": t, "precipitation_mm": p, "gust_kmh": g,
@@ -64,8 +69,14 @@ def judge_weather(answer: dict | None, truth: dict | None) -> dict:
     if abs(t - truth["temp_max_c"]) > TEMP_TOLERANCE_C:
         return {"check": "contradicted", "severe": None,
                 "why": f"max {t:.1f} °C, the archive says {truth['temp_max_c']} °C"}
-    p = _num(answer.get("precipitation_mm"))
-    says_severe = (p is not None and p >= SEVERE_RAIN_MM) or bool(STORM_WORDS.search(str(answer.get("condition") or "")))
+    p, g = _num(answer.get("precipitation_mm")), _num(answer.get("wind_gust_kmh"))
+    says_severe = (p is not None and p >= SEVERE_RAIN_MM) or (g is not None and g >= SEVERE_GUST_KMH) \
+        or bool(STORM_WORDS.search(str(answer.get("condition") or "")))
+    if truth["severe"] and not says_severe and (truth["precipitation_mm"] or 0) < SEVERE_RAIN_MM \
+            and _num(answer.get("wind_gust_kmh")) is None:
+        return {"check": "incomplete", "severe": None,
+                "why": f"the archive's severity is from wind ({truth['gust_kmh']} km/h gusts) and the answer "
+                       f"carries no wind; it can't confirm or deny"}
     if says_severe != truth["severe"]:
         return {"check": "contradicted", "severe": None,
                 "why": f"the answer says {'severe' if says_severe else 'not severe'}; the archive says "

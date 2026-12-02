@@ -84,6 +84,44 @@ class Evidence(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
 
+class Observed(unittest.TestCase):
+    """Real RIPE Atlas reachability (integrations/netintel/observed_raw), turned into Statseeker values."""
+
+    def test_series_rules(self):
+        from integrations.netintel import atlas
+        rows = [[0, 3, 3, 10.0], [240, 3, 0, -1], [1500, 3, 3, 12.0]]
+        rtt, loss = atlas.series(rows, 0, 6, gaps={4})
+        # 0-300 s: one answer, one total loss -> 50%; 300-600 s: none, but one in the 5 minutes before;
+        # 600-1200 s: nothing for 10 minutes -> unreachable; 1200-1500 s: RIPE Atlas itself had no data
+        self.assertEqual(loss, [50.0, 50.0, 100.0, 100.0, None, 0.0])
+        self.assertEqual(rtt[0], 10.0)
+        self.assertEqual(atlas.platform_gaps([rows], 0, 6), {2, 3, 4})
+
+    def test_real_blackout_and_the_day_it_began(self):
+        cat, dev, ports = load("observed-retail")
+        seen = []
+        weather = lambda s: seen.append((s["city"], s["date"])) or {"check": "verified", "severe": s["city"].endswith("FL")}  # noqa: E731
+        r = engine.assess(cat, dev, ports, weather)
+        self.assertEqual(r["emergency_path"], ["regional_dark:FL-Central", "regional_dark:FL-West"])
+        self.assertIn(("Tampa, FL", "2024-10-09"), seen)        # dark on the evening of the 9th, local time
+        self.assertIn(("Los Angeles, CA", "2024-10-09"), seen)  # 19:54 PDT, not the UTC date
+        self.assertEqual(r["recovery_queue"][0], "site_dark:DC05")
+
+    def test_unmeasured_is_not_an_outage(self):
+        d = SC / "observed-sla"
+        contract = json.loads((d / "contract.json").read_text())
+        c = {x["claim"]: x for x in json.loads((d / "claims.json").read_text())}["R6"]
+        loss = {r["site"]: r["ping_lost_percent"]["vals"] for r in FixtureSource(d / "statseeker").get("cdt_device")}["R6"]
+        r = sla.assess_claim(c, loss, contract, "naive")
+        self.assertGreater(r["unmeasured_minutes"], 1000)   # RIPE Atlas's own gap from 13 Oct 2024
+        self.assertEqual((r["outage_minutes"], r["decision"]), (0, "not valid"))
+
+    def test_wind_only_storm_is_incomplete_not_contradicted(self):
+        truth = {"temp_max_c": 26.4, "precipitation_mm": 15.4, "gust_kmh": 127.1, "severe": True}
+        self.assertEqual(judge_weather({"temp_max_c": 26.0, "precipitation_mm": 12.0}, truth)["check"], "incomplete")
+        self.assertEqual(judge_weather({"temp_max_c": 26.0, "wind_gust_kmh": 120}, truth)["severe"], True)
+
+
 class SLA(unittest.TestCase):
     def setUp(self):
         d = SC / "sla"

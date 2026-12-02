@@ -1,0 +1,24 @@
+{
+ "carrier": "Carrier A (fictional)",
+ "availability_target_pct": 99.9,
+ "measured": "per calendar month (UTC)",
+ "monthly_charge_usd": 1500,
+ "credit_tiers": [
+  {
+   "below_pct": 99.9,
+   "credit_pct": 10
+  },
+  {
+   "below_pct": 99.5,
+   "credit_pct": 25
+  },
+  {
+   "below_pct": 99.0,
+   "credit_pct": 50
+  }
+ ],
+ "exclusions": [
+  "intervals RIPE Atlas did not measure at all (no data from any reference probe)",
+  "force majeure: an outage that starts on a day (site local time) of severe weather at the site (at least 50 mm of rain or gusts of at least 90 km/h that day) is excluded in full"
+ ]
+}

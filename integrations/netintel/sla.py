@@ -8,7 +8,8 @@ For each circuit, from Statseeker reachability of the customer edge router (cdt_
 - an outage that starts on a day of severe weather at the site is excluded in full (force majeure).
   This needs evidence; without it the claim is "needs review", never guessed.
 
-availability = 1 - counted outage intervals / intervals in the month. The credit is the highest tier the
+availability = 1 - counted outage intervals / intervals measured in the month (an interval with no data at
+all, None, is neither up nor down). The credit is the highest tier the
 availability falls below, as a percentage of the monthly charge.
 
 Three ways to decide a claim, compared in the benchmark:
@@ -18,7 +19,7 @@ Three ways to decide a claim, compared in the benchmark:
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 
 INTERVAL_S = 300
 
@@ -36,9 +37,10 @@ def outages(loss: list) -> list[tuple[int, int]]:
     return runs
 
 
-def day_of(month: str, index: int) -> str:
+def day_of(month: str, index: int, utc_offset_hours: float = 0) -> str:
+    """The calendar day of an interval at the site (the month's values start at 00:00 UTC on day 1)."""
     y, m = map(int, month.split("-"))
-    return (date(y, m, 1) + timedelta(seconds=index * INTERVAL_S)).isoformat()
+    return (datetime(y, m, 1) + timedelta(seconds=index * INTERVAL_S, hours=utc_offset_hours)).date().isoformat()
 
 
 def maintenance_mask(month: str, windows: list[dict], n: int) -> set[int]:
@@ -60,11 +62,11 @@ def credit(availability_pct: float, contract: dict) -> int:
 
 def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=None) -> dict:
     """Decide one claim. mode: naive | contract | evidence. weather(claim, date) returns checked evidence."""
-    n = len(loss)
+    n = sum(isinstance(x, (int, float)) for x in loss)  # intervals actually measured
     runs = outages(loss)
     excluded, notes, review = set(), [], False
     if mode in ("contract", "evidence"):
-        maint = maintenance_mask(claim["month"], claim.get("maintenance_notified", []), n)
+        maint = maintenance_mask(claim["month"], claim.get("maintenance_notified", []), len(loss))
         for s, ln in runs:
             hit = set(range(s, s + ln)) & maint
             if hit:
@@ -76,7 +78,7 @@ def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=Non
                 notes.append("the carrier cites force majeure; without weather evidence this can't be settled")
             else:
                 for s, ln in runs:
-                    d = day_of(claim["month"], s)
+                    d = day_of(claim["month"], s, claim.get("utc_offset_hours", 0))
                     ev = weather(claim, d) if weather else None
                     if not ev or ev.get("check") != "verified":
                         review = True
@@ -94,7 +96,8 @@ def assess_claim(claim: dict, loss: list, contract: dict, mode: str, weather=Non
     else:
         decision = "valid" if pct else "not valid"
     return {"claim": claim["claim"], "circuit": claim["circuit"], "mode": mode,
-            "outage_minutes": sum(ln for s, ln in runs) * 5, "excluded_minutes": len(excluded) * 5,
+            "outage_minutes": sum(ln for s, ln in runs) * 5, "unmeasured_minutes": (len(loss) - n) * 5,
+            "excluded_minutes": len(excluded) * 5,
             "availability_pct": availability, "credit_pct": pct if decision == "valid" else 0,
             "credit_usd": round(contract["monthly_charge_usd"] * pct / 100) if decision == "valid" else 0,
             "decision": decision, "notes": notes}

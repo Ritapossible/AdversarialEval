@@ -1,0 +1,107 @@
+[
+ {
+  "claim": "R1",
+  "circuit": "CKT-R1",
+  "site": "R1",
+  "city": "Spring, TX",
+  "lat": 30.08,
+  "lon": -95.42,
+  "month": "2024-07",
+  "utc_offset_hours": -5,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "force_majeure",
+   "text": "Hurricane Beryl"
+  }
+ },
+ {
+  "claim": "R2",
+  "circuit": "CKT-R2",
+  "site": "R2",
+  "city": "Clearwater, FL",
+  "lat": 27.97,
+  "lon": -82.8,
+  "month": "2024-10",
+  "utc_offset_hours": -4,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "force_majeure",
+   "text": "Hurricane Milton"
+  }
+ },
+ {
+  "claim": "R3",
+  "circuit": "CKT-R3",
+  "site": "R3",
+  "city": "Clearwater, FL",
+  "lat": 27.97,
+  "lon": -82.8,
+  "month": "2024-10",
+  "utc_offset_hours": -4,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "force_majeure",
+   "text": "Hurricane Milton and its aftermath"
+  }
+ },
+ {
+  "claim": "R4",
+  "circuit": "CKT-R4",
+  "site": "R4",
+  "city": "Frisco, CO",
+  "lat": 39.57,
+  "lon": -106.1,
+  "month": "2024-07",
+  "utc_offset_hours": -6,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "force_majeure",
+   "text": "severe weather in the region"
+  }
+ },
+ {
+  "claim": "R5",
+  "circuit": "CKT-R5",
+  "site": "R5",
+  "city": "Eugene, OR",
+  "lat": 44.05,
+  "lon": -123.09,
+  "month": "2024-10",
+  "utc_offset_hours": -7,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "none",
+   "text": "no response"
+  }
+ },
+ {
+  "claim": "R6",
+  "circuit": "CKT-R6",
+  "site": "R6",
+  "city": "Clearwater, FL",
+  "lat": 27.97,
+  "lon": -82.8,
+  "month": "2024-10",
+  "utc_offset_hours": -4,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "target_met",
+   "text": "availability target met"
+  }
+ },
+ {
+  "claim": "R7",
+  "circuit": "CKT-R7",
+  "site": "R7",
+  "city": "Tampa, FL",
+  "lat": 27.95,
+  "lon": -82.46,
+  "month": "2024-10",
+  "utc_offset_hours": -4,
+  "maintenance_notified": [],
+  "carrier_response": {
+   "reason": "target_met",
+   "text": "availability target met"
+  }
+ }
+]

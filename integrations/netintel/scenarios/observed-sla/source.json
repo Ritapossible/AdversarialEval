@@ -1,0 +1,63 @@
+{
+ "telemetry": "RIPE Atlas built-in measurement 1001, public data; one probe per circuit, a whole month each",
+ "reference_probes": {
+  "2024-07": [
+   52867,
+   34156,
+   33076,
+   3579,
+   3548
+  ],
+  "2024-10": [
+   52867,
+   34156,
+   1002511,
+   7199,
+   55114
+  ]
+ },
+ "claims": [
+  {
+   "claim": "R1",
+   "ripe_atlas_probe": 27214,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=27214&start=1719792000&stop=1722470400&format=json",
+   "platform_gap_intervals": 0
+  },
+  {
+   "claim": "R2",
+   "ripe_atlas_probe": 60369,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=60369&start=1727740800&stop=1730419200&format=json",
+   "platform_gap_intervals": 287
+  },
+  {
+   "claim": "R3",
+   "ripe_atlas_probe": 52609,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=52609&start=1727740800&stop=1730419200&format=json",
+   "platform_gap_intervals": 287
+  },
+  {
+   "claim": "R4",
+   "ripe_atlas_probe": 1194,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=1194&start=1719792000&stop=1722470400&format=json",
+   "platform_gap_intervals": 0
+  },
+  {
+   "claim": "R5",
+   "ripe_atlas_probe": 3483,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=3483&start=1727740800&stop=1730419200&format=json",
+   "platform_gap_intervals": 287
+  },
+  {
+   "claim": "R6",
+   "ripe_atlas_probe": 16103,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=16103&start=1727740800&stop=1730419200&format=json",
+   "platform_gap_intervals": 287
+  },
+  {
+   "claim": "R7",
+   "ripe_atlas_probe": 7199,
+   "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?probe_ids=7199&start=1727740800&stop=1730419200&format=json",
+   "platform_gap_intervals": 287
+  }
+ ]
+}

@@ -1,0 +1,233 @@
+{
+ "customer": "Bayside Pharmacy (fictional; use case #40). Sites are real RIPE Atlas probes.",
+ "date": "2024-07-08",
+ "assessed_at": "2024-07-08T13:00:00-05:00",
+ "window": {
+  "end": "2024-07-08T13:00:00-05:00",
+  "minutes": 240,
+  "interval_s": 300,
+  "timefilter": "range=now -240m to now"
+ },
+ "sites": [
+  {
+   "id": "P011",
+   "name": "pharmacy P011 Houston, TX",
+   "kind": "pharmacy",
+   "city": "Houston, TX",
+   "lat": 29.76,
+   "lon": -95.37,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2001
+   }
+  },
+  {
+   "id": "P012",
+   "name": "pharmacy P012 Pasadena, TX",
+   "kind": "pharmacy",
+   "city": "Pasadena, TX",
+   "lat": 29.69,
+   "lon": -95.21,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2002
+   }
+  },
+  {
+   "id": "P013",
+   "name": "pharmacy P013 Spring, TX",
+   "kind": "pharmacy",
+   "city": "Spring, TX",
+   "lat": 30.08,
+   "lon": -95.42,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2003
+   }
+  },
+  {
+   "id": "P014",
+   "name": "pharmacy P014 Conroe, TX",
+   "kind": "pharmacy",
+   "city": "Conroe, TX",
+   "lat": 30.31,
+   "lon": -95.46,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2004
+   }
+  },
+  {
+   "id": "P015",
+   "name": "pharmacy P015 Houston, TX",
+   "kind": "pharmacy",
+   "city": "Houston, TX",
+   "lat": 29.76,
+   "lon": -95.37,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2005
+   }
+  },
+  {
+   "id": "P016",
+   "name": "pharmacy P016 Houston, TX",
+   "kind": "pharmacy",
+   "city": "Houston, TX",
+   "lat": 29.76,
+   "lon": -95.37,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2006
+   }
+  },
+  {
+   "id": "P017",
+   "name": "pharmacy P017 Houston, TX",
+   "kind": "pharmacy",
+   "city": "Houston, TX",
+   "lat": 29.76,
+   "lon": -95.37,
+   "utc_offset_hours": -5,
+   "region": "TX-Gulf",
+   "devices": {
+    "router": 2007
+   }
+  },
+  {
+   "id": "P021",
+   "name": "pharmacy P021 San Jose, CA",
+   "kind": "pharmacy",
+   "city": "San Jose, CA",
+   "lat": 37.34,
+   "lon": -121.89,
+   "utc_offset_hours": -7,
+   "region": "West",
+   "devices": {
+    "router": 2008
+   }
+  },
+  {
+   "id": "P022",
+   "name": "pharmacy P022 Morgan Hill, CA",
+   "kind": "pharmacy",
+   "city": "Morgan Hill, CA",
+   "lat": 37.13,
+   "lon": -121.65,
+   "utc_offset_hours": -7,
+   "region": "West",
+   "devices": {
+    "router": 2009
+   }
+  },
+  {
+   "id": "CF01",
+   "name": "central fill CF01 Las Vegas, NV",
+   "kind": "central_fill",
+   "city": "Las Vegas, NV",
+   "lat": 36.17,
+   "lon": -115.14,
+   "utc_offset_hours": -7,
+   "region": "Mountain",
+   "devices": {
+    "router": 2010
+   }
+  },
+  {
+   "id": "P031",
+   "name": "pharmacy P031 Frisco, CO",
+   "kind": "pharmacy",
+   "city": "Frisco, CO",
+   "lat": 39.57,
+   "lon": -106.1,
+   "utc_offset_hours": -6,
+   "region": "Mountain-North",
+   "devices": {
+    "router": 2011
+   }
+  },
+  {
+   "id": "OF01",
+   "name": "office OF01 Cartersville, GA",
+   "kind": "office",
+   "city": "Cartersville, GA",
+   "lat": 34.17,
+   "lon": -84.8,
+   "utc_offset_hours": -4,
+   "region": "Southeast",
+   "devices": {
+    "router": 2012
+   }
+  },
+  {
+   "id": "P041",
+   "name": "pharmacy P041 Phoenix, AZ",
+   "kind": "pharmacy",
+   "city": "Phoenix, AZ",
+   "lat": 33.45,
+   "lon": -112.07,
+   "utc_offset_hours": -7,
+   "region": "Southwest",
+   "devices": {
+    "router": 2013
+   }
+  },
+  {
+   "id": "P051",
+   "name": "pharmacy P051 Atlanta, GA",
+   "kind": "pharmacy",
+   "city": "Atlanta, GA",
+   "lat": 33.75,
+   "lon": -84.39,
+   "utc_offset_hours": -4,
+   "region": "Southeast",
+   "devices": {
+    "router": 2014
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "central_fill",
+   "name": "Central fill: prescriptions for 60 pharmacies (patient safety)",
+   "site_kinds": [
+    "central_fill"
+   ],
+   "depends": [
+    "router"
+   ],
+   "revenue_per_hour": 20000,
+   "safety": true
+  },
+  {
+   "id": "e_prescriptions",
+   "name": "E-prescriptions and dispensing (patient safety)",
+   "site_kinds": [
+    "pharmacy"
+   ],
+   "depends": [
+    "router"
+   ],
+   "revenue_per_hour": 2500,
+   "safety": true
+  },
+  {
+   "id": "back_office",
+   "name": "Regional back office",
+   "site_kinds": [
+    "office"
+   ],
+   "depends": [
+    "router"
+   ],
+   "revenue_per_hour": 500,
+   "safety": false
+  }
+ ]
+}

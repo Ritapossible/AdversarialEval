@@ -1,0 +1,247 @@
+{
+ "customer": "Northwind Retail (fictional; use case #39). Sites are real RIPE Atlas probes.",
+ "date": "2024-10-10",
+ "assessed_at": "2024-10-10T02:00:00-04:00",
+ "window": {
+  "end": "2024-10-10T02:00:00-04:00",
+  "minutes": 240,
+  "interval_s": 300,
+  "timefilter": "range=now -240m to now"
+ },
+ "sites": [
+  {
+   "id": "S011",
+   "name": "store S011 Tampa, FL",
+   "kind": "store",
+   "city": "Tampa, FL",
+   "lat": 27.95,
+   "lon": -82.46,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2001
+   }
+  },
+  {
+   "id": "S012",
+   "name": "store S012 Tampa, FL",
+   "kind": "store",
+   "city": "Tampa, FL",
+   "lat": 27.95,
+   "lon": -82.46,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2002
+   }
+  },
+  {
+   "id": "S013",
+   "name": "store S013 Tampa, FL",
+   "kind": "store",
+   "city": "Tampa, FL",
+   "lat": 27.95,
+   "lon": -82.46,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2003
+   }
+  },
+  {
+   "id": "S021",
+   "name": "store S021 Clearwater, FL",
+   "kind": "store",
+   "city": "Clearwater, FL",
+   "lat": 27.97,
+   "lon": -82.8,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2004
+   }
+  },
+  {
+   "id": "S022",
+   "name": "store S022 Clearwater, FL",
+   "kind": "store",
+   "city": "Clearwater, FL",
+   "lat": 27.97,
+   "lon": -82.8,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2005
+   }
+  },
+  {
+   "id": "S023",
+   "name": "store S023 Clearwater, FL",
+   "kind": "store",
+   "city": "Clearwater, FL",
+   "lat": 27.97,
+   "lon": -82.8,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2006
+   }
+  },
+  {
+   "id": "S024",
+   "name": "store S024 Clearwater, FL",
+   "kind": "store",
+   "city": "Clearwater, FL",
+   "lat": 27.97,
+   "lon": -82.8,
+   "utc_offset_hours": -4,
+   "region": "FL-West",
+   "devices": {
+    "router": 2007
+   }
+  },
+  {
+   "id": "S031",
+   "name": "store S031 Orlando, FL",
+   "kind": "store",
+   "city": "Orlando, FL",
+   "lat": 28.54,
+   "lon": -81.38,
+   "utc_offset_hours": -4,
+   "region": "FL-Central",
+   "devices": {
+    "router": 2008
+   }
+  },
+  {
+   "id": "S032",
+   "name": "store S032 Orlando, FL",
+   "kind": "store",
+   "city": "Orlando, FL",
+   "lat": 28.54,
+   "lon": -81.38,
+   "utc_offset_hours": -4,
+   "region": "FL-Central",
+   "devices": {
+    "router": 2009
+   }
+  },
+  {
+   "id": "S041",
+   "name": "store S041 Los Angeles, CA",
+   "kind": "store",
+   "city": "Los Angeles, CA",
+   "lat": 34.05,
+   "lon": -118.24,
+   "utc_offset_hours": -7,
+   "region": "West",
+   "devices": {
+    "router": 2010
+   }
+  },
+  {
+   "id": "S042",
+   "name": "store S042 San Jose, CA",
+   "kind": "store",
+   "city": "San Jose, CA",
+   "lat": 37.34,
+   "lon": -121.89,
+   "utc_offset_hours": -7,
+   "region": "West",
+   "devices": {
+    "router": 2011
+   }
+  },
+  {
+   "id": "DC05",
+   "name": "dc DC05 Chattanooga, TN",
+   "kind": "dc",
+   "city": "Chattanooga, TN",
+   "lat": 35.05,
+   "lon": -85.31,
+   "utc_offset_hours": -4,
+   "region": "Southeast",
+   "devices": {
+    "router": 2012
+   }
+  },
+  {
+   "id": "S051",
+   "name": "store S051 Duluth, MN",
+   "kind": "store",
+   "city": "Duluth, MN",
+   "lat": 46.79,
+   "lon": -92.1,
+   "utc_offset_hours": -5,
+   "region": "Midwest",
+   "devices": {
+    "router": 2013
+   }
+  },
+  {
+   "id": "S061",
+   "name": "store S061 Buffalo, NY",
+   "kind": "store",
+   "city": "Buffalo, NY",
+   "lat": 42.89,
+   "lon": -78.88,
+   "utc_offset_hours": -4,
+   "region": "Northeast",
+   "devices": {
+    "router": 2014
+   }
+  },
+  {
+   "id": "S071",
+   "name": "store S071 Chicago, IL",
+   "kind": "store",
+   "city": "Chicago, IL",
+   "lat": 41.88,
+   "lon": -87.63,
+   "utc_offset_hours": -5,
+   "region": "Midwest",
+   "devices": {
+    "router": 2015
+   }
+  },
+  {
+   "id": "S081",
+   "name": "store S081 Atlanta, GA",
+   "kind": "store",
+   "city": "Atlanta, GA",
+   "lat": 33.75,
+   "lon": -84.39,
+   "utc_offset_hours": -4,
+   "region": "Southeast",
+   "devices": {
+    "router": 2016
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "fulfilment",
+   "name": "DC order fulfilment (serves 40 stores)",
+   "site_kinds": [
+    "dc"
+   ],
+   "depends": [
+    "router"
+   ],
+   "revenue_per_hour": 30000,
+   "safety": false
+  },
+  {
+   "id": "payments",
+   "name": "In-store card payments",
+   "site_kinds": [
+    "store"
+   ],
+   "depends": [
+    "router"
+   ],
+   "revenue_per_hour": 4000,
+   "safety": false
+  }
+ ]
+}
