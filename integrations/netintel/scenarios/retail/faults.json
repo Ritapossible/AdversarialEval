@@ -1,0 +1,38 @@
+{
+ "note": "Injected by the simulator. The engine never reads this file.",
+ "faults": [
+  {
+   "incident": "R1",
+   "site": "S012",
+   "type": "site_dark",
+   "start": 60
+  },
+  {
+   "incident": "R1",
+   "site": "S047",
+   "type": "site_dark",
+   "start": 75
+  },
+  {
+   "incident": "R2",
+   "site": "DC07",
+   "type": "wan_saturation",
+   "start": 120
+  },
+  {
+   "incident": "R3",
+   "site": "S105",
+   "type": "interface_down",
+   "device": "pos",
+   "port": "Vlan20",
+   "start": 150
+  },
+  {
+   "incident": "R4",
+   "site": "S233",
+   "type": "device_down",
+   "device": "ap",
+   "start": 100
+  }
+ ]
+}

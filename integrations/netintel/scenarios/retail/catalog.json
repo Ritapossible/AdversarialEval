@@ -1,0 +1,153 @@
+{
+ "customer": "Northwind Retail (fictional national retailer; use case #39)",
+ "date": "2024-10-09",
+ "assessed_at": "2024-10-09T21:00:00-04:00",
+ "window": {
+  "end": "2024-10-09T21:00:00-04:00",
+  "minutes": 240,
+  "interval_s": 300,
+  "timefilter": "range=now -240m to now"
+ },
+ "sites": [
+  {
+   "id": "S012",
+   "name": "Store 012 Tampa",
+   "kind": "store",
+   "city": "Tampa, FL",
+   "lat": 27.95,
+   "lon": -82.46,
+   "region": "FL-West",
+   "open_hours": "07:00-23:00",
+   "devices": {
+    "router": 1001,
+    "core": 1002,
+    "pos": 1003,
+    "ap": 1004
+   }
+  },
+  {
+   "id": "S047",
+   "name": "Store 047 St. Petersburg",
+   "kind": "store",
+   "city": "St. Petersburg, FL",
+   "lat": 27.77,
+   "lon": -82.64,
+   "region": "FL-West",
+   "open_hours": "07:00-23:00",
+   "devices": {
+    "router": 1005,
+    "core": 1006,
+    "pos": 1007,
+    "ap": 1008
+   }
+  },
+  {
+   "id": "S105",
+   "name": "Store 105 Chicago",
+   "kind": "store",
+   "city": "Chicago, IL",
+   "lat": 41.88,
+   "lon": -87.63,
+   "region": "Midwest",
+   "open_hours": "07:00-23:00",
+   "devices": {
+    "router": 1009,
+    "core": 1010,
+    "pos": 1011,
+    "ap": 1012
+   }
+  },
+  {
+   "id": "S233",
+   "name": "Store 233 Denver",
+   "kind": "store",
+   "city": "Denver, CO",
+   "lat": 39.74,
+   "lon": -104.99,
+   "region": "Mountain",
+   "open_hours": "07:00-23:00",
+   "devices": {
+    "router": 1013,
+    "core": 1014,
+    "pos": 1015,
+    "ap": 1016
+   }
+  },
+  {
+   "id": "S318",
+   "name": "Store 318 Atlanta",
+   "kind": "store",
+   "city": "Atlanta, GA",
+   "lat": 33.75,
+   "lon": -84.39,
+   "region": "Southeast",
+   "open_hours": "07:00-23:00",
+   "devices": {
+    "router": 1017,
+    "core": 1018,
+    "pos": 1019,
+    "ap": 1020
+   }
+  },
+  {
+   "id": "DC07",
+   "name": "Distribution Centre 07 Dallas",
+   "kind": "dc",
+   "city": "Dallas, TX",
+   "lat": 32.78,
+   "lon": -96.8,
+   "region": "South",
+   "open_hours": "00:00-24:00",
+   "devices": {
+    "router": 1021,
+    "core": 1022,
+    "wms": 1023
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "fulfilment",
+   "name": "DC order fulfilment (serves 40 stores)",
+   "site_kinds": [
+    "dc"
+   ],
+   "depends": [
+    "router",
+    "core",
+    "wms",
+    "Gi0/0"
+   ],
+   "revenue_per_hour": 30000,
+   "safety": false
+  },
+  {
+   "id": "payments",
+   "name": "In-store card payments",
+   "site_kinds": [
+    "store"
+   ],
+   "depends": [
+    "router",
+    "core",
+    "pos",
+    "Gi0/0",
+    "Vlan20"
+   ],
+   "revenue_per_hour": 4000,
+   "safety": false
+  },
+  {
+   "id": "guest_wifi",
+   "name": "Guest Wi-Fi",
+   "site_kinds": [
+    "store"
+   ],
+   "depends": [
+    "ap"
+   ],
+   "revenue_per_hour": 50,
+   "safety": false
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+[
+ {
+  "claim": "S1",
+  "circuit": "CKT-DAL-07",
+  "site": "DC07",
+  "city": "Dallas, TX",
+  "lat": 32.78,
+  "lon": -96.8,
+  "month": "2024-03",
+  "maintenance_notified": [],
+  "carrier_response": {
+   "decision": "no response",
+   "reason": null
+  }
+ },
+ {
+  "claim": "S2",
+  "circuit": "CKT-TPA-12",
+  "site": "S012",
+  "city": "Tampa, FL",
+  "lat": 27.95,
+  "lon": -82.46,
+  "month": "2024-10",
+  "maintenance_notified": [],
+  "carrier_response": {
+   "decision": "denied",
+   "reason": "force_majeure",
+   "date": "2024-10-09"
+  }
+ },
+ {
+  "claim": "S3",
+  "circuit": "CKT-CHI-105",
+  "site": "S105",
+  "city": "Chicago, IL",
+  "lat": 41.88,
+  "lon": -87.63,
+  "month": "2024-06",
+  "maintenance_notified": [
+   {
+    "day": 18,
+    "start": "00:30",
+    "minutes": 240
+   }
+  ],
+  "carrier_response": {
+   "decision": "denied",
+   "reason": "maintenance"
+  }
+ },
+ {
+  "claim": "S4",
+  "circuit": "CKT-PHX-61",
+  "site": "P061",
+  "city": "Phoenix, AZ",
+  "lat": 33.45,
+  "lon": -112.07,
+  "month": "2024-05",
+  "maintenance_notified": [],
+  "carrier_response": {
+   "decision": "denied",
+   "reason": "below_threshold_disputed"
+  }
+ },
+ {
+  "claim": "S5",
+  "circuit": "CKT-HOU-14",
+  "site": "P014",
+  "city": "Houston, TX",
+  "lat": 29.76,
+  "lon": -95.37,
+  "month": "2024-07",
+  "maintenance_notified": [],
+  "carrier_response": {
+   "decision": "denied",
+   "reason": "force_majeure",
+   "date": "2024-07-08"
+  }
+ },
+ {
+  "claim": "S6",
+  "circuit": "CKT-SEA-88",
+  "site": "S088",
+  "city": "Seattle, WA",
+  "lat": 47.61,
+  "lon": -122.33,
+  "month": "2024-08",
+  "maintenance_notified": [],
+  "carrier_response": {
+   "decision": "denied",
+   "reason": "force_majeure",
+   "date": "2024-08-14"
+  }
+ }
+]

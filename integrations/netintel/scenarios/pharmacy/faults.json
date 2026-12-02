@@ -1,0 +1,40 @@
+{
+ "note": "Injected by the simulator. The engine never reads this file.",
+ "faults": [
+  {
+   "incident": "P1",
+   "site": "P014",
+   "type": "site_dark",
+   "start": 40
+  },
+  {
+   "incident": "P1",
+   "site": "P022",
+   "type": "site_dark",
+   "start": 55
+  },
+  {
+   "incident": "P2",
+   "site": "P061",
+   "type": "circuit_loss",
+   "loss_pct": 15,
+   "start": 120
+  },
+  {
+   "incident": "P3",
+   "site": "P090",
+   "type": "interface_down",
+   "device": "office",
+   "port": "Vlan50",
+   "start": 90
+  },
+  {
+   "incident": "P4",
+   "site": "P077",
+   "type": "interface_down",
+   "device": "printer",
+   "port": "Vlan40",
+   "start": 160
+  }
+ ]
+}
