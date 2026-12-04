@@ -1,7 +1,7 @@
 # Submission checklist (rewritten 28 Nov 2026)
 
-The deadline is **3 Dec 2026, 23:59 UTC** (extended). The final submission
-goes through **anjoman.ai**. GitHub `/progress` and `/submit` posts are records, not the
+The final submission goes through the form at **anjoman.ai**. The copy to paste is in
+[`SUBMISSION_TEXT.md`](SUBMISSION_TEXT.md). GitHub `/progress` and `/submit` posts are records, not the
 submission. **Apps & Agents and Evaluators are judged separately.** Judge-facing summaries:
 [`tracks/apps-and-agents.md`](../tracks/apps-and-agents.md) and
 [`tracks/evaluators.md`](../tracks/evaluators.md). Raw evidence index:

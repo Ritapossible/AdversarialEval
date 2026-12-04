@@ -16,9 +16,11 @@ becoming a decision:
 - an **NVIDIA Nemotron miner** registered on Telegraph (6231), and tools that let OpenClaw, Hermes
   and NVIDIA NeMo agents buy checked answers;
 - payments that settle only for checked answers, on **Monad** (x402) and **Virtuals ACP** (Base);
-- **assurance on real data** for the organisers' commercial use cases: network outages from public
-  RIPE Atlas probes for **Statseeker**, and P2P.org's own validators read live from two beacon
-  nodes for **P2P.org**.
+- **intelligence on real data** for the organisers' commercial use cases, including:
+  - network outages from public RIPE Atlas probes, for **Statseeker**;
+  - P2P.org's own validators, read live from two beacon nodes, for **P2P.org**;
+  - real drive failures and real product defects, for **NVIDIA**;
+  - real storm records and real threat indicators, for **Tencent**.
 
 Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), **Evaluators** and **Miners** tracks · testnet, plus 5 ACP jobs on Base mainnet · Licence: MIT
 
@@ -46,7 +48,7 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 - [Results: Miner (NVIDIA Nemotron)](#results-miner-nvidia-nemotron)
 - [Results: Telegraph Guard for OpenClaw and Hermes (MCP)](#results-telegraph-guard-for-openclaw-and-hermes-mcp)
 - [Results: Creative QA for ByteDance-generated ads](#results-creative-qa-for-bytedance-generated-ads)
-- [Results: commercial use cases, 30 Nov to 1 Dec](#results-commercial-use-cases-30-nov-to-2-dec)
+- [Results: commercial use cases, 30 Nov to 4 Dec](#results-commercial-use-cases-30-nov-to-4-dec)
 - [Evidence you can check](#evidence-you-can-check)
 - [Demo videos](#demo-videos)
 - [Deliverables](#deliverables)
@@ -171,7 +173,7 @@ and moderates the copy, and the Dependency.Guard Mind decides.
 |---|---|
 | With the exact copy in the prompt, Seedream got 3 of 3 ads right. From loose briefs, all 3 were wrong: **9 invented claims and a "$89,99" price**. The QA caught them and the fix loop corrected 2 of the 3; the price error survived 2 rounds and was blocked each time. The Mind approved one ad per brief. A person's careful review agreed with the QA on 7 of 11, and still passed the wrong price twice. | [`2026-11-29-creative-qa.md`](eval/reports/2026-11-29-creative-qa.md) |
 
-## Results: commercial use cases, 30 Nov to 2 Dec
+## Results: commercial use cases, 30 Nov to 4 Dec
 
 The same idea, applied to the organisers' commercial use cases. We chose depth over count:
 - every run's answer key was frozen before the first paid call;
@@ -204,7 +206,7 @@ the default route", and it caught a gap in our #22 report, now fixed
 | Result | Evidence |
 |---|---|
 | **Signed evidence:** every report and run file (423, through 1 Dec) is fingerprinted and the list is signed (Ed25519); `node tools/evidence_manifest.mjs verify` (also run in CI) fails if any signed result changes. | [`evidence/`](evidence/) |
-| **Evidence anchored on Solana**: the Ed25519-signed manifest of all 423 evidence files (reports, raw runs, payments) is hashed into a Solana devnet memo, so anyone can check the evidence existed unchanged on 1 Dec 2026. Check it with `node tools/anchor_evidence.mjs verify`. | [latest transaction](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) · [`evidence/ANCHORS.json`](evidence/ANCHORS.json) |
+| **Evidence anchored on Solana**: the Ed25519-signed manifest of all 423 evidence files (reports, raw runs, payments) is hashed into a Solana devnet memo, so anyone can check the evidence existed unchanged on 1 Dec 2026. Check it with `node tools/anchor_evidence.mjs verify`. Reports from 2 Dec on are not in this signed set, because the signing key stayed in an earlier working environment. Their record is the public git history, where every rule is committed before its run. | [latest transaction](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) · [`evidence/ANCHORS.json`](evidence/ANCHORS.json) |
 | **How independent are the providers?** 37 miners are listed for `SECURITY_REVIEW_GENERAL`, but they pay out to 13 addresses, and two addresses run 26 of them; the 32 miners that answered in round 4 belong to 9 payout identities. | [`2026-11-24-provider-independence.md`](eval/reports/2026-11-24-provider-independence.md) |
 
 ## Demo videos
@@ -237,8 +239,9 @@ a short description. The recordings are real; the narration is a synthetic voice
 | **Evaluation-pool material** for `SECURITY_REVIEW_GENERAL`: OSV-verified, length-matched, human-reviewed | 164 eligible (81 + 83 severity pairs) |
 | **Evaluator adapter**: LoRA and a reward head on Telegraph's ModernBERT-base foundation, trained with the unmodified official kit | Passes Stage 1 locally; independent test 77.5% (our bar 80%); **not registered** |
 | **`CVE_LOOKUP_CVSS` truth source** ([`truth-sources/cve-cvss/`](truth-sources/cve-cvss/)): a keyless API giving NVD's CVSS score under one fixed rule | Built and tested; not deployed (not pursued for this submission) |
-| **Signed evidence** ([`evidence/`](evidence/), [`tools/evidence_manifest.mjs`](tools/evidence_manifest.mjs), [`tools/anchor_evidence.mjs`](tools/anchor_evidence.mjs)) | 423 files signed; anchored on Solana devnet; checked in CI |
+| **Signed evidence** ([`evidence/`](evidence/), [`tools/evidence_manifest.mjs`](tools/evidence_manifest.mjs), [`tools/anchor_evidence.mjs`](tools/anchor_evidence.mjs)) | 423 files signed (through 1 Dec); anchored on Solana devnet; checked in CI |
 | **Website** ([`site/`](site/), built from [`site-src/`](site-src/) by `tools/build_site.py`): six pages (overview, Evaluators with "Spot the Flaw", Dependency.Guard, the benchmark, evidence and limits, videos), with a mobile menu | Live at [adversarialeval.vercel.app](https://adversarialeval.vercel.app) |
+| **Commercial use-case intelligence** ([`integrations/`](integrations/), [`bench/`](bench/)): every run's answer key frozen in a commit before the first purchase, real data, checked Telegraph or NVIDIA evidence, a report and a review by the Dependency.Guard Mind | 21 done (05, 07, 13, 16 to 20, 22, 23, 26, 27, 31, 33, 39, 40, 41, 44, 45, 47, 49); [results](#results-commercial-use-cases-30-nov-to-4-dec) |
 
 ## How it works
 
@@ -327,7 +330,7 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 | Path | Contents |
 |---|---|
-| `integrations/` | Statseeker network intelligence (`netintel/`), Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`), staking assurance (`staking/`) |
+| `integrations/` | Statseeker network intelligence (`netintel/`), Telegraph Guard MCP server (`telegraph_guard/`), NeMo Agent Toolkit workflow (`nemo_agent/`), Monad buyer client (`monad_pay/`), Virtuals ACP seller and buyer (`acp/`), RPC assurance (`rpc_assurance/`), staking assurance (`staking/`), predictive maintenance (`maintenance/`), visual inspection (`inspection/`), insurance claims (`claims/`), security operations triage (`soc/`), and one NVIDIA API client (`nim.py`) |
 | `miner/`, `creative/` | The NVIDIA Nemotron miner's descriptor and README; the ByteDance creative QA |
 | `mind/` | Dependency.Guard: setup guide, connectors (`connector/guard.mjs`, `connector/markets.mjs`), with/without-Telegraph tests, every run's evidence with receipts (`evidence/`) |
 | `verify/` | Verified Ask: checks, public sources with an evidence cache, HTTP API, replay |
@@ -345,7 +348,7 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-As of 2 Dec 2026:
+As of 4 Dec 2026:
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
   are done for 05, 07, 13, 16 to 20, 22, 23, 26, 27, 31, 33, 39, 40, 41, 44, 45, 47 and 49 (21), with 25 and 53
   covered by existing work and 14 and 57 partly covered.
@@ -355,8 +358,8 @@ As of 2 Dec 2026:
   77.5% on the independent test and is not registered, because it missed our own bar.
 - **Progress:** submitted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198)),
   with follow-ups, and posted in the Discord #showcase and commercial use case threads.
-- **Final submission:** through anjoman.ai by 3 Dec 2026, 23:59 UTC (the extended deadline)
-  ([checklist](docs/SUBMISSION_CHECKLIST.md)).
+- **Final submission:** through the form at anjoman.ai ([checklist](docs/SUBMISSION_CHECKLIST.md),
+  [text](docs/SUBMISSION_TEXT.md)).
 
 ## Acknowledgements
 
