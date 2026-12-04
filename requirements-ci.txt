@@ -1,3 +1,4 @@
 # Minimal deps for CI and the data tools (no ML stack); training uses the kit's own requirements.
 packaging==24.2
 eth-account==0.13.7
+numpy>=1.26
