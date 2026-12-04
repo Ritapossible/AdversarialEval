@@ -73,8 +73,9 @@ list per kind:
 - URL and hash: 6121 TxLens;
 - certificate: 6126 LiveCert.
 
-**Unchanged:** both are run by operators different from every second-opinion miner the rule can pick.
-The second opinion, the four ways, the keys and the scoring are all as frozen. "Analyst + one answer"
+**Unchanged:** the second opinion is still the first miner on its frozen list whose operator (fee
+address) differs from the first opinion's operator, so the two opinions never share an operator. The
+four ways, the keys and the scoring are all as frozen. "Analyst + one answer"
 now means one named answer.
 
 The scored run is run 3 (`bench/out/soc/run3/`). It reuses the second-opinion answers already bought,
