@@ -70,7 +70,7 @@ time, against 67% for a free lookup; the default route followed rank 1.
     escrow movement is checked on Base.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-11-30-acp-virtuals.md)
 
-**Built on it for the additional use cases (30 Nov to 2 Dec):**
+**Built on it for the additional use cases (30 Nov to 4 Dec):**
 - **NVIDIA NeMo Agent Toolkit (#23):**
   - A NAT workflow whose agent buys Telegraph answers that are checked first: packages against OSV,
     CVSS against NVD, balances against an Ethereum node.
@@ -102,6 +102,18 @@ time, against 67% for a free lookup; the default route followed rank 1.
   - The right stake answers from Telegraph came from one or two operators, not five. A generalist
     reported 32 ETH for a 1,891 ETH validator.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-02-p2p-staking-assurance.md)
+- **Industrial, insurance and security operations (#26, #27, #31, #33), on real data (4 Dec):**
+  - Predictive maintenance on 334,360 real Backblaze drives: within the same replacement budget, the
+    learned model catches 161 real failures against 28 for the standard SMART rule.
+    [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-predictive-maintenance.md)
+  - Visual inspection of 96 real VisA products: a known-good reference image lifts NVIDIA Nemotron
+    from 21 to 34 of 48 real defects caught. [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-visual-inspection.md)
+  - Insurance claims on real NOAA storm records: Tencent Hunyuan, bought through Telegraph, confirmed
+    all 12 claims, including 6 frauds, with invented storms. Trusting it paid $261,150 of fraud.
+    [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-insurance-claims.md)
+  - Security operations on 20 real indicators: one Telegraph answer lifts the analyst from 3 to 10 of
+    20. Two independent operators agreed wrongly on 4 fresh phishing URLs.
+    [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-security-operations.md)
 - **Also covered by existing work:** #25 NIM distribution (with a provider kit), #53 ERC-8183
   agentic commerce (Virtuals' ACP contract, checked on-chain) and #57 Minds.
   [Claims](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-01-claims-25-53-57.md)
