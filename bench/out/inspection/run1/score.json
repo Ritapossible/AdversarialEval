@@ -1,0 +1,145 @@
+{
+ "super_vl_ref": {
+  "defects_caught": 34,
+  "defects_escaped": 14,
+  "good_rejected": 8,
+  "held": 0,
+  "defective": 48,
+  "good": 48,
+  "by_category": {
+   "pcb1": {
+    "caught": 5,
+    "escaped": 7,
+    "good_rejected": 2
+   },
+   "capsules": {
+    "caught": 10,
+    "escaped": 2,
+    "good_rejected": 0
+   },
+   "cashew": {
+    "caught": 8,
+    "escaped": 4,
+    "good_rejected": 2
+   },
+   "candle": {
+    "caught": 11,
+    "escaped": 1,
+    "good_rejected": 4
+   }
+  }
+ },
+ "super_vl_noref": {
+  "defects_caught": 21,
+  "defects_escaped": 27,
+  "good_rejected": 0,
+  "held": 0,
+  "defective": 48,
+  "good": 48,
+  "by_category": {
+   "pcb1": {
+    "caught": 1,
+    "escaped": 11,
+    "good_rejected": 0
+   },
+   "capsules": {
+    "caught": 3,
+    "escaped": 9,
+    "good_rejected": 0
+   },
+   "cashew": {
+    "caught": 6,
+    "escaped": 6,
+    "good_rejected": 0
+   },
+   "candle": {
+    "caught": 11,
+    "escaped": 1,
+    "good_rejected": 0
+   }
+  }
+ },
+ "nano_omni_ref": {
+  "defects_caught": 22,
+  "defects_escaped": 26,
+  "good_rejected": 3,
+  "held": 0,
+  "defective": 48,
+  "good": 48,
+  "by_category": {
+   "pcb1": {
+    "caught": 1,
+    "escaped": 11,
+    "good_rejected": 0
+   },
+   "capsules": {
+    "caught": 3,
+    "escaped": 9,
+    "good_rejected": 0
+   },
+   "cashew": {
+    "caught": 8,
+    "escaped": 4,
+    "good_rejected": 2
+   },
+   "candle": {
+    "caught": 10,
+    "escaped": 2,
+    "good_rejected": 1
+   }
+  }
+ },
+ "consensus_super_nano": {
+  "defects_caught": 22,
+  "defects_escaped": 14,
+  "good_rejected": 0,
+  "held": 23,
+  "defective": 48,
+  "good": 48,
+  "by_category": {
+   "pcb1": {
+    "caught": 1,
+    "escaped": 7,
+    "good_rejected": 0
+   },
+   "capsules": {
+    "caught": 3,
+    "escaped": 2,
+    "good_rejected": 0
+   },
+   "cashew": {
+    "caught": 8,
+    "escaped": 4,
+    "good_rejected": 0
+   },
+   "candle": {
+    "caught": 10,
+    "escaped": 1,
+    "good_rejected": 0
+   }
+  }
+ },
+ "calls": {
+  "super_vl_ref": {
+   "n": 96,
+   "no_verdict": 0,
+   "median_seconds": 2.14,
+   "prompt_tokens": 109440,
+   "completion_tokens": 2980
+  },
+  "super_vl_noref": {
+   "n": 96,
+   "no_verdict": 0,
+   "median_seconds": 1.78,
+   "prompt_tokens": 60960,
+   "completion_tokens": 2706
+  },
+  "nano_omni_ref": {
+   "n": 96,
+   "no_verdict": 0,
+   "median_seconds": 0.89,
+   "prompt_tokens": 109536,
+   "completion_tokens": 3020
+  }
+ }
+}
