@@ -1,0 +1,812 @@
+{
+ "source": "Amazon VisA (VisA_20220922.tar), CC BY 4.0",
+ "seed": 27,
+ "specs": {
+  "pcb1": "An assembled circuit board. Every component must be present and seated; no melted or burnt material, no scratches across the board or traces, no bent or displaced parts.",
+  "capsules": "A batch of soft capsules. Each capsule must be whole and evenly shaped; no bubbles, cracks, dents, leaks, spots or deformation.",
+  "cashew": "A single cashew nut, not stuck to another. It must be whole; no holes, scratches, broken corners or edges, spots of another colour, burnt areas or stuck-on matter.",
+  "candle": "A set of tea-light candles in their tins, each with one normal wick and an even wax surface. No damaged packaging, no extra wax, no spots of another colour, no wax melted out of the tin, no foreign particles, no missing chunks of wax."
+ },
+ "items": [
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-214.jpg",
+   "visa_path": "capsules/Data/Images/Normal/214.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-520.jpg",
+   "visa_path": "capsules/Data/Images/Normal/520.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0804.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0804.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-056.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/056.JPG",
+   "visa_label": "different colour spot,foreign particals on candle",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0957.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0957.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-039.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/039.JPG",
+   "visa_label": "weird candle wick",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-324.jpg",
+   "visa_path": "capsules/Data/Images/Normal/324.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "reference",
+   "image": "images/candle-r-0000.jpg",
+   "visa_path": "candle/Data/Images/Normal/0000.JPG",
+   "visa_label": "normal",
+   "key": null
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-096.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/096.JPG",
+   "visa_label": "stuck together",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0684.jpg",
+   "visa_path": "candle/Data/Images/Normal/0684.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-053.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/053.JPG",
+   "visa_label": "bubble,discolor,scratch,leak",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-020.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/020.JPG",
+   "visa_label": "damaged corner of packaging",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "reference",
+   "image": "images/capsules-r-000.jpg",
+   "visa_path": "capsules/Data/Images/Normal/000.JPG",
+   "visa_label": "normal",
+   "key": null
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-261.jpg",
+   "visa_path": "capsules/Data/Images/Normal/261.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-001.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/001.JPG",
+   "visa_label": "bubble",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-089.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/089.JPG",
+   "visa_label": "scratch",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-389.jpg",
+   "visa_path": "cashew/Data/Images/Normal/389.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0306.jpg",
+   "visa_path": "candle/Data/Images/Normal/0306.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-423.jpg",
+   "visa_path": "capsules/Data/Images/Normal/423.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0394.jpg",
+   "visa_path": "candle/Data/Images/Normal/0394.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-479.jpg",
+   "visa_path": "capsules/Data/Images/Normal/479.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0377.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0377.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-054.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/054.JPG",
+   "visa_label": "bubble,discolor,scratch,leak,misshape",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0490.jpg",
+   "visa_path": "candle/Data/Images/Normal/0490.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-087.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/087.JPG",
+   "visa_label": "small scratches",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0615.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0615.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-059.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/059.JPG",
+   "visa_label": "different colour spot",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-082.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/082.JPG",
+   "visa_label": "bubble,discolor,scratch,leak,misshape",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-044.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/044.JPG",
+   "visa_label": "bubble,discolor",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-032.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/032.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0739.jpg",
+   "visa_path": "candle/Data/Images/Normal/0739.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-084.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/084.JPG",
+   "visa_label": "bubble,discolor,scratch,leak,misshape",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-083.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/083.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0684.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0684.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0168.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0168.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-580.jpg",
+   "visa_path": "capsules/Data/Images/Normal/580.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-025.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/025.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-006.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/006.JPG",
+   "visa_label": "bubble",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-066.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/066.JPG",
+   "visa_label": "extra wax in candle",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-094.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/094.JPG",
+   "visa_label": "bubble,discolor,scratch",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-008.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/008.JPG",
+   "visa_label": "bent",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-058.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/058.JPG",
+   "visa_label": "burnt,same colour spot",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0159.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0159.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-036.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/036.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-046.jpg",
+   "visa_path": "capsules/Data/Images/Normal/046.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-019.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/019.JPG",
+   "visa_label": "corner or edge breakage",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-045.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/045.JPG",
+   "visa_label": "different colour spot",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-022.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/022.JPG",
+   "visa_label": "damaged corner of packaging",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-405.jpg",
+   "visa_path": "cashew/Data/Images/Normal/405.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-095.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/095.JPG",
+   "visa_label": "stuck together",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0755.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0755.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-377.jpg",
+   "visa_path": "cashew/Data/Images/Normal/377.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-099.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/099.JPG",
+   "visa_label": "stuck together",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-008.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/008.JPG",
+   "visa_label": "chunk of wax missing",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0964.jpg",
+   "visa_path": "candle/Data/Images/Normal/0964.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-006.jpg",
+   "visa_path": "cashew/Data/Images/Normal/006.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-402.jpg",
+   "visa_path": "capsules/Data/Images/Normal/402.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-213.jpg",
+   "visa_path": "cashew/Data/Images/Normal/213.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0261.jpg",
+   "visa_path": "candle/Data/Images/Normal/0261.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0844.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0844.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-130.jpg",
+   "visa_path": "cashew/Data/Images/Normal/130.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-067.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/067.JPG",
+   "visa_label": "small holes",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-042.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/042.JPG",
+   "visa_label": "missing",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-402.jpg",
+   "visa_path": "cashew/Data/Images/Normal/402.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-061.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/061.JPG",
+   "visa_label": "extra wax in candle",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-038.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/038.JPG",
+   "visa_label": "small holes",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-004.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/004.JPG",
+   "visa_label": "burnt",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-035.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/035.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-047.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/047.JPG",
+   "visa_label": "missing",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-032.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/032.JPG",
+   "visa_label": "bubble,discolor",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0796.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0796.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-107.jpg",
+   "visa_path": "capsules/Data/Images/Normal/107.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0488.jpg",
+   "visa_path": "candle/Data/Images/Normal/0488.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "reference",
+   "image": "images/pcb1-r-0000.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0000.JPG",
+   "visa_label": "normal",
+   "key": null
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-046.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/046.JPG",
+   "visa_label": "different colour spot",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-337.jpg",
+   "visa_path": "cashew/Data/Images/Normal/337.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-098.jpg",
+   "visa_path": "cashew/Data/Images/Normal/098.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-090.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/090.JPG",
+   "visa_label": "small scratches",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-099.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/099.JPG",
+   "visa_label": "bubble,discolor,scratch",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-033.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/033.JPG",
+   "visa_label": "weird candle wick",
+   "key": "REJECT"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-061.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/061.JPG",
+   "visa_label": "melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-309.jpg",
+   "visa_path": "cashew/Data/Images/Normal/309.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0394.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0394.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-023.jpg",
+   "visa_path": "cashew/Data/Images/Normal/023.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-061.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/061.JPG",
+   "visa_label": "bubble,discolor,scratch,leak",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-021.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/021.JPG",
+   "visa_label": "corner or edge breakage",
+   "key": "REJECT"
+  },
+  {
+   "category": "cashew",
+   "role": "defective",
+   "image": "images/cashew-d-010.jpg",
+   "visa_path": "cashew/Data/Images/Anomaly/010.JPG",
+   "visa_label": "burnt",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0985.jpg",
+   "visa_path": "candle/Data/Images/Normal/0985.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-069.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/069.JPG",
+   "visa_label": "melt,scratch",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0100.jpg",
+   "visa_path": "candle/Data/Images/Normal/0100.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0694.jpg",
+   "visa_path": "candle/Data/Images/Normal/0694.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "good",
+   "image": "images/cashew-g-272.jpg",
+   "visa_path": "cashew/Data/Images/Normal/272.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "capsules",
+   "role": "defective",
+   "image": "images/capsules-d-056.jpg",
+   "visa_path": "capsules/Data/Images/Anomaly/056.JPG",
+   "visa_label": "bubble,discolor,scratch,leak,misshape",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-100.jpg",
+   "visa_path": "capsules/Data/Images/Normal/100.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "pcb1",
+   "role": "good",
+   "image": "images/pcb1-g-0294.jpg",
+   "visa_path": "pcb1/Data/Images/Normal/0294.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "candle",
+   "role": "defective",
+   "image": "images/candle-d-001.jpg",
+   "visa_path": "candle/Data/Images/Anomaly/001.JPG",
+   "visa_label": "chunk of wax missing",
+   "key": "REJECT"
+  },
+  {
+   "category": "capsules",
+   "role": "good",
+   "image": "images/capsules-g-172.jpg",
+   "visa_path": "capsules/Data/Images/Normal/172.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  },
+  {
+   "category": "cashew",
+   "role": "reference",
+   "image": "images/cashew-r-000.jpg",
+   "visa_path": "cashew/Data/Images/Normal/000.JPG",
+   "visa_label": "normal",
+   "key": null
+  },
+  {
+   "category": "pcb1",
+   "role": "defective",
+   "image": "images/pcb1-d-009.jpg",
+   "visa_path": "pcb1/Data/Images/Anomaly/009.JPG",
+   "visa_label": "bent,melt",
+   "key": "REJECT"
+  },
+  {
+   "category": "candle",
+   "role": "good",
+   "image": "images/candle-g-0170.jpg",
+   "visa_path": "candle/Data/Images/Normal/0170.JPG",
+   "visa_label": "normal",
+   "key": "PASS"
+  }
+ ]
+}
