@@ -105,6 +105,27 @@ only the 20 named second opinions, which run 3 reuses.
 - **Let rules, not the model's opinion of a hostname, decide when the evidence is clear.**
 - **Check how independent the data is,** not just the operators. Two feeds can share the same lag.
 
+## Mind review (`mind/evidence/2026-12-04-four-use-cases.mind.json`)
+
+The Dependency.Guard Mind reviewed this with no new purchases.
+
+**Its arithmetic doubt resolves.** For "analyst + one answer":
+- the 8 sent to a person were 4 phishing URLs, 1 benign URL and 3 clean hashes;
+- the 2 missed threats were the two badssl certificates;
+- so 10 + 8 + 2 = 20.
+
+That means the analyst escalated 4 of the 10 threats (all 3 malware samples and 1 phishing URL). The
+bought answers mostly bought **decisions in place of referrals**, plus the malware catches.
+
+**It accepts** the certificate result as the cleanest single failure, and rejects "10 of 20" as an
+accuracy headline: it is largely a referral rate.
+
+**It would freeze next:**
+- a "not listed" verdict resolves to UNKNOWN, never SAFE;
+- a safety verdict needs a positive record naming the host, or a fetch of the content;
+- count feeds, not operators, and require each answer to name its upstream;
+- a certificate specialist's "invalid" outranks the analyst's "test site".
+
 ## Limits
 
 - **20 alerts** is a small set.

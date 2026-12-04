@@ -88,6 +88,19 @@ This is a gap in the market, not something to fill with an irrelevant purchase. 
 reference-based inspection verdicts would be a real product, and this benchmark is ready to evaluate
 one.
 
+## Mind review (`mind/evidence/2026-12-04-four-use-cases.mind.json`)
+
+The Dependency.Guard Mind reviewed this with no new purchases.
+
+**It accepts the reference-image ablation.** On the same 96 units, the reference took Super VL from 21
+to 34 defects caught. Super with the reference is 81% precise (34 of the 42 units it rejected).
+
+**It adds two corrections:**
+- **"0 good rejected" for the consensus is a bound, not a fact.** Zero in 48 is consistent with up to
+  about 6%.
+- **The consensus still lets 14 of 48 defects (29%) through silently,** while holding 24% of units.
+  So it ranks work for a person; it can't be the gate.
+
 ## Limits
 
 - **96 units in 4 categories:** a small sample.

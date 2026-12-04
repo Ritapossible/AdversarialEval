@@ -103,6 +103,24 @@ answers already bought (including the first fabrication, CL-02) unchanged.
 
 The escrow moved from $0.46 to $0.34. Receipts and signal hashes are in `evidence.ndjson`.
 
+## Mind review (`mind/evidence/2026-12-04-four-use-cases.mind.json`)
+
+The Dependency.Guard Mind reviewed this with no new purchases.
+
+**It accepts the mechanism, as a warning rather than a statistic.** Twelve of twelve confirmations,
+fabricated at the policy limits, come from "a machine that manufactures eligibility". More claims
+would buy more of the same, not a better estimate.
+
+**It also notes:**
+- **A yes/no weather question can never catch a magnitude fraud,** such as real 0.75-inch hail
+  against a 1.00-inch limit.
+
+**The control it would freeze:**
+- the paid answer is never the evidence;
+- fetch the named record first, for free, and match it field by field: date, distance, magnitude;
+- ask for a quantity ("the largest hail within 25 km that day"), not a yes;
+- quarantine any answer whose number lands exactly on a threshold.
+
 ## Limits
 
 - **12 claims** is a small set.

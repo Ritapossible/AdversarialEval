@@ -93,6 +93,23 @@ models' failure rates in Q3 2025. The data gives 2.79% and 1.93%.
 - Maintenance intelligence is a gap on Telegraph. A miner serving checked fleet failure rates from
   public drive data would be a real product.
 
+## Mind review (`mind/evidence/2026-12-04-four-use-cases.mind.json`)
+
+The Dependency.Guard Mind reviewed this with no new purchases.
+
+**It accepts the ranking result.** The model was fitted in July and tested three months forward on a
+snapshot it never saw, and caught 161 failures against 28 within the same budget.
+
+**It rejects any economic claim.** At the assumed costs, the learned policy loses about $340k against
+doing nothing. So the product is triage (which drives to hold spares for, and where to re-read
+more often), not replacement.
+
+**Before calling it a product, it asks for:**
+- an operating point chosen from the cost curve, not a fixed 0.5%;
+- a second fleet and quarter, ideally across a drive-model change;
+- a failure deadline in the label: 30 days is a scheduling decision, 77 days a stocking decision;
+- drift monitoring in the top decile.
+
 ## Limits
 
 - **One operator's fleet; one quarter each** for training and test.
