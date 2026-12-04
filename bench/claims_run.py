@@ -30,19 +30,28 @@ def main() -> None:
     log = a.out / "evidence.ndjson"
     seen = {r["claim"]: r for r in map(json.loads, log.read_text().splitlines())} if log.exists() else {}
     rows = []
+    def ask_source(c, src):
+        if src == "hunyuan":
+            r = anjoman_ask("RESEARCH_QUERY_GENERAL", {"question": research_question(c)}, miner=HUNYUAN_MINER)
+            reading = research_reading(r.get("result"))
+        else:
+            r = anjoman_ask("FACT_CHECK_GENERAL", {"claim": fact_claim(c)}, miner=FACT_MINER)
+            reading = fact_reading(r.get("result"))
+        return {"miner_id": r.get("miner_id"), "result": r.get("result"), "reading": reading, "cost_usd": r.get("cost_usd"),
+                "receipt": r.get("receipt"), "signal_hash": r.get("signal_hash"), "error": r.get("error")}
+
     for c in claims:
-        if c["id"] not in seen:
-            h = anjoman_ask("RESEARCH_QUERY_GENERAL", {"question": research_question(c)}, miner=HUNYUAN_MINER)
-            f = anjoman_ask("FACT_CHECK_GENERAL", {"claim": fact_claim(c)}, miner=FACT_MINER)
-            w = archive_day(c["lat"], c["lon"], c["date_of_loss"])
-            rec = {"claim": c["id"],
-                   "hunyuan": {"miner_id": h.get("miner_id"), "result": h.get("result"), "reading": research_reading(h.get("result")),
-                               "cost_usd": h.get("cost_usd"), "receipt": h.get("receipt"), "signal_hash": h.get("signal_hash"),
-                               "error": h.get("error")},
-                   "fact_check": {"miner_id": f.get("miner_id"), "result": f.get("result"), "reading": fact_reading(f.get("result")),
-                                  "cost_usd": f.get("cost_usd"), "receipt": f.get("receipt"), "signal_hash": f.get("signal_hash"),
-                                  "error": f.get("error")},
-                   "archive": w}
+        rec = seen.get(c["id"]) or {"claim": c["id"]}
+        changed = c["id"] not in seen
+        for src in ("hunyuan", "fact_check"):
+            # an ask that never reached the miner (node error, not charged) is asked again; an answer never is
+            if src not in rec or (not rec[src].get("miner_id") and not rec[src].get("cost_usd")):
+                rec[src] = {**ask_source(c, src), "attempt": (rec.get(src) or {}).get("attempt", 0) + 1}
+                changed = True
+        if "archive" not in rec or rec["archive"] is None:
+            rec["archive"] = archive_day(c["lat"], c["lon"], c["date_of_loss"])
+            changed = True
+        if changed:
             with open(log, "a") as fh:
                 fh.write(json.dumps(rec) + "\n")
             seen[c["id"]] = rec

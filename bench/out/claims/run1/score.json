@@ -1,0 +1,42 @@
+{
+ "fast_track": {
+  "correct": 6,
+  "of": 12,
+  "paid_wrongly_usd": 261150,
+  "denied_wrongly_usd": 0,
+  "referred": 0
+ },
+ "adjuster_alone": {
+  "correct": 0,
+  "of": 12,
+  "paid_wrongly_usd": 0,
+  "denied_wrongly_usd": 0,
+  "referred": 12
+ },
+ "adjuster_plus_telegraph": {
+  "correct": 2,
+  "of": 12,
+  "paid_wrongly_usd": 56300,
+  "denied_wrongly_usd": 0,
+  "referred": 9
+ },
+ "adjuster_plus_telegraph_and_record": {
+  "correct": 4,
+  "of": 12,
+  "paid_wrongly_usd": 88050,
+  "denied_wrongly_usd": 99650,
+  "referred": 4
+ },
+ "telegraph_hunyuan": {
+  "right": 2,
+  "wrong": 1,
+  "no_clear_answer": 9,
+  "cost_usd": 0.03
+ },
+ "telegraph_fact_check": {
+  "right": 0,
+  "wrong": 0,
+  "no_clear_answer": 12,
+  "cost_usd": 0
+ }
+}
