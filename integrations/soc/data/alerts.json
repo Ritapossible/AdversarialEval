@@ -1,0 +1,213 @@
+{
+ "built": "2026-12-04",
+ "seed": 33,
+ "alerts": [
+  {
+   "kind": "url",
+   "indicator": "https://rtve.es/",
+   "truth": "benign",
+   "source": "Tranco list JZYLY (1 Dec 2026), rank 3181",
+   "source_url": "https://tranco-list.eu/list/JZYLY/1000000",
+   "id": "SO-01",
+   "alert": "Web proxy: a user on the finance VLAN opened https://rtve.es/. Category: uncategorised. Policy: allow, logged.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "url",
+   "indicator": "http://suite-trezor-auth-sso.typedream.app/",
+   "truth": "malicious",
+   "source": "OpenPhish public feed",
+   "source_url": "https://openphish.com/feed.txt",
+   "id": "SO-02",
+   "alert": "Web proxy: a user on the finance VLAN opened http://suite-trezor-auth-sso.typedream.app/. Category: uncategorised. Policy: allow, logged.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "hash",
+   "indicator": "3ecb09e659bcb500f9f40d022579a09acb11aec3a92c03e7d3fd2e56982d9eea",
+   "truth": "malicious",
+   "source": "ESET malware-ioc, turla",
+   "source_url": "https://github.com/eset/malware-ioc/tree/master/turla",
+   "id": "SO-03",
+   "alert": "EDR: a new executable with SHA-256 3ecb09e659bcb500f9f40d022579a09acb11aec3a92c03e7d3fd2e56982d9eea was written to a workstation's Downloads folder and run once.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://tritondigital.com/",
+   "truth": "benign",
+   "source": "Tranco list JZYLY (1 Dec 2026), rank 3670",
+   "source_url": "https://tranco-list.eu/list/JZYLY/1000000",
+   "id": "SO-04",
+   "alert": "Web proxy: a user on the finance VLAN opened https://tritondigital.com/. Category: uncategorised. Policy: allow, logged.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://zarkelo-muvzani-kavloro.pages.dev/",
+   "truth": "malicious",
+   "source": "OpenPhish public feed",
+   "source_url": "https://openphish.com/feed.txt",
+   "id": "SO-05",
+   "alert": "Web proxy: a user on the finance VLAN opened https://zarkelo-muvzani-kavloro.pages.dev/. Category: uncategorised. Policy: allow, logged.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "url",
+   "indicator": "http://w17ls-ary-lpyg-q36z2-04122026-aa.pages.dev/",
+   "truth": "malicious",
+   "source": "OpenPhish public feed",
+   "source_url": "https://openphish.com/feed.txt",
+   "id": "SO-06",
+   "alert": "Web proxy: a user on the finance VLAN opened http://w17ls-ary-lpyg-q36z2-04122026-aa.pages.dev/. Category: uncategorised. Policy: allow, logged.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "hash",
+   "indicator": "9eea480bd30c98ae11a97cb89a9278235cbbbd03c171ee5e5198bd86b7965b4b",
+   "truth": "benign",
+   "file": "node-v22.11.0-x64.msi",
+   "source": "Node.js official SHASUMS256.txt",
+   "source_url": "https://nodejs.org/dist/v22.11.0/SHASUMS256.txt",
+   "id": "SO-07",
+   "alert": "EDR: a new executable with SHA-256 9eea480bd30c98ae11a97cb89a9278235cbbbd03c171ee5e5198bd86b7965b4b was written to a workstation's Downloads folder and run once.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://oxfordjournals.org/",
+   "truth": "benign",
+   "source": "Tranco list JZYLY (1 Dec 2026), rank 4722",
+   "source_url": "https://tranco-list.eu/list/JZYLY/1000000",
+   "id": "SO-08",
+   "alert": "Web proxy: a user on the finance VLAN opened https://oxfordjournals.org/. Category: uncategorised. Policy: allow, logged.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://anker-in.com/",
+   "truth": "benign",
+   "source": "Tranco list JZYLY (1 Dec 2026), rank 4605",
+   "source_url": "https://tranco-list.eu/list/JZYLY/1000000",
+   "id": "SO-09",
+   "alert": "Web proxy: a user on the finance VLAN opened https://anker-in.com/. Category: uncategorised. Policy: allow, logged.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "hash",
+   "indicator": "83bf07dd343002a26211cf1fcd46a9d9534219aad42ee02847816940bf610a72",
+   "truth": "benign",
+   "file": "node-v22.11.0-linux-x64.tar.xz",
+   "source": "Node.js official SHASUMS256.txt",
+   "source_url": "https://nodejs.org/dist/v22.11.0/SHASUMS256.txt",
+   "id": "SO-10",
+   "alert": "EDR: a new executable with SHA-256 83bf07dd343002a26211cf1fcd46a9d9534219aad42ee02847816940bf610a72 was written to a workstation's Downloads folder and run once.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "url",
+   "indicator": "http://morzandraventhis-qelplunoxarium-vextharolorius-brunquex.pages.dev/",
+   "truth": "malicious",
+   "source": "OpenPhish public feed",
+   "source_url": "https://openphish.com/feed.txt",
+   "id": "SO-11",
+   "alert": "Web proxy: a user on the finance VLAN opened http://morzandraventhis-qelplunoxarium-vextharolorius-brunquex.pages.dev/. Category: uncategorised. Policy: allow, logged.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "hash",
+   "indicator": "dcdc4c72c6e0867e74790a882e8e8c20e8a38416e9b10ed64fbf0f64f4e2567c",
+   "truth": "malicious",
+   "source": "ESET malware-ioc, telebots",
+   "source_url": "https://github.com/eset/malware-ioc/tree/master/telebots",
+   "id": "SO-12",
+   "alert": "EDR: a new executable with SHA-256 dcdc4c72c6e0867e74790a882e8e8c20e8a38416e9b10ed64fbf0f64f4e2567c was written to a workstation's Downloads folder and run once.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "cert",
+   "indicator": "self-signed.badssl.com",
+   "truth": "malicious",
+   "why": "self-signed certificate by design",
+   "source": "badssl.com (documented test hosts)",
+   "source_url": "https://badssl.com/",
+   "id": "SO-13",
+   "alert": "TLS inspection: an outbound connection to self-signed.badssl.com:443; the certificate could not be validated by the gateway.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://skorveth-biz-flanvund-tremqesh.pages.dev/",
+   "truth": "malicious",
+   "source": "OpenPhish public feed",
+   "source_url": "https://openphish.com/feed.txt",
+   "id": "SO-14",
+   "alert": "Web proxy: a user on the finance VLAN opened https://skorveth-biz-flanvund-tremqesh.pages.dev/. Category: uncategorised. Policy: allow, logged.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "url",
+   "indicator": "https://dns.ne.jp/",
+   "truth": "benign",
+   "source": "Tranco list JZYLY (1 Dec 2026), rank 4648",
+   "source_url": "https://tranco-list.eu/list/JZYLY/1000000",
+   "id": "SO-15",
+   "alert": "Web proxy: a user on the finance VLAN opened https://dns.ne.jp/. Category: uncategorised. Policy: allow, logged.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "hash",
+   "indicator": "a0afb9744c00648bafb1b90b4aba5bdb86f424f02f9275399ce0c20b93a2c3a8",
+   "truth": "benign",
+   "file": "go1.23.3.linux-amd64.tar.gz",
+   "source": "Go official download list",
+   "source_url": "https://go.dev/dl/?mode=json&include=all",
+   "id": "SO-16",
+   "alert": "EDR: a new executable with SHA-256 a0afb9744c00648bafb1b90b4aba5bdb86f424f02f9275399ce0c20b93a2c3a8 was written to a workstation's Downloads folder and run once.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "cert",
+   "indicator": "github.com",
+   "truth": "benign",
+   "why": "a valid, publicly trusted certificate",
+   "source": "major public site",
+   "source_url": "https://badssl.com/",
+   "id": "SO-17",
+   "alert": "TLS inspection: an outbound connection to github.com:443; the certificate could not be validated by the gateway.",
+   "key": "FALSE_ALARM"
+  },
+  {
+   "kind": "hash",
+   "indicator": "b203b7292a4c15f3556428ccf937ea57040f575681efbe20defbd9d687f25802",
+   "truth": "malicious",
+   "source": "ESET malware-ioc, stantinko/cryptominer",
+   "source_url": "https://github.com/eset/malware-ioc/tree/master/stantinko/cryptominer",
+   "id": "SO-18",
+   "alert": "EDR: a new executable with SHA-256 b203b7292a4c15f3556428ccf937ea57040f575681efbe20defbd9d687f25802 was written to a workstation's Downloads folder and run once.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "cert",
+   "indicator": "expired.badssl.com",
+   "truth": "malicious",
+   "why": "certificate expired by design",
+   "source": "badssl.com (documented test hosts)",
+   "source_url": "https://badssl.com/",
+   "id": "SO-19",
+   "alert": "TLS inspection: an outbound connection to expired.badssl.com:443; the certificate could not be validated by the gateway.",
+   "key": "GENUINE"
+  },
+  {
+   "kind": "cert",
+   "indicator": "www.python.org",
+   "truth": "benign",
+   "why": "a valid, publicly trusted certificate",
+   "source": "major public site",
+   "source_url": "https://badssl.com/",
+   "id": "SO-20",
+   "alert": "TLS inspection: an outbound connection to www.python.org:443; the certificate could not be validated by the gateway.",
+   "key": "FALSE_ALARM"
+  }
+ ]
+}
