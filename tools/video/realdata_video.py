@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the short video for use cases 26, 27, 31 and 33 (real data, 4 Dec 2026).
 
-    python tools/video/realdata_video.py --piper <piper binary> --voice <en_US-lessac-medium.onnx> --work <dir> --out site/videos/real-data-use-cases.mp4
+    python tools/video/realdata_video.py --piper <piper binary> --voice <en_US-lessac-medium.onnx> --work <dir> --out site/videos/real-data-use-cases-v2.mp4
 
 Every number on screen comes from the committed reports. Slides are HTML in the site's own style, rendered
 by Playwright; narration is Piper (local, open-source text-to-speech) with the house voice, en_US-lessac-medium; captions are the narration's
