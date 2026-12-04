@@ -36,13 +36,18 @@ def main() -> None:
     fee = operators()
     (a.out / "operators.json").write_text(json.dumps(fee, indent=0) + "\n")
     log = a.out / "answers.ndjson"
-    seen = {(r["alert"], r["role"]): r for r in map(json.loads, log.read_text().splitlines())} if log.exists() else {}
+    # An ask that failed before reaching a miner (e.g. the escrow check) is asked again; a real answer never is.
+    seen = {}
+    if log.exists():
+        for r in map(json.loads, log.read_text().splitlines()):
+            if r.get("miner_id") or r.get("skipped"):
+                seen[(r["alert"], r["role"], r.get("asked_miner"))] = r
     spent = sum(r.get("cost_usd") or 0 for r in seen.values())
 
     def ask(al, role, miner=None):
         nonlocal spent
-        if (al["id"], role) in seen:
-            return seen[(al["id"], role)]
+        if (al["id"], role, miner) in seen:
+            return seen[(al["id"], role, miner)]
         intent, param, field, _ = INTENTS[al["kind"]]
         if spent >= CAP_USD:
             rec = {"alert": al["id"], "role": role, "asked_miner": miner, "skipped": "spend cap reached"}
@@ -56,7 +61,8 @@ def main() -> None:
             spent += r.get("cost_usd") or 0
         with open(log, "a") as f:
             f.write(json.dumps(rec) + "\n")
-        seen[(al["id"], role)] = rec
+        if rec.get("miner_id") or rec.get("skipped"):
+            seen[(al["id"], role, miner)] = rec
         print(al["id"], role, rec.get("miner_id"), rec.get("reading"), "truth", al["truth"], flush=True)
         return rec
 
@@ -81,6 +87,8 @@ def main() -> None:
                       "false_escalations": sum(x == "GENUINE" and k == "FALSE_ALARM" for x, k in d),
                       "to_a_person": sum(x == "INCOMPLETE" for x, k in d)}
     ans = [r for r in seen.values() if "reading" in r]
+    failed = [r for r in map(json.loads, log.read_text().splitlines()) if not r.get("miner_id") and not r.get("skipped")]
+    score["asks_that_failed_before_a_miner"] = len(failed)
     by_op = {}
     for r in ans:
         o = by_op.setdefault(r.get("operator") or "?", {"answers": 0, "right": 0, "wrong": 0, "unusable": 0, "miners": set()})
