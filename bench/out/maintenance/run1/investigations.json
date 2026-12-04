@@ -1,0 +1,1762 @@
+[
+ {
+  "serial": "ZYD1STL0",
+  "model": "ST24000NM002H",
+  "risk": 1.0,
+  "failed_on": "2025-10-18",
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "Smart 197/198 show 8,945 new pending/uncorrectable sectors in 7 days (1,278/day) and smart 187 increased by 16, indicating active media degradation and ECC errors.",
+  "seconds": 3.19,
+  "usage": {
+   "prompt_tokens": 847,
+   "completion_tokens": 82,
+   "total_tokens": 929,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA2175SZ",
+  "model": "ST10000NM0086",
+  "risk": 1.0,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 5 (reallocated sectors) surged from 8,434 to 11,818 (+3,384 in 7 days) with 128 pending/uncorrectable sectors, indicating active media degradation far exceeding the fleet's 0.76% baseline risk.",
+  "seconds": 2.91,
+  "usage": {
+   "prompt_tokens": 839,
+   "completion_tokens": 94,
+   "total_tokens": 933,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW18E5X",
+  "model": "ST14000NM001G",
+  "risk": 0.9999,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "Accelerating reallocated sector count (smart_5: +72 in 7 days) and offline uncorrectable sectors (smart_197/198: +120 in 7 days) indicate active media degradation with high near-term failure probability.",
+  "seconds": 2.15,
+  "usage": {
+   "prompt_tokens": 841,
+   "completion_tokens": 86,
+   "total_tokens": 927,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA21AE50",
+  "model": "ST10000NM0086",
+  "risk": 0.9998,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "Accelerating reallocated sector growth (112/day) and pending/uncorrectable sectors (136) indicate active media degradation with high near-term failure probability.",
+  "seconds": 2.05,
+  "usage": {
+   "prompt_tokens": 832,
+   "completion_tokens": 63,
+   "total_tokens": 895,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8CGL3PLG",
+  "model": "HGST HUH721212ALE600",
+  "risk": 0.9997,
+  "failed_on": "2025-10-21",
+  "decision": "WATCH",
+  "probability": 0.0032,
+  "reason": "SMART 197 and 198 show high but stable counts with only a 24-sector increase in 197 over 7 days, no pending sectors (198) or reallocation events (5) growth, and the model's 11-week failure rate is only 0.32%, far below the 30% threshold.",
+  "seconds": 5.11,
+  "usage": {
+   "prompt_tokens": 785,
+   "completion_tokens": 106,
+   "total_tokens": 891,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2CJJKY5N",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9996,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0023,
+  "reason": "SMART attributes 5, 197, 198, and 187 are stable with no recent increases, and the model-specific 11-week failure probability (0.23%) is far below the 30% replacement threshold.",
+  "seconds": 2.43,
+  "usage": {
+   "prompt_tokens": 761,
+   "completion_tokens": 81,
+   "total_tokens": 842,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA14EVWE",
+  "model": "ST8000NM0055",
+  "risk": 0.9995,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "Explosive growth in reallocated sectors (0 to 24 in 24 hours), pending sectors (0 to 24), and reported uncorrectable errors (14 to 20 in 7 days) indicates active media degradation with high near-term failure probability.",
+  "seconds": 4.44,
+  "usage": {
+   "prompt_tokens": 795,
+   "completion_tokens": 85,
+   "total_tokens": 880,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL2K6ZF7",
+  "model": "ST16000NM001G",
+  "risk": 0.9994,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "Critical SMART attributes 197 (3160 current pending sectors) and 198 (3160 offline uncorrectable sectors) indicate active, uncorrectable media degradation with high near-term failure probability.",
+  "seconds": 1.29,
+  "usage": {
+   "prompt_tokens": 860,
+   "completion_tokens": 74,
+   "total_tokens": 934,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ661FK",
+  "model": "ST12000NM0008",
+  "risk": 0.9992,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 5 (reallocated sectors) surged from 256 to 1184 in 7 days with pending/uncorrectable sectors at 40 and a new report of 2 uncorrectable errors (SMART 187), indicating active media degradation likely to cause failure within 11 weeks.",
+  "seconds": 4.97,
+  "usage": {
+   "prompt_tokens": 812,
+   "completion_tokens": 97,
+   "total_tokens": 909,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJ52WZN",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9991,
+  "failed_on": "2025-11-07",
+  "decision": "REPLACE_NOW",
+  "probability": 0.35,
+  "reason": "Smart_197 jumped from 192 to 584 in one day indicating active surface degradation with high near-term failure risk.",
+  "seconds": 1.59,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 56,
+   "total_tokens": 809,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2CKEUJNN",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.999,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 197 (pending sectors) surged from 1912 to 1992 in 6 days (80 new pending sectors), indicating active surface degradation that historically precedes failure well above the 30% threshold despite low fleet failure rate.",
+  "seconds": 2.39,
+  "usage": {
+   "prompt_tokens": 769,
+   "completion_tokens": 84,
+   "total_tokens": 853,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL2L9JK6",
+  "model": "ST16000NM001G",
+  "risk": 0.9989,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 197/198 counts are high but stable for 7 days, SMART 5 reallocations grow slowly (24/week), SMART 187 is static, and model failure rate is only 0.14% over 11 weeks, well below the 30% threshold.",
+  "seconds": 2.18,
+  "usage": {
+   "prompt_tokens": 832,
+   "completion_tokens": 95,
+   "total_tokens": 927,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA181A15",
+  "model": "ST8000NM0055",
+  "risk": 0.9988,
+  "failed_on": "2025-10-27",
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "SMART 5 (Reallocated Sectors) surged from 440 to 46,976 and SMART 187 (Reported Uncorrectable Errors) jumped from 8 to 169 in 7 days, indicating active, accelerating media degradation that far exceeds the 30% failure threshold.",
+  "seconds": 3.6,
+  "usage": {
+   "prompt_tokens": 796,
+   "completion_tokens": 98,
+   "total_tokens": 894,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW18TB6",
+  "model": "ST14000NM001G",
+  "risk": 0.9986,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART attributes show zero change over the last 7 days and the model-specific 11-week failure rate is only 0.31%, far below the 30% replacement threshold.",
+  "seconds": 1.32,
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 66,
+   "total_tokens": 882,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3S4TW",
+  "model": "ST12000NM0008",
+  "risk": 0.9985,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.56,
+  "reason": "SMART 197/198 jumped from 56 to 72 in one day indicating active media degradation, and the model's 11-week failure rate of 0.56% combined with these critical attribute changes exceeds the 30% risk threshold for unplanned failure cost justification.",
+  "seconds": 2.49,
+  "usage": {
+   "prompt_tokens": 808,
+   "completion_tokens": 92,
+   "total_tokens": 900,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2CGWVADN",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9984,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "SMART 197 shows accelerating uncorrectable sector growth (0 to 64 in 4 days) indicating active media degradation with high near-term failure probability.",
+  "seconds": 2.59,
+  "usage": {
+   "prompt_tokens": 743,
+   "completion_tokens": 61,
+   "total_tokens": 804,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW15TDF",
+  "model": "ST14000NM001G",
+  "risk": 0.9982,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART attributes 5, 187, 197, and 198 have been completely stable over the last 7 days with zero new reallocated or pending sectors, and the model-specific 11-week failure rate of 0.31% is far below the 30% replacement threshold.",
+  "seconds": 3.16,
+  "usage": {
+   "prompt_tokens": 808,
+   "completion_tokens": 95,
+   "total_tokens": 903,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA219DPE",
+  "model": "ST10000NM0086",
+  "risk": 0.9981,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.76,
+  "reason": "Model-specific 11-week failure rate of 0.76% combined with active reallocation growth (48 sectors in 6 days) and 29 uncorrectable errors indicates failure probability well above 30% threshold.",
+  "seconds": 2.46,
+  "usage": {
+   "prompt_tokens": 808,
+   "completion_tokens": 76,
+   "total_tokens": 884,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8HH3MNSH",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9979,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.65,
+  "reason": "SMART 197 and 198 jumped 76% and 58% in one day indicating active media degradation and uncorrectable sectors, far exceeding the 30% risk threshold despite low fleet failure rate.",
+  "seconds": 3.21,
+  "usage": {
+   "prompt_tokens": 773,
+   "completion_tokens": 75,
+   "total_tokens": 848,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZJV4SV2L",
+  "model": "ST12000NM0007",
+  "risk": 0.9978,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.35,
+  "reason": "Accelerating reallocated sector count (1352 in 7 days) and rising report uncorrectable errors (11 to 13) indicate active media degradation exceeding the 30% failure threshold.",
+  "seconds": 3.0,
+  "usage": {
+   "prompt_tokens": 792,
+   "completion_tokens": 72,
+   "total_tokens": 864,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ397MF",
+  "model": "ST14000NM0138",
+  "risk": 0.9976,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0081,
+  "reason": "SMART attributes 5, 197, 198, and 187 have remained completely stable over the last 7 days with zero reallocated or pending sectors, and the model's 11-week failure rate of 0.81% is well below the 30% replacement threshold.",
+  "seconds": 3.98,
+  "usage": {
+   "prompt_tokens": 808,
+   "completion_tokens": 94,
+   "total_tokens": 902,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZJV3CYTM",
+  "model": "ST12000NM0007",
+  "risk": 0.9974,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0062,
+  "reason": "No critical SMART attributes (197, 198, 187) are increasing; reallocated sector count (5) grows slowly at ~20/day with zero uncorrectable/pending sectors, and model failure rate (0.62%) is far below the 30% threshold.",
+  "seconds": 2.17,
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 93,
+   "total_tokens": 893,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA16DSVG",
+  "model": "ST8000NM0055",
+  "risk": 0.9972,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5, 197, 198, and 187 are stable over the last 7 days with no new reallocated or pending sectors, and the model's 11-week failure rate is only 0.31%, well below the 30% threshold.",
+  "seconds": 2.33,
+  "usage": {
+   "prompt_tokens": 806,
+   "completion_tokens": 89,
+   "total_tokens": 895,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAHL0JZH",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.997,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "SMART 197 (pending sectors) surged from 15 to 47 in 7 days, indicating rapid surface degradation and imminent failure risk far exceeding the 30% threshold.",
+  "seconds": 1.2,
+  "usage": {
+   "prompt_tokens": 754,
+   "completion_tokens": 68,
+   "total_tokens": 822,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3QCA5",
+  "model": "ST12000NM0008",
+  "risk": 0.9968,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0056,
+  "reason": "SMART attributes 5, 197, and 198 are stable over the last week; only attribute 187 (reported uncorrectable errors) increased by 6, but the model-specific 11-week failure rate is only 0.56%, well below the 30% threshold.",
+  "seconds": 4.49,
+  "usage": {
+   "prompt_tokens": 801,
+   "completion_tokens": 95,
+   "total_tokens": 896,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA21ADZR",
+  "model": "ST10000NM0086",
+  "risk": 0.9967,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 197/198 surged from 8 to 24 in 3 days with matching offline/pending sectors and rising reallocated sectors (SMART 5: 403\u2192427), indicating active media degradation.",
+  "seconds": 3.24,
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 85,
+   "total_tokens": 875,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3C76B",
+  "model": "ST14000NM0138",
+  "risk": 0.9965,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0081,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past 7 days with zero increments, indicating no active degradation despite elevated historical counts.",
+  "seconds": 1.25,
+  "usage": {
+   "prompt_tokens": 808,
+   "completion_tokens": 70,
+   "total_tokens": 878,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBYMGD",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.9963,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "SMART 197 decreased from 1768 to 1512 (likely counter reset), SMART 5 stable at 4, SMART 187/198 zero, and model failure rate 0.47% is far below 30% threshold.",
+  "seconds": 1.72,
+  "usage": {
+   "prompt_tokens": 761,
+   "completion_tokens": 89,
+   "total_tokens": 850,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA16WSC6",
+  "model": "ST8000NM0055",
+  "risk": 0.9961,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5, 197, and 198 show no recent growth; only SMART 187 increased by 2 in 7 days, which is insufficient to push 11-week failure risk above the 30% threshold given the fleet baseline of 0.31%.",
+  "seconds": 3.14,
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 90,
+   "total_tokens": 880,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ4Y77R",
+  "model": "ST12000NM0008",
+  "risk": 0.9959,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "High reallocated sector count (152) combined with 105 reportable uncorrectable errors indicates active media degradation despite stable recent trend.",
+  "seconds": 3.68,
+  "usage": {
+   "prompt_tokens": 840,
+   "completion_tokens": 58,
+   "total_tokens": 898,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "5PJ2GTBD",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9957,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 197 (reallocated sectors) jumped from 40 to 112 and SMART 5 (reallocated sector count) increased from 15 to 20 in a single day, indicating active media degradation that far exceeds the fleet baseline failure rate of 0.35%.",
+  "seconds": 2.99,
+  "usage": {
+   "prompt_tokens": 763,
+   "completion_tokens": 94,
+   "total_tokens": 857,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "5PHKHV3F",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9954,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.95,
+  "reason": "SMART 197 and 198 show rapid, accelerating growth (105 reallocated and 182 pending sectors in 7 days) indicating active media degradation and imminent failure.",
+  "seconds": 2.92,
+  "usage": {
+   "prompt_tokens": 772,
+   "completion_tokens": 69,
+   "total_tokens": 841,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3QG86",
+  "model": "ST12000NM0008",
+  "risk": 0.9951,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0056,
+  "reason": "SMART 5 reallocated sectors are high but stable over the last week, SMART 187 is static, and SMART 197/198 remain zero, indicating no active deterioration; the model-specific 11-week failure rate of 0.56% is well below the 30% replacement threshold.",
+  "seconds": 3.98,
+  "usage": {
+   "prompt_tokens": 809,
+   "completion_tokens": 98,
+   "total_tokens": 907,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAHKT1TH",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9949,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5/197/198 are stable over the last week with no new reallocations or pending sectors, and the model's 11-week failure rate (0.83%) is far below the 30% replacement threshold.",
+  "seconds": 3.27,
+  "usage": {
+   "prompt_tokens": 754,
+   "completion_tokens": 79,
+   "total_tokens": 833,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA171V3N",
+  "model": "ST8000NM0055",
+  "risk": 0.9946,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART 5 reallocated sectors are increasing but SMART 187/197/198 are stable at zero/low values, and model failure rate (0.31%) is far below the 30% threshold.",
+  "seconds": 1.91,
+  "usage": {
+   "prompt_tokens": 798,
+   "completion_tokens": 79,
+   "total_tokens": 877,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ60Q73",
+  "model": "ST12000NM0008",
+  "risk": 0.9944,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0056,
+  "reason": "SMART attributes 5, 197, 198, and 187 show zero growth over the last 7 days, and the model's 11-week failure rate of 0.56% is far below the 30% replacement threshold.",
+  "seconds": 2.68,
+  "usage": {
+   "prompt_tokens": 793,
+   "completion_tokens": 85,
+   "total_tokens": 878,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA171REH",
+  "model": "ST8000NM0055",
+  "risk": 0.9942,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART attributes 197/198/187 are stable over the last week and the model's 11-week failure rate is only 0.31%, far below the 30% threshold.",
+  "seconds": 1.81,
+  "usage": {
+   "prompt_tokens": 822,
+   "completion_tokens": 74,
+   "total_tokens": 896,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3NRS8",
+  "model": "ST12000NM0008",
+  "risk": 0.9939,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0056,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been stable for the last 7 days with no new reallocations or uncorrectable errors, and the model's 11-week failure rate of 0.56% is well below the 30% replacement threshold.",
+  "seconds": 3.48,
+  "usage": {
+   "prompt_tokens": 776,
+   "completion_tokens": 96,
+   "total_tokens": 872,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL2MJ1FM",
+  "model": "ST16000NM001G",
+  "risk": 0.9936,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0014,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past 7 days with no new reallocated sectors, pending sectors, or uncorrectable errors, and the model-specific 11-week failure rate is only 0.14%, well below the 30% threshold.",
+  "seconds": 3.06,
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 101,
+   "total_tokens": 917,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "22G0A1BMFV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.9933,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "No critical SMART attributes (5, 187, 188, 197, 198) show degradation; failure probability matches fleet baseline of 2.68%, well below the 30% threshold.",
+  "seconds": 5.3,
+  "usage": {
+   "prompt_tokens": 719,
+   "completion_tokens": 78,
+   "total_tokens": 797,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBY88D",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.9932,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past 7 days with no reallocated sectors, pending sectors, or uncorrectable errors, and the model's quarterly failure rate of 0.47% is far below the 30% replacement threshold.",
+  "seconds": 2.35,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 98,
+   "total_tokens": 851,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZHZ3RNTB",
+  "model": "ST14000NM0138",
+  "risk": 0.9929,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0081,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been stable for the past 7 days with no reallocated sectors or pending sectors, and the model's 11-week failure rate of 0.81% is well below the 30% replacement threshold.",
+  "seconds": 1.97,
+  "usage": {
+   "prompt_tokens": 784,
+   "completion_tokens": 94,
+   "total_tokens": 878,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL23XZ3G",
+  "model": "ST16000NM001G",
+  "risk": 0.9926,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0014,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been stable for the past week with no reallocated or pending sectors, and the model-specific 11-week failure rate is only 0.14%, well below the 30% threshold.",
+  "seconds": 6.61,
+  "usage": {
+   "prompt_tokens": 792,
+   "completion_tokens": 90,
+   "total_tokens": 882,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8DH15KRH",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9923,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0035,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past week with zero reallocated sectors, pending sectors, or uncorrectable errors, and the model's quarterly failure rate of 0.35% is far below the 30% replacement threshold.",
+  "seconds": 3.8,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 97,
+   "total_tokens": 850,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA13EW7R",
+  "model": "ST8000NM0055",
+  "risk": 0.9921,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.35,
+  "reason": "SMART 5 increased by 8 sectors in 7 days indicating active reallocation, combined with 16 pending and 16 offline uncorrectable sectors and 195 reported uncorrectable errors, signaling high near-term failure risk despite low fleet baseline.",
+  "seconds": 1.93,
+  "usage": {
+   "prompt_tokens": 806,
+   "completion_tokens": 82,
+   "total_tokens": 888,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA183432",
+  "model": "ST8000NM0055",
+  "risk": 0.9918,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART 5 reallocated sectors surged 96 counts in 7 days but SMART 197/198 pending/offline uncorrectable counts remain static at 16 and SMART 187 reportable uncorrectable errors are stable at 8, indicating the firmware is handling the media degradation without data loss; the model's 11-week fleet failure rate is only 0.31%, far below the 30% replacement threshold.",
+  "seconds": 2.31,
+  "usage": {
+   "prompt_tokens": 798,
+   "completion_tokens": 128,
+   "total_tokens": 926,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8HH2WXTH",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9914,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "Reallocated sector count (SMART 5) is stable at 7 with no recent growth, pending sectors (SMART 197) dropped and stabilized at 176, offline uncorrectable (SMART 198) is static at 21, and no reported uncorrectable errors (SMART 187), indicating a settled degradation pattern rather than active deterioration.",
+  "seconds": 4.23,
+  "usage": {
+   "prompt_tokens": 761,
+   "completion_tokens": 108,
+   "total_tokens": 869,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAG7PZ3H",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9911,
+  "failed_on": "2025-12-07",
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "High and increasing reallocated sector count (197) and offline uncorrectable sectors (198) indicate active media degradation with near-certain failure within 11 weeks.",
+  "seconds": 1.31,
+  "usage": {
+   "prompt_tokens": 778,
+   "completion_tokens": 65,
+   "total_tokens": 843,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "5PHR745D",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9909,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.65,
+  "reason": "SMART 5 (reallocated sectors) jumped from 0 to 31 in 2 days and SMART 197/198 show 41/62 uncorrectable/pending sectors, indicating active media degradation far exceeding the fleet's 0.35% baseline risk.",
+  "seconds": 3.94,
+  "usage": {
+   "prompt_tokens": 760,
+   "completion_tokens": 91,
+   "total_tokens": 851,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA173E1Q",
+  "model": "ST8000NM0055",
+  "risk": 0.9905,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART 5 reallocated sectors are increasing but SMART 197/198 remain zero and SMART 187 report count is low; model failure rate is 0.31% over 11 weeks, far below the 30% threshold.",
+  "seconds": 3.62,
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 86,
+   "total_tokens": 876,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL23X2KM",
+  "model": "ST16000NM001G",
+  "risk": 0.9902,
+  "failed_on": "2025-10-23",
+  "decision": "REPLACE_NOW",
+  "probability": 0.45,
+  "reason": "Sharp 7-day acceleration in reallocated sectors (197/198: +8), offline uncorrectable (187: +27), and report uncorrect (188: 48) indicates active media degradation exceeding the 30% failure threshold.",
+  "seconds": 19.7,
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 87,
+   "total_tokens": 887,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "5PJAAG8D",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.99,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5 and 197/198 counts are low and stable over the last week with no reported uncorrectable errors (187), and the model's fleet failure rate is only 0.35% over 11 weeks, well below the 30% threshold.",
+  "seconds": 4.83,
+  "usage": {
+   "prompt_tokens": 746,
+   "completion_tokens": 88,
+   "total_tokens": 834,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL29E268",
+  "model": "ST14000NM001G",
+  "risk": 0.9897,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "No critical SMART attributes (197, 198) are triggered, reallocated sector count (5) and reported uncorrectable errors (187) have stabilized over the last week, and the model-specific 11-week failure probability (0.31%) is far below the 30% replacement threshold.",
+  "seconds": 1.92,
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 97,
+   "total_tokens": 897,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAG26P3H",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9895,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0083,
+  "reason": "SMART attributes 5, 197, and 198 have remained completely stable over the last 7 days with no reported reallocation or scan errors (187/188), and the model's 11-week failure rate of 0.83% is well below the 30% replacement threshold.",
+  "seconds": 2.09,
+  "usage": {
+   "prompt_tokens": 786,
+   "completion_tokens": 98,
+   "total_tokens": 884,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW17S06",
+  "model": "ST14000NM001G",
+  "risk": 0.9892,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 197/198 increased by 8 sectors over 7 days but remain low absolute counts with no reallocated sectors (SMART 5=0) or pending sector growth trend, and model failure rate (0.31%) is far below the 30% threshold.",
+  "seconds": 4.25,
+  "usage": {
+   "prompt_tokens": 776,
+   "completion_tokens": 88,
+   "total_tokens": 864,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2CKPU9KJ",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9889,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 197 shows high but recently decreased pending sectors with no reallocations (SMART 5 stable at 9, SMART 198 at 0) and no uncorrectable errors, indicating a likely transient media scan event rather than active degradation; fleet failure rate is only 0.23% over 11 weeks.",
+  "seconds": 2.13,
+  "usage": {
+   "prompt_tokens": 761,
+   "completion_tokens": 98,
+   "total_tokens": 859,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8HK0B7SH",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9885,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART attributes 5, 197, and 198 have remained completely stable over the last 7 days with no reallocated sectors, pending sectors, or offline uncorrectable errors increasing, and the model's quarterly failure rate of 0.83% is well below the 30% replacement threshold.",
+  "seconds": 2.53,
+  "usage": {
+   "prompt_tokens": 770,
+   "completion_tokens": 94,
+   "total_tokens": 864,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBDHPN",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9882,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0023,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been stable for the past week with no reallocated sectors, pending sectors, or offline uncorrectable errors, and the model-specific 11-week failure rate is only 0.23%, well below the 30% threshold.",
+  "seconds": 3.9,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 98,
+   "total_tokens": 851,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJD0H0D",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.9878,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "SMART attributes 5, 197, and 198 have been completely stable for the past week with no reallocated or pending sectors increasing, and the model's 11-week failure rate of 0.47% is far below the 30% replacement threshold.",
+  "seconds": 2.04,
+  "usage": {
+   "prompt_tokens": 761,
+   "completion_tokens": 87,
+   "total_tokens": 848,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA11PJS2",
+  "model": "ST8000DM002",
+  "risk": 0.9875,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.003,
+  "reason": "SMART 5 reallocated sectors are increasing but SMART 187/197/198 show no pending/uncorrectable errors, and model failure rate (0.29%) is far below the 30% threshold.",
+  "seconds": 2.29,
+  "usage": {
+   "prompt_tokens": 789,
+   "completion_tokens": 79,
+   "total_tokens": 868,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA10MCR1",
+  "model": "ST8000DM002",
+  "risk": 0.9872,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.85,
+  "reason": "SMART 5 (reallocated sectors) surged from 1048 to 2272 in 7 days (1224 new sectors, ~175/day) with accelerating daily increments (64\u21920\u2192192\u2192336\u2192128\u2192112), indicating active media degradation that far exceeds the fleet's 0.29% baseline risk.",
+  "seconds": 2.27,
+  "usage": {
+   "prompt_tokens": 781,
+   "completion_tokens": 113,
+   "total_tokens": 894,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAG7LJ0H",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9869,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0083,
+  "reason": "SMART attributes 5, 197, and 198 have been stable for 7 days with no reported uncorrectable or reallocation events (187/188), and the model's 11-week failure rate of 0.83% is well below the 30% replacement threshold.",
+  "seconds": 4.95,
+  "usage": {
+   "prompt_tokens": 762,
+   "completion_tokens": 97,
+   "total_tokens": 859,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZA21A5Z8",
+  "model": "ST10000NM0086",
+  "risk": 0.9866,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5 increased from 75 to 92 over 7 days but reallocated sector counts (197, 198) and uncorrectable errors (187) remain stable at 8 and 0 respectively, indicating no active media degradation; the model's 0.76% quarterly failure rate is well below the 30% threshold.",
+  "seconds": 2.76,
+  "usage": {
+   "prompt_tokens": 768,
+   "completion_tokens": 106,
+   "total_tokens": 874,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZL00528F",
+  "model": "ST12000NM0008",
+  "risk": 0.9862,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0056,
+  "reason": "All critical SMART attributes (5, 187, 197, 198) have remained completely stable over the last 7 days with zero increments, indicating no active degradation despite elevated historical counts.",
+  "seconds": 1.73,
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 72,
+   "total_tokens": 882,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBZB0D",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.9859,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "Static SMART 197 (128) with zero reallocation events (SMART 5/187/198) and low fleet failure rate (0.47%) indicate stable media; risk well below 30% threshold.",
+  "seconds": 1.3,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 81,
+   "total_tokens": 834,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8HJ94XHH",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9856,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5 reallocated sectors increased from 7 to 14 over 7 days but have stabilized; SMART 197/198 are static with no pending/uncorrectable growth, and SMART 187 is absent, indicating no imminent mechanical failure signature.",
+  "seconds": 13.17,
+  "usage": {
+   "prompt_tokens": 765,
+   "completion_tokens": 86,
+   "total_tokens": 851,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBZX0D",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.9853,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past week with no reallocated sectors, pending sectors, or uncorrectable errors, and the model's 11-week failure rate of 0.47% is far below the 30% replacement threshold.",
+  "seconds": 3.41,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 98,
+   "total_tokens": 851,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2BJBYGXD",
+  "model": "WDC WUH721816ALE6L0",
+  "risk": 0.985,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.005,
+  "reason": "SMART attributes 5, 197, 198, and 187 have been completely stable for the past week with no reallocated sectors, pending sectors, or uncorrectable errors, and the model's quarterly failure rate of 0.47% is far below the 30% replacement threshold.",
+  "seconds": 2.93,
+  "usage": {
+   "prompt_tokens": 753,
+   "completion_tokens": 96,
+   "total_tokens": 849,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "5PJ20RJD",
+  "model": "HGST HUH721212ALE604",
+  "risk": 0.9845,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0035,
+  "reason": "SMART 5/197/198 counts are stable over the last week with no reallocation events or offline uncorrectable sectors, and the model's 11-week failure rate of 0.35% is far below the 30% replacement threshold.",
+  "seconds": 2.88,
+  "usage": {
+   "prompt_tokens": 785,
+   "completion_tokens": 86,
+   "total_tokens": 871,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW18NQD",
+  "model": "ST14000NM001G",
+  "risk": 0.9843,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0031,
+  "reason": "SMART attributes are stable with zero growth over 7 days; model failure rate (0.31%) is far below the 30% replacement threshold.",
+  "seconds": 1.57,
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 59,
+   "total_tokens": 859,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW0H351",
+  "model": "ST12000NM001G",
+  "risk": 0.984,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0021,
+  "reason": "SMART 5 reallocated sectors are high but stable over the last week, SMART 187/197/198 show no recent growth, and the model-specific 11-week failure rate is only 0.21%, well below the 30% threshold.",
+  "seconds": 2.8,
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 89,
+   "total_tokens": 899,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "ZLW0HCH0",
+  "model": "ST12000NM001G",
+  "risk": 0.9836,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0021,
+  "reason": "No critical SMART attributes (197, 198, 187) are increasing; reallocated sectors (5) grow slowly at ~10/day with no pending/uncorrectable sectors, and model failure rate (0.21%) is far below the 30% threshold.",
+  "seconds": 3.86,
+  "usage": {
+   "prompt_tokens": 817,
+   "completion_tokens": 92,
+   "total_tokens": 909,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "AAG67VKH",
+  "model": "HGST HUH721212ALN604",
+  "risk": 0.9834,
+  "failed_on": "2025-12-11",
+  "decision": "WATCH",
+  "probability": 0.05,
+  "reason": "SMART 5, 197, and 198 are stable with no recent growth; 187 is zero; model failure rate is only 0.83% over 11 weeks, well below the 30% threshold.",
+  "seconds": 2.14,
+  "usage": {
+   "prompt_tokens": 770,
+   "completion_tokens": 79,
+   "total_tokens": 849,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "71B0A1H4FV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.9831,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "No reallocated or pending sectors detected, zero SMART 5 growth in 7 days, and model failure rate (2.68%) is well below the 30% replacement threshold.",
+  "seconds": 7.16,
+  "usage": {
+   "prompt_tokens": 727,
+   "completion_tokens": 67,
+   "total_tokens": 794,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "22D0A05PFV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.983,
+  "failed_on": "2025-12-30",
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "No critical SMART attributes (5, 187, 188, 197, 198) are degrading; failure probability matches the model's baseline 2.68%, well below the 30% threshold.",
+  "seconds": 4.2,
+  "usage": {
+   "prompt_tokens": 727,
+   "completion_tokens": 80,
+   "total_tokens": 807,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "81N0A04HFV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.9828,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.02,
+  "reason": "Only 3 reallocated sectors with zero growth over 7 days and no pending/uncorrectable sectors indicates stable early-life behavior well below the 30% threshold.",
+  "seconds": 1.33,
+  "usage": {
+   "prompt_tokens": 711,
+   "completion_tokens": 60,
+   "total_tokens": 771,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8160A003FV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.9827,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "No reallocated or pending sectors, zero uncorrectable errors, and stable Reallocated_Sector_Ct over the last week indicate no active degradation despite elevated model failure rate.",
+  "seconds": 11.9,
+  "usage": {
+   "prompt_tokens": 727,
+   "completion_tokens": 63,
+   "total_tokens": 790,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "2PGY584T",
+  "model": "WDC WUH721816ALE6L4",
+  "risk": 0.9825,
+  "failed_on": null,
+  "decision": "REPLACE_NOW",
+  "probability": 0.35,
+  "reason": "Current pending sector count of 24 with recent rapid growth from 0 to 24 in 3 days indicates active media degradation exceeding the 30% failure threshold despite low fleet baseline.",
+  "seconds": 3.74,
+  "usage": {
+   "prompt_tokens": 743,
+   "completion_tokens": 66,
+   "total_tokens": 809,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "7060A11WFV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.9823,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "SMART attributes show zero reallocated/pending/uncorrectable sectors and no reported errors over the last week; the 2.68% model failure rate is well below the 30% replacement threshold.",
+  "seconds": 2.83,
+  "usage": {
+   "prompt_tokens": 711,
+   "completion_tokens": 71,
+   "total_tokens": 782,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ },
+ {
+  "serial": "8160A050FV8G",
+  "model": "TOSHIBA MG08ACA16TEY",
+  "risk": 0.982,
+  "failed_on": null,
+  "decision": "WATCH",
+  "probability": 0.0268,
+  "reason": "SMART attributes show zero reallocated/pending/uncorrectable sectors and no reported errors; the 2.68% model failure rate is well below the 30% replacement threshold.",
+  "seconds": 2.37,
+  "usage": {
+   "prompt_tokens": 711,
+   "completion_tokens": 67,
+   "total_tokens": 778,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "error": null
+ }
+]

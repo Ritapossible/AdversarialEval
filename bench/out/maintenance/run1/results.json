@@ -1,0 +1,166 @@
+{
+ "fleet": 334360,
+ "failed_in_window": 675,
+ "train_day0": "2025-07-15",
+ "test_day0": "2025-10-15",
+ "test_through": "2025-12-31",
+ "budget_drives": 1671,
+ "policies": {
+  "run to failure": {
+   "replaced": 0,
+   "caught": 0,
+   "false_alarms": 0,
+   "missed": 675,
+   "recall": 0.0,
+   "precision": 0.0,
+   "saving_vs_run_to_failure_usd": 0,
+   "fleet": 334360
+  },
+  "Backblaze SMART rule": {
+   "replaced": 26112,
+   "caught": 416,
+   "false_alarms": 25696,
+   "missed": 259,
+   "recall": 0.616,
+   "precision": 0.016,
+   "saving_vs_run_to_failure_usd": -7417600,
+   "fleet": 334360
+  },
+  "learned risk, same count as the rule": {
+   "replaced": 26112,
+   "caught": 446,
+   "false_alarms": 25666,
+   "missed": 229,
+   "recall": 0.661,
+   "precision": 0.017,
+   "saving_vs_run_to_failure_usd": -7387600,
+   "fleet": 334360
+  },
+  "learned risk, top 0.5%": {
+   "replaced": 1671,
+   "caught": 161,
+   "false_alarms": 1510,
+   "missed": 514,
+   "recall": 0.239,
+   "precision": 0.096,
+   "saving_vs_run_to_failure_usd": -340300,
+   "fleet": 334360
+  },
+  "SMART rule capped at 0.5% (most critical sectors first)": {
+   "replaced": 1671,
+   "caught": 28,
+   "false_alarms": 1643,
+   "missed": 647,
+   "recall": 0.041,
+   "precision": 0.017,
+   "saving_vs_run_to_failure_usd": -473300,
+   "fleet": 334360
+  }
+ },
+ "model": {
+  "mu": [
+   0.1442084581543658,
+   0.03439398105496779,
+   0.2828580805685992,
+   0.044867138383230275,
+   0.0327956177182385,
+   0.07578116761062276,
+   3.335053459591989,
+   3.3607865335821665,
+   15.121168913343977,
+   -5.997900172552021,
+   0.025514031828963987,
+   0.007019187225885695
+  ],
+  "sd": [
+   0.8046787392139385,
+   0.3329237675262195,
+   2.465607684244855,
+   0.403410001006723,
+   0.3439470585497707,
+   0.26464765779334176,
+   2.1186243964232236,
+   0.5408752126701192,
+   4.132561105763894,
+   0.565021390606162,
+   0.3371378663337129,
+   0.08348603717711055
+  ],
+  "coef": [
+   -1.1748562642869673,
+   0.004757057639489845,
+   0.11814089864515974,
+   -0.04376002998659694,
+   0.21745170029597044,
+   -0.023739360270890908,
+   0.525386883382447,
+   -0.04975632665439968,
+   0.047670099065069596,
+   0.3956924382436696,
+   0.757233821336654,
+   0.16120954464960546,
+   -0.6560532277577646
+  ],
+  "names": [
+   "smart_5_raw",
+   "smart_187_raw",
+   "smart_188_raw",
+   "smart_197_raw",
+   "smart_198_raw",
+   "any_critical",
+   "power_on_years",
+   "temp_c_10",
+   "capacity_tb",
+   "log_model_prior",
+   "log1p_14d_growth",
+   "smart_missing"
+  ]
+ },
+ "investigator_sample": {
+  "drives": 80,
+  "failed": 8,
+  "replace_all_flagged": {
+   "replaced": 80,
+   "caught": 8,
+   "false_alarms": 72,
+   "missed": 0,
+   "recall": 1.0,
+   "precision": 0.1,
+   "saving_vs_run_to_failure_usd": -16000,
+   "fleet": 80
+  },
+  "replace_only_REPLACE_NOW": {
+   "replaced": 26,
+   "caught": 5,
+   "false_alarms": 21,
+   "missed": 3,
+   "recall": 0.625,
+   "precision": 0.192,
+   "saving_vs_run_to_failure_usd": -2800,
+   "fleet": 80
+  },
+  "no_decision": 0
+ },
+ "telegraph_afr": {
+  "asks": 8,
+  "cost_usd": 0.05,
+  "by_miner": {
+   "6302": [
+    "no answer",
+    "no answer"
+   ],
+   "6126": [
+    "no answer",
+    "no answer"
+   ],
+   "5357": [
+    "no answer",
+    "no answer"
+   ],
+   "6204": [
+    "no answer",
+    "no answer"
+   ]
+  }
+ }
+}
