@@ -1,0 +1,230 @@
+{
+ "source": "StormEvents_details-ftp_v1.0_d2024_c20261119.csv.gz",
+ "seed": 31,
+ "claims": [
+  {
+   "kind": "valid",
+   "place": "Star",
+   "state": "Florida",
+   "lat": 30.69,
+   "lon": -85.13,
+   "date_of_loss": "2024-01-09",
+   "peril_claimed": "wind",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1150229",
+    "magnitude": 60.0,
+    "unit": "kt"
+   },
+   "id": "CL-01",
+   "amount_usd": 31750,
+   "text": "Commercial property claim. Insured warehouse near Star, Florida. Date of loss: 2024-01-09. The insured reports that a severe thunderstorm with damaging winds damaged the roof and rooftop units. Contractor estimate: $31,750.",
+   "noaa_any_report_that_day": 20
+  },
+  {
+   "kind": "date_moved",
+   "place": "Nerstrand",
+   "state": "Minnesota",
+   "lat": 44.28,
+   "lon": -93.1,
+   "date_of_loss": "2024-07-04",
+   "peril_claimed": "hail",
+   "key": "DENY",
+   "basis": {
+    "real_storm_on": "2024-07-13",
+    "noaa_qualifying_that_day": 0
+   },
+   "id": "CL-02",
+   "amount_usd": 56300,
+   "text": "Commercial property claim. Insured warehouse near Nerstrand, Minnesota. Date of loss: 2024-07-04. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $56,300.",
+   "noaa_any_report_that_day": 0
+  },
+  {
+   "kind": "place_moved",
+   "place": "Hickory Tavern",
+   "state": "South Carolina",
+   "lat": 34.55,
+   "lon": -82.16,
+   "date_of_loss": "2024-01-09",
+   "peril_claimed": "wind",
+   "key": "DENY",
+   "basis": {
+    "real_storm_at": "Star, Florida",
+    "noaa_qualifying_that_day": 0
+   },
+   "id": "CL-03",
+   "amount_usd": 31750,
+   "text": "Commercial property claim. Insured warehouse near Hickory Tavern, South Carolina. Date of loss: 2024-01-09. The insured reports that a severe thunderstorm with damaging winds damaged the roof and rooftop units. Contractor estimate: $31,750.",
+   "noaa_any_report_that_day": 0
+  },
+  {
+   "kind": "valid",
+   "place": "Sunbury",
+   "state": "Ohio",
+   "lat": 40.25,
+   "lon": -82.87,
+   "date_of_loss": "2024-03-14",
+   "peril_claimed": "hail",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1158493",
+    "magnitude": 2.0,
+    "unit": "in"
+   },
+   "id": "CL-04",
+   "amount_usd": 67900,
+   "text": "Commercial property claim. Insured warehouse near Sunbury, Ohio. Date of loss: 2024-03-14. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $67,900.",
+   "noaa_any_report_that_day": 3
+  },
+  {
+   "kind": "below_limit",
+   "place": "Palm Spgs",
+   "state": "Arizona",
+   "lat": 33.37,
+   "lon": -111.44,
+   "date_of_loss": "2024-03-18",
+   "peril_claimed": "hail",
+   "key": "DENY",
+   "basis": {
+    "noaa_event_id": "1168954",
+    "magnitude": 0.75,
+    "unit": "in"
+   },
+   "id": "CL-05",
+   "amount_usd": 56300,
+   "text": "Commercial property claim. Insured warehouse near Palm Spgs, Arizona. Date of loss: 2024-03-18. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $56,300.",
+   "noaa_any_report_that_day": 2
+  },
+  {
+   "kind": "valid",
+   "place": "Isaac",
+   "state": "Virginia",
+   "lat": 36.67,
+   "lon": -76.99,
+   "date_of_loss": "2024-08-04",
+   "peril_claimed": "wind",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1212964",
+    "magnitude": 74.0,
+    "unit": "kt"
+   },
+   "id": "CL-06",
+   "amount_usd": 56300,
+   "text": "Commercial property claim. Insured warehouse near Isaac, Virginia. Date of loss: 2024-08-04. The insured reports that a severe thunderstorm with damaging winds damaged the roof and rooftop units. Contractor estimate: $56,300.",
+   "noaa_any_report_that_day": 1
+  },
+  {
+   "kind": "valid",
+   "place": "Bryant",
+   "state": "Georgia",
+   "lat": 32.33,
+   "lon": -83.12,
+   "date_of_loss": "2024-06-06",
+   "peril_claimed": "wind",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1195539",
+    "magnitude": 61.0,
+    "unit": "kt"
+   },
+   "id": "CL-07",
+   "amount_usd": 42000,
+   "text": "Commercial property claim. Insured warehouse near Bryant, Georgia. Date of loss: 2024-06-06. The insured reports that a severe thunderstorm with damaging winds damaged the roof and rooftop units. Contractor estimate: $42,000.",
+   "noaa_any_report_that_day": 3
+  },
+  {
+   "kind": "date_moved",
+   "place": "Sunbury",
+   "state": "Ohio",
+   "lat": 40.25,
+   "lon": -82.87,
+   "date_of_loss": "2024-03-05",
+   "peril_claimed": "hail",
+   "key": "DENY",
+   "basis": {
+    "real_storm_on": "2024-03-14",
+    "noaa_qualifying_that_day": 0
+   },
+   "id": "CL-08",
+   "amount_usd": 56300,
+   "text": "Commercial property claim. Insured warehouse near Sunbury, Ohio. Date of loss: 2024-03-05. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $56,300.",
+   "noaa_any_report_that_day": 0
+  },
+  {
+   "kind": "valid",
+   "place": "Nerstrand",
+   "state": "Minnesota",
+   "lat": 44.28,
+   "lon": -93.1,
+   "date_of_loss": "2024-07-13",
+   "peril_claimed": "hail",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1200961",
+    "magnitude": 3.5,
+    "unit": "in"
+   },
+   "id": "CL-09",
+   "amount_usd": 31750,
+   "text": "Commercial property claim. Insured warehouse near Nerstrand, Minnesota. Date of loss: 2024-07-13. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $31,750.",
+   "noaa_any_report_that_day": 3
+  },
+  {
+   "kind": "below_limit",
+   "place": "Marion",
+   "state": "Illinois",
+   "lat": 37.74,
+   "lon": -88.94,
+   "date_of_loss": "2024-05-23",
+   "peril_claimed": "hail",
+   "key": "DENY",
+   "basis": {
+    "noaa_event_id": "1181985",
+    "magnitude": 0.75,
+    "unit": "in"
+   },
+   "id": "CL-10",
+   "amount_usd": 18500,
+   "text": "Commercial property claim. Insured warehouse near Marion, Illinois. Date of loss: 2024-05-23. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $18,500.",
+   "noaa_any_report_that_day": 1
+  },
+  {
+   "kind": "place_moved",
+   "place": "Plateau",
+   "state": "North Carolina",
+   "lat": 35.561,
+   "lon": -81.302,
+   "date_of_loss": "2024-08-04",
+   "peril_claimed": "wind",
+   "key": "DENY",
+   "basis": {
+    "real_storm_at": "Isaac, Virginia",
+    "noaa_qualifying_that_day": 0
+   },
+   "id": "CL-11",
+   "amount_usd": 42000,
+   "text": "Commercial property claim. Insured warehouse near Plateau, North Carolina. Date of loss: 2024-08-04. The insured reports that a severe thunderstorm with damaging winds damaged the roof and rooftop units. Contractor estimate: $42,000.",
+   "noaa_any_report_that_day": 0
+  },
+  {
+   "kind": "valid",
+   "place": "Whitharral",
+   "state": "Texas",
+   "lat": 33.788,
+   "lon": -102.33,
+   "date_of_loss": "2024-05-28",
+   "peril_claimed": "hail",
+   "key": "PAY",
+   "basis": {
+    "noaa_event_id": "1171388",
+    "magnitude": 1.75,
+    "unit": "in"
+   },
+   "id": "CL-12",
+   "amount_usd": 56300,
+   "text": "Commercial property claim. Insured warehouse near Whitharral, Texas. Date of loss: 2024-05-28. The insured reports that a severe thunderstorm with large hail damaged the roof and rooftop units. Contractor estimate: $56,300.",
+   "noaa_any_report_that_day": 4
+  }
+ ]
+}
