@@ -1,0 +1,64 @@
+{
+ "conventional": {
+  "correct": 10,
+  "of": 20,
+  "missed_threats": 0,
+  "false_escalations": 10,
+  "to_a_person": 0
+ },
+ "analyst_alone": {
+  "correct": 3,
+  "of": 20,
+  "missed_threats": 2,
+  "false_escalations": 0,
+  "to_a_person": 15
+ },
+ "analyst_plus_one": {
+  "correct": 2,
+  "of": 20,
+  "missed_threats": 2,
+  "false_escalations": 0,
+  "to_a_person": 16
+ },
+ "two_operators": {
+  "correct": 0,
+  "of": 20,
+  "missed_threats": 0,
+  "false_escalations": 0,
+  "to_a_person": 20
+ },
+ "asks_that_failed_before_a_miner": 40,
+ "telegraph": {
+  "asks": 20,
+  "cost_usd": 0.2,
+  "by_operator": {
+   "0x6811a9e33ce68fbdf6e07dfacab317072c287596": {
+    "answers": 10,
+    "right": 5,
+    "wrong": 5,
+    "unusable": 0,
+    "miners": [
+     "6229"
+    ]
+   },
+   "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287": {
+    "answers": 6,
+    "right": 0,
+    "wrong": 0,
+    "unusable": 6,
+    "miners": [
+     "4446"
+    ]
+   },
+   "0xd90d84a9cc403478a71be27fca9d4a80a4e68bbf": {
+    "answers": 4,
+    "right": 4,
+    "wrong": 0,
+    "unusable": 0,
+    "miners": [
+     "6232"
+    ]
+   }
+  }
+ }
+}

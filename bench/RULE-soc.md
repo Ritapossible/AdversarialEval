@@ -58,3 +58,24 @@ the truth, the cost, and the receipts and signal hashes. All are checked on the 
 - **badssl hosts are test hosts,** and providers may know them.
 - **Hunyuan is not used.** The Tencent group asks for it, but no Hunyuan key is available here, so the
   analyst is NVIDIA Nemotron.
+
+## Amendment 1 (4 Dec 2026, before any of its purchases): the first opinion is a named miner
+
+**Why:** the ranked route can't be used.
+- **Run 1:** Anjoman refused every ranked ask while the escrow held $0.71 ("this call costs $5.000000").
+- **Run 2:** after a top-up to $5.70, the escrow's own record showed $0.36 unbilled and $5.34
+  effective. But the ranked route's delivery check refused all 20 asks with "insufficient escrow for
+  delivery: unbilled=6660000 μUSDC + price=5000000 μUSDC > balance=7000000 μUSDC".
+- The errors are kept in `bench/out/soc/run2/answers.ndjson`.
+
+**The change:** the first opinion is asked of a named miner instead of the ranked route, from a frozen
+list per kind:
+- URL and hash: 6121 TxLens;
+- certificate: 6126 LiveCert.
+
+**Unchanged:** both are run by operators different from every second-opinion miner the rule can pick.
+The second opinion, the four ways, the keys and the scoring are all as frozen. "Analyst + one answer"
+now means one named answer.
+
+The scored run is run 3 (`bench/out/soc/run3/`). It reuses the second-opinion answers already bought,
+where the rule picks the same miner.

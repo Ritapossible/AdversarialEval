@@ -19,6 +19,8 @@ from integrations.soc.triage import INTENTS, SECOND, analyst, reading, two_opera
 
 ALERTS = ROOT / "integrations" / "soc" / "data" / "alerts.json"
 CAP_USD = 0.65
+# Amendment 1 (bench/RULE-soc.md): the ranked route refuses asks, so the first opinion is a named miner.
+FIRST = {"url": "6121", "hash": "6121", "cert": "6126"}
 
 
 def operators() -> dict:
@@ -30,6 +32,7 @@ def main() -> None:
     from integrations.telegraph_guard.tools import anjoman_ask
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--first-named", action="store_true", help="amendment 1: first opinion from FIRST, not the ranked route")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     alerts = json.loads(ALERTS.read_text())["alerts"]
@@ -69,7 +72,7 @@ def main() -> None:
     rows = []
     for al in alerts:
         alone = analyst(al)
-        first = ask(al, "ranked")
+        first = ask(al, "first", FIRST[al["kind"]]) if a.first_named else ask(al, "ranked")
         second_miner = next((m for m in SECOND[al["kind"]] if fee.get(m) and fee.get(m) != first.get("operator")), None)
         second = ask(al, "second", second_miner) if second_miner else {"result": None, "skipped": "no other operator"}
         withev = analyst(al, {k: first.get(k) for k in ("miner_id", "result")} if first.get("result") is not None else
