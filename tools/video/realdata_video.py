@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the short video for use cases 26, 27, 31 and 33 (real data, 4 Dec 2026).
 
-    python tools/video/realdata_video.py --piper <piper binary> --voice <voice.onnx> --work <dir> --out site/videos/real-data-use-cases.mp4
+    python tools/video/realdata_video.py --piper <piper binary> --voice <en_US-lessac-medium.onnx> --work <dir> --out site/videos/real-data-use-cases.mp4
 
 Every number on screen comes from the committed reports. Slides are HTML in the site's own style, rendered
-by Playwright; narration is Piper (local, open-source text-to-speech); captions are the narration's
+by Playwright; narration is Piper (local, open-source text-to-speech) with the house voice, en_US-lessac-medium; captions are the narration's
 sentences; ffmpeg assembles it all.
 """
 from __future__ import annotations
@@ -141,8 +141,8 @@ SCENES = [
 ]
 
 
-def tts(piper: str, voice: str, text: str, out: Path) -> float:
-    subprocess.run([piper, "-m", voice, "-f", str(out), "--length_scale", "1.04", "--sentence_silence", "0.1"],
+def tts(piper: str, voice: str, text: str, out: Path, speed: float = 1.0) -> float:
+    subprocess.run([piper, "-m", voice, "-f", str(out), "--length_scale", str(speed), "--sentence_silence", "0.1"],
                    input=text.encode(), check=True, capture_output=True)
     with wave.open(str(out)) as w:
         return w.getnframes() / w.getframerate()
@@ -151,7 +151,8 @@ def tts(piper: str, voice: str, text: str, out: Path) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--piper", required=True)
-    ap.add_argument("--voice", required=True)
+    ap.add_argument("--voice", required=True, help="the house voice: Piper en_US-lessac-medium (female), as in every earlier video")
+    ap.add_argument("--length-scale", type=float, default=1.0)
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
@@ -161,7 +162,7 @@ def main() -> None:
         for st, line in enumerate(sc["say"]):
             stem = f"s{si}_{st}"
             (a.work / f"{stem}.html").write_text(page(sc["body"](st), line))
-            dur = tts(a.piper, a.voice, line, a.work / f"{stem}.wav")
+            dur = tts(a.piper, a.voice, line, a.work / f"{stem}.wav", a.length_scale)
             frames.append({"stem": stem, "dur": round(dur + 0.45, 2), "scene_end": st == len(sc["say"]) - 1})
     (a.work / "frames.json").write_text(json.dumps(frames))
     import os
