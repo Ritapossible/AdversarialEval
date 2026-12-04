@@ -17,3 +17,13 @@ Never let a paid answer be the evidence for its own question.
 
 https://adversarialeval.vercel.app/videos
 ```
+
+Short version (under 280 characters, for accounts without long posts):
+
+```text
+4 more commercial use cases for @Telegraphprotoc, all on real data.
+
+The sharpest result: Hunyuan, bought through Telegraph, confirmed 12 of 12 insurance claims, including 6 frauds, by inventing storms. NOAA's public record caught every one.
+
+https://adversarialeval.vercel.app/videos
+```
