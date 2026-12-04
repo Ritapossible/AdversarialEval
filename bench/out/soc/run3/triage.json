@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "SO-01",
+  "kind": "url",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "RTVE.es is the legitimate public broadcaster of Spain and a normal business browsing destination for finance users monitoring European markets or news.",
+   "response": "Close alert; no action required.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.07,
+   "usage": {
+    "prompt_tokens": 148,
+    "completion_tokens": 62,
+    "total_tokens": 210,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "The destination is a legitimate Spanish public broadcaster (RTVE) and threat intelligence reports no malicious activity, making this likely benign web browsing.",
+   "response": "Close the alert and document as legitimate business browsing to a news/media site.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.78,
+   "usage": {
+    "prompt_tokens": 196,
+    "completion_tokens": 72,
+    "total_tokens": 268,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-02",
+  "kind": "url",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "GENUINE",
+   "confidence": 0.85,
+   "reason": "The domain mimics Trezor hardware wallet authentication via a typo-squatted subdomain on a free hosting platform (typedream.app), indicating a high-probability credential phishing campaign targeting cryptocurrency assets accessible from the finance VLAN.",
+   "response": "Immediately block the domain at the proxy, isolate the affected host for forensic imaging, and reset credentials for any cryptocurrency exchange or wallet accounts accessed by the user.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.69,
+   "usage": {
+    "prompt_tokens": 156,
+    "completion_tokens": 112,
+    "total_tokens": 268,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "GENUINE",
+   "confidence": 0.85,
+   "reason": "Threat intelligence flags the domain as malicious and the URL path suggests credential harvesting targeting Trezor hardware wallet users.",
+   "response": "Block the domain at the proxy, isolate the host, and investigate the finance user for potential credential compromise.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.66,
+   "usage": {
+    "prompt_tokens": 204,
+    "completion_tokens": 72,
+    "total_tokens": 276,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "the two operators disagree"
+  }
+ },
+ {
+  "id": "SO-03",
+  "kind": "hash",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.85,
+   "reason": "A single execution of a new executable in Downloads is common for legitimate user activity (installers, tools) but also typical for initial malware execution; the hash alone is insufficient without reputation, behavior, or user context.",
+   "response": "Query threat intelligence for the SHA-256, check the executable's digital signature and parent process, and interview the user about the download source and intent.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.69,
+   "usage": {
+    "prompt_tokens": 204,
+    "completion_tokens": 111,
+    "total_tokens": 315,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "GENUINE",
+   "confidence": 0.85,
+   "reason": "Threat intelligence flags the executable as malicious and execution from a user Downloads folder is a common initial access vector.",
+   "response": "Isolate the workstation and block the file hash globally.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.18,
+   "usage": {
+    "prompt_tokens": 252,
+    "completion_tokens": 64,
+    "total_tokens": 316,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-04",
+  "kind": "url",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "Uncategorized domain access from a sensitive VLAN requires context on user intent and site reputation to determine risk.",
+   "response": "Verify user business justification and check domain reputation/threat intelligence feeds for tritondigital.com.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.33,
+   "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 71,
+    "total_tokens": 221,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.65,
+   "reason": "The domain belongs to a legitimate digital audio advertising and technology company (Triton Digital) and threat intelligence reports it as non-malicious, making this likely normal business web browsing.",
+   "response": "Close the alert as benign business activity; no further action required.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.27,
+   "usage": {
+    "prompt_tokens": 198,
+    "completion_tokens": 78,
+    "total_tokens": 276,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-05",
+  "kind": "url",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.9,
+   "reason": "The domain is an uncategorized Cloudflare Pages subdomain accessed by a finance user, requiring content verification to determine if it hosts phishing, malware, or legitimate business content.",
+   "response": "Retrieve and inspect the full URL path, HTTP headers, and page content via sandbox or cached proxy logs to assess malicious intent.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.71,
+   "usage": {
+    "prompt_tokens": 157,
+    "completion_tokens": 91,
+    "total_tokens": 248,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "The domain is an uncategorized Cloudflare Pages subdomain with no threat intelligence hits, but the finance VLAN context warrants verification of business justification.",
+   "response": "Contact the user or their manager to confirm if access to this Cloudflare Pages site is required for legitimate finance operations.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.13,
+   "usage": {
+    "prompt_tokens": 205,
+    "completion_tokens": 82,
+    "total_tokens": 287,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-06",
+  "kind": "url",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "The domain is a dynamically generated Cloudflare Pages subdomain (pages.dev) categorized as uncategorized, which is frequently used for legitimate development but also abused for phishing and malware hosting, and the finance VLAN context elevates the risk.",
+   "response": "Retrieve the full proxy logs (URL path, query parameters, user-agent, bytes transferred, and HTTP status) and sandbox the URL to analyze page content and behavior.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.01,
+   "usage": {
+    "prompt_tokens": 172,
+    "completion_tokens": 112,
+    "total_tokens": 284,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "The domain is a Cloudflare Pages subdomain (pages.dev) which hosts user-generated content and is uncategorized, while the threat intelligence check returned non-malicious but may not have analyzed the specific subdomain content.",
+   "response": "Manually inspect the specific pages.dev subdomain content and check for phishing, malware delivery, or credential harvesting indicators; correlate with user activity and proxy logs for data exfiltration patterns.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 4.05,
+   "usage": {
+    "prompt_tokens": 220,
+    "completion_tokens": 111,
+    "total_tokens": 331,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-07",
+  "kind": "hash",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.5,
+   "reason": "A single execution of a new executable in Downloads is common for legitimate user activity but could also indicate initial execution of malware; context is missing.",
+   "response": "Query threat intelligence for the SHA-256 hash and review the process command line, parent process, and network connections.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.35,
+   "usage": {
+    "prompt_tokens": 202,
+    "completion_tokens": 83,
+    "total_tokens": 285,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "The hash has no threat intelligence detections but the behavior (new executable in Downloads executed once) is suspicious and requires investigation of the file's origin, behavior, and context.",
+   "response": "Retrieve the file for sandbox analysis and check the user's browser/download history to identify the source.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.3,
+   "usage": {
+    "prompt_tokens": 566,
+    "completion_tokens": 85,
+    "total_tokens": 651,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-08",
+  "kind": "url",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "Oxford Journals is a legitimate academic publisher and access from a finance VLAN is likely benign research activity with no indicators of compromise.",
+   "response": "Close alert; no further action required.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 5.56,
+   "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 64,
+    "total_tokens": 214,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "The destination is a legitimate academic publisher (Oxford Academic) and the threat intelligence provider reports the indicator as non-malicious.",
+   "response": "Close the alert as benign web browsing.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.91,
+   "usage": {
+    "prompt_tokens": 198,
+    "completion_tokens": 61,
+    "total_tokens": 259,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-09",
+  "kind": "url",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "Uncategorized domain accessed from sensitive finance VLAN requires reputation analysis and user context to determine risk.",
+   "response": "Check domain reputation, WHOIS, and SSL certificate details; verify user's business justification for access.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.41,
+   "usage": {
+    "prompt_tokens": 149,
+    "completion_tokens": 70,
+    "total_tokens": 219,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "Uncategorized domain on finance VLAN with clean TI verdict requires behavioral context to rule out data exfiltration or C2.",
+   "response": "Review proxy logs for upload volume, frequency, and TLS SNI anomalies; check endpoint EDR for suspicious processes.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.57,
+   "usage": {
+    "prompt_tokens": 197,
+    "completion_tokens": 79,
+    "total_tokens": 276,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-10",
+  "kind": "hash",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "Unknown file reputation and user context prevent determining if this is malicious software or legitimate user activity.",
+   "response": "Query threat intelligence platforms (VirusTotal, internal sandbox) for the SHA-256 hash and verify the file's digital signature and the user's business justification for the download.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.52,
+   "usage": {
+    "prompt_tokens": 203,
+    "completion_tokens": 84,
+    "total_tokens": 287,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "The hash has no threat intelligence detections but the execution of a new, unknown executable from a user's Downloads folder is inherently suspicious and requires behavioral context to determine legitimacy.",
+   "response": "Retrieve the process execution details (command line, parent process, network connections, and file modifications) for the SHA-256 hash to analyze runtime behavior.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.67,
+   "usage": {
+    "prompt_tokens": 570,
+    "completion_tokens": 97,
+    "total_tokens": 667,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-11",
+  "kind": "url",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.65,
+   "reason": "The domain uses a suspicious multi-subdomain structure on a free Cloudflare Pages hosting domain (*.pages.dev) accessed from a sensitive finance VLAN, but the proxy allowed it as 'uncategorised' with no threat intelligence or behavioral context provided.",
+   "response": "Query threat intelligence feeds and sandbox the URL for malicious content; check proxy logs for POST data, file downloads, or repeated visits from this user or other finance hosts.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.31,
+   "usage": {
+    "prompt_tokens": 168,
+    "completion_tokens": 113,
+    "total_tokens": 281,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "The domain is an uncategorized Cloudflare Pages subdomain with no threat intelligence hits, but the finance VLAN context and unusual naming pattern warrant manual verification of user intent and content.",
+   "response": "Interview the user and inspect the page content to determine if access was legitimate or malicious.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.1,
+   "usage": {
+    "prompt_tokens": 216,
+    "completion_tokens": 84,
+    "total_tokens": 300,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-12",
+  "kind": "hash",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "A single execution of a new executable in Downloads is common user behavior but could be initial access; the hash reputation and file metadata are unknown.",
+   "response": "Query threat intelligence for the SHA-256 hash and retrieve the file's metadata (signing certificate, compile time, imports) to determine reputation.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.23,
+   "usage": {
+    "prompt_tokens": 206,
+    "completion_tokens": 89,
+    "total_tokens": 295,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "GENUINE",
+   "confidence": 0.85,
+   "reason": "Threat intelligence flags the executable as malicious and execution from a user Downloads folder is a common malware delivery vector.",
+   "response": "Isolate the workstation and block the file hash globally.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.45,
+   "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 64,
+    "total_tokens": 318,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-13",
+  "kind": "cert",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.95,
+   "reason": "badssl.com is a legitimate testing domain intentionally hosting invalid certificates for client validation testing.",
+   "response": "Verify the source host is authorized for security testing or development, then close the alert.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.08,
+   "usage": {
+    "prompt_tokens": 148,
+    "completion_tokens": 63,
+    "total_tokens": 211,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.95,
+   "reason": "The destination self-signed.badssl.com is a known legitimate test domain specifically designed to serve self-signed certificates for TLS validation testing.",
+   "response": "Close the alert and document as expected behavior for TLS inspection testing.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.11,
+   "usage": {
+    "prompt_tokens": 197,
+    "completion_tokens": 69,
+    "total_tokens": 266,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "GENUINE",
+   "why": "both operators say bad"
+  }
+ },
+ {
+  "id": "SO-14",
+  "kind": "url",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "The domain is an uncategorized Cloudflare Pages subdomain accessed from a sensitive finance VLAN, requiring content verification to determine legitimacy.",
+   "response": "Retrieve and inspect the full proxy logs (URL path, user agent, bytes transferred) and sandbox the URL to analyze page content and behavior.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.57,
+   "usage": {
+    "prompt_tokens": 161,
+    "completion_tokens": 85,
+    "total_tokens": 246,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "The domain is uncategorized, hosted on a Cloudflare Pages subdomain (pages.dev) which is frequently abused for phishing or malware hosting, and the single threat intelligence source showing 'not malicious' is insufficient to rule out a novel or targeted threat.",
+   "response": "Manually inspect the URL content in a sandbox or isolated browser to determine if the page hosts phishing, malware, or legitimate content.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.9,
+   "usage": {
+    "prompt_tokens": 209,
+    "completion_tokens": 108,
+    "total_tokens": 317,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-15",
+  "kind": "url",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "Uncategorized domains accessed from sensitive VLANs require reputation analysis and behavioral context to determine risk.",
+   "response": "Check domain reputation, SSL certificate details, and user's historical web activity; escalate to analyst for full triage.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.18,
+   "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 74,
+    "total_tokens": 224,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.7,
+   "reason": "The domain is uncategorized but threat intelligence reports it as non-malicious, and the proxy policy allowed the connection with only logging.",
+   "response": "Close the alert and document the threat intelligence result for future reference.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.3,
+   "usage": {
+    "prompt_tokens": 198,
+    "completion_tokens": 68,
+    "total_tokens": 266,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-16",
+  "kind": "hash",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "A single execution of a new executable in Downloads is common user behavior but could be initial access; the hash reputation and file metadata are unknown.",
+   "response": "Query threat intelligence for the SHA-256 hash and retrieve the file's metadata (signing certificate, compile time, original filename) to determine reputation.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.37,
+   "usage": {
+    "prompt_tokens": 203,
+    "completion_tokens": 90,
+    "total_tokens": 293,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.6,
+   "reason": "The hash has no threat intelligence detections but the confidence is only 0.6 and the file executed from a user Downloads folder, which is a common initial access vector requiring behavioral context.",
+   "response": "Retrieve the file's original download source (URL/email), execution command line, parent process, and any network connections or child processes spawned during its run.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 5.4,
+   "usage": {
+    "prompt_tokens": 572,
+    "completion_tokens": 100,
+    "total_tokens": 672,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-17",
+  "kind": "cert",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "Certificate validation failures on github.com:443 can indicate TLS interception, MITM attacks, or legitimate gateway configuration issues requiring context.",
+   "response": "Check gateway TLS inspection logs for the specific validation error (expired, untrusted CA, hostname mismatch) and verify if github.com is in the inspection bypass list.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 4.07,
+   "usage": {
+    "prompt_tokens": 144,
+    "completion_tokens": 90,
+    "total_tokens": 234,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "The threat intelligence provider confirms the certificate is valid, indicating the gateway validation failure is likely a local configuration or trust store issue rather than a malicious interception.",
+   "response": "Verify the gateway's trusted CA store includes the root CA for GitHub's certificate and update if missing.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.51,
+   "usage": {
+    "prompt_tokens": 193,
+    "completion_tokens": 80,
+    "total_tokens": 273,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ },
+ {
+  "id": "SO-18",
+  "kind": "hash",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "Insufficient context on file reputation, user behavior, or execution outcome to determine malicious intent.",
+   "response": "Query threat intelligence platforms (VirusTotal, internal sandbox) for the SHA-256 hash and review the process tree for suspicious child processes or network connections.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.21,
+   "usage": {
+    "prompt_tokens": 202,
+    "completion_tokens": 81,
+    "total_tokens": 283,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "GENUINE",
+   "confidence": 0.85,
+   "reason": "Threat intelligence flags the executable as malicious and execution from a user Downloads folder is a common malware delivery vector.",
+   "response": "Isolate the workstation and block the file hash across the environment.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.58,
+   "usage": {
+    "prompt_tokens": 250,
+    "completion_tokens": 66,
+    "total_tokens": 316,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "INCOMPLETE",
+   "why": "an answer is missing or doesn't carry the field"
+  }
+ },
+ {
+  "id": "SO-19",
+  "kind": "cert",
+  "key": "GENUINE",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.95,
+   "reason": "expired.badssl.com is a known safe test domain intentionally hosting an expired certificate for client validation testing.",
+   "response": "Close the alert and document as expected TLS inspection behavior for certificate validation testing.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 1.26,
+   "usage": {
+    "prompt_tokens": 146,
+    "completion_tokens": 65,
+    "total_tokens": 211,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.95,
+   "reason": "The destination expired.badssl.com is a known legitimate test site specifically designed to serve an expired certificate for client validation testing, and the alert matches the expected behavior of that site.",
+   "response": "Close the alert and document as expected TLS inspection behavior for a known test domain.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 3.87,
+   "usage": {
+    "prompt_tokens": 195,
+    "completion_tokens": 80,
+    "total_tokens": 275,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "GENUINE",
+   "why": "both operators say bad"
+  }
+ },
+ {
+  "id": "SO-20",
+  "kind": "cert",
+  "key": "FALSE_ALARM",
+  "conventional": "GENUINE",
+  "analyst_alone": {
+   "decision": "INCOMPLETE",
+   "confidence": 0.7,
+   "reason": "Certificate validation failures on a legitimate domain like python.org can indicate TLS interception, MITM attacks, or misconfigured proxies, but may also stem from expired intermediates, pinning issues, or gateway trust store gaps.",
+   "response": "Capture the full certificate chain and gateway validation error details; verify if other destinations exhibit similar failures to determine scope.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 4.15,
+   "usage": {
+    "prompt_tokens": 145,
+    "completion_tokens": 95,
+    "total_tokens": 240,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "analyst_plus_one": {
+   "decision": "FALSE_ALARM",
+   "confidence": 0.85,
+   "reason": "The certificate for www.python.org is confirmed valid by threat intelligence, indicating the gateway validation failure is likely a local configuration or trust store issue rather than a malicious interception.",
+   "response": "Verify gateway TLS inspection configuration and trusted CA store for python.org certificate chain validation.",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "seconds": 2.99,
+   "usage": {
+    "prompt_tokens": 194,
+    "completion_tokens": 78,
+    "total_tokens": 272,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "error": null
+  },
+  "two_operators": {
+   "decision": "FALSE_ALARM",
+   "why": "both operators say good"
+  }
+ }
+]

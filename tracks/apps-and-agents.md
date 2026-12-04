@@ -114,6 +114,7 @@ construction. The finding is how often paid answers alone would have settled mon
 | 26 NVIDIA: predictive maintenance | 334,360 real Backblaze drives: learned risk 161 failures caught within 0.5% budget vs 28 for the SMART rule | [report](../eval/reports/2026-12-04-predictive-maintenance.md) |
 | 27 NVIDIA: visual inspection | 96 real VisA units: reference image lifts Super VL from 21 to 34 of 48 defects caught | [report](../eval/reports/2026-12-04-visual-inspection.md) |
 | 31 Tencent: insurance claims | 12 claims on NOAA records: Hunyuan via Telegraph confirmed all 12, inventing storms; $261,150 of fraud paid when trusted | [report](../eval/reports/2026-12-04-insurance-claims.md) |
+| 33 Tencent: security operations | 20 real indicators: one Telegraph answer lifts the analyst from 3 to 10 of 20; two operators shared a blind spot on 4 fresh phishing URLs | [report](../eval/reports/2026-12-04-security-operations.md) |
 | 25, 53, 57 | covered by existing work, checked (ERC-8183 verified on-chain) | [claims](../eval/reports/2026-12-01-claims-25-53-57.md) |
 
 ## Reproduce
