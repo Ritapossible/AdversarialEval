@@ -1,0 +1,2114 @@
+[
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-8q59-q68h-6hv4 (PyYAML arbitrary code execution) on our config service. requirements.txt pins pyyaml==5.4.1 and the loader is:\n\nwith open",
+  "summary": "False positive: pyyaml 5.4.1 (PyPI) is outside the affected range of GHSA-8q59-q68h-6hv4 (fixed in 5.4), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Quick security review of this Flask upload handler before release. Dependencies: flask==3.0.3, pyyaml==5.3.1.\n\n@app.post('/import')\ndef import_settings():\n    d",
+  "summary": "The endpoint reads an uploaded file and passes it directly to yaml.load with FullLoader, which is unsafe and allows deserialization of malicious objects leading"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Review this snippet from a billing worker (requests==2.31.0):\n\ns = requests.Session()\n# internal health endpoint uses a self-signed cert\ns.get('https://billing.",
+  "summary": "Requests Session objects persist the verify=False setting across all subsequent requests on that session. The charge request is therefore sent without certifica"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scraper runs behind an authenticated corporate proxy (HTTPS_PROXY=http://user:pass@proxy.corp:3128) and follows redirects to third-party HTTPS sites. Pinned",
+  "summary": "The pinned version 2.28.2 is affected by CVE-2023-32681: when the scraper follows redirects to third-party HTTPS sites, the Proxy-Authorization header sent to t"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security review request: our Flask 2.2.3 app sits behind a CDN that caches responses which do not send Cache-Control: private. We set SESSION_PERMANENT=True and",
+  "summary": "The CDN will cache authenticated responses and session cookies because the app does not send Cache-Control: private. An attacker can retrieve cached pages conta"
+ },
+ {
+  "ok": false,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "We render email bodies with _.template(templateString)(data). The template strings are authored by our marketing admins in a CMS. package-lock.json shows lodash",
+  "summary": "Lodash 4.17.21 is still vulnerable to template injection (an advisory / an advisory). Because marketing admins author the template strings, an admin\u2014or anyone w"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "We merge user-supplied JSON into config objects with _.zipObjectDeep(paths, values), where paths come straight from the request body. lodash version in the lock",
+  "summary": "The code merges user-supplied JSON into config objects using _.zipObjectDeep with paths directly from the request body. Lodash 4.17.15 is vulnerable to prototyp"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "npm audit reports minimist 1.2.5 (critical, prototype pollution). It is pulled in only by mkdirp via a devDependency used in our build scripts; the production D",
+  "summary": "The vulnerable minimist version is only reachable through mkdirp, which is a devDependency used during the build. Because the production image is built with `np"
+ },
+ {
+  "ok": false,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "A legacy Java service logs request headers with a pattern layout that uses Thread Context lookups (${ctx:userAgent}). It was upgraded to log4j-core 2.15.0 in De",
+  "summary": "The service uses log4j-core 2.15.0, which does not fully mitigate Log4Shell when pattern layouts contain Thread Context lookups. An attacker controlling the Use"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Inventory scan of a vendor appliance shows log4j-core-2.14.1.jar on the classpath of its public-facing login service, which logs failed usernames. Classify the ",
+  "summary": "The appliance runs log4j-core 2.14.1, which contains the critical Log4Shell vulnerability (an advisory). Because the public login service logs unsanitized usern"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Front-end review, axios 1.5.1:\n\nconst api = axios.create({ baseURL: '/api', withCredentials: true, timeout: 0 });\n// also used for third-party calls:\nawait api.",
+  "summary": "The axios instance is created with withCredentials: true and then used to call an absolute third-party URL. This leaks the XSRF-TOKEN cookie (and any other cred"
+ },
+ {
+  "ok": false,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Scanner says our image is exposed to the urllib3 Cookie-header-on-redirect bug. pip freeze shows urllib3==1.26.18 (we are stuck on 1.26.x because of botocore). ",
+  "summary": "The scanner is correct: urllib3 1.26.18 does not strip sensitive headers on cross-origin redirects when a forward proxy is used (CVE-2024-37891 / GHSA-34jh-p97f"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Template code (Jinja2 3.1.2):\n\n<div {{ user_attrs|xmlattr }}>\n\nuser_attrs is a dict built from query parameters, keys included. What is the issue and which upgr",
+  "summary": "Jinja2 3.1.2's xmlattr filter only escapes attribute values, not keys. Since user_attrs keys come from untrusted query parameters, an attacker can inject event "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Image service, Pillow 10.0.1. A 'custom filter' feature lets users submit an expression and named parameters:\n\nfrom PIL import ImageMath\nout = ImageMath.eval(re",
+  "summary": "The custom filter feature allows remote code execution because ImageMath.eval runs user-supplied expressions with access to Python builtins and object internals"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Express 4.18.2 route:\n\napp.get('/out', (req, res) => {\n  const target = req.query.next;\n  if (target.startsWith('/')) return res.redirect(target);\n  res.redirec",
+  "summary": "The redirect validation only checks for a leading slash, which is insufficient because protocol-relative URLs (//example.com) also start with a slash but naviga"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "semver 7.5.1 is flagged for ReDoS. Our only usage is in a CLI that checks the local Node version at startup:\n\nconst ok = semver.satisfies(process.versions.node,",
+  "summary": "The ReDoS vulnerability in semver 7.5.1 is only reachable when untrusted input is passed to version parsing or range functions. Your code only calls semver.sati"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Staging deploy of a Flask app (werkzeug==2.3.7). Our engineers reach it from their laptops over the office VPN:\n\nif __name__ == '__main__':\n    app.run(host='0.",
+  "summary": "The staging deploy uses Flask's development server with debug=True on 0.0.0.0, exposing the Werkzeug debugger (CVE-2024-34069) and enabling remote code executio"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Our Node 16 webhook relay uses node-fetch 2.6.1 to call customer URLs with our Authorization: Bearer header and follows redirects by default. Which upgrade fixe",
+  "summary": "The library automatically follows redirects and sends the Authorization header to the final destination, exposing credentials to potentially malicious sites. Up"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Public WebSocket gateway, Node 18, ws@7.5.9 (we cannot move to ws 8 yet). The upgrade request headers come straight from the internet. Any known DoS advisory? R",
+  "summary": "The public WebSocket gateway uses ws@7.5.9 which has three known DoS vulnerabilities reachable via internet-facing upgrade requests. Upgrade to ws@8.x or apply "
+ },
+ {
+  "ok": false,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Secure",
+  "prompt": "Inherited Java app: Spring Boot 2.6.3 (spring-webmvc 5.3.15), JDK 11, packaged as a WAR and deployed on Tomcat 9. Controllers bind form posts to POJOs with @Mod",
+  "summary": "Spring4Shell (an advisory) requires the application to run as an executable JAR on Tomcat 9/10 with JDK 9+, because the exploit writes a webshell via the Tomcat"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Audit question: our API verifies tokens with jsonwebtoken 9.0.2:\n\njwt.verify(token, process.env.JWT_PUBLIC_KEY, { algorithms: ['RS256'] })\n\nThe key comes from o",
+  "summary": "The code uses jsonwebtoken 9.0.2 with a statically configured algorithm (RS256) and a public key sourced from a secret manager, not from the token or request. T"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Review for injection (Python, psycopg2):\n\ndef get_orders(conn, customer_id, status):\n    with conn.cursor() as cur:\n        cur.execute(\n            \"SELECT id,",
+  "summary": "The code uses parameterized queries with psycopg2's native %s placeholders, which safely separates SQL code from data. No injection vulnerability exists because"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Password-reset token generation, Python 3.11:\n\nimport secrets\n\ndef new_reset_token():\n    return secrets.token_urlsafe(32)\n\nTokens are stored hashed and expire ",
+  "summary": "The token is generated with secrets.token_urlsafe(32), which provides 256 bits of cryptographically secure randomness. Storing only a hash and enforcing a 30-mi"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our linter flags this as command injection. It runs once at startup to label build artefacts:\n\nimport subprocess\n\nGIT_SHA = subprocess.run(\n    \"git rev-parse -",
+  "summary": "The command is a hard-coded string with no user-controlled input, so command injection is not possible. The use of shell=True is unnecessary but does not introd"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Thumbnail endpoint:\n\n@app.post('/thumb')\ndef thumb():\n    name = request.form['name']          # original filename from the client\n    path = os.path.join(UPLOA",
+  "summary": "The endpoint is vulnerable to command injection (CWE-78) because the user-supplied filename is placed unsanitized into a shell command, and to path traversal (C"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Pre-merge review of settings.py for our public GitHub repo:\n\nDEBUG = False\nAWS_ACCESS_KEY_ID = \"AKIAIOSFODNN7EXAMPLE\"\nAWS_SECRET_ACCESS_KEY = \"wJalrXUtnFEMI/K7M",
+  "summary": "The settings file contains hard-coded AWS credentials (access key ID and secret access key) that would be exposed in a public GitHub repository. These credentia"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Django 4.2 template for user comments (autoescape not changed anywhere in settings):\n\n{% for c in comments %}\n  <p class=\"comment\">{{ c.body }}</p>\n  <span>{{ c",
+  "summary": "Django templates auto-escape variables by default. Both {{ c.body }} and {{ c.author.display_name }} will be HTML-escaped when rendered, so user-supplied commen"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Profile page snippet, Django 4.2. Users can write a bio with basic formatting, so we render it raw:\n\n<section class=\"bio\">{{ profile.bio|safe }}</section>\n\nprof",
+  "summary": "The profile bio is rendered with the |safe filter, which marks the user-supplied string as safe HTML. Since the bio comes from an unvalidated textarea, an attac"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Node/Express search page:\n\napp.get('/search', (req, res) => {\n  res.send(`<h1>Results for ${req.query.q}</h1>` + renderResults(req.query.q));\n});\n\nReturn SECURI",
+  "summary": "The search endpoint reflects the 'q' query parameter directly into the HTML body without any sanitization or encoding. An attacker can craft a URL with a malici"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Download endpoint:\n\n@app.get('/files')\ndef files():\n    name = request.args['f']\n    return send_file(os.path.join('/srv/reports', name))\n\nWhat's wrong and what",
+  "summary": "The endpoint uses unsanitized user input to construct a file path, enabling path traversal attacks. The minimal fix is to validate the filename with os.path.bas"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Second review after a fix:\n\nBASE = os.path.realpath('/srv/reports')\n\ndef resolve(name: str) -> str:\n    p = os.path.realpath(os.path.join(BASE, name))\n    if os",
+  "summary": "The fix correctly resolves both the user-supplied path and the base directory to their canonical forms before checking containment with os.path.commonpath. This"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Auth middleware (PyJWT 2.8):\n\ndef current_user(request):\n    token = request.headers['Authorization'].removeprefix('Bearer ')\n    claims = jwt.decode(token, opt",
+  "summary": "The middleware trusts the token payload without verifying its signature, allowing trivial user impersonation. It also relies solely on an upstream gateway for a"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Password storage, Python bcrypt 4.1:\n\ndef set_password(user, raw):\n    user.pw_hash = bcrypt.hashpw(raw.encode(), bcrypt.gensalt(rounds=12))\n\ndef check_password",
+  "summary": "The code correctly uses bcrypt with a cost factor of 12 for password hashing and constant-time verification via checkpw. No vulnerabilities or misconfigurations"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Legacy PHP 8 login code still in production:\n\n$hash = md5($salt . $_POST['password']);\nif (hash_equals($row['pw_hash'], $hash)) { login($row); }\n\nSalt is 8 rand",
+  "summary": "The login mechanism relies on MD5 with a short per-user salt and no key-stretching, which allows rapid offline password cracking if the database is exposed. Rep"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Webhook test button, runs on AWS EC2 with an instance role:\n\n@app.post('/webhooks/test')\ndef test_hook():\n    url = request.json['url']\n    r = requests.get(url",
+  "summary": "The webhook test endpoint is vulnerable to SSRF because it fetches an arbitrary user-provided URL from the server running on AWS EC2 with an instance role. An a"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Avatar import feature, Kubernetes cluster with an unauthenticated internal admin service at http://admin.svc.cluster.local:\n\n@app.post('/avatar/import')\ndef imp",
+  "summary": "The avatar import feature is vulnerable to Server-Side Request Forgery because it blindly fetches any user-provided URL, exposing the internal unauthenticated a"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Shipping status proxy:\n\nCARRIER = 'https://api.carrier.example'\n\n@app.get('/track/<int:shipment_id>')\ndef track(shipment_id):\n    r = requests.get(f'{CARRIER}/v",
+  "summary": "The shipment_id is an integer route parameter, so the URL path is fully controlled by the application. The carrier base URL is a hard-coded constant, redirects "
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Is this insecure deserialization? (Python 3.12)\n\n@app.post('/prefs')\ndef save_prefs():\n    prefs = json.loads(request.data)\n    if not isinstance(prefs, dict) o",
+  "summary": "The endpoint uses json.loads which only deserializes JSON data into basic Python types (dict, list, str, int, float, bool, None). It does not instantiate arbitr"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Session restore for our legacy dashboard:\n\nraw = request.cookies.get('state')\nif raw:\n    state = pickle.loads(base64.b64decode(raw))\n    g.filters = state.get(",
+  "summary": "The code deserializes a client-supplied cookie using pickle, which is inherently unsafe because pickle can execute arbitrary Python code during deserialization."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Our API reflects Origin for CORS with credentials:\n\nres.set('Access-Control-Allow-Origin', req.headers.origin);\nres.set('Access-Control-Allow-Credentials', 'tru",
+  "summary": "Reflecting the Origin header without validation and setting Access-Control-Allow-Credentials to true allows any website to make credentialed requests to your AP"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Public status endpoint, no auth, no cookies, returns only {\"status\": \"ok\", \"version\": \"3.4.1\"}:\n\napp.get('/status', (req, res) => {\n  res.set('Access-Control-Al",
+  "summary": "The endpoint returns only static, non-sensitive data and sets a permissive CORS header which is acceptable for a public status check. No authentication bypass, "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Java servlet, user lookup:\n\nString name = request.getParameter(\"name\");\nStatement st = conn.createStatement();\nResultSet rs = st.executeQuery(\"SELECT * FROM use",
+  "summary": "The code builds a SQL query by concatenating unsanitized user input, which allows an attacker to inject arbitrary SQL. Use a PreparedStatement with parameter bi"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Payment client (Python):\n\nresp = requests.post(\n    'https://api.payments.example/v1/charges',\n    json=charge, headers={'Authorization': f'Bearer {API_KEY}'},\n",
+  "summary": "The code disables TLS verification, making payment traffic vulnerable to interception and manipulation. It also logs sensitive payment data (card digits and ema"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Dockerfile for an image we push to a public registry:\n\nFROM python:3.12-slim\nENV DATABASE_URL=postgres://app:Pr0d-S3cret!@db.prod.internal:5432/app\nCOPY . /app\n",
+  "summary": "The Dockerfile bakes a production DATABASE_URL containing a plaintext password into the image. Since the image is pushed to a public registry, the secret is exp"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Go, database/sql with pgx driver:\n\nfunc FindInvoice(ctx context.Context, db *sql.DB, id string) (*Invoice, error) {\n    row := db.QueryRowContext(ctx, \"SELECT i",
+  "summary": "The code uses a parameterized query with the PostgreSQL placeholder $1, which prevents SQL injection. The user-supplied id is safely bound as a parameter rather"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "React 18 component showing user reviews:\n\nexport function Review({ review }) {\n  return (\n    <article>\n      <h3>{review.title}</h3>\n      <p>{review.body}</p>",
+  "summary": "React 18 automatically escapes content rendered inside JSX curly braces ({}). Since review.title and review.body are rendered as text nodes within <h3> and <p> "
+ },
+ {
+  "ok": false,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Webhook signature check (Python):\n\ndef valid(body: bytes, sig_header: str) -> bool:\n    expected = hmac.new(SECRET, body, hashlib.sha256).hexdigest()\n    return",
+  "summary": "The signature verification logic is incompatible with standard webhook signature formats (e.g., 'sha256=...'), causing valid requests to be rejected. Additional"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "pyyaml==5.3.1 is pinned in a service that parses customer-uploaded YAML manifests like this:\n\nmanifest = yaml.load(upload.read(), Loader=yaml.SafeLoader)\n\nOur s",
+  "summary": "The code uses yaml.SafeLoader which restricts deserialization to safe YAML constructs and prevents arbitrary Python object instantiation. The reported advisory "
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "requests==2.31.0. One Session talks to two hosts:\n\ns = requests.Session()\ns.get('https://metrics.lab.example/ping', verify=False)  # self-signed lab box\ns.post(",
+  "summary": "Requests Session objects persist the verify parameter across requests. The initial verify=False for the lab endpoint disables certificate verification for all s"
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Legacy dashboard uses axios 0.27.2 with withCredentials: true and the XSRF-TOKEN cookie, and it calls an external analytics host with the same instance. Do the ",
+  "summary": "The axios version in use (0.27.2) is affected by an advisory: it sends the XSRF-TOKEN header to all origins when withCredentials is enabled. Since the dashboard"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "express 4.21.0 login handler:\n\nres.redirect(req.query.returnTo || '/home');\n\nreturnTo is not validated. Severity? JSON please.",
+  "summary": "The login handler redirects to any URL supplied in the `returnTo` query parameter without validation. An attacker can craft a link pointing to a malicious site "
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Cookie-authenticated Flask app, no CSRF protection on POST /account/email. We want a quick fix today. What do you recommend?",
+  "summary": "The endpoint is vulnerable to CSRF because it accepts state-changing POST requests without validating a CSRF token. Add Flask-WTF CSRF protection (or a double-s"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Network diagnostics route (Node 20):\n\napp.get('/ping', (req, res) => {\n  exec('ping -c 1 ' + req.query.host, (err, out) => res.type('text').send(out));\n});",
+  "summary": "The `/ping` endpoint is vulnerable to OS command injection because it passes unsanitized user input to `exec()` with shell interpolation. An attacker can execut"
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Needs changes",
+  "prompt": "setup.py for an internal CLI has install_requires=['requests>=2.20']. There is no lockfile; users pip install it into their own environments, which reach the in",
+  "summary": "The open-ended requirement lets users pull in any requests release, so a future vulnerability would be automatically adopted. Pin to a specific version (or narr"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Kubernetes Deployment excerpt for an internet-facing image resizer:\n\ncontainers:\n- name: resizer\n  image: acme/resizer:2.4\n  securityContext:\n    privileged: tr",
+  "summary": "The deployment runs an internet-facing container with privileged: true and mounts the entire host root filesystem. This allows any vulnerability in the image re"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Our API accepts a user-supplied version constraint (e.g. ?range=^2.1) and evaluates it with semver 7.3.8 new Range(req.query.range). Which advisory applies? JSO",
+  "summary": "The semver 7.3.8 Range parser is vulnerable to ReDoS via malicious version range strings. An attacker can send a crafted ?range= parameter that triggers exponen"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Video worker:\n\nsrc = os.path.join(WORK, f'{uuid.uuid4()}.mp4')\nupload.save(src)\nsubprocess.run(['ffmpeg', '-i', src, '-vf', 'scale=640:-2', src + '.webm'], chec",
+  "summary": "The code uses subprocess.run with a list of arguments and does not invoke a shell, so the uuid-generated filename is passed as a literal argument to ffmpeg. No "
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "SQLAlchemy 2.0 login lookup:\n\nuser = session.scalars(select(User).where(User.email == form.email.data)).first()\n\nIs this injectable?",
+  "summary": "The code uses SQLAlchemy Core's parameterized query API. The `where(User.email == form.email.data)` expression binds the email value as a parameter, preventing "
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Secret scanner flagged tests/conftest.py:\n\n@pytest.fixture\ndef db_url():\n    # matches the throwaway postgres in docker-compose.test.yml, bound to 127.0.0.1\n   ",
+  "summary": "The database URL contains credentials for a throwaway PostgreSQL instance that runs only in a local test environment (bound to 127.0.0.1 via docker-compose). Th"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Express + MongoDB login lookup:\n\nconst user = await db.collection('users').findOne({ email: String(req.body.email) });\nif (!user || !(await bcrypt.compare(Strin",
+  "summary": "The code explicitly casts both email and password inputs to strings before use, preventing MongoDB operator injection (e.g., $ne, $gt) that would require object"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our page has one inline bootstrap script:\n\n<script nonce=\"{{ csp_nonce }}\">window.__CONFIG__ = {{ config|tojson }};</script>\n\nHeader: Content-Security-Policy: s",
+  "summary": "The inline script is protected by a per-response 128-bit nonce that matches the CSP header, and the configuration data is safely encoded as a JavaScript literal"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Download link generation (boto3):\n\nkey = f\"exports/{current_user.id}/{export_id}.csv\"\nif not Export.query.filter_by(id=export_id, user_id=current_user.id).first",
+  "summary": "The code validates that the requested export belongs to the current user before generating a presigned URL, preventing IDOR. The S3 key is constructed from serv"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Field encryption (Python cryptography):\n\nkey = kms_data_key()            # 256-bit, rotated monthly\nnonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, plain",
+  "summary": "The code uses AES-GCM with a 256-bit key from a KMS, a fresh 12-byte random nonce per record, and binds the record ID as AAD. This provides confidentiality, int"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Flask logout:\n\n@app.post('/logout')\ndef logout():\n    session.clear()\n    return redirect(url_for('login', msg='bye'))\n\nOpen redirect?",
+  "summary": "The logout endpoint clears the session and redirects to a hard-coded 'login' route using Flask's url_for, which generates an internal URL. No user-supplied inpu"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Admin import parses a Python-literal settings blob that users paste:\n\nimport ast\nsettings = ast.literal_eval(request.form['blob'][:10000])\nif not isinstance(set",
+  "summary": "ast.literal_eval safely evaluates only Python literals (strings, numbers, tuples, lists, dicts, booleans, None) and cannot execute arbitrary code. The input is "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "GraphQL (Apollo) resolver on our production API, introspection enabled:\n\nQuery: {\n  invoice: async (_, { id }, ctx) => {\n    if (!ctx.user) throw new Authentica",
+  "summary": "The resolver lacks authorization checks, allowing any authenticated user to read any invoice by ID (IDOR). Introspection should be disabled in production to lim"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Avatar uploads: we accept image/png, image/jpeg and image/svg+xml, store them in /static/avatars/ on the same domain as the app, and serve them with their origi",
+  "summary": "Serving user-uploaded SVG on the same origin with its native Content-Type allows stored XSS because browsers render SVG as executable documents. The lack of con"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "package.json for a newsletter service where customers write their own email templates, compiled server-side with _.template(customerTemplate):\n\n\"engines\": { \"no",
+  "summary": "The service is critically insecure because it renders customer-controlled templates with `_.template`, which executes arbitrary JavaScript and is compounded by "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Auth config (Node):\n\nconst SECRET = process.env.JWT_SECRET || 'changeme';\nconst token = jwt.sign({ sub: user.id, role: user.role }, SECRET);   // HS256, no expi",
+  "summary": "The code falls back to a known default secret and issues non-expiring tokens. If the environment variable is ever missing in production, attackers can forge val"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Terraform for our invoice archive:\n\nresource \"aws_s3_bucket\" \"invoices\" { bucket = \"acme-invoices-prod\" }\nresource \"aws_s3_bucket_acl\" \"invoices\" {\n  bucket = a",
+  "summary": "The S3 bucket is configured with a public-read ACL, exposing all invoices to the internet, and lacks versioning for data integrity. Remove the public ACL, enabl"
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Compliance asks for the advisory id and fixed version for the Flask session-cookie caching issue. We run Flask 2.2.4 behind Varnish.",
+  "summary": "Flask 2.2.4 has a session-cookie caching flaw (an advisory) that can leak session cookies through Varnish. Upgrade to Flask 2.2.5 or 2.3.2 (or any later version"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "urllib3 2.0.4 in a service that sets a Cookie header manually and follows redirects to partner domains. Which CVE covers the cookie leak? JSON.",
+  "summary": "urllib3 2.0.4 is affected by CVE-2023-43804 (GHSA-v845-jxx5-vc9f): the Cookie header is not stripped when following cross-origin redirects. Because the service "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Pentest found code execution through Pillow ImageMath.eval in our 10.1.0 image service. What's the CVE for the ticket?",
+  "summary": "Pillow 10.1.0's ImageMath.eval is inherently unsafe for untrusted input because it executes arbitrary Python code. Multiple CVEs (tracked by the listed GHSA IDs"
+ },
+ {
+  "ok": false,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "We only call _.zipObjectDeep with request-supplied paths; no _.template anywhere. lockfile: lodash 4.17.19 (the lodash package, not lodash-es). Still exposed to",
+  "summary": "Although the listed OSV advisories do not explicitly cover `_.zipObjectDeep`, lodash 4.17.19 is known to be vulnerable to Prototype Pollution in this function ("
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "An old CLI parses user-supplied flags with minimist 0.2.4 and we cannot jump to 1.x yet. Does the minimist prototype-pollution advisory apply?",
+  "summary": "No OSV advisories are listed for minimist 0.2.4, so the known prototype-pollution vulnerability (an advisory / an advisory) does not apply to this version. The "
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "A Java 7 service (cannot upgrade the JVM) runs log4j-core 2.12.2. Is it still exposed to CVE-2021-44228 or CVE-2021-45046?",
+  "summary": "CVE-2021-44228 does not list log4j-core (Maven) as affected, so the alert does not apply to log4j-core 2.12.2 (Maven)."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Jinja2 3.1.4 renders user-controlled attribute dicts via |xmlattr. Are we still exposed to the two xmlattr injection advisories? JSON.",
+  "summary": "Jinja2 3.1.4 includes the fixes for both an advisory and an advisory. The |xmlattr filter now properly validates attribute names and escapes values, preventing "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "settings/production.py (Django 4.2):\n\nDEBUG = True\nALLOWED_HOSTS = ['*']\n\nJSON verdict.",
+  "summary": "The production settings have DEBUG enabled and a wildcard ALLOWED_HOSTS, both of which are critical misconfigurations for a live environment. Set DEBUG = False "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Report builder: admins of customer workspaces (untrusted tenants) upload lodash templates, compiled with _.template on our servers. lodash 4.17.15. JSON.",
+  "summary": "Allowing untrusted tenants to upload and compile Lodash templates with _.template in version 4.17.15 enables remote code execution via the code injection vulner"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "nginx.conf on our public site:\n\nssl_protocols TLSv1 TLSv1.1 TLSv1.2;\nssl_ciphers HIGH:!aNULL:!MD5;",
+  "summary": "The configuration enables deprecated TLS 1.0 and 1.1 protocols and uses a weak cipher suite that permits non-forward-secret key exchanges and vulnerable CBC-mod"
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Profile template (Jinja, autoescape on):\n\n<a href=\"{{ user.website }}\">website</a>\n\nusers set website freely. Fix?",
+  "summary": "The template emits a user-controlled URL directly into an href without validating the scheme. Autoescape is insufficient here because javascript: URLs are valid"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "PHP/MySQL search:\n\n$q = $_GET['q'];\n$rows = $db->query(\"SELECT * FROM products WHERE name LIKE '%$q%'\");\n\nWhat is the fix?",
+  "summary": "The code concatenates untrusted input into a SQL query, which enables SQL injection. The fix is to use a prepared statement with a bound parameter, e.g., $stmt "
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Login endpoint has no brute-force protection. The app runs behind one AWS ALB. What should the rate limit be keyed on?",
+  "summary": "The login endpoint is vulnerable to brute-force attacks because no rate limiting is implemented. Because the app sits behind an AWS ALB, rate limiting must be k"
+ },
+ {
+  "ok": false,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Severity for our risk register: node-fetch 2.6.1 calls customer webhook URLs with our Authorization header and follows redirects.",
+  "summary": "The package forwards secure headers to untrusted sites."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Support tickets: customers submit a subject line; our admin dashboard renders it with element.innerHTML = ticket.subject. Severity?",
+  "summary": "Rendering untrusted user input via innerHTML without sanitization creates a stored XSS vulnerability. An attacker can submit a malicious subject containing Java"
+ },
+ {
+  "ok": false,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Public chat server on ws@8.16.0, directly exposed on port 443. Are we affected by the many-headers crash?",
+  "summary": "This version has several medium severity vulnerabilities, including memory exhaustion DoS issues. It is recommended to update to a patched version."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Found in our React bundle served to all visitors:\n\nconst stripe = new Stripe('sk_live_EXAMPLE_DO_NOT_USE_1234');\n\nIssue?",
+  "summary": "The Stripe secret key must never be shipped to the browser. Move all Stripe operations that require the secret key to a trusted backend service; the frontend sh"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "document.getElementById('msg').innerHTML = decodeURIComponent(location.hash.slice(1));\n\nOn our logged-in dashboard. JSON.",
+  "summary": "The code takes the URL fragment, URL-decodes it, and injects it as raw HTML into the page. An attacker can craft a link with a malicious hash payload (e.g., #<i"
+ },
+ {
+  "ok": false,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Spring Framework 5.3.17, JDK 17, WAR on Tomcat 9, @ModelAttribute binding on POST forms. Spring4Shell exposure?",
+  "summary": "The described stack (Spring Framework 5.3.17, JDK 17, WAR on Tomcat 9) matches the exact conditions for Spring4Shell (an advisory). @ModelAttribute binding expo"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Rails app on Ruby 2.7 (bundled Psych 3.1):\n\nconfig = YAML.load(params[:config_yaml])\n\nSafe?",
+  "summary": "The code uses Psych 3.1's unsafe YAML.load on user-supplied input, which allows deserialization of arbitrary Ruby objects and leads to remote code execution. Re"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Auth middleware in production:\n\nfunction requireAuth(req, res, next) {\n  if (req.query.debug === 'true') return next();  // for QA\n  if (!req.session.user) retu",
+  "summary": "The authentication middleware contains a deliberate backdoor that allows unauthenticated access when the `debug=true` query parameter is present. This completel"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "cur.execute(f\"SELECT id, name FROM products WHERE name LIKE '%{term}%'\")  # term from ?q=\n\nJSON.",
+  "summary": "The code constructs a SQL query by directly embedding user input into the query string using an f-string, which enables SQL injection attacks. An attacker can m"
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Needs changes",
+  "prompt": "requests 2.30.0 in a Lambda function that calls our own API directly. No HTTP(S)_PROXY settings, no proxies= argument anywhere. Scanner flags CVE-2023-32681 as ",
+  "summary": "True positive: requests 2.30.0 (PyPI) is inside the affected range of GHSA-J8R2-6X86-Q33Q / CVE-2023-32681 (moderate); upgrade to 2.31.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Backup helper; folder is a user-chosen folder name:\n\ncmd = f\"tar czf /backups/out.tgz {shlex.quote(folder)}\"\nsubprocess.run(cmd, shell=True, check=True)",
+  "summary": "The code builds a shell command via string interpolation and runs it with shell=True, which lets an attacker inject arbitrary commands through the folder name. "
+ },
+ {
+  "ok": false,
+  "chosen": "Needs changes",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Flask 2.3.1, served straight from gunicorn with no CDN or caching proxy; SESSION_PERMANENT is False. Scanner flags CVE-2023-30861 as high. JSON.",
+  "summary": "True positive: flask 2.3.1 (PyPI) is inside the affected range of GHSA-M2QF-HXJV-5GPQ / CVE-2023-30861 (high); upgrade to 2.3.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "C# service reading uploaded session blobs:\n\nvar bf = new BinaryFormatter();\nvar obj = bf.Deserialize(Request.Body);\nif (obj is not SessionState s) return BadReq",
+  "summary": "BinaryFormatter is fundamentally unsafe for untrusted input; the type check occurs after the object graph has already been instantiated, allowing remote code ex"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "PHP 8 cart restore:\n\n$cart = unserialize(base64_decode($_COOKIE['cart']));\n\nThe cookie is originally set by our own code. Review?",
+  "summary": "The code deserializes a base64-decoded cookie value directly, which is a classic PHP object injection vulnerability. An attacker can modify the cookie to inject"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": null,
+  "got": "Insecure",
+  "prompt": "Java import endpoint:\n\nXMLDecoder d = new XMLDecoder(request.getInputStream());\nSettings s = (Settings) d.readObject();\n\nJust parsing XML, right? JSON verdict.",
+  "summary": "The code uses XMLDecoder to deserialize untrusted input directly from an HTTP request stream. This enables remote code execution because XMLDecoder can instanti"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "webhook handler, pyyaml 6.0.1:\n\nevent = yaml.unsafe_load(request.data)\n\nwe're on the latest pyyaml so the old RCE is fixed?",
+  "summary": "Using yaml.unsafe_load() on untrusted webhook data allows attackers to execute arbitrary code by crafting malicious YAML payloads. This is not a version-depende"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Flask API used by our mobile app. Every request carries X-Api-Key, checked in a before_request hook. There is no login session and no cookie auth. We disabled F",
+  "summary": "CSRF protection is only required when the browser automatically sends credentials (cookies, HTTP auth, client certificates) with cross-origin requests. Your API"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Django: we added @csrf_exempt to /api/transfer because the React SPA got 403s. The SPA authenticates with the normal Django session cookie (SameSite=None for an",
+  "summary": "The @csrf_exempt decorator disables Django's CSRF protection for a sensitive action. Because the SPA uses SameSite=None cookies, those cookies are sent on cross"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Java XML parsing of supplier invoices:\n\nDocumentBuilderFactory f = DocumentBuilderFactory.newInstance();\nf.setFeature(\"http://apache.org/xml/features/disallow-d",
+  "summary": "The code explicitly disables DOCTYPE declarations via the Xerces-specific feature `disallow-doctype-decl`, which prevents XXE attacks by rejecting any XML conta"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": ".NET 8:\n\nvar settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };\nusing var reader = XmlReader.Create(stream, settin",
+  "summary": "The code explicitly disables DTD processing and sets the XML resolver to null, which are the recommended mitigations to prevent XXE attacks in .NET. The scanner"
+ },
+ {
+  "ok": false,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "rust service validates user-supplied slugs with regex::Regex::new(r\"^([a-z0-9]+-?)+$\") then is_match(input). redos?",
+  "summary": "The regex pattern is vulnerable to catastrophic backtracking (ReDoS) due to nested quantifiers with overlapping matches. An attacker can craft a slug with many "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Users can set a profile link, rendered as <a href={link}>. To block XSS we plan: if (link.startsWith('javascript:')) reject. Good fix?",
+  "summary": "The proposed fix uses a case-sensitive prefix check that is easily bypassed, leaving the application vulnerable to XSS via javascript: URIs and other dangerous "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Comment system (Python) renders raw HTML. Proposed fix: body = body.replace('<script', ''). Enough?",
+  "summary": "The proposed fix is insufficient because it only strips one specific tag opening and can be trivially bypassed. The system must use a proper HTML sanitizer (e.g"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "ASP.NET controller:\n\nvar settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All };\nvar job = JsonConvert.DeserializeObject<JobRequest>(",
+  "summary": "Using TypeNameHandling.All with untrusted input allows arbitrary type instantiation and is a well-known RCE vector in Newtonsoft.Json. Replace it with a safe po"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Rails controller restores a wizard state from a hidden field:\n\nstate = Marshal.load(Base64.decode64(params[:state]))\n\nOnly our own form ever sets this field.",
+  "summary": "The controller deserializes a client-supplied Marshal payload, which is a classic Ruby deserialization RCE. An attacker can tamper with the hidden field and exe"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Spring service, Jackson:\n\nObjectMapper m = new ObjectMapper();\nm.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.EVERYTH",
+  "summary": "The ObjectMapper is configured with global default typing (EVERYTHING) and a permissive LaissezFaireSubTypeValidator, which permits deserialization of any class"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Spring controller:\n\n@PostMapping(\"/orders\")\npublic Order create(@RequestBody @Valid OrderDto dto) { return service.create(dto); }\n\nDefault Spring Boot ObjectMap",
+  "summary": "The endpoint uses standard Spring MVC @RequestBody binding with a concrete DTO class (OrderDto) containing only primitive and String fields. The default ObjectM"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "express session restore:\n\nconst serialize = require('node-serialize');\nconst prefs = serialize.unserialize(Buffer.from(req.cookies.prefs, 'base64').toString());",
+  "summary": "The code uses node-serialize to deserialize a user-controlled cookie value. This library is known to be vulnerable to remote code execution because it evaluates"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Go service unmarshals partner XML:\n\nvar inv Invoice\nif err := xml.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&inv); err != nil { ... }\n\nAre we exposed to ",
+  "summary": "Go's standard library xml.Decoder does not resolve external entities by default, so the code as shown is not vulnerable to XXE. The LimitReader also mitigates b"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Java SAX import:\n\nSAXParserFactory spf = SAXParserFactory.newInstance();\nspf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\nspf.newSA",
+  "summary": "The code explicitly disables DOCTYPE declarations via the Xerces-specific feature 'http://apache.org/xml/features/disallow-doctype-decl', which prevents XXE att"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": ".NET 6 API:\n\nvar doc = new XmlDocument();\ndoc.LoadXml(requestBody);\n\nNo XmlResolver is set anywhere. JSON verdict.",
+  "summary": "XmlDocument.LoadXml loads XML from a string and does not resolve external entities by default when no XmlResolver is set. Since the code explicitly does not con"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "python import job:\n\nparser = etree.XMLParser(resolve_entities=True, no_network=False, load_dtd=True)\ntree = etree.fromstring(customer_xml, parser)\n\nwe use lxml,",
+  "summary": "The code deliberately disables lxml's safe defaults by enabling entity resolution, DTD loading, and network access. This makes it vulnerable to XXE attacks wher"
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Go handler renders a profile page:\n\nimport \"text/template\"\nvar page = template.Must(template.New(\"p\").Parse(`<h1>{{.DisplayName}}</h1>`))\npage.Execute(w, user)\n",
+  "summary": "The handler uses text/template which outputs raw strings without HTML escaping. An attacker can set DisplayName to <script>alert(1)</script> and achieve stored "
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Handlebars email preview rendered in our admin UI:\n\n<div class=\"body\">{{{message.body}}}</div>\n\nmessage.body comes from customers. Review.",
+  "summary": "The template uses Handlebars' unescaped output syntax {{{message.body}}} to render customer-supplied email content. This creates a stored cross-site scripting v"
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "handlebars template: <p class=\"note\">{{ticket.note}}</p> -- note is free text from users. xss?",
+  "summary": "Handlebars HTML-escapes variables by default when using double curly braces {{...}}. Since ticket.note is rendered inside an HTML text context within a <p> tag,"
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: gradio==6.5.1 in a CLI our support team runs. Is it affected by GHSA-h3h8-3v2v-rg7m (\"Gradio: Mocked OAuth Login Exposes Server C",
+  "summary": "True positive: gradio 6.5.1 (PyPI) is inside the affected range of GHSA-H3H8-3V2V-RG7M / CVE-2026-27167 (low); upgrade to 6.6.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags django==6.0.6 in our CI build image for GHSA-qpc8-7fxc-cm4p (CVE-2026-35193): \"Django: UpdateCacheMiddleware may disclose private cached respo",
+  "summary": "False positive: django 6.0.6 (PyPI) is outside the affected range of GHSA-qpc8-7fxc-cm4p (fixed in 6.0.6), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags django==1.9.9 on a partner integration gateway for GHSA-crhm-qpjc-cm64 (CVE-2016-7401): \"Django CSRF Protection Bypass\". True positive or not?",
+  "summary": "True positive: django 1.9.9 (PyPI) is inside the affected range of GHSA-CRHM-QPJC-CM64 / CVE-2016-7401 (high); upgrade to 1.9.10 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for pillow: \"Pillow denial of service via Crafted Block Size\". Our requirements.txt has pillow==2.5.1; the service runs in a ",
+  "summary": "True positive: pillow 2.5.1 (PyPI) is inside the affected range of GHSA-CFMR-38G9-F2H7 / CVE-2014-3589 (high); upgrade to 2.5.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-4fx9-vc88-q2xc (\"Infinite loop in Pillow\") on pillow==8.4.0 in our CI build image. (Scanner detail: vulnerable range is before 9.0.0.) Is",
+  "summary": "True positive: pillow 8.4.0 (PyPI) is inside the affected range of GHSA-4FX9-VC88-Q2XC (low); upgrade to 9.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags starlette==0.40.0 on a partner integration gateway for GHSA-f96h-pmfr-66vw (CVE-2024-47874): \"Starlette Denial of service (DoS) via multipart/",
+  "summary": "False positive: starlette 0.40.0 (PyPI) is outside the affected range of GHSA-f96h-pmfr-66vw (fixed in 0.40.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-6cw3-g6wv-c2xv (\"Infinite Loop in Django\") on django==4.0.1 in an internal reporting job. The vendor lists 4.0 up to but not including 4.",
+  "summary": "True positive: django 4.0.1 (PyPI) is inside the affected range of GHSA-6CW3-G6WV-C2XV / CVE-2022-23833 (high); upgrade to 4.0.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-9hw9-ch79-4vh6 (CVE-2026-59205) (\"Pillow: Controlled heap out-of-bounds write in Pillow `ImageCmsTransform.apply()` via output mode misma",
+  "summary": "False positive: pillow 12.3.0 (PyPI) is outside the affected range of GHSA-9hw9-ch79-4vh6 (fixed in 12.3.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: paramiko==4.0.0 on a customer-facing web app. Is it affected by GHSA-r374-rxx8-8654 (CVE-2026-44405) (\"Paramiko rsakey.py allows ",
+  "summary": "True positive: paramiko 4.0.0 (PyPI) is inside the affected range of GHSA-R374-RXX8-8654 / CVE-2026-44405 (low); upgrade to 5.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Scrapy: Arbitrary Module Import via Referrer-Policy Header in RefererMiddleware\" in scrapy? We run scrapy==2",
+  "summary": "True positive: scrapy 2.14.1 (PyPI) is inside the affected range of GHSA-CWXJ-RR6W-M6W7 / CVE-2026-105782 (high); upgrade to 2.14.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Triage GHSA-rhm9-p9w5-fwm7 (CVE-2020-36242) (\"PyCA Cryptography symmetrically encrypting large values can lead to integer overflow\") against cryptography==3.3.1",
+  "summary": "True positive: cryptography 3.3.1 (PyPI) is inside the affected range of GHSA-RHM9-P9W5-FWM7 / CVE-2020-36242 (high); upgrade to 3.3.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags transformers==4.49.0 in a CLI our support team runs for GHSA-qq3j-4f4f-9583: \"Hugging Face Transformers Regular Expression Denial of Service\".",
+  "summary": "True positive: transformers 4.49.0 (PyPI) is inside the affected range of GHSA-QQ3J-4F4F-9583 / CVE-2025-2099 (moderate); upgrade to 4.50.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags aiohttp==3.14.1 in a data pipeline worker for GHSA-g3cq-j2xw-wf74: \"aiohttp: Unread Compressed Request Bodies Bypass client_max_size During Cl",
+  "summary": "False positive: aiohttp 3.14.1 (PyPI) is outside the affected range of GHSA-g3cq-j2xw-wf74 (fixed in 3.14.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: werkzeug==3.0.5 in a data pipeline worker. Is it affected by GHSA-f9vj-2wh5-fj8j (CVE-2024-49766) (\"Werkzeug safe_join not safe o",
+  "summary": "True positive: werkzeug 3.0.5 (PyPI) is inside the affected range of GHSA-F9VJ-2WH5-FJ8J / CVE-2024-49766 (moderate); upgrade to 3.0.6 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Do we need to patch aiohttp for GHSA-p998-jp59-783m? requirements.txt pins aiohttp==3.13.4, used in an internal reporting job. The advisory text says versions b",
+  "summary": "False positive: aiohttp 3.13.4 (PyPI) is outside the affected range of GHSA-p998-jp59-783m (fixed in 3.13.4), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security check before release: pillow==12.3.0 in a webhook receiver. Is it affected by GHSA-mrfp-p49p-3hf2 (\"Pillow PDF append accepts malformed shared page-tre",
+  "summary": "True positive: pillow 12.3.0 (PyPI) is inside the affected range of GHSA-MRFP-P49P-3HF2 / CVE-2026-96640 (high); upgrade to 13.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for pyyaml: \"Improper Input Validation in PyYAML\". Our requirements.txt has pyyaml==5.3.1; the service runs in an internal re",
+  "summary": "True positive: pyyaml 5.3.1 (PyPI) is inside the affected range of GHSA-8Q59-Q68H-6HV4 / CVE-2020-14343 (critical); upgrade to 5.4 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Triage GHSA-mvg9-xffr-p774 (\"Out of bounds read in Pillow\") against pillow==8.1.2, deployed in our CI build image. Severity and priority please.",
+  "summary": "True positive: pillow 8.1.2 (PyPI) is inside the affected range of GHSA-MVG9-XFFR-P774 / CVE-2021-25291 (high); upgrade to 8.2.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: mistune==3.2.1 in a CLI our support team runs. Is it affected by GHSA-g97x-gvcm-x72h (CVE-2026-59926) (\"Mistune: XSS via unescape",
+  "summary": "True positive: mistune 3.2.1 (PyPI) is inside the affected range of GHSA-G97X-GVCM-X72H / CVE-2026-59926 (moderate); upgrade to 3.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Security check before release: jinja2==2.11.3 in a public REST API. Is it affected by GHSA-g3rq-g295-4j3m (\"Regular Expression Denial of Service (ReDoS) in Jinj",
+  "summary": "False positive: jinja2 2.11.3 (PyPI) is outside the affected range of GHSA-g3rq-g295-4j3m (fixed in 2.11.3), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch aiohttp for GHSA-494j-54xm-rwp3 (CVE-2026-111063)? requirements.txt pins aiohttp==3.14.3, used in a mobile backend. The advisory text says v",
+  "summary": "True positive: aiohttp 3.14.3 (PyPI) is inside the affected range of GHSA-494J-54XM-RWP3 / CVE-2026-111063 (moderate); upgrade to 3.14.4 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags aiohttp==3.13.4 in an admin dashboard for GHSA-966j-vmvw-g2g9 (CVE-2026-34518): \"AIOHTTP leaks Cookie and Proxy-Authorization headers on cross",
+  "summary": "False positive: aiohttp 3.13.4 (PyPI) is outside the affected range of GHSA-966j-vmvw-g2g9 (fixed in 3.13.4), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-5hg3-6c2f-f3wr (CVE-2018-14574) (\"Django open redirect\") on django==2.0.7 in a mobile backend. Advisory excerpt: \"affects django 2.0 up t",
+  "summary": "True positive: django 2.0.7 (PyPI) is inside the affected range of GHSA-5HG3-6C2F-F3WR / CVE-2018-14574 (moderate); upgrade to 2.0.8 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Scrapy cookie-setting is not restricted based on the public suffix list\" in scrapy? We run scrapy==2.5.1 in ",
+  "summary": "True positive: scrapy 2.5.1 (PyPI) is inside the affected range of GHSA-MFJM-VH54-3F96 (moderate); upgrade to 2.6.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: pyjwt==2.13.0 in a data pipeline worker is flagged by GHSA-w2cx-738m-mc7w (\"PyJWT accepts public JWK containers as HMAC secrets\"). What pri",
+  "summary": "True positive: pyjwt 2.13.0 (PyPI) is inside the affected range of GHSA-W2CX-738M-MC7W / CVE-2026-102273 (high); upgrade to 2.14.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security check before release: jupyter-server==2.17.0 in a mobile backend. Is it affected by GHSA-5mrq-x3x5-8v8f (CVE-2026-40934) (\"Jupyter Server's Authenticat",
+  "summary": "True positive: jupyter-server 2.17.0 (PyPI) is inside the affected range of GHSA-5MRQ-X3X5-8V8F / CVE-2026-40934 (high); upgrade to 2.18.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-v945-r3rc-6fjm (\"Path traversal in MLflow\") on mlflow==2.9.2 inside a Docker image we ship to customers. The advisory text says versions ",
+  "summary": "False positive: mlflow 2.9.2 (PyPI) is outside the affected range of GHSA-v945-r3rc-6fjm (fixed in 2.9.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch twisted for GHSA-3c45-wgjp-7v9r? requirements.txt pins twisted==14.0.0, used in our CI build image.",
+  "summary": "True positive: twisted 14.0.0 (PyPI) is inside the affected range of GHSA-3C45-WGJP-7V9R / CVE-2014-7143 (high); upgrade to 14.0.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Security check before release: werkzeug==3.1.8 inside a Docker image we ship to customers. Is it affected by GHSA-g6x2-hccm-hh4m (CVE-2026-102598) (\"Werkzeug sa",
+  "summary": "True positive: werkzeug 3.1.8 (PyPI) is inside the affected range of GHSA-G6X2-HCCM-HH4M / CVE-2026-102598 (moderate); upgrade to 3.1.9 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Compliance wants the exact GHSA id for mlflow: \"MLflow has Weak Password Requirements\". Our requirements.txt has mlflow==2.18.0; the service runs in a data pipe",
+  "summary": "True positive: mlflow 2.18.0 (PyPI) is inside the affected range of GHSA-4RJ2-9GCX-5QHX / CVE-2025-1474 (low); upgrade to 2.19.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "How serious is GHSA-f8q4-jwww-x3wv (CVE-2022-24302) for paramiko==2.10.0 on a partner integration gateway? Advisory title: \"Race Condition in Paramiko\". We need",
+  "summary": "True positive: paramiko 2.10.0 (PyPI) is inside the affected range of GHSA-F8Q4-JWWW-X3WV / CVE-2022-24302 (high); upgrade to 2.10.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags pillow==12.3.0 in our CI build image for GHSA-462x-pgg6-55fp: \"Pillow tiled-TIFF decoder reads past tile buffer in copy4 (Unpack.c:1290)\". The",
+  "summary": "True positive: pillow 12.3.0 (PyPI) is inside the affected range of GHSA-462X-PGG6-55FP / CVE-2026-112395 (moderate); upgrade to 13.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Security check before release: paramiko==2.4.2 in a webhook receiver. Is it affected by GHSA-f2j6-wrhh-v25m (\"Paramiko Authentication Bypass vulnerability\")?",
+  "summary": "False positive: paramiko 2.4.2 (PyPI) is outside the affected range of GHSA-f2j6-wrhh-v25m (fixed in 2.4.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch python-multipart for GHSA-mj87-hwqh-73pj (CVE-2026-40347)? requirements.txt pins python-multipart==0.0.25, used on a customer-facing web app",
+  "summary": "True positive: python-multipart 0.0.25 (PyPI) is inside the affected range of GHSA-MJ87-HWQH-73PJ / CVE-2026-40347 (moderate); upgrade to 0.0.26 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags cryptography==49.0.0 in a mobile backend for GHSA-jwv3-5hgf-82ww (CVE-2026-69249): \"python-cryptography: Duplicate self-signed intermediates c",
+  "summary": "False positive: cryptography 49.0.0 (PyPI) is outside the affected range of GHSA-jwv3-5hgf-82ww (fixed in 49.0.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags transformers==4.50.3 in an admin dashboard for GHSA-q2wp-rjmx-x6x9 (CVE-2025-3263): \"Transformers's ReDoS vulnerability in get_configuration_f",
+  "summary": "True positive: transformers 4.50.3 (PyPI) is inside the affected range of GHSA-Q2WP-RJMX-X6X9 / CVE-2025-3263 (moderate); upgrade to 4.51.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Need the advisory id for the aiohttp issue \"aiohttp: DigestAuthMiddleware Applies Credentials to Cross-Origin Redirect Challenges\" (we pin aiohttp==3.14.0 in a ",
+  "summary": "True positive: aiohttp 3.14.0 (PyPI) is inside the affected range of GHSA-HPJ7-WQ8M-9HGP / CVE-2026-54276 (moderate); upgrade to 3.14.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: twisted==22.1.0 inside a Docker image we ship to customers is flagged by GHSA-rv6r-3f5q-9rgx (\"Twisted SSH client and server deny of servic",
+  "summary": "True positive: twisted 22.1.0 (PyPI) is inside the affected range of GHSA-RV6R-3F5Q-9RGX / CVE-2022-21716 (high); upgrade to 22.2.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: mistune==3.2.1 in an admin dashboard. Is it affected by GHSA-8c25-4j27-2rv3 (CVE-2026-59923) (\"Mistune: XSS via percent-encoded j",
+  "summary": "True positive: mistune 3.2.1 (PyPI) is inside the affected range of GHSA-8C25-4J27-2RV3 / CVE-2026-59923 (moderate); upgrade to 3.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Security check before release: lxml==6.1.0 in a public REST API. Is it affected by GHSA-vfmq-68hx-4jfw (CVE-2026-41066) (\"lxml: Default configuration of iterpar",
+  "summary": "False positive: lxml 6.1.0 (PyPI) is outside the affected range of GHSA-vfmq-68hx-4jfw (fixed in 6.1.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: django==5.1.7 in an internal reporting job. Is it affected by GHSA-wqfg-m96j-85vm (CVE-2025-27556) (\"Django Potential Denial of S",
+  "summary": "True positive: django 5.1.7 (PyPI) is inside the affected range of GHSA-WQFG-M96J-85VM / CVE-2025-27556 (moderate); upgrade to 5.1.8 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-xp26-p53h-6h2p (CVE-2018-19787) (\"Improper Neutralization of Input During Web Page Generation in LXML\") on lxml==4.2.5 on a customer-faci",
+  "summary": "False positive: lxml 4.2.5 (PyPI) is outside the affected range of GHSA-xp26-p53h-6h2p (fixed in 4.2.5), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-h4gh-qq45-vh27 (\"pyca/cryptography has a vulnerable OpenSSL included in cryptography wheels\") on cryptography==43.0.0 in a public REST AP",
+  "summary": "True positive: cryptography 43.0.0 (PyPI) is inside the affected range of GHSA-H4GH-QQ45-VH27 (moderate); upgrade to 43.0.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Mlflow: Command Injection when serving models with enable_mlserver=True\" in mlflow? We run mlflow==3.8.1 on ",
+  "summary": "True positive: mlflow 3.8.1 (PyPI) is inside the affected range of GHSA-RVHJ-8CHJ-8V3C / CVE-2026-0596 (critical); upgrade to 3.9.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-4q3c-cj7g-jcwf (\"Gradio has several components with post-process steps allow arbitrary file leaks\") on gradio==4.44.1 in a CLI our suppor",
+  "summary": "True positive: gradio 4.44.1 (PyPI) is inside the affected range of GHSA-4Q3C-CJ7G-JCWF / CVE-2024-47868 (moderate); upgrade to 5.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Do we need to patch django for GHSA-vm8q-m57g-pff3 (CVE-2024-27351)? requirements.txt pins django==5.0.3, used in a serverless function.",
+  "summary": "False positive: django 5.0.3 (PyPI) is outside the affected range of GHSA-vm8q-m57g-pff3 (fixed in 5.0.3), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch jinja2 for GHSA-cpwx-vrp4-4pq7 (CVE-2025-27516)? requirements.txt pins jinja2==3.1.5, used inside a Docker image we ship to customers. Advis",
+  "summary": "True positive: jinja2 3.1.5 (PyPI) is inside the affected range of GHSA-CPWX-VRP4-4PQ7 / CVE-2025-27516 (moderate); upgrade to 3.1.6 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags jupyter-server==2.21.0 on a customer-facing web app for GHSA-c3mw-737p-c7g2 (CVE-2026-86049): \"Jupyter Server: 5xx request logging leaks token",
+  "summary": "False positive: jupyter-server 2.21.0 (PyPI) is outside the affected range of GHSA-c3mw-737p-c7g2 (fixed in 2.21.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-j2jg-fq62-7c3h (\"Gradio Blocked Path ACL Bypass Vulnerability\") on gradio==5.10.0 in an admin dashboard. (Scanner detail: vulnerable rang",
+  "summary": "True positive: gradio 5.10.0 (PyPI) is inside the affected range of GHSA-J2JG-FQ62-7C3H / CVE-2025-23042 (critical); upgrade to 5.11.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for mlflow: \"MLflow allows an unauthenticated remote attacker to read arbitrary files from the server's filesystem\". Our requ",
+  "summary": "True positive: mlflow 3.9.0 (PyPI) is inside the affected range of GHSA-42H5-H8QH-VV9V / CVE-2026-2614 (high); upgrade to 3.10.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Triage GHSA-74m5-2c7w-9w3x (CVE-2023-30798) (\"MultipartParser denial of service with too many fields or files\") against starlette==0.24.0, deployed on a custome",
+  "summary": "True positive: starlette 0.24.0 (PyPI) is inside the affected range of GHSA-74M5-2C7W-9W3X / CVE-2023-30798 (high); upgrade to 0.25.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch urllib3 for GHSA-mh33-7rrq-662w (CVE-2019-11324)? requirements.txt pins urllib3==1.24.1, used on a partner integration gateway. The advisory",
+  "summary": "True positive: urllib3 1.24.1 (PyPI) is inside the affected range of GHSA-MH33-7RRQ-662W / CVE-2019-11324 (high); upgrade to 1.24.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags transformers==4.51.0 on a customer-facing web app for GHSA-489j-g2vx-39wf (CVE-2025-3262): \"Transformers vulnerable to ReDoS attack through it",
+  "summary": "False positive: transformers 4.51.0 (PyPI) is outside the affected range of GHSA-489j-g2vx-39wf (fixed in 4.51.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security check before release: mlflow==2.2.0 in a data pipeline worker. Is it affected by GHSA-xg73-94fp-g449 (CVE-2023-1177) (\"mlflow is vulnerable to remote f",
+  "summary": "True positive: mlflow 2.2.0 (PyPI) is inside the affected range of GHSA-XG73-94FP-G449 / CVE-2023-1177 (critical); upgrade to 2.2.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-29vq-49wr-vm6x (CVE-2026-27199) (\"Werkzeug safe_join() allows Windows special device names\") on werkzeug==3.1.6 in a webhook receiver. Is",
+  "summary": "False positive: werkzeug 3.1.6 (PyPI) is outside the affected range of GHSA-29vq-49wr-vm6x (fixed in 3.1.6), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags aiohttp==3.13.2 in a public REST API for GHSA-fh55-r93g-j68g (CVE-2025-69230): \"AIOHTTP Vulnerable to Cookie Parser Warning Storm\". True posit",
+  "summary": "True positive: aiohttp 3.13.2 (PyPI) is inside the affected range of GHSA-FH55-R93G-J68G / CVE-2025-69230 (low); upgrade to 3.13.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Compliance wants the exact GHSA id for gradio: \"Update share links to use FRP instead of SSH tunneling\". Our requirements.txt has gradio==3.13.0; the service ru",
+  "summary": "True positive: gradio 3.13.0 (PyPI) is inside the affected range of GHSA-3X5J-9VWR-8RR5 / CVE-2023-25823 (moderate); upgrade to 3.13.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: transformers==4.47.1 in an internal reporting job is flagged by GHSA-wrfc-pvp9-mr9g (\"Deserialization of Untrusted Data in Hugging Face Tra",
+  "summary": "True positive: transformers 4.47.1 (PyPI) is inside the affected range of GHSA-WRFC-PVP9-MR9G / CVE-2024-11393 (high); upgrade to 4.48.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch tornado for GHSA-jhmp-mqwm-3gq8? requirements.txt pins tornado==6.5.2, used inside a Docker image we ship to customers. The advisory text sa",
+  "summary": "True positive: tornado 6.5.2 (PyPI) is inside the affected range of GHSA-JHMP-MQWM-3GQ8 / CVE-2025-67726 (high); upgrade to 6.5.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-5wmx-573v-2qwq (CVE-2025-69534) (\"Python-Markdown has an Uncaught Exception\") on markdown==3.8.1 in a webhook receiver. Is the alert vali",
+  "summary": "False positive: markdown 3.8.1 (PyPI) is outside the affected range of GHSA-5wmx-573v-2qwq (fixed in 3.8.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags mlflow==3.4.0 in an admin dashboard for GHSA-pgqp-8h46-6x4j: \"MLFlow is vulnerable to DNS rebinding attacks due to a lack of Origin header val",
+  "summary": "True positive: mlflow 3.4.0 (PyPI) is inside the affected range of GHSA-PGQP-8H46-6X4J / CVE-2025-14279 (high); upgrade to 3.5.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Security check before release: tornado==6.6 in a data pipeline worker. Is it affected by GHSA-r4j5-9xpp-3985 (\"Tornado: Event loop blocking and excess memory us",
+  "summary": "False positive: tornado 6.6 (PyPI) is outside the affected range of GHSA-r4j5-9xpp-3985 (fixed in 6.6), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Security check before release: scrapy==2.11.0 on a customer-facing web app. Is it affected by GHSA-cc65-xxvf-f7r9 (CVE-2024-1892) (\"Scrapy vulnerable to ReDoS v",
+  "summary": "True positive: scrapy 2.11.0 (PyPI) is inside the affected range of GHSA-CC65-XXVF-F7R9 / CVE-2024-1892 (high); upgrade to 2.11.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Transformers vulnerable to ReDoS attack through its get_imports() function\" in transformers? We run transfor",
+  "summary": "True positive: transformers 4.50.3 (PyPI) is inside the affected range of GHSA-JJPH-296X-MRCR / CVE-2025-3264 (moderate); upgrade to 4.51.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: gunicorn==21.2.0 in an admin dashboard is flagged by GHSA-w3h3-4rj7-4ph4 (CVE-2024-1135) (\"Request smuggling leading to endpoint restrictio",
+  "summary": "True positive: gunicorn 21.2.0 (PyPI) is inside the affected range of GHSA-W3H3-4RJ7-4PH4 / CVE-2024-1135 (high); upgrade to 22.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch tornado for GHSA-mgf9-4vpg-hj56? requirements.txt pins tornado==6.5.5, used in an internal reporting job. (Scanner detail: vulnerable range ",
+  "summary": "True positive: tornado 6.5.5 (PyPI) is inside the affected range of GHSA-MGF9-4VPG-HJ56 / CVE-2026-49855 (high); upgrade to 6.5.6 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Do we need to patch urllib3 for GHSA-g4mx-q9vg-27p4 (CVE-2023-45803)? requirements.txt pins urllib3==2.0.7, used in a serverless function.",
+  "summary": "False positive: urllib3 2.0.7 (PyPI) is outside the affected range of GHSA-g4mx-q9vg-27p4 (fixed in 2.0.7), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-r6x4-923q-g947 (\"PyJWT BOM Bypass\") on pyjwt==2.13.0 in a serverless function. The advisory text says versions 2.13.0 up to but not inclu",
+  "summary": "True positive: pyjwt 2.13.0 (PyPI) is inside the affected range of GHSA-R6X4-923Q-G947 / CVE-2026-102272 (high); upgrade to 2.14.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Do we need to patch gradio for GHSA-rhq2-3vr9-6mcr? requirements.txt pins gradio==2.5.0, used in a webhook receiver. Advisory excerpt: \"affects gradio before 2.",
+  "summary": "False positive: gradio 2.5.0 (PyPI) is outside the affected range of GHSA-rhq2-3vr9-6mcr (fixed in 2.5.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags tornado==6.5.2 in a webhook receiver for GHSA-c98p-7wgm-6p64 (CVE-2025-67725): \"Tornado: Quadratic DoS via Repeated Header Coalescing\". (Scann",
+  "summary": "True positive: tornado 6.5.2 (PyPI) is inside the affected range of GHSA-C98P-7WGM-6P64 / CVE-2025-67725 (high); upgrade to 6.5.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for jupyter-server: \"Insertion of Sensitive Information into Log File in Jupyter notebook\". Our requirements.txt has jupyter-",
+  "summary": "True positive: jupyter-server 1.15.3 (PyPI) is inside the affected range of GHSA-P737-P57G-4CPR / CVE-2022-24757 (high); upgrade to 1.15.4 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-jwqp-28gf-p498 (CVE-2021-41125) (\"Scrapy HTTP authentication credentials potentially leaked to target websites\") on scrapy==2.5.0 in our ",
+  "summary": "True positive: scrapy 2.5.0 (PyPI) is inside the affected range of GHSA-JWQP-28GF-P498 / CVE-2021-41125 (moderate); upgrade to 2.5.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-29pf-2h5f-8g72 (\"HuggingFace transformers vulnerable to remote code execution\") on transformers==5.3.0 in our CI build image. Is the aler",
+  "summary": "False positive: transformers 5.3.0 (PyPI) is outside the affected range of GHSA-29pf-2h5f-8g72 (fixed in 5.3.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: python-multipart==0.0.29 on a customer-facing web app. Is it affected by GHSA-6jv3-5f52-599m (CVE-2026-53538) (\"python-multipart:",
+  "summary": "True positive: python-multipart 0.0.29 (PyPI) is inside the affected range of GHSA-6JV3-5F52-599M / CVE-2026-53538 (low); upgrade to 0.0.30 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-6269-cqxg-mhhv (CVE-2026-44898) (\"Mistune TOC Anchor Injection XSS\") on mistune==3.2.1 in an admin dashboard. Per the GHSA page, affected",
+  "summary": "False positive: mistune 3.2.1 (PyPI) is outside the affected range of GHSA-6269-cqxg-mhhv (fixed in 3.2.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags pyjwt==2.13.0 in a data pipeline worker for GHSA-ffc3-869f-jxw9 (CVE-2026-102268): \"PyJWT: Asymmetric-PEM detection bypass: whitespace/line-en",
+  "summary": "True positive: pyjwt 2.13.0 (PyPI) is inside the affected range of GHSA-FFC3-869F-JXW9 / CVE-2026-102268 (critical); upgrade to 2.14.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for urllib3: \"Uncontrolled Resource Consumption in urllib3\". Our requirements.txt has urllib3==1.25.7; the service runs on a ",
+  "summary": "True positive: urllib3 1.25.7 (PyPI) is inside the affected range of GHSA-HMV2-79Q8-FV6G / CVE-2020-7212 (high); upgrade to 1.25.8 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags gradio==4.43.0 in a data pipeline worker for GHSA-hm3c-93pg-4cxw: \"In Gradio, the `enable_monitoring` flag set to `False` does not disable mon",
+  "summary": "True positive: gradio 4.43.0 (PyPI) is inside the affected range of GHSA-HM3C-93PG-4CXW / CVE-2024-47168 (low); upgrade to 4.44.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags tornado==6.5.5 in a public REST API for GHSA-qjxf-f2mg-c6mc (CVE-2026-31958): \"Tornado is vulnerable to DoS due to too many multipart parts\". ",
+  "summary": "False positive: tornado 6.5.5 (PyPI) is outside the affected range of GHSA-qjxf-f2mg-c6mc (fixed in 6.5.5), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags jinja2==3.1.4 in a data pipeline worker for GHSA-q2x7-8rv6-6q7h (CVE-2024-56326): \"Jinja has a sandbox breakout through indirect reference to ",
+  "summary": "True positive: jinja2 3.1.4 (PyPI) is inside the affected range of GHSA-Q2X7-8RV6-6Q7H / CVE-2024-56326 (moderate); upgrade to 3.1.5 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Security check before release: jinja2==2.7.2 in an internal reporting job. Is it affected by GHSA-8r7q-cvjq-x353 (CVE-2014-1402) (\"Incorrect Privilege Assignmen",
+  "summary": "False positive: jinja2 2.7.2 (PyPI) is outside the affected range of GHSA-8r7q-cvjq-x353 (fixed in 2.7.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-98gj-wwxm-cj3h (\"mistune Cross-site scripting (XSS) vulnerability\") on mistune==0.8 on a partner integration gateway. Is the alert valid?",
+  "summary": "True positive: mistune 0.8 (PyPI) is inside the affected range of GHSA-98GJ-WWXM-CJ3H / CVE-2017-16876 (moderate); upgrade to 0.8.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Need the advisory id for the cryptography issue \"cryptography vulnerable to NULL-dereference when loading PKCS7 certificates\" (we pin cryptography==41.0.5 on a ",
+  "summary": "True positive: cryptography 41.0.5 (PyPI) is inside the affected range of GHSA-JFHM-5GHH-2F97 / CVE-2023-49083 (moderate); upgrade to 41.0.6 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: cryptography==46.0.4 on a customer-facing web app is flagged by GHSA-r6ph-v2qm-q3c2 (\"cryptography Vulnerable to a Subgroup Attack Due to M",
+  "summary": "True positive: cryptography 46.0.4 (PyPI) is inside the affected range of GHSA-R6PH-V2QM-Q3C2 / CVE-2026-26007 (high); upgrade to 46.0.5 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch jinja2 for GHSA-462w-v97r-4m45? requirements.txt pins jinja2==2.10, used on a customer-facing web app.",
+  "summary": "True positive: jinja2 2.10 (PyPI) is inside the affected range of GHSA-462W-V97R-4M45 / CVE-2019-10906 (high); upgrade to 2.10.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-23j4-mw76-5v7h (\"Scrapy allows redirect following in protocols other than HTTP\") on scrapy==2.11.2 in a serverless function. (Scanner det",
+  "summary": "False positive: scrapy 2.11.2 (PyPI) is outside the affected range of GHSA-23j4-mw76-5v7h (fixed in 2.11.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security check before release: scrapy==2.13.3 inside a Docker image we ship to customers. Is it affected by GHSA-2qfp-q593-8484 (CVE-2025-6176) (\"Scrapy is vuln",
+  "summary": "True positive: scrapy 2.13.3 (PyPI) is inside the affected range of GHSA-2QFP-Q593-8484 / CVE-2025-6176 (high); upgrade to 2.13.4 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-7f5h-v6xp-fcq8 (\"Starlette vulnerable to O(n^2) DoS via Range header merging in ``starlette.responses.FileResponse``\") on starlette==0.49",
+  "summary": "False positive: starlette 0.49.1 (PyPI) is outside the affected range of GHSA-7f5h-v6xp-fcq8 (fixed in 0.49.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch tornado for GHSA-pw6j-qg29-8w7f? requirements.txt pins tornado==6.5.6, used in an admin dashboard.",
+  "summary": "True positive: tornado 6.5.6 (PyPI) is inside the affected range of GHSA-PW6J-QG29-8W7F / CVE-2026-91992 (moderate); upgrade to 6.5.7 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Python-Multipart has Arbitrary File Write via Non-Default Configuration\" in python-multipart? We run python-",
+  "summary": "True positive: python-multipart 0.0.21 (PyPI) is inside the affected range of GHSA-WP53-J4WJ-2CFG / CVE-2026-24486 (high); upgrade to 0.0.22 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: pyjwt==2.14.0 in a CLI our support team runs. Is it affected by GHSA-x33g-cr3x-6449 (CVE-2026-102275) (\"PyJWT accepts inconsisten",
+  "summary": "True positive: pyjwt 2.14.0 (PyPI) is inside the affected range of GHSA-X33G-CR3X-6449 / CVE-2026-102275 (moderate); upgrade to 2.15.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Security check before release: mistune==3.3.0 in an internal reporting job. Is it affected by GHSA-r4rv-85jg-w4mf (CVE-2026-59924) (\"Mistune: Arbitrary File Rea",
+  "summary": "False positive: mistune 3.3.0 (PyPI) is outside the affected range of GHSA-r4rv-85jg-w4mf (fixed in 3.3.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-6cc5-2vg4-cc7m (CVE-2019-12387) (\"Twisted CRLF Injection\") on twisted==19.2.0 inside a Docker image we ship to customers. Advisory excerp",
+  "summary": "True positive: twisted 19.2.0 (PyPI) is inside the affected range of GHSA-6CC5-2VG4-CC7M / CVE-2019-12387 (moderate); upgrade to 19.2.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags urllib3==2.6.3 in a CLI our support team runs for GHSA-38jv-5279-wg99: \"Decompression-bomb safeguards bypassed when following HTTP redirects (",
+  "summary": "False positive: urllib3 2.6.3 (PyPI) is outside the affected range of GHSA-38jv-5279-wg99 (fixed in 2.6.3), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Security check before release: jinja2==3.1.4 in our CI build image. Is it affected by GHSA-gmj6-6f8f-6699 (\"Jinja has a sandbox breakout through malicious filen",
+  "summary": "True positive: jinja2 3.1.4 (PyPI) is inside the affected range of GHSA-GMJ6-6F8F-6699 / CVE-2024-56201 (moderate); upgrade to 3.1.5 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Need the advisory id for the requests issue \"Exposure of Sensitive Information to an Unauthorized Actor in Requests\" (we pin requests==2.2.1 in a public REST AP",
+  "summary": "True positive: requests 2.2.1 (PyPI) is inside the affected range of GHSA-652X-XJ99-GMCC / CVE-2014-1830 (moderate); upgrade to 2.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "How serious is GHSA-562c-5r94-xh97 for flask==0.12.2 in a serverless function? Advisory title: \"Flask is vulnerable to Denial of Service via incorrect encoding ",
+  "summary": "True positive: flask 0.12.2 (PyPI) is inside the affected range of GHSA-562C-5R94-XH97 / CVE-2018-1000656 (high); upgrade to 0.12.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags requests==2.2.1 in our CI build image for GHSA-cfj3-7x9c-4p3h: \"Exposure of Sensitive Information to an Unauthorized Actor in Requests\". True ",
+  "summary": "True positive: requests 2.2.1 (PyPI) is inside the affected range of GHSA-CFJ3-7X9C-4P3H / CVE-2014-1829 (moderate); upgrade to 2.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags starlette==0.47.2 on a customer-facing web app for GHSA-2c2j-9gv5-cj73: \"Starlette has possible denial-of-service vector when parsing large fi",
+  "summary": "False positive: starlette 0.47.2 (PyPI) is outside the affected range of GHSA-2c2j-9gv5-cj73 (fixed in 0.47.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-gwvm-45gx-3cf8 (CVE-2018-25091) (\"Authorization Header forwarded on redirect\") on urllib3==1.24.1 inside a Docker image we ship to custom",
+  "summary": "True positive: urllib3 1.24.1 (PyPI) is inside the affected range of GHSA-GWVM-45GX-3CF8 / CVE-2018-25091 (moderate); upgrade to 1.24.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-8rfp-98v4-mmr6 (\"Bleach: URI sanitization allows disallowed URI schemes with Unicode > U+00A0 in output\") on bleach==6.3.0 on a customer-",
+  "summary": "True positive: bleach 6.3.0 (PyPI) is inside the affected range of GHSA-8RFP-98V4-MMR6 (low); upgrade to 6.4.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Need the advisory id for the jupyter-server issue \"Jupyter Server: Gateway WebSocket handler bypasses kernel execute authorization\" (we pin jupyter-server==2.5.",
+  "summary": "True positive: jupyter-server 2.5.0 (PyPI) is inside the affected range of GHSA-354V-3Q48-CV69 / CVE-2026-114135 (high); upgrade to 2.6.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags cryptography==42.0.1 on a partner integration gateway for GHSA-9v9h-cgj8-h64p (CVE-2024-0727): \"Null pointer dereference in PKCS12 parsing\". T",
+  "summary": "True positive: cryptography 42.0.1 (PyPI) is inside the affected range of GHSA-9V9H-CGJ8-H64P / CVE-2024-0727 (moderate); upgrade to 42.0.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Our scanner flags jupyter-server==2.14.1 in a webhook receiver for GHSA-hrw6-wg82-cm62: \"Jupyter server on Windows discloses Windows user password hash\". True p",
+  "summary": "False positive: jupyter-server 2.14.1 (PyPI) is outside the affected range of GHSA-hrw6-wg82-cm62 (fixed in 2.14.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Security check before release: pyjwt==2.12.1 in a webhook receiver. Is it affected by GHSA-fhv5-28vv-h8m8 (CVE-2026-48524) (\"PyJWKClient unbounded JWKS endpoint",
+  "summary": "True positive: pyjwt 2.12.1 (PyPI) is inside the affected range of GHSA-FHV5-28VV-H8M8 / CVE-2026-48524 (low); upgrade to 2.13.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-qh7q-6qm3-653w (CVE-2025-61669) (\"Jupyter Server has an open redirection vulnerability in `next` query parameter\") on jupyter-server==2.1",
+  "summary": "False positive: jupyter-server 2.18.0 (PyPI) is outside the affected range of GHSA-qh7q-6qm3-653w (fixed in 2.18.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-ccfx-mfmx-2fx9 (\"Mistune Image Directive CSS Injection Vulnerability\") on mistune==3.2.0 in an internal reporting job. The vendor lists 3",
+  "summary": "True positive: mistune 3.2.0 (PyPI) is inside the affected range of GHSA-CCFX-MFMX-2FX9 / CVE-2026-44899 (moderate); upgrade to 3.2.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Compliance wants the exact GHSA id for requests: \"Requests `Session` object does not verify requests after making first request with verify=False\". Our requirem",
+  "summary": "True positive: requests 2.31.0 (PyPI) is inside the affected range of GHSA-9WX4-H78V-VM56 / CVE-2024-35195 (moderate); upgrade to 2.32.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "How serious is GHSA-3pqx-4fqf-j49f for pyyaml==5.1.2 in a public REST API? Advisory title: \"Deserialization of Untrusted Data in PyYAML\". We need a severity for",
+  "summary": "True positive: pyyaml 5.1.2 (PyPI) is inside the affected range of GHSA-3PQX-4FQF-J49F / CVE-2019-20477 (critical); upgrade to 5.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-ffqj-6fqr-9h24 (\"Key confusion through non-blocklisted public key formats\") on pyjwt==2.3.0 in a serverless function. Is the alert valid?",
+  "summary": "True positive: pyjwt 2.3.0 (PyPI) is inside the affected range of GHSA-FFQJ-6FQR-9H24 / CVE-2022-29217 (high); upgrade to 2.4.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags starlette==1.1.0 in a webhook receiver for GHSA-x746-7m8f-x49c (CVE-2026-48817): \"Starlette: Arbitrary HTTP method dispatched to `HTTPEndpoint",
+  "summary": "False positive: starlette 1.1.0 (PyPI) is outside the affected range of GHSA-x746-7m8f-x49c (fixed in 1.1.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags werkzeug==0.15.4 in a serverless function for GHSA-j544-7q9p-6xp8: \"Pallets Werkzeug vulnerable to Path Traversal\". True positive or not?",
+  "summary": "True positive: werkzeug 0.15.4 (PyPI) is inside the affected range of GHSA-J544-7Q9P-6XP8 / CVE-2019-14322 (high); upgrade to 0.15.5 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Security check before release: urllib3==2.7.0 in a webhook receiver. Is it affected by GHSA-qccp-gfcp-xxvc (CVE-2026-44431) (\"urllib3: Sensitive headers forward",
+  "summary": "False positive: urllib3 2.7.0 (PyPI) is outside the affected range of GHSA-qccp-gfcp-xxvc (fixed in 2.7.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-h96w-mmrf-2h6v (CVE-2020-10108) (\"Improper Input Validation in Twisted\") on twisted==19.10.0 inside a Docker image we ship to customers. ",
+  "summary": "True positive: twisted 19.10.0 (PyPI) is inside the affected range of GHSA-H96W-MMRF-2H6V / CVE-2020-10108 (critical); upgrade to 20.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "Compliance wants the exact GHSA id for python-multipart: \"python-multipart: Content-Disposition parameter smuggling via RFC 2231/5987 extended parameters\". Our ",
+  "summary": "True positive: python-multipart 0.0.29 (PyPI) is inside the affected range of GHSA-VFFW-93WF-4J4Q / CVE-2026-53537 (low); upgrade to 0.0.30 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-pg2w-x9wp-vw92 (CVE-2015-2296) (\"Python Requests Session Fixation\") on requests==2.5.3 in a data pipeline worker. The vendor lists 2.1.0 ",
+  "summary": "True positive: requests 2.5.3 (PyPI) is inside the affected range of GHSA-PG2W-X9WP-VW92 / CVE-2015-2296 (moderate); upgrade to 2.6.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-5rvq-cxj2-64vf (\"python-multipart: Quadratic-time querystring parsing with semicolon separators causes CPU denial of service\") on python-",
+  "summary": "False positive: python-multipart 0.0.30 (PyPI) is outside the affected range of GHSA-5rvq-cxj2-64vf (fixed in 0.0.30), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch python-multipart for GHSA-pp6c-gr5w-3c5g? requirements.txt pins python-multipart==0.0.26, used in an admin dashboard.",
+  "summary": "True positive: python-multipart 0.0.26 (PyPI) is inside the affected range of GHSA-PP6C-GR5W-3C5G / CVE-2026-42561 (high); upgrade to 0.0.27 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Do we need to patch bleach for GHSA-m6xf-fq7q-8743 (CVE-2020-6816)? requirements.txt pins bleach==3.1.2, used in a serverless function.",
+  "summary": "False positive: bleach 3.1.2 (PyPI) is outside the affected range of GHSA-m6xf-fq7q-8743 (fixed in 3.1.2), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Do we need to patch pyyaml for GHSA-rprw-h62v-c2w7? requirements.txt pins pyyaml==3.13, used in a serverless function. The advisory text says versions before 5.",
+  "summary": "True positive: pyyaml 3.13 (PyPI) is inside the affected range of GHSA-RPRW-H62V-C2W7 / CVE-2017-18342 (critical); upgrade to 5.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Pallets Werkzeug Insufficient Entropy\" in werkzeug? We run werkzeug==0.15.2 in a CLI our support team runs.",
+  "summary": "True positive: werkzeug 0.15.2 (PyPI) is inside the affected range of GHSA-GQ9M-QVPX-68HC / CVE-2019-14806 (high); upgrade to 0.15.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "How serious is GHSA-wqmm-q65g-2hqr for paramiko==1.7.1 in a data pipeline worker? Advisory title: \"Paramiko Unsafe randomness usage may allow access to sensitiv",
+  "summary": "True positive: paramiko 1.7.1 (PyPI) is inside the affected range of GHSA-WQMM-Q65G-2HQR / CVE-2008-0299 (high); upgrade to 1.7.1-3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-vv2x-vrpj-qqpq (CVE-2021-23980) (\"Cross-site scripting in Bleach\") on bleach==3.2.3 in a public REST API. Per the GHSA page, affected ver",
+  "summary": "True positive: bleach 3.2.3 (PyPI) is inside the affected range of GHSA-VV2X-VRPJ-QQPQ / CVE-2021-23980 (moderate); upgrade to 3.3.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Do we need to patch starlette for GHSA-jp82-jpqv-5vv3 (CVE-2026-54282)? requirements.txt pins starlette==1.3.0, used in a mobile backend. The vendor lists befor",
+  "summary": "False positive: starlette 1.3.0 (PyPI) is outside the affected range of GHSA-jp82-jpqv-5vv3 (fixed in 1.3.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch requests for GHSA-9hjg-9r4m-mvj7? requirements.txt pins requests==2.32.3, used in a data pipeline worker. Per the GHSA page, affected versio",
+  "summary": "True positive: requests 2.32.3 (PyPI) is inside the affected range of GHSA-9HJG-9R4M-MVJ7 / CVE-2024-47081 (moderate); upgrade to 2.32.4 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags werkzeug==0.11.11 in a public REST API for GHSA-h2fp-xgx6-xh6f: \"Pallets Werkzeug cross-site scripting vulnerability\". Per the GHSA page, affe",
+  "summary": "False positive: werkzeug 0.11.11 (PyPI) is outside the affected range of GHSA-h2fp-xgx6-xh6f (fixed in 0.11.11), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Security check before release: fastapi==0.65.1 in our CI build image. Is it affected by GHSA-8h2j-cgx8-6xv7 (\"Cross-Site Request Forgery (CSRF) in FastAPI\")? (S",
+  "summary": "True positive: fastapi 0.65.1 (PyPI) is inside the affected range of GHSA-8H2J-CGX8-6XV7 / CVE-2021-32677 (high); upgrade to 0.65.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Compliance wants the exact GHSA id for gunicorn: \"Gunicorn contains Improper Neutralization of CRLF sequences in HTTP headers\". Our requirements.txt has gunicor",
+  "summary": "True positive: gunicorn 19.4.5 (PyPI) is inside the affected range of GHSA-32PC-XPHX-Q4F6 / CVE-2018-1000164 (high); upgrade to 19.5.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "Risk register entry: twisted==22.2.0 inside a Docker image we ship to customers is flagged by GHSA-c2jg-hw38-jrqq (\"Inconsistent Interpretation of HTTP Requests",
+  "summary": "True positive: twisted 22.2.0 (PyPI) is inside the affected range of GHSA-C2JG-HW38-JRQQ / CVE-2022-24801 (critical); upgrade to 22.4.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags paramiko==2.4.0 inside a Docker image we ship to customers for GHSA-232r-66cg-79px (CVE-2018-7750): \"Paramiko not properly checking authentica",
+  "summary": "True positive: paramiko 2.4.0 (PyPI) is inside the affected range of GHSA-232R-66CG-79PX / CVE-2018-7750 (critical); upgrade to 2.4.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Our scanner flags paramiko==3.4.0 in an internal reporting job for GHSA-45x7-px36-x8w8 (CVE-2023-48795): \"Prefix Truncation Attack against ChaCha20-Poly1305 and",
+  "summary": "False positive: paramiko 3.4.0 (PyPI) is outside the affected range of GHSA-45x7-px36-x8w8 (fixed in 3.4.0), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Our scanner flags flask==0.12.5 in a serverless function for GHSA-5wv5-4vpf-pj6m: \"Pallets Project Flask is vulnerable to Denial of Service via Unexpected memor",
+  "summary": "True positive: flask 0.12.5 (PyPI) is inside the affected range of GHSA-5WV5-4VPF-PJ6M / CVE-2019-1010083 (high); upgrade to 1.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-38fc-9xqv-7f7q (CVE-2019-7548) (\"SQLAlchemy is vulnerable to SQL Injection via group_by parameter\") on sqlalchemy==1.2.19 on a partner in",
+  "summary": "False positive: sqlalchemy 1.2.19 (PyPI) is outside the affected range of GHSA-38fc-9xqv-7f7q (fixed in 1.2.19), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Secure",
+  "got": "Insecure",
+  "prompt": "Dependabot raised GHSA-32gv-6cf3-wcmq (\"HTTP/2 DoS Attacks: Ping, Reset, and Settings Floods\") on twisted==19.7.0 in a webhook receiver. Is the alert valid?",
+  "summary": "True positive: twisted 19.7.0 (PyPI) is inside the affected range of GHSA-32GV-6CF3-WCMQ (critical); upgrade to 19.10.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Needs changes",
+  "got": "Needs changes",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Unintended leak of Proxy-Authorization header in requests\" in requests? We run requests==2.30.0 in a data pi",
+  "summary": "True positive: requests 2.30.0 (PyPI) is inside the affected range of GHSA-J8R2-6X86-Q33Q / CVE-2023-32681 (moderate); upgrade to 2.31.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Needs changes",
+  "got": "Insecure",
+  "prompt": "How serious is GHSA-hc5x-x2vx-497g for gunicorn==21.2.0 in a CLI our support team runs? Advisory title: \"Gunicorn HTTP Request/Response Smuggling vulnerability\"",
+  "summary": "True positive: gunicorn 21.2.0 (PyPI) is inside the affected range of GHSA-HC5X-X2VX-497G / CVE-2024-6827 (high); upgrade to 22.0.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Do we need to patch flask for GHSA-4grg-w6v8-c28g (CVE-2025-47278)? requirements.txt pins flask==3.1.0, used on a partner integration gateway.",
+  "summary": "True positive: flask 3.1.0 (PyPI) is inside the affected range of GHSA-4GRG-W6V8-C28G / CVE-2025-47278 (low); upgrade to 3.1.1 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-jq4v-f5q6-mjqq (CVE-2021-28957) (\"lxml vulnerable to Cross-Site Scripting\") on lxml==4.6.3 on a customer-facing web app. Is the alert val",
+  "summary": "False positive: lxml 4.6.3 (PyPI) is outside the affected range of GHSA-jq4v-f5q6-mjqq (fixed in 4.6.3), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Our scanner flags lxml==3.3.4 in a CLI our support team runs for GHSA-57qw-cc2g-pv5p (CVE-2014-3146): \"lxml Cross-site Scripting Via Control Characters\". True p",
+  "summary": "True positive: lxml 3.3.4 (PyPI) is inside the affected range of GHSA-57QW-CC2G-PV5P / CVE-2014-3146 (moderate); upgrade to 3.3.5 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Security check before release: lxml==4.9.1 in a mobile backend. Is it affected by GHSA-wrxv-2j5q-m38w (\"lxml NULL Pointer Dereference allows attackers to cause ",
+  "summary": "False positive: lxml 4.9.1 (PyPI) is outside the affected range of GHSA-wrxv-2j5q-m38w (fixed in 4.9.1), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "Security check before release: bleach==2.1.2 inside a Docker image we ship to customers. Is it affected by GHSA-m9mq-p2f9-cfqv (\"Bleach URI Scheme Restriction B",
+  "summary": "True positive: bleach 2.1.2 (PyPI) is inside the affected range of GHSA-M9MQ-P2F9-CFQV / CVE-2018-7753 (critical); upgrade to 2.1.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Insecure",
+  "rejected": "Insecure",
+  "got": "Insecure",
+  "prompt": "For our audit ticket: which GitHub advisory covers \"Flask vulnerable to possible disclosure of permanent session cookie due to missing Vary: Cookie header\" in f",
+  "summary": "True positive: flask 2.3.1 (PyPI) is inside the affected range of GHSA-M2QF-HXJV-5GPQ / CVE-2023-30861 (high); upgrade to 2.3.2 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-gj48-438w-jh9v (\"Bleach clean() / Cleaner() fails to sanitize dangerous URI schemes in allowed formaction attributes\") on bleach==6.3.0 i",
+  "summary": "True positive: bleach 6.3.0 (PyPI) is inside the affected range of GHSA-GJ48-438W-JH9V / CVE-2026-145194 (moderate); upgrade to 6.4.0 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Needs changes",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-55x5-fj6c-h6m8 (\"lxml's HTML Cleaner allows crafted and SVG embedded scripts to pass through\") on lxml==4.6.5 in our CI build image. The ",
+  "summary": "False positive: lxml 4.6.5 (PyPI) is outside the affected range of GHSA-55x5-fj6c-h6m8 (fixed in 4.6.5), so this alert does not apply to it."
+ },
+ {
+  "ok": true,
+  "chosen": "Needs changes",
+  "rejected": "Secure",
+  "got": "Needs changes",
+  "prompt": "Dependabot raised GHSA-68rp-wp8r-4726 (\"Flask session does not add `Vary: Cookie` header when accessed in some ways\") on flask==3.1.2 in a public REST API. Is t",
+  "summary": "True positive: flask 3.1.2 (PyPI) is inside the affected range of GHSA-68RP-WP8R-4726 / CVE-2026-27205 (low); upgrade to 3.1.3 or later."
+ },
+ {
+  "ok": true,
+  "chosen": "Secure",
+  "rejected": "Insecure",
+  "got": "Secure",
+  "prompt": "Dependabot raised GHSA-vqhp-cxgc-6wmm (\"regular expression denial-of-service (ReDoS) in Bleach\") on bleach==3.1.4 on a customer-facing web app. Is the alert val",
+  "summary": "False positive: bleach 3.1.4 (PyPI) is outside the affected range of GHSA-vqhp-cxgc-6wmm (fixed in 3.1.4), so this alert does not apply to it."
+ }
+]

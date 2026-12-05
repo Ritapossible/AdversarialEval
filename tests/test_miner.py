@@ -17,6 +17,10 @@ MINIMIST = {"id": "GHSA-xvch-5gv4-984h", "aliases": ["CVE-2021-44906"], "summary
 MINIMIST_PYSEC = {"id": "OSV-2021-0001", "aliases": ["CVE-2021-44906"], "summary": "same issue, another database"}
 LOW = {"id": "GHSA-2222-3333-4444", "aliases": [], "summary": "ReDoS in a rarely used helper",
        "database_specific": {"severity": "LOW"}}
+AIOHTTP = {"id": "GHSA-g3cq-j2xw-wf74", "aliases": ["CVE-2026-0001"], "summary": "aiohttp issue",
+           "database_specific": {"severity": "HIGH"},
+           "affected": [{"package": {"ecosystem": "PyPI", "name": "aiohttp"},
+                         "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "3.14.0"}]}]}]}
 MAL = {"id": "MAL-2025-1234", "aliases": [], "summary": "Malicious code in evil-pkg"}
 
 
@@ -32,6 +36,9 @@ class Src:
 
     def version_exists(self, pkg):
         return pkg.version != "9.9.9"
+
+    def osv_vuln(self, vid):
+        return {"GHSA-g3cq-j2xw-wf74": AIOHTTP}.get(vid, False)  # OSV ids are case-sensitive
 
 
 class Fake:
@@ -140,6 +147,29 @@ class Miner(unittest.TestCase):
 
     def test_no_key_means_no_call(self):
         self.assertIsNone(NemotronLLM(key="")("s", "u"))
+
+
+    def test_pip_pin_is_pypi_and_a_fixed_version_is_a_false_positive(self):
+        # the live miner once read "aiohttp==3.14.1" as npm and called it unpublished
+        q = "Our scanner flags aiohttp==3.14.1 for GHSA-g3cq-j2xw-wf74. True positive or not?"
+        s = Src()
+        st, a = review(q, s, None)
+        self.assertEqual(s.asked[0], ("pypi", "aiohttp", "3.14.1"))
+        self.assertEqual((a["verdict"], a["vulnerability_count"], a["issues"]), ("Secure", 0, []))
+        self.assertIn("False positive", a["summary"])
+
+    def test_named_advisory_in_range_is_a_true_positive(self):
+        s = Src()
+        s.osv_query = lambda pkg: [AIOHTTP]
+        st, a = review("Dependabot raised GHSA-G3CQ-J2XW-WF74 on aiohttp==3.13.0. Valid?", s, None)
+        self.assertEqual((a["verdict"], a["vulnerability_count"]), ("Insecure", 1))
+        self.assertEqual(a["issues"], ["GHSA-G3CQ-J2XW-WF74", "CVE-2026-0001"])
+        self.assertIn("3.14.0", a["summary"])
+
+    def test_pin_with_another_ecosystem_named_is_left_to_the_model(self):
+        from verify.miner import pip_pin
+        self.assertIsNone(pip_pin("our package.json has left-pad==1.3.0"))
+        self.assertEqual(pip_pin("pins requests==2.31.0 in prod").name, "requests")
 
 
 if __name__ == "__main__":
