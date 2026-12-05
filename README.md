@@ -13,7 +13,8 @@ becoming a decision:
 - a free answer checker (Verified Ask);
 - **Dependency.Guard**, a Mind on Minds by Animoca that checks every paid answer against public
   sources before it ships, pays or settles anything;
-- an **NVIDIA Nemotron miner** registered on Telegraph (6231), and tools that let OpenClaw, Hermes
+- an **NVIDIA Nemotron miner** registered on Telegraph (6231, re-registered from the owner's wallet
+  as 6350), and tools that let OpenClaw, Hermes
   and NVIDIA NeMo agents buy checked answers;
 - payments that settle only for checked answers, on **Monad** (x402) and **Virtuals ACP** (Base);
 - **intelligence on real data** for the organisers' commercial use cases, including:
@@ -139,6 +140,7 @@ comes from OSV, so the model can't invent one.
 | **Through the Dependency.Guard Mind:** 5 packages asked to this miner via Anjoman, checked by Verified Ask, decided by the Mind: 3 BLOCK, 1 PASS, 1 FLAG (a version that doesn't exist), all right, $0.06. The Mind credited exact advisory ids and counts, and flagged one answer shape ("Needs changes, 0" for a missing version). | [`2026-11-29-mind-with-nemotron-miner.md`](eval/reports/2026-11-29-mind-with-nemotron-miner.md) |
 | **Re-measured on 1 Dec against the market** (152 paid calls, same cases and grader as 22 Nov): **the most accurate of 4 providers (33/36) and the cheapest per correct task ($0.011)**. The node's rank 1 scored 0/36 on the same cases. | [`2026-12-01-ai-provider-economics.md`](eval/reports/2026-12-01-ai-provider-economics.md) |
 | **Scored by the network:** epochs 84 to 89 at ranks 9 to 10 on `SECURITY_REVIEW_GENERAL` (latest score 0.0941). **First independent use:** onchaindc's Nightshift explorer bought answers from it. Purchase #1 is verified on the node (credited with permission). | [registration and follow-ups](eval/reports/2026-11-29-miner-registration.md) |
+| **Fixed after a failed validation (5 Dec):** the re-registration 6350 failed the network's validation (1 of 4 answers good enough, 3 needed). Using only our own public pairs we found the causes: pip pins read as npm, a named advisory ignored, an OSV lookup that failed on upper-case ids, and judgement questions refused. After the fix, our own validation pairs went from **24 to 79 of 87** right (public set 238 of 264). 6350 is waiting in the network's test queue. | [`2026-12-05-miner-fix.md`](eval/reports/2026-12-05-miner-fix.md) |
 | **Registered and active** on Telegraph as miner 6231 (node id `29112026`), indexed 29 Nov 11:52 UTC, `compatible: true`. Three paid asks sent straight to it through the node, paid in USDC on Solana devnet and reconciled on-chain, were all answered by it correctly. | [`2026-11-29-miner-registration.md`](eval/reports/2026-11-29-miner-registration.md) |
 | On the 46 public benchmark cases (rule frozen before any run), **33 of 36 right**, including **9 of 12 code cases**, with a median of **1.2 s**. The best existing miner on the same cases scored 83%, with a median of 9.1 s. The small Nemotron 3.5 Bolt tied the 550B Nemotron 3 Ultra (33 of 36) at about an eighth of the time. Package cases favour OSV readers, so code is the fair test. | [`2026-11-29-nemotron-miner.md`](eval/reports/2026-11-29-nemotron-miner.md) |
 
@@ -239,7 +241,7 @@ a short description. The recordings are real; the narration is a synthetic voice
 | **Market resolution** ([`resolve/`](resolve/)): official-source resolvers (Coinbase, Binance, NHL, MLB, USGS) and frozen market sets, including real Polymarket markets | Written-market, Polymarket and in-app runs done |
 | **Adversarial preference dataset** with a ten-family failure taxonomy ([`docs/ADVERSARIAL_CRITERIA.md`](docs/ADVERSARIAL_CRITERIA.md)) | Release v1.0 in [`release/`](release/adversarialeval-security-review-v1/) (dataset card, checksums); source splits in `data/` |
 | **Evaluation-pool material** for `SECURITY_REVIEW_GENERAL`: OSV-verified, length-matched, human-reviewed | 164 eligible (81 + 83 severity pairs) |
-| **Evaluator adapter**: LoRA and a reward head on Telegraph's ModernBERT-base foundation, trained with the unmodified official kit | Passes Stage 1 locally; independent test 77.5% (our bar 80%); **not registered** |
+| **Evaluator adapter**: LoRA and a reward head on Telegraph's ModernBERT-base foundation, trained with the unmodified official kit | Passes Stage 1 locally; independent test 77.5% (our bar 80%); **not registered**. MiniCheck version: 60% (floor 70%); **not registered** |
 | **`CVE_LOOKUP_CVSS` truth source** ([`truth-sources/cve-cvss/`](truth-sources/cve-cvss/)): a keyless API giving NVD's CVSS score under one fixed rule | Built and tested; not deployed (not pursued for this submission) |
 | **Signed evidence** ([`evidence/`](evidence/), [`tools/evidence_manifest.mjs`](tools/evidence_manifest.mjs), [`tools/anchor_evidence.mjs`](tools/anchor_evidence.mjs)) | 423 files signed (through 1 Dec); anchored on Solana devnet; checked in CI |
 | **Website** ([`site/`](site/), built from [`site-src/`](site-src/) by `tools/build_site.py`): six pages (overview, Evaluators with "Spot the Flaw", Dependency.Guard, the benchmark, evidence and limits, videos), with a mobile menu | Live at [adversarialeval.vercel.app](https://adversarialeval.vercel.app) |
@@ -350,14 +352,17 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-As of 4 Dec 2026:
+As of 5 Dec 2026:
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
   are done for 05, 07, 13, 16 to 20, 22, 23, 26, 27, 31, 33, 39 to 45, 47 and 49 (23), with 25 and 53
   covered by existing work and 14 and 57 partly covered.
 - **Miners:** the NVIDIA Nemotron Security Reviewer is registered (6231), validated, scored each
-  epoch, and bought independently.
+  epoch, and bought independently. Its key was lost with an old container, so the owner
+  re-registered it from their own wallet as 6350. 6350 failed its first validation, was fixed the same
+  day, and is waiting to be tested again.
 - **Evaluators:** 164 pool rows are eligible. The dataset is released (v1.0). The adapter scored
-  77.5% on the independent test and is not registered, because it missed our own bar.
+  77.5% on the independent test and is not registered, because it missed our own bar. After the
+  network moved to MiniCheck, a MiniCheck adapter scored 60% and is not registered either.
 - **Progress:** submitted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198)),
   with follow-ups, and posted in the Discord #showcase and commercial use case threads.
 - **Final submission:** through the form at anjoman.ai ([checklist](docs/SUBMISSION_CHECKLIST.md),
