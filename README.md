@@ -216,6 +216,7 @@ a short description. The recordings are real; the narration is a synthetic voice
 
 | Video | Length | Also on |
 |---|---|---|
+| [Real data, paid answers, checked before anyone acts](https://adversarialeval.vercel.app/videos#real-data-use-cases) (4 Dec): NVIDIA #26, #27 and Tencent #31, #33 | 1:24 | [X](https://x.com/RitaCryptoTips/status/2129097931122725113) |
 | **[Apps & Agents submission demo](https://adversarialeval.vercel.app/videos#apps-agents-demo)** (30 Nov) | 4:00 | |
 | **[Evaluators submission demo](https://adversarialeval.vercel.app/videos#evaluators-demo)** (30 Nov) | 2:19 | |
 | [One Mind checks everything we built](https://adversarialeval.vercel.app/videos#mind-live-demo) (live in the app: NVIDIA miner, ByteDance ads, the lesson for agents, 29 Nov) | 1:49 | |
