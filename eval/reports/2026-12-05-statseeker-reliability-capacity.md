@@ -105,6 +105,47 @@ None was used, because there is no fitting intent. `SERVER_UPTIME_MONITOR_GENERA
 no request or response format (`ready: false`, read 5 Dec 2026). A miner selling verified site uptime
 or carrier incident history would be a direct input to #42's strongest feature.
 
+## Mind review (`mind/evidence/2026-12-05-reliability-capacity.mind.json`)
+
+The Dependency.Guard Mind reviewed this with no new purchases.
+
+**#42: it stands behind the ranking.** Fitted in September, applied to December, features from the prior
+90 days only, rule frozen first. That is out of time, at matched budget, with no leakage. In money terms:
+- each backup link placed by the model covered **38 outage hours**, against 22 for the conventional rule
+  and 13 at random;
+- so a link pays if it costs less than 38 hours of that site's downtime.
+
+**Two of its doubts, checked against the data (post-hoc, descriptive; the scores are unchanged):**
+
+**Carrier concentration.** The 87 flagged sites sit on 16 carriers, but **39 are on one carrier
+(AS7922)**. Of the 34 that really failed, 16 were on that carrier.
+- The model is partly a carrier-risk model.
+- A backup link must use a different carrier, or it buys nothing.
+
+**Lead time.** For the 34 sites that failed, the first outage came **0.2 to 27 days** after the flag:
+- the middle half between 2.4 and 17 days;
+- **12 of the 34 within a week**.
+
+So the ranking supports fast measures (cellular failover, a carrier ticket, a spare on site), not new
+installations that take weeks.
+
+**Also noted:**
+- **The 137 sites not connected on 1 Dec are outside both the budget and the base rate.** They are
+  plausibly the flakiest lines.
+- **December is a closed month,** measured to 31 Dec.
+
+**#43: it accepts "almost nothing to upgrade"** (incidence 0.29%, a different site each month,
+correlation 0.12) and "average latency measures distance, not congestion".
+
+**It rejects any claim about the inflation ranking.** With one positive in the population, both
+policies score zero by construction, so the 3 ms comparison is a hypothesis for the next frozen rule,
+not a finding.
+
+**For the next rule, it asks for:** a bar relative to each site's own baseline, not an absolute 10 ms.
+
+**One misreading:** it assumed the busy-hour windows were in UTC. They are each site's local time,
+from its longitude. Daylight saving is not adjusted, as stated in the limits.
+
 ## Limits
 
 - **A probe stands in for a site's line.** A disconnect can also be the probe's own power or reboot.
