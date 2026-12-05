@@ -102,6 +102,12 @@ time, against 67% for a free lookup; the default route followed rank 1.
   - The right stake answers from Telegraph came from one or two operators, not five. A generalist
     reported 32 ETH for a 1,891 ETH validator.
   - [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-02-p2p-staking-assurance.md)
+- **Predictive reliability and capacity planning (#42, #43, Statseeker), on real RIPE Atlas data (5 Dec):**
+  - On 1 Dec 2025, a learned ranking put backup links at the 5% of 1,740 real sites that held 14.5% of
+    December's real downtime: 2.9 times random, 1.7 times the conventional rule, with 10.5 days'
+    warning. The carrier's own outage rate is the strongest signal.
+  - Capacity: busy-hour congestion was almost absent, and ranking by average latency would have
+    upgraded distant, uncongested sites. [Report](https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-05-statseeker-reliability-capacity.md)
 - **Industrial, insurance and security operations (#26, #27, #31, #33), on real data (4 Dec):**
   - Predictive maintenance on 334,360 real Backblaze drives: within the same replacement budget, the
     learned model catches 161 real failures against 28 for the standard SMART rule.
