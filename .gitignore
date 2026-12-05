@@ -42,3 +42,4 @@ build/
 bench/out/acp/*/approvals.txt
 # Local NAT configs written by bench/nemo_run.py (container proxy settings): not published
 bench/out/nemo/*/config-*.yml
+integrations/netintel/data/reliability/rtt/

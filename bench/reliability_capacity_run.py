@@ -65,7 +65,7 @@ def reliability(data: Path) -> dict:
                          "learned risk, top 5%": score(rank[:k], y_te),
                          "random 5% (expected)": {"precision": round(base, 3), "outage_hours_covered": BUDGET}},
             "learned_lead_time_days_median": round(statistics.median(lead) / DAY, 1) if lead else None,
-            "model": {"names": NAMES, **model}}
+            "model": {**model, "names": NAMES}}
 
 
 def capacity(data: Path) -> dict:

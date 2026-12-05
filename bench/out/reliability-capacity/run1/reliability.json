@@ -1,0 +1,70 @@
+{
+ "sites_train": 1786,
+ "sites_test": 1740,
+ "budget_sites": 87,
+ "test_base_rate": 0.185,
+ "test_outage_hours_total": 22943.3,
+ "policies": {
+  "recent-outage rule (all it flags)": {
+   "flagged": 249,
+   "had_outage": 87,
+   "precision": 0.349,
+   "sites_with_outage_covered": 0.27,
+   "outage_hours_covered": 0.274
+  },
+  "recent-outage rule, capped at 5%": {
+   "flagged": 87,
+   "had_outage": 31,
+   "precision": 0.356,
+   "sites_with_outage_covered": 0.096,
+   "outage_hours_covered": 0.085
+  },
+  "learned risk, top 5%": {
+   "flagged": 87,
+   "had_outage": 34,
+   "precision": 0.391,
+   "sites_with_outage_covered": 0.106,
+   "outage_hours_covered": 0.145
+  },
+  "random 5% (expected)": {
+   "precision": 0.185,
+   "outage_hours_covered": 0.05
+  }
+ },
+ "learned_lead_time_days_median": 10.5,
+ "model": {
+  "mu": [
+   0.11298803466863583,
+   0.8442947677415702,
+   2.245502250551224,
+   0.6395993257443886,
+   0.6470257199485951,
+   -0.24079691541814788
+  ],
+  "sd": [
+   0.3084710213059381,
+   0.6732566374183484,
+   1.659625556684641,
+   0.8654332158107358,
+   0.29731195352255135,
+   0.38959610332736067
+  ],
+  "coef": [
+   -0.5586981841480875,
+   0.4950567111111379,
+   -0.1605471048844058,
+   0.329173150913023,
+   0.12679250416212445,
+   0.2208829498595444,
+   2.1304970162470713
+  ],
+  "names": [
+   "log1p_long_30d",
+   "log1p_long_90d",
+   "log1p_hours_down_90d",
+   "log1p_flaps_30d",
+   "days_since_long_90",
+   "log_carrier_long_share"
+  ]
+ }
+}
