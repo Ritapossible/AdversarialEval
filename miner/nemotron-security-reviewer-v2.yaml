@@ -5,16 +5,19 @@ slug: nemotron-security-reviewer-v2
 protocol: generic
 name: Nemotron Security Reviewer v2 (AdversarialEval)
 description: >-
-  Security review of package versions and source code by an NVIDIA Nemotron model
-  (nemotron-3.5-bolt-e4b) grounded in OSV. For a package version, every advisory id
-  and the count come from OSV for that exact version, never from the model; the
-  model reads plain-language questions, ranks the advisories and writes the
-  summary, and malware is always Insecure. For code, the model names only CWE
-  categories. Anything it cannot verify (OSV unreachable, a target that is neither a
-  package version nor code) is answered "Needs changes" with no advisories and
-  verified false, never "Secure". Benchmark: 33 of 36 on 46 public cases, median 1.2 s.
+  Security review of package versions, advisories, code and configuration by NVIDIA
+  Nemotron grounded in OSV. A pinned version (pip name==version, purl, or plain
+  language) is checked against OSV for that exact version; every advisory id and the
+  count come from OSV, never from the model, and malware is always Insecure. When a
+  question names an advisory (GHSA or CVE id, or its title), OSV's version match
+  decides true positive (with the fixed release) or false positive. Code,
+  configuration and "does this alert matter in our setup?" questions are judged by
+  Nemotron 3 Ultra with OSV's advisories for the version; it names only CWE ids and
+  OSV ids. Anything it cannot verify is answered "Needs changes" with verified false,
+  never "Secure". Self-check on our own pairs: 79 of 87 validation, 238 of 264 public.
   Disclosure: the same team contributes SECURITY_REVIEW evaluation material.
-  The same service as miner 6231 (29 Nov 2026), re-registered from the owner's own account.
+  The same service as miner 6231 (29 Nov 2026), re-registered from the owner's own
+  account as 6350 and fixed after its 5 Dec validation.
 base_url: https://adversarialeval.vercel.app
 rate_limit_per_sec: 2
 cache_ttl_sec: 300
