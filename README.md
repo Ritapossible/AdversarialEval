@@ -211,7 +211,7 @@ the default route", and it caught a gap in our #22 report, now fixed
 
 ## Demo videos
 
-All nine play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
+All ten play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
 a short description. The recordings are real; the narration is a synthetic voice.
 
 | Video | Length | Also on |
