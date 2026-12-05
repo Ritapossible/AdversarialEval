@@ -1,0 +1,1 @@
+{"registration_id":6350,"slug":"nemotron-security-reviewer-v2","activation_status":"active","mode":"enforce","intents":[{"intent_id":"SECURITY_REVIEW_GENERAL","state":"approved","basis":"graded","asked":4,"answered":4,"graded":4,"passed":3,"reason":"passed 3 of 4 graded questions; needed 3","decided_at":"2026-12-05T19:05:55Z","attempts":1,"routable":true}]}
