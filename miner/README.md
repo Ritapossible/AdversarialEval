@@ -6,8 +6,16 @@ A Telegraph miner for `SECURITY_REVIEW_GENERAL`, made for NVIDIA use cases 16, 1
   It's free to try and needs no key or wallet.
 - **Model:** NVIDIA `nemotron-3.5-bolt-e4b`, on NVIDIA's hosted API.
 - **Code:** [`verify/miner.py`](../verify/miner.py) and [`site/api/miner.py`](../site/api/miner.py).
-- **Registration file:** [`nemotron-security-reviewer.yaml`](nemotron-security-reviewer.yaml),
-  registered with [`tools/register_miner.py`](../tools/register_miner.py).
+- **Registrations:** one service, registered twice.
+  - **6350** (5 Dec 2026, current): registered from the owner's own Anjoman account, with
+    [`nemotron-security-reviewer-v2.yaml`](nemotron-security-reviewer-v2.yaml). It is pending the
+    network's evaluation on `SECURITY_REVIEW_GENERAL`.
+  - **6231** (29 Nov 2026): registered with
+    [`nemotron-security-reviewer.yaml`](nemotron-security-reviewer.yaml) from a project wallet created in
+    an earlier working environment. That wallet's key was lost when the environment was replaced, so
+    the registration can't be managed or submitted from the owner's account. It stays active.
+  - **Both point at the same endpoint, code and model.** The track record below was earned by this
+    service under 6231.
 
 ## How it answers
 
