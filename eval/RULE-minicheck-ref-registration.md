@@ -44,3 +44,14 @@ The owner registers from her own wallet (keys stay in her wallet; nothing is sig
 package is committed and hosted at its GitHub raw URL at that commit. The runnable endpoint is the
 kit's own `adapterexec`, served for as long as validation needs it. No status is claimed without
 the node API output pasted into `eval/reports/`.
+
+## Amendment 1 (2026-12-07 19:40 UTC, during training, before any validation or test result)
+
+The owner asked that our own rules may be relaxed so the adapter can be registered, while
+Telegraph's rules are followed in full. The bond is refundable and never slashed, and the network
+decides acceptance on hidden pairs, so our extra test bar adds no protection to anyone.
+
+- **Register if the kit's own evaluation gate passes** (Telegraph's official local check), and the
+  package passes `adapterbuild lora --score` and the runnable endpoint answers a full batch.
+- Our 70% test-set condition is dropped as a condition. The test score is still reported.
+- Everything else above is unchanged: one run, kit defaults, the fixed reference rule.
