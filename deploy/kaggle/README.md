@@ -5,8 +5,8 @@ until a registration leaves `pending` (Telegraph docs), so a notebook that runs 
 enough. No card is needed.
 
 The notebook downloads everything from its official source and checks each file before it runs:
-Go 1.25.7 (sha256), the kit at `a2f02cd` (git commit), the MiniCheck foundation (its `SHA256SUMS`)
-and our package (sha256, then the keccak256 the executor reports). Cloudflared 2025.8.1 comes from
+Go 1.25.7 (sha256), the kit at `702b82c` (git commit), the reference-aware MiniCheck foundation `ec915083…` (its `SHA256SUMS`)
+and our package (sha256, then the keccak256 the executor reports). Cloudflared 2026.11.1 comes from
 Cloudflare's GitHub release and its sha256 is printed for the record.
 
 ## Steps

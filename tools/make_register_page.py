@@ -41,9 +41,9 @@ dt{color:var(--mut)}dd{margin:0}
 <p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $5 test USDC, refundable.</p>
 <dl>
 <dt>Intent</dt><dd>__INTENT__</dd>
-<dt>Package hash</dt><dd><code>__HASH__</code></dd>
+<dt>Package hash</dt><dd><code>__HASH__</code></dd><!-- public-constant -->
 <dt>Package</dt><dd><code>__URL__</code></dd>
-<dt>Runnable</dt><dd><code>__RUNNABLE__</code></dd>
+<dt>Runnable</dt><dd><input id="rn" style="width:100%;font-size:.85rem;padding:6px;box-sizing:border-box" placeholder="https://.../runnable" value="__RUNNABLE__"></dd>
 <dt>Fee address</dt><dd>your connected wallet</dd>
 </dl>
 <button id="go">1. Connect wallet</button>
@@ -51,7 +51,8 @@ dt{color:var(--mut)}dd{margin:0}
 <button id="reg" disabled>3. Check, then register</button>
 <div id="log"></div>
 <script>
-const C=__CONF__;
+const C=__CONF__; /* public-constant: adapter hash */
+const q=new URLSearchParams(location.search).get('runnable');if(q)document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rn').value=q});
 const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
 let me=null;
 const eth=window.ethereum;
@@ -62,6 +63,7 @@ async function call(to,data){return rpc('eth_call',[{from:me,to,data},'latest'])
 async function waitTx(h){for(let i=0;i<120;i++){const r=await rpc('eth_getTransactionReceipt',[h]);if(r)return r;await new Promise(s=>setTimeout(s,3000))}throw new Error('no receipt yet for '+h)}
 async function send(to,data,label){log(label+': waiting for your wallet...');const h=await rpc('eth_sendTransaction',[{from:me,to,data}]);log(label+' sent '+h);const r=await waitTx(h);if(r.status!=='0x1')throw new Error(label+' failed on chain');log(label+' confirmed','ok');return h}
 function regData(){
+  C.runnable=$('rn').value.trim();if(!/^https:\\/\\/[^\\s]+$/.test(C.runnable))throw new Error('Paste the runnable URL (https://...) first');
   // registerWasm(bytes32,string,string,address,string): head of 5 words, then three strings.
   const enc=s=>{const b=new TextEncoder().encode(s);let hex=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return pad(num(b.length))+hex.padEnd(Math.ceil(hex.length/64)*64,'0')};
   const parts=[enc(C.url),enc(C.intent),enc(C.runnable)];
@@ -103,7 +105,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hash", required=True)
     ap.add_argument("--url", required=True)
-    ap.add_argument("--runnable", required=True)
+    ap.add_argument("--runnable", default="")
     ap.add_argument("--intent", default="SECURITY_REVIEW")
     a = ap.parse_args()
     from eth_utils import keccak

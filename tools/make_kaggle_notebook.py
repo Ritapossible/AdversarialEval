@@ -19,15 +19,15 @@ The last cell prints the URL to register as `wasmRunnableUrl`.
 """),
 code("""
 # Pinned inputs. Only PACKAGE_URL, PACKAGE_SHA256 and PACKAGE_KECCAK change between packages.
-KIT_COMMIT = "a2f02cd52bff4e2969d5db01658806a2daa22cf5"
+KIT_COMMIT = "702b82c89e62d7811e9764179a8ab7d2333a083a"
 GO_URL = "https://go.dev/dl/go1.25.7.linux-amd64.tar.gz"
 GO_SHA256 = "12e6d6a191091ae27dc31f6efc630e3a3b8ba409baf3573d955b196fdf086005"
-CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/download/2025.8.1/cloudflared-linux-amd64"
-FOUNDATION_HASH = "675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c"
+CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/download/2026.11.1/cloudflared-linux-amd64"
+FOUNDATION_HASH = "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726"
 ENGINE_HASH = "7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8"
 PACKAGE_URL = "__PACKAGE_URL__"
 PACKAGE_SHA256 = "__PACKAGE_SHA256__"
-PACKAGE_KECCAK = "__PACKAGE_KECCAK__"
+PACKAGE_KECCAK = "__PACKAGE_KECCAK__"  # public-constant: the adapter hash
 W = "/kaggle/working/exec"
 """),
 code("""

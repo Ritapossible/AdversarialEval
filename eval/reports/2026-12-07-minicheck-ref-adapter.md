@@ -1,0 +1,64 @@
+# Reference-aware MiniCheck adapter for SECURITY_REVIEW (7 Dec 2026)
+
+**Rule:** [`eval/RULE-minicheck-ref-registration.md`](../RULE-minicheck-ref-registration.md),
+frozen in `64d4c66` before training; amendment 1 (`0b1dda1`) made during training, before any
+result. **Outcome: passes the rule (Telegraph's kit gate). Ready to register; not registered yet.**
+
+## Config
+
+- Kit `telegraph-wasm-baseline` @ `702b82c89e62d7811e9764179a8ab7d2333a083a`, unmodified.
+- Foundation `minicheck-deberta-v3-large-512-with-ref-v1-with-training-base`, identity
+  `ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726`, hash-checked by the kit.
+- Data: 264 train, 87 validation, 40 test pairs (committed sets), each given a reference by
+  `tools/add_reference.py` (verdict, issue count and cited ids of the chosen answer).
+- Kit defaults: rank 8, alpha 16, query/value, lr 1e-4, 3 epochs, batch 1 x 16, seed 42, 512 tokens.
+- CPU, 4 cores. The first attempt was stopped by the session's 30-minute background limit after
+  epoch 0 (log: `evaluator/minicheck-ref/train-crash1.log`); repeated with the same settings, as
+  the rule says. The repeat reproduced epoch 0 exactly (loss 0.2316 at step 10, accuracy 87.36%).
+
+## Results
+
+| Split | Accuracy | Notes |
+|---|---|---|
+| Validation, 87 pairs | 87.4%, 87.4%, 86.2% (epochs 0 to 2) | best validation loss at epoch 2 (0.2389), saved |
+| Independent test, 40 pairs | **97.5% (39 of 40)** | third use of this set, disclosed in the rule |
+| Length baseline (test) | 50% | |
+| Kit verdict | **PASS** | `evaluator/minicheck-ref/result.json` |
+
+**Caveat.** The kit warned that a word-overlap rule picking the answer closest to the reference is
+right on 93.2% of our training pairs. Our references are built from the chosen answer, so these
+scores partly measure "agrees with the reference". On the node, references are written by pool
+contributors; the hidden round is the real test. The current champion (registration 1059) won
+20 of 28 against the foundation's 15 of 28; a new adapter must beat 1059 by 2 pairs.
+
+## Package
+
+- `evaluator/minicheck-ref/SECURITY_REVIEW.safetensors`, 3,162,928 bytes, lora-v2, class
+  `judgment`, rank 8, alpha 16, targets `attn.query`, `attn.value`.
+- keccak256 `0xa5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb`
+  (the hash to register; the executor reports the same), sha256 `757258fc…5bf08a0`.
+- Hosted at `https://raw.githubusercontent.com/Ritapossible/AdversarialEval/3d4bf1a51519cb450924f21b0cae929cda83ebf1/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors`:
+  200, no redirect, keccak256 re-checked on the downloaded bytes.
+
+## Checks
+
+- **Kit `adapterbuild lora --score` refused before scoring:** "class judgment, the intent needs
+  hybrid". The kit's offline catalog (`pkg/scoring/catalog/compiled_class.go`) lists
+  `SECURITY_REVIEW` as hybrid, but the live node says `class: judgment` and
+  `tested_as: judgment` (`GET /engine/v1/intents/SECURITY_REVIEW_GENERAL`), and the champion
+  package 1059 declares `class: judgment`. The kit README says hybrid intents are not covered by
+  this kit. We did not modify the kit; we ran the equivalent check with its executor below.
+- **Kit `adapterexec`, locally:** loads the package as intent `SECURITY_REVIEW`, class judgment,
+  the keccak256 above, foundation `ec915083…`. A validator-shaped batch of our own 15 test pairs
+  (30 texts) scored **bit-identically twice**, 14 of 15 pairs in the right order, **230 s** per
+  batch on 4 CPU cores (`bench/runnable_check.py`). No node-sent text was used.
+
+## Hosting
+
+- Hugging Face Docker Space: refused, 402 (Docker Spaces now need PRO).
+- A tunnel from this session: not permitted here.
+- Ready: `deploy/hf-space/` (with PRO) and `deploy/kaggle/adversarialeval-executor.ipynb`
+  (the owner's Kaggle account, free).
+
+Registration is signed by the owner on `site/register-evaluator.html` (dry-run `eth_call` first).
+No status is claimed until the node API shows it.
