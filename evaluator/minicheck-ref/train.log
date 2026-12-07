@@ -1,0 +1,61 @@
+19:31:58 INFO: ../../../runs/SECURITY_REVIEW-minicheck-ref/security_review.train.jsonl: 264 pairs
+19:31:58 INFO: ../../../runs/SECURITY_REVIEW-minicheck-ref/security_review.val.jsonl: 87 pairs
+19:31:58 INFO: ../../../runs/SECURITY_REVIEW-minicheck-ref/security_review.test.jsonl: 40 pairs
+dataset gate: PASS (264 pairs)
+  unique negatives    99.6%
+  largest single neg  0.8%
+  length shortcut     55.5%
+  held-out leak       0.0%
+  surface probe       54.9%  (50% = no tell)
+  mean length         chosen 265 / rejected 276 characters
+  with a reference    100.0% of pairs
+  reference overlap   93.2%  (50% = the reference tells nothing)
+  better == reference 0.0% of pairs
+  ! a word-overlap rule that picks the answer closest to the reference is right on 93.2% of pairs (> 90%): the model may learn to copy the reference instead of judging. Add pairs whose better answer is worded differently, or whose worse answer repeats the reference's words
+19:31:58 INFO: hyperparameters: Hyperparams(max_length=512, batch_size=1, grad_accum=16, grad_checkpointing=True, lora_rank=8, lora_alpha=16, lora_dropout=0.1, epochs=3, lr=0.0001, weight_decay=0.01, eval_split=0.15, seed=42, eval_batch=4, gate_min_acc=0.65, gate_min_margin_over_baseline=0.1, early_stopping=True, es_metric='val_loss', es_patience=1, es_min_delta=0.001, loss_floor=0.0001)
+19:32:04 INFO: tokenizer matches the node (3040 vectors)
+`torch_dtype` is deprecated! Use `dtype` instead!
+/home/user/adversarialeval/third_party/minicheck/.venv/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+19:32:04 INFO: ../foundation-ref/training-base | trainable 788,482 / 435,852,292 parameters
+19:32:04 INFO: 0 of 528 rendered inputs (0.0%) are longer than 512 tokens: their answers are cut at the end, as the node cuts them
+19:32:04 WARNING: no GPU: training on CPU in fp32. This is slow; a GPU runtime is recommended.
+19:47:51 INFO: epoch 0 step 10/48 loss 0.2316
+19:58:36 INFO: epoch 0 done: train loss 0.2143
+20:00:21 INFO: epoch 0 validation: accuracy 0.8736, loss 0.2796
+20:00:21 INFO: epoch 0: new best val_loss 0.2796, adapter saved
+20:07:29 INFO: epoch 1 step 20/48 loss 0.1434
+20:26:04 INFO: epoch 1 step 30/48 loss 0.1884
+20:29:57 INFO: epoch 1 done: train loss 0.2186
+20:31:43 INFO: epoch 1 validation: accuracy 0.8736, loss 0.2485
+20:31:44 INFO: epoch 1: new best val_loss 0.2485, adapter saved
+20:44:38 INFO: epoch 2 step 40/48 loss 0.1402
+20:57:28 INFO: epoch 2 done: train loss 0.1931
+20:59:00 INFO: epoch 2 validation: accuracy 0.8621, loss 0.2389
+20:59:00 INFO: epoch 2: new best val_loss 0.2389, adapter saved
+{
+  "intent": "SECURITY_REVIEW",
+  "base_model": "../foundation-ref/training-base",
+  "foundation_identity": "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726",
+  "upstream_model": "lytang/MiniCheck-DeBERTa-v3-Large",
+  "upstream_revision": "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb",
+  "base_model_sha256": "49bca68b9a2988f5ded2fe43407460d1c0e97b42b902ead7d2b699841b84b891",
+  "base_config_sha256": "5116f3a0490b00a695ef87f14eb7c33a38ae8970115e5fcdab226c29ebf0512d",
+  "tokenizer_sha256": "8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4",
+  "adapter_dir": "../../../runs/SECURITY_REVIEW-minicheck-ref/adapter",
+  "reward_head": "../../../runs/SECURITY_REVIEW-minicheck-ref/adapter/reward_head.pt",
+  "train_pairs": 264,
+  "gate_split": "test",
+  "n_eval": 40,
+  "pairwise_accuracy": 0.975,
+  "val_loss": 0.087744,
+  "length_baseline": 0.5,
+  "beats_length_baseline": true,
+  "verdict": "PASS",
+  "negative_memorisation": 0.0
+}
+
+Next:
+  python tools/minicheck/export_adapter.py --peft ../../../runs/SECURITY_REVIEW-minicheck-ref/adapter --intent SECURITY_REVIEW --class <judgment|hybrid> --manifest foundation/foundation.json --max-tokens 512 --out ../../../runs/SECURITY_REVIEW-minicheck-ref/SECURITY_REVIEW.safetensors
+  go run ./cmd/adapterbuild lora --intent SECURITY_REVIEW --package ../../../runs/SECURITY_REVIEW-minicheck-ref/SECURITY_REVIEW.safetensors --foundation foundation/foundation.json
+kit exit 0
