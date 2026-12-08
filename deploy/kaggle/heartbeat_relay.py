@@ -74,9 +74,16 @@ def start_relay(port=RELAY_PORT):
 
 
 if "W" in globals() and "check" in globals():  # running inside the executor notebook
-    relay = start_relay()
-    print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
-    ok, d = check("http://127.0.0.1:%d/runnable" % RELAY_PORT)
+    try:
+        relay = start_relay()
+        print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
+    except OSError:
+        print("relay already running on 127.0.0.1:%d" % RELAY_PORT)
+    for _ in range(20):  # the executor serves one batch at a time, so a check can wait
+        try:
+            ok, d = check("http://127.0.0.1:%d/runnable" % RELAY_PORT); break
+        except Exception as e:
+            print("waiting for the executor:", str(e)[:100]); time.sleep(10)
     print("relay local check", "PASS" if ok else "FAIL")
     try:
         tunnel.terminate(); tunnel.wait(20)  # free ngrok allows one agent at a time
@@ -99,6 +106,7 @@ if "W" in globals() and "check" in globals():  # running inside the executor not
             time.sleep(2)
     if not url:
         raise SystemExit(re.sub(r"authtoken\S*", "", open(f"{W}/ngrok-relay.log").read()[-800:]))
+    ok = False
     for _ in range(30):
         try:
             ok, d = check(url + "/runnable"); break
