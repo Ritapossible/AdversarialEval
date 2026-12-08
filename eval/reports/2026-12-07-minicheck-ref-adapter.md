@@ -77,3 +77,17 @@ without data; before the relay, 20 texts passed in 195 s and 30 texts were cut a
 
 The notebook's own probe through the same URL echoes foundation `ec915083…b726` and adapter
 `0xa5220ae5…1ecb`. These are our checks, not the node's; the node's result is recorded after it runs.
+
+## Registration (8 Dec)
+
+Signed by the owner's wallet in the browser (`site/register-evaluator.html`); no key left the wallet.
+Dry run: "registration id would be 1277". Sepolia receipt (public RPC, `eth_getTransactionReceipt`):
+
+    tx     0x16a070837013ce5c70138c7cdf397f0ff0999b49fffc2519cca57bbdd94d8973
+    status 0x1, block 12294399, 5 logs
+    from   0x31cf659edcdd1a6bf98302cba5e7cea8dc143095
+    to     0x72a70e949362670bf8bcead24efc5b8f950aa08b (Diamond)
+
+Later dry runs on the same page revert with "duplicate wasm hash", as expected once registered.
+Node status (`/api/wasm/1277`) at 08:53 UTC: not found yet (the node takes 10-15 min to see a
+transaction). Its output will be pasted here when it appears.
