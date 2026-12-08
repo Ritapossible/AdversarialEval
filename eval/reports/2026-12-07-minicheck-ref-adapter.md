@@ -62,3 +62,18 @@ contributors; the hidden round is the real test. The current champion (registrat
 
 Registration is signed by the owner on `site/register-evaluator.html` (dry-run `eth_call` first).
 No status is claimed until the node API shows it.
+
+## Hosted runnable check (8 Dec, before registration)
+
+Kaggle CPU notebook (`deploy/kaggle/adversarialeval-executor.ipynb` @ e4bc477), unmodified
+`adapterexec` on 8080, keep-alive relay on 8081, ngrok. ngrok closes a request after 5 minutes
+without data; before the relay, 20 texts passed in 195 s and 30 texts were cut at 300 s
+(ERR_NGROK_3004). Through the relay, `bench/runnable_check.py` on the public URL
+`https://antiques-freely-hydrogen.ngrok-free.dev/runnable` (15 of our own test pairs, 30 texts):
+
+    run 1: 275.6 s, 14 of 15 pairs in the right order
+    run 2: 275.4 s, 14 of 15 pairs in the right order
+    bit-identical across runs: True
+
+The notebook's own probe through the same URL echoes foundation `ec915083…b726` and adapter
+`0xa5220ae5…1ecb`. These are our checks, not the node's; the node's result is recorded after it runs.
