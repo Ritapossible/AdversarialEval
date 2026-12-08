@@ -6,8 +6,9 @@ enough. No card is needed.
 
 The notebook downloads everything from its official source and checks each file before it runs:
 Go 1.25.7 (sha256), the kit at `702b82c` (git commit), the reference-aware MiniCheck foundation `ec915083…` (its `SHA256SUMS`)
-and our package (sha256, then the keccak256 the executor reports). Cloudflared 2026.11.1 comes from
-Cloudflare's GitHub release and its sha256 is printed for the record.
+and our package (sha256, then the keccak256 the executor reports). The tunnel is ngrok (the owner's free account; the authtoken is a Kaggle secret named
+`NGROK_AUTHTOKEN`, never printed). Cloudflare quick tunnels were dropped on 8 Dec: they cut a
+request at 100 s, and the node's 30-text batch takes about 4 minutes on one lane.
 
 ## Steps
 

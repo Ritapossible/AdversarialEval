@@ -22,7 +22,7 @@ code("""
 KIT_COMMIT = "702b82c89e62d7811e9764179a8ab7d2333a083a"
 GO_URL = "https://go.dev/dl/go1.25.7.linux-amd64.tar.gz"
 GO_SHA256 = "12e6d6a191091ae27dc31f6efc630e3a3b8ba409baf3573d955b196fdf086005"
-CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/download/2026.11.1/cloudflared-linux-amd64"
+NGROK_URL = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz"  # Cloudflare quick tunnels cut requests at 100 s; a 30-text batch takes about 4 min
 FOUNDATION_HASH = "ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726"
 ENGINE_HASH = "7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8"
 PACKAGE_URL = "__PACKAGE_URL__"
@@ -48,7 +48,7 @@ sh(f"git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline {
 sh(f"cd {W}/kit && CGO_ENABLED=1 GOTOOLCHAIN=local {W}/go/bin/go build -o {W}/adapterexec ./cmd/adapterexec")
 sh(f"bash {W}/kit/scripts/download-foundation.sh {W}/foundation")   # checks SHA256SUMS
 fetch(PACKAGE_URL, f"{W}/adapter.safetensors", PACKAGE_SHA256)
-fetch(CLOUDFLARED_URL, f"{W}/cloudflared"); os.chmod(f"{W}/cloudflared", 0o755)
+fetch(NGROK_URL, f"{W}/ngrok.tgz"); sh(f"tar -C {W} -xzf {W}/ngrok.tgz")
 """),
 code("""
 import json, time, requests
@@ -77,15 +77,20 @@ print("local check", "PASS" if ok else "FAIL", json.dumps(d))
 """),
 code("""
 import re
-tunnel_log = open(f"{W}/cloudflared.log", "w")
-tunnel = subprocess.Popen([f"{W}/cloudflared", "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:8080"],
+from kaggle_secrets import UserSecretsClient
+token = UserSecretsClient().get_secret("NGROK_AUTHTOKEN")   # add it under Add-ons > Secrets; never printed
+tunnel_log = open(f"{W}/ngrok.log", "w")
+tunnel = subprocess.Popen([f"{W}/ngrok", "http", "127.0.0.1:8080", "--log", "stdout", "--authtoken", token],
                           stdout=tunnel_log, stderr=subprocess.STDOUT)
+del token
 url = None
-for _ in range(90):
-    m = re.search(r"https://[a-z0-9-]+\\.trycloudflare\\.com", open(f"{W}/cloudflared.log").read())
-    if m: url = m.group(0); break
-    time.sleep(2)
-if not url: raise SystemExit(open(f"{W}/cloudflared.log").read()[-2000:])
+for _ in range(60):
+    try:
+        ts = requests.get("http://127.0.0.1:4040/api/tunnels", timeout=5).json()["tunnels"]
+        url = next(t["public_url"] for t in ts if t["public_url"].startswith("https://")); break
+    except Exception:
+        time.sleep(2)
+if not url: raise SystemExit(re.sub(r"authtoken\\S*", "", open(f"{W}/ngrok.log").read()[-2000:]))
 for _ in range(30):   # the public name can take a little while to resolve
     try:
         ok, d = check(url + "/runnable"); break
