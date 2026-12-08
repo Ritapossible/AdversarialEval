@@ -82,9 +82,9 @@ if "W" in globals() and "check" in globals():  # running inside the executor not
     try:
         relay = start_relay()
         print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
-    except OSError:
-        RELAY_PORT += 1  # an older relay holds the port: start this version next to it
-        relay = start_relay(RELAY_PORT)
+    except OSError:  # an older relay holds the port: start this version on a free one
+        relay = start_relay(0)
+        RELAY_PORT = relay.server_address[1]
         print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
     for _ in range(20):  # the executor serves one batch at a time, so a check can wait
         try:
