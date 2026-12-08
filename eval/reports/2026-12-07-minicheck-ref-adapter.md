@@ -95,4 +95,21 @@ Node status (`/api/wasm/1277`) at 08:53 UTC: not found yet. At 08:59 UTC the nod
 {"wasm":{"registration_id":1277,"author_address":"0x31cf659edcdd1a6bf98302cba5e7cea8dc143095","intent_id":"SECURITY_REVIEW","wasm_url":"https://raw.githubusercontent.com/Ritapossible/AdversarialEval/3d4bf1a51519cb450924f21b0cae929cda83ebf1/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors","wasm_runnable_url":"https://antiques-freely-hydrogen.ngrok-free.dev/runnable","wasm_hash":"a5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb","activation_status":"pending","stage":"registered_eligible","bond_amount":0,"is_champion":false,"eval_score":null,"registered_at":"2026-12-08T08:59:16Z","updated_at":"2026-12-08T08:59:16Z"}}
 ```
 
-The validation result (remote 30-text check, then the hidden round) will be pasted here when it runs.
+At 09:16 UTC the node moved it to `awaiting_compatible_material`:
+
+    "decision": "awaiting_material",
+    "reason": "awaiting_compatible_material: awaiting_seed_epoch: no confirmed epoch recorded
+               after the registration (2026-12-08T08:59:16Z)"
+
+Unchanged at 10:14, 10:42 and 11:15 UTC. Other registrations from 07:16 to 07:29 UTC were waiting at
+the same step, so the wait is the network's, not this adapter's.
+
+**Hosting.** The editor session serving the runnable stopped once (owner's phone at 7% battery):
+the link was offline from about 11:05 to 11:22 UTC (ngrok `ERR_NGROK_3200`), while the node was still
+waiting for its epoch, so no check was missed. It was restarted as a saved Kaggle version, which
+runs server-side; the same fixed ngrok URL answered again at 11:22:58 UTC with the expected score.
+
+**Submission.** The owner submitted this evaluator in Track 2 on Anjoman on 8 Dec (about 11:10 UTC).
+
+The node's validation result (remote 30-text check, then the hidden round) is pasted here if it
+runs before the submission deadline; the repository is not changed after the deadline.

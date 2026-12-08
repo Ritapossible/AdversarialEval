@@ -138,8 +138,9 @@ gave bit-identical scores. The owner signed the registration from their own wall
 **registration 1277**, tx [`0x16a07083…8973`](https://sepolia.etherscan.io/tx/0x16a070837013ce5c70138c7cdf397f0ff0999b49fffc2519cca57bbdd94d8973) (Sepolia,
 status 1). The node lists it as `pending`, waiting for the next confirmed epoch before its remote
 check ([node record](https://devnode.telegraphprotocol.com/api/wasm/1277),
-[report](eval/reports/2026-12-07-minicheck-ref-adapter.md)). Its result will be recorded here as
-the node reports it, pass or fail. Benchmark and Mind results are on testnet, with small samples;
+[report](eval/reports/2026-12-07-minicheck-ref-adapter.md)). The node's result is added only if
+it comes before the submission deadline; after that the repository is frozen, and the live node
+record linked above shows the outcome. Benchmark and Mind results are on testnet, with small samples;
 each report states its limits.
 
 ## Results: Miner (NVIDIA Nemotron)

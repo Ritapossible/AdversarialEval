@@ -19,17 +19,22 @@ whitespace, so the node reads the executor's answer unchanged).
 
 1. Sign in at kaggle.com and verify a phone number (Settings → Phone verification). Without it,
    notebooks have no internet.
-2. **Create → New Notebook → File → Import Notebook**, and upload
+2. **Create → New Notebook → File → Import Notebook → Link**, and paste the raw GitHub link of
    `adversarialeval-executor.ipynb` from this folder.
-3. In the right panel, set **Accelerator: None** and **Internet: On**.
-4. **Run All.** The setup cell takes about 5 minutes (it downloads 1.7 GB).
-5. The fifth cell prints `public check PASS` and `RUNNABLE URL: https://….trycloudflare.com/runnable`.
-   That URL is registered.
-6. Leave the tab open with the last cell running until the registration leaves `pending`. It prints
-   a check every minute.
+3. **Add-ons → Secrets → Add Secret**: label `NGROK_AUTHTOKEN`, value = your ngrok authtoken, and
+   tick it. A session restart detaches it; tick it again before running.
+4. **Settings → Turn on internet** (the menu then reads "Turn off internet"). Accelerator: None.
+5. **Save Version → Save & Run All (Commit).** A saved version runs on Kaggle's servers, so it keeps
+   going when the phone sleeps or the tab closes (up to about 12 hours). An editor session stops
+   when the browser does; that happened once on 8 Dec.
+6. In the version's **Logs**, after about 3 minutes: `local check PASS`, `relay check PASS`,
+   `public check PASS` and `RUNNABLE URL: https://…ngrok-free.dev/runnable`, then a status line
+   every minute.
 
-If the session stops before that, the URL changes. A new URL means deregistering and registering
-again, so keep it running.
+The free ngrok account has one fixed domain, so a restart brings back the same URL and the
+registration does not change. Run only one copy at a time: the free plan allows one tunnel.
+Do not interrupt cells in an editor session; the background processes are started in their own
+process sessions so an interrupt no longer stops them, but a session restart does.
 
 `tools/make_kaggle_notebook.py` writes the notebook; the copy here has the package URL and hashes
 filled in once the package is committed.
