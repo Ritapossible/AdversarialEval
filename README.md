@@ -4,6 +4,8 @@
 
 # AdversarialEval
 
+[![CI](https://github.com/Ritapossible/AdversarialEval/actions/workflows/ci.yml/badge.svg)](https://github.com/Ritapossible/AdversarialEval/actions/workflows/ci.yml) [![watch](https://github.com/Ritapossible/AdversarialEval/actions/workflows/watch.yml/badge.svg)](https://github.com/Ritapossible/AdversarialEval/actions/workflows/watch.yml)
+
 **Checking paid AI answers before anyone acts on them.** On Telegraph, agents buy answers from
 miners: is this package safe, is this code ready, which side of this market won. AdversarialEval
 measures how often those answers are wrong, and builds the tools that stop a wrong answer from
@@ -45,6 +47,14 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 1. Open the [Mind on Minds](https://hellominds.ai/profile/minds/38266542-f36b-1410-8467-00039ce7df11) and ask it to check a package, e.g. *"Check minimist 1.2.5 and minimist 1.2.8"* (the first has an advisory, the second is fixed).
 2. It buys one Telegraph answer per package through Anjoman, checks it free against OSV, and replies **PASS, BLOCK or FLAG** with the advisories, receipts and cost.
 3. Watch it run in the [3-minute live demo](https://adversarialeval.vercel.app/videos#mind-live-demo), and see every decision with its evidence on the [Dependency.Guard page](https://adversarialeval.vercel.app/dependency-guard) and in [`tracks/apps-and-agents.md`](tracks/apps-and-agents.md).
+
+**Use it from your own app or agent (free to try, testnet):**
+
+| Use | How |
+|---|---|
+| A checked security answer for one package | `curl -X POST https://adversarialeval.vercel.app/api/miner -H 'content-type: application/json' -d '{"target":"pkg:npm/minimist@1.2.5"}'` returns the verdict, the OSV advisory ids and the sources (our Nemotron miner's public endpoint; every id comes from OSV, never from the model) |
+| Dependency.Guard inside OpenClaw or Hermes | the [Telegraph Guard MCP server](integrations/telegraph_guard/README.md): `check_package` (buy one answer, check it free, PASS/BLOCK/FLAG), `review_code`, `ask_telegraph`, `telegraph_budget` |
+| Through Telegraph, paid like any ask | `SECURITY_REVIEW_GENERAL` asks routed to miner 6350 (Nemotron Security Reviewer), see [`tracks/miners.md`](tracks/miners.md) |
 
 | Dependency.Guard inside Minds | The app's page |
 |---|---|
