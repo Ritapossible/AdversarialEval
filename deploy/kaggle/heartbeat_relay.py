@@ -20,15 +20,20 @@ BEAT_SECONDS = 15
 FAST_SECONDS = 10
 
 
+_direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback: never via a proxy
+LAST_ERROR = {}
+
+
 def _forward(body, ctype, out):
     try:
-        req = urllib.request.Request(UPSTREAM, body, {"Content-Type": ctype})
-        with urllib.request.urlopen(req, timeout=3600) as r:
+        req = urllib.request.Request(UPSTREAM, body, {"Content-Type": ctype, "Content-Length": str(len(body))})
+        with _direct.open(req, timeout=3600) as r:
             out["status"], out["body"] = r.status, r.read()
     except urllib.error.HTTPError as e:
         out["status"], out["body"] = e.code, e.read()
     except Exception as e:
-        out["status"], out["body"] = 502, json.dumps({"error": "relay: " + str(e)[:200]}).encode()
+        LAST_ERROR["e"] = repr(e)[:300]
+        out["status"], out["body"] = 502, json.dumps({"error": "relay: " + repr(e)[:200]}).encode()
 
 
 class _Relay(BaseHTTPRequestHandler):
@@ -78,12 +83,14 @@ if "W" in globals() and "check" in globals():  # running inside the executor not
         relay = start_relay()
         print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
     except OSError:
-        print("relay already running on 127.0.0.1:%d" % RELAY_PORT)
+        RELAY_PORT += 1  # an older relay holds the port: start this version next to it
+        relay = start_relay(RELAY_PORT)
+        print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)
     for _ in range(20):  # the executor serves one batch at a time, so a check can wait
         try:
             ok, d = check("http://127.0.0.1:%d/runnable" % RELAY_PORT); break
         except Exception as e:
-            print("waiting for the executor:", str(e)[:100]); time.sleep(10)
+            print("waiting for the executor:", str(e)[:100], LAST_ERROR.get("e", "")); time.sleep(10)
     print("relay local check", "PASS" if ok else "FAIL")
     try:
         tunnel.terminate(); tunnel.wait(20)  # free ngrok allows one agent at a time
