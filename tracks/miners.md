@@ -10,7 +10,7 @@ categories. Anything it can't verify gets an honest "Needs changes" with `verifi
 
 | | |
 |---|---|
-| Registration | **6350** (5 Dec, from the owner's Anjoman account; pending the network's evaluation) and **6231** (29 Nov, the same service; its project-wallet key was lost when the working environment was replaced). Node ids `20261205` and `29112026` |
+| Registration | **6350** (5 Dec, from the owner's Anjoman account; failed its first validation, fixed the same day, re-tested 3 of 4: **approved and active**, [fix report](../eval/reports/2026-12-05-miner-fix.md)) and **6231** (29 Nov, the same service; its project-wallet key was lost when the working environment was replaced). Node ids `20261205` and `29112026` |
 | Intent | `SECURITY_REVIEW_GENERAL`, minimum price $0.01 |
 | Transaction | Sepolia [`0x4e57971b…b2e4e44d`](https://sepolia.etherscan.io/tx/0x4e57971b0222bd0c256e642c269fbd9f505b4b4255b81047dc68a2b1e2b4e44d), 29 Nov 2026 |
 | Model | `nvidia/nemotron-3.5-bolt-e4b` on NVIDIA's hosted NIM API |
