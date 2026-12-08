@@ -36,8 +36,19 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 > **Disclosure.** This is a hackathon entry, and Season II awards prizes. The contributor wallet
 > named below uploads evaluation material to `SECURITY_REVIEW_GENERAL`. The adapter's registration
 > decision followed a rule fixed before any test data existed
-> ([`eval/RULE-registration.md`](eval/RULE-registration.md)): it is **not registered**. Built with
-> substantial AI assistance; see [`NOTICE.md`](NOTICE.md).
+> ([`eval/RULE-registration.md`](eval/RULE-registration.md)): it is **not registered**. A later
+> adapter on the reference-aware MiniCheck foundation was registered on 8 Dec as **1277**
+> ([report](eval/reports/2026-12-07-minicheck-ref-adapter.md)). Built with substantial AI
+> assistance; see [`NOTICE.md`](NOTICE.md).
+
+**Judges, start here (Dependency.Guard, the app):**
+1. Open the [Mind on Minds](https://hellominds.ai/profile/minds/38266542-f36b-1410-8467-00039ce7df11) and ask it to check a package, e.g. *"Check minimist 1.2.5 and minimist 1.2.8"* (the first has an advisory, the second is fixed).
+2. It buys one Telegraph answer per package through Anjoman, checks it free against OSV, and replies **PASS, BLOCK or FLAG** with the advisories, receipts and cost.
+3. Watch it run in the [3-minute live demo](https://adversarialeval.vercel.app/videos#mind-live-demo), and see every decision with its evidence on the [Dependency.Guard page](https://adversarialeval.vercel.app/dependency-guard) and in [`tracks/apps-and-agents.md`](tracks/apps-and-agents.md).
+
+| Dependency.Guard inside Minds | The app's page |
+|---|---|
+| ![Dependency.Guard in the Minds app: answers bought through Anjoman from miner 6231, each checked free against OSV and the npm registry](docs/assets/screens/dependency-guard-mind.jpg) | ![The Dependency.Guard page: buy one answer, check it for free, decide PASS, BLOCK or FLAG](docs/assets/screens/dependency-guard-page.png) |
 
 ![AdversarialEval anatomy: a dimple-key test bench. Two keys identical but for one dimple; the lock checks every pin, and pin 4 refuses the wrong key](docs/assets/adversarialeval-anatomy.png)
 

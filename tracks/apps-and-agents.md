@@ -25,8 +25,10 @@ All 423 evidence files are signed, and their hash is anchored on Solana devnet.
 | Working app | https://adversarialeval.vercel.app/dependency-guard (decisions with their evidence and Solana payments; hosted Verified Ask at `/api/verify`) |
 | Mission | [#198, Mission 10, Model Economy](https://github.com/telegraphprotocol/bounties/issues/198): routes 1 (cost per verified correct answer) and 2 (procurement via ranked routing) |
 | Listed on Anjoman | Dependency.Guard, category Security, status Live (28 Nov) |
-| Demo videos | Prediction markets: https://x.com/RitaCryptoTips/status/2126711423908614492 · Qwen code test: https://x.com/RitaCryptoTips/status/2126612379286786350 · In-app Polymarket demo and Solana packages: `[add links]` |
+| Demo videos | Prediction markets: https://x.com/RitaCryptoTips/status/2126711423908614492 · Qwen code test: https://x.com/RitaCryptoTips/status/2126612379286786350 · In-app Polymarket demo: https://adversarialeval.vercel.app/videos#polymarket-in-app · Solana packages: https://adversarialeval.vercel.app/videos#solana · The Mind live: https://adversarialeval.vercel.app/videos#mind-live-demo |
 | Evidence anchor | [Solana devnet memo](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) holding the SHA-256 of the signed manifest of 423 files; `node tools/anchor_evidence.mjs verify` |
+
+![Dependency.Guard in the Minds app: answers bought through Anjoman, each checked free against OSV and the npm registry, then PASS, BLOCK or FLAG](../docs/assets/screens/dependency-guard-mind.jpg)
 
 ## Customer and problem
 
