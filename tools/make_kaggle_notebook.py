@@ -58,7 +58,7 @@ env = dict(os.environ,
     FOUNDATION_ENGINE_WASM_PATH=f"{W}/foundation/foundation_engine.wasm", FOUNDATION_ENGINE_WASM_HASH=ENGINE_HASH)
 exec_log = open(f"{W}/adapterexec.log", "w")
 executor = subprocess.Popen([f"{W}/adapterexec", "--package", f"{W}/adapter.safetensors", "--listen", "127.0.0.1:8080"],
-                            env=env, stdout=exec_log, stderr=subprocess.STDOUT)
+                            env=env, stdout=exec_log, stderr=subprocess.STDOUT, start_new_session=True)
 while "listening" not in open(f"{W}/adapterexec.log").read():
     if executor.poll() is not None:
         raise SystemExit(open(f"{W}/adapterexec.log").read())
@@ -83,7 +83,7 @@ until the executor answers (JSON readers ignore leading spaces). The executor is
 code("RELAY_SRC = " + repr(open("deploy/kaggle/heartbeat_relay.py").read()) + """
 open(f"{W}/relay.py", "w").write(RELAY_SRC)
 relay_log = open(f"{W}/relay.log", "w")
-relay = subprocess.Popen(["python3", f"{W}/relay.py", "8081"], stdout=relay_log, stderr=subprocess.STDOUT)
+relay = subprocess.Popen(["python3", f"{W}/relay.py", "8081"], stdout=relay_log, stderr=subprocess.STDOUT, start_new_session=True)
 for _ in range(30):
     try:
         ok, d = check("http://127.0.0.1:8081/runnable"); break
@@ -98,7 +98,7 @@ from kaggle_secrets import UserSecretsClient
 token = UserSecretsClient().get_secret("NGROK_AUTHTOKEN")   # add it under Add-ons > Secrets; never printed
 tunnel_log = open(f"{W}/ngrok.log", "w")
 tunnel = subprocess.Popen([f"{W}/ngrok", "http", "127.0.0.1:8081", "--log", "stdout", "--authtoken", token],
-                          stdout=tunnel_log, stderr=subprocess.STDOUT)
+                          stdout=tunnel_log, stderr=subprocess.STDOUT, start_new_session=True)
 del token
 url = None
 for _ in range(60):
@@ -118,6 +118,9 @@ print("\\nRUNNABLE URL:", url + "/runnable")
 """),
 md("""
 Keep this cell running (and the tab open) until the registration leaves `pending`.
+Do not interrupt or stop cells: the executor, relay and tunnel run in their own process
+sessions so an interrupt no longer kills them, but a session restart does. ERROR lines while
+a long batch is being scored are expected (the executor serves one batch at a time).
 It checks the endpoint once a minute and stops after 10 hours.
 """),
 code("""
