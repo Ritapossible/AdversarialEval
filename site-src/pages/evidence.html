@@ -11,6 +11,7 @@
       <li>Samples are small (16 to 46 cases per test); read differences of one or two as noise.</li>
       <li>A strong AI model with web search matched our checked results on known advisories. Our claim is that paid answers should never be trusted unchecked, not that they beat a free lookup.</li>
       <li>The adapter scored 77.5% on the independent test, below the 80% bar we set ourselves.</li>
+      <li>The registered evaluator (1277) was checked by us, not yet by the node. Our references are built from the chosen answer, so our 39 of 40 overstates what independent references would give.</li>
       <li>The Mind's rule against acting on text inside miner answers is an instruction to a model, not a sandbox.</li>
       <li>Payout addresses are an upper bound on how many independent providers exist: one team can use several.</li>
       <li>Every result file is fingerprinted and signed; <code>node tools/evidence_manifest.mjs verify</code> fails if one changes.</li>
@@ -31,6 +32,7 @@ python bench/solana_reconcile.py bench/out/solana-v2</pre>
   <section id="reports">
     <div class="sec-head"><h2>Reports</h2><span class="label">newest first</span></div>
     <ul class="reports">
+      <li><span class="date">2026-12-08</span><span><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-07-minicheck-ref-adapter.md" target="_blank" rel="noopener">Evaluator registered: 1277 (SECURITY_REVIEW)</a><span class="d">reference-aware MiniCheck adapter; kit gate PASS; public runnable bit-identical on 30 texts; node validation pending</span></span></li>
       <li><span class="date">2026-12-05</span><span><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-05-statseeker-reliability-capacity.md" target="_blank" rel="noopener">Statseeker: predictive reliability and capacity planning (#42, #43)</a><span class="d">1,877 real sites: the 5% flagged held 14.5% of December&#39;s real downtime (2.9x random); no persistent congestion to upgrade</span></span></li>
       <li><span class="date">2026-12-04</span><span><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-security-operations.md" target="_blank" rel="noopener">Security operations on real indicators (Tencent #33)</a><span class="d">20 real indicators: one Telegraph answer lifts the analyst from 3 to 10 of 20; two operators shared a blind spot on fresh phishing</span></span></li>
       <li><span class="date">2026-12-04</span><span><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-04-insurance-claims.md" target="_blank" rel="noopener">Insurance claims on real NOAA storm records (Tencent #31)</a><span class="d">Hunyuan bought through Telegraph confirmed all 12 claims, inventing storms at the policy limits; $261,150 of fraud paid when trusted</span></span></li>

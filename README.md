@@ -125,8 +125,22 @@ chain (x402 on Solana) or to Anjoman's ledger.
 The validation figures are on same-author data; the independent test (77.5%) is the figure to
 quote. It missed our own registration bar, so the adapter is not registered. A MiniCheck adapter
 trained under a rule frozen in advance scored 60% on the same test, below the network's 70% floor,
-and is not registered either ([report](eval/reports/2026-11-29-minicheck-adapter.md)). Benchmark and Mind
-results are on testnet, with small samples; each report states its limits.
+and is not registered either ([report](eval/reports/2026-11-29-minicheck-adapter.md)).
+
+**Registered evaluator (8 Dec).** When the kit moved to the reference-aware MiniCheck foundation
+(5 Dec), we trained a new adapter with the unmodified kit under a rule frozen in advance and later
+amended ([rule](eval/RULE-minicheck-ref-registration.md)): kit gate PASS, 39 of 40 on our test set
+(its third use, disclosed), 86.2% on validation. Caveat: our references are built from the chosen
+answer, so a word-overlap rule already scores 93.2% on training pairs; the node's references are
+written independently. Through the public runnable (Kaggle, Telegraph's unmodified `adapterexec`,
+a keep-alive relay for ngrok's 5-minute idle limit), two 30-text batches took about 275 s each and
+gave bit-identical scores. The owner signed the registration from their own wallet:
+**registration 1277**, tx [`0x16a07083…8973`](https://sepolia.etherscan.io/tx/0x16a070837013ce5c70138c7cdf397f0ff0999b49fffc2519cca57bbdd94d8973) (Sepolia,
+status 1). The node lists it as `pending`, waiting for the next confirmed epoch before its remote
+check ([node record](https://devnode.telegraphprotocol.com/api/wasm/1277),
+[report](eval/reports/2026-12-07-minicheck-ref-adapter.md)). Its result will be recorded here as
+the node reports it, pass or fail. Benchmark and Mind results are on testnet, with small samples;
+each report states its limits.
 
 ## Results: Miner (NVIDIA Nemotron)
 
@@ -241,7 +255,7 @@ a short description. The recordings are real; the narration is a synthetic voice
 | **Market resolution** ([`resolve/`](resolve/)): official-source resolvers (Coinbase, Binance, NHL, MLB, USGS) and frozen market sets, including real Polymarket markets | Written-market, Polymarket and in-app runs done |
 | **Adversarial preference dataset** with a ten-family failure taxonomy ([`docs/ADVERSARIAL_CRITERIA.md`](docs/ADVERSARIAL_CRITERIA.md)) | Release v1.0 in [`release/`](release/adversarialeval-security-review-v1/) (dataset card, checksums); source splits in `data/` |
 | **Evaluation-pool material** for `SECURITY_REVIEW_GENERAL`: OSV-verified, length-matched, human-reviewed | 164 eligible (81 + 83 severity pairs) |
-| **Evaluator adapter**: LoRA and a reward head on Telegraph's ModernBERT-base foundation, trained with the unmodified official kit | Passes Stage 1 locally; independent test 77.5% (our bar 80%); **not registered**. MiniCheck version: 60% (floor 70%); **not registered** |
+| **Evaluator adapter**: LoRA and a reward head on Telegraph's ModernBERT-base foundation, trained with the unmodified official kit | Passes Stage 1 locally; independent test 77.5% (our bar 80%); **not registered**. MiniCheck version: 60% (floor 70%); **not registered**. Reference-aware MiniCheck version (8 Dec): kit gate PASS, **registered as 1277**, node validation pending |
 | **`CVE_LOOKUP_CVSS` truth source** ([`truth-sources/cve-cvss/`](truth-sources/cve-cvss/)): a keyless API giving NVD's CVSS score under one fixed rule | Built and tested; not deployed (not pursued for this submission) |
 | **Signed evidence** ([`evidence/`](evidence/), [`tools/evidence_manifest.mjs`](tools/evidence_manifest.mjs), [`tools/anchor_evidence.mjs`](tools/anchor_evidence.mjs)) | 423 files signed (through 1 Dec); anchored on Solana devnet; checked in CI |
 | **Website** ([`site/`](site/), built from [`site-src/`](site-src/) by `tools/build_site.py`): six pages (overview, Evaluators with "Spot the Flaw", Dependency.Guard, the benchmark, evidence and limits, videos), with a mobile menu | Live at [adversarialeval.vercel.app](https://adversarialeval.vercel.app) |
@@ -362,7 +376,9 @@ As of 5 Dec 2026:
   day, and passed on re-test (3 of 4). It is approved and active.
 - **Evaluators:** 164 pool rows are eligible. The dataset is released (v1.0). The adapter scored
   77.5% on the independent test and is not registered, because it missed our own bar. After the
-  network moved to MiniCheck, a MiniCheck adapter scored 60% and is not registered either.
+  network moved to MiniCheck, a MiniCheck adapter scored 60% and is not registered either. On the
+  reference-aware MiniCheck foundation (8 Dec), a new adapter passed the kit gate and was
+  registered by the owner as **1277**; the node's validation is pending.
 - **Progress:** submitted on Mission 10 ([#198](https://github.com/telegraphprotocol/bounties/issues/198)),
   with follow-ups, and posted in the Discord #showcase and commercial use case threads.
 - **Final submission:** through the form at anjoman.ai ([checklist](docs/SUBMISSION_CHECKLIST.md),

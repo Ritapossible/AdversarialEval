@@ -10,6 +10,13 @@ before any test data existed) the adapter scores **77.5%**, against at most 60% 
 shortcut judge. That is just under our own 80% bar, so the rule says do not register, and the adapter is **not
 registered** (owner's final decision, 28 Nov).
 
+**Update, 8 Dec: registered.** On the reference-aware MiniCheck foundation the kit moved to on
+5 Dec, a new adapter trained with the unmodified kit passed the kit gate (39 of 40 on our test set,
+its third use, disclosed; 86.2% validation) and was registered from the owner's wallet as
+**registration 1277** (tx `0x16a070837013ce5c70138c7cdf397f0ff0999b49fffc2519cca57bbdd94d8973`, Sepolia, status 1). The node lists it as `pending`, waiting for its
+next epoch before the remote check. Details, the caveat about our references, and every node
+output: [report](../eval/reports/2026-12-07-minicheck-ref-adapter.md).
+
 ## The problem
 
 On Telegraph, an Evaluator decides which miner answers win. For security reviews, the dangerous
