@@ -89,5 +89,10 @@ Dry run: "registration id would be 1277". Sepolia receipt (public RPC, `eth_getT
     to     0x72a70e949362670bf8bcead24efc5b8f950aa08b (Diamond)
 
 Later dry runs on the same page revert with "duplicate wasm hash", as expected once registered.
-Node status (`/api/wasm/1277`) at 08:53 UTC: not found yet (the node takes 10-15 min to see a
-transaction). Its output will be pasted here when it appears.
+Node status (`/api/wasm/1277`) at 08:53 UTC: not found yet. At 08:59 UTC the node listed it:
+
+```json
+{"wasm":{"registration_id":1277,"author_address":"0x31cf659edcdd1a6bf98302cba5e7cea8dc143095","intent_id":"SECURITY_REVIEW","wasm_url":"https://raw.githubusercontent.com/Ritapossible/AdversarialEval/3d4bf1a51519cb450924f21b0cae929cda83ebf1/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors","wasm_runnable_url":"https://antiques-freely-hydrogen.ngrok-free.dev/runnable","wasm_hash":"a5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb","activation_status":"pending","stage":"registered_eligible","bond_amount":0,"is_champion":false,"eval_score":null,"registered_at":"2026-12-08T08:59:16Z","updated_at":"2026-12-08T08:59:16Z"}}
+```
+
+The validation result (remote 30-text check, then the hidden round) will be pasted here when it runs.
