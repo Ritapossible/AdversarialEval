@@ -9,6 +9,11 @@ Go 1.25.7 (sha256), the kit at `702b82c` (git commit), the reference-aware MiniC
 and our package (sha256, then the keccak256 the executor reports). The tunnel is ngrok (the owner's free account; the authtoken is a Kaggle secret named
 `NGROK_AUTHTOKEN`, never printed). Cloudflare quick tunnels were dropped on 8 Dec: they cut a
 request at 100 s, and the node's 30-text batch takes about 4 minutes on one lane.
+ngrok in turn closes a request after 5 minutes with no data, and on Kaggle's CPU a 30-text
+batch takes just over 5 minutes (20 texts: 195 s; 30 texts cut at 300 s with ERR_NGROK_3004).
+So ngrok points at `heartbeat_relay.py` on port 8081, which forwards the batch to the unmodified
+executor on 8080 and sends a space every 15 s until the answer is ready (JSON allows leading
+whitespace, so the node reads the executor's answer unchanged).
 
 ## Steps
 

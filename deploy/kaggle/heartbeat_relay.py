@@ -78,7 +78,12 @@ def start_relay(port=RELAY_PORT):
     return srv
 
 
-if "W" in globals() and "check" in globals():  # running inside the executor notebook
+if __name__ == "__main__":  # python heartbeat_relay.py PORT  (how the notebook runs it)
+    import sys
+    srv = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else RELAY_PORT), _Relay)
+    print("relay listening on 127.0.0.1:%d ->" % srv.server_address[1], UPSTREAM, flush=True)
+    srv.serve_forever()
+elif "W" in globals() and "check" in globals():  # running inside the executor notebook
     try:
         relay = start_relay()
         print("relay on 127.0.0.1:%d ->" % RELAY_PORT, UPSTREAM)

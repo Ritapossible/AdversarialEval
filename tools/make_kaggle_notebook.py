@@ -75,12 +75,29 @@ def check(url):
 ok, d = check("http://127.0.0.1:8080/runnable")
 print("local check", "PASS" if ok else "FAIL", json.dumps(d))
 """),
+md("""
+The relay sits between ngrok and the executor. ngrok closes a request after 5 minutes with no
+data, and a full 30-text batch takes about 5 minutes here, so the relay sends a space every 15 s
+until the executor answers (JSON readers ignore leading spaces). The executor is unchanged.
+"""),
+code("RELAY_SRC = " + repr(open("deploy/kaggle/heartbeat_relay.py").read()) + """
+open(f"{W}/relay.py", "w").write(RELAY_SRC)
+relay_log = open(f"{W}/relay.log", "w")
+relay = subprocess.Popen(["python3", f"{W}/relay.py", "8081"], stdout=relay_log, stderr=subprocess.STDOUT)
+for _ in range(30):
+    try:
+        ok, d = check("http://127.0.0.1:8081/runnable"); break
+    except Exception as e:
+        if relay.poll() is not None: raise SystemExit(open(f"{W}/relay.log").read()[-1500:])
+        print("waiting for the relay:", str(e)[:100]); time.sleep(3)
+print("relay check", "PASS" if ok else "FAIL", json.dumps(d))
+"""),
 code("""
 import re
 from kaggle_secrets import UserSecretsClient
 token = UserSecretsClient().get_secret("NGROK_AUTHTOKEN")   # add it under Add-ons > Secrets; never printed
 tunnel_log = open(f"{W}/ngrok.log", "w")
-tunnel = subprocess.Popen([f"{W}/ngrok", "http", "127.0.0.1:8080", "--log", "stdout", "--authtoken", token],
+tunnel = subprocess.Popen([f"{W}/ngrok", "http", "127.0.0.1:8081", "--log", "stdout", "--authtoken", token],
                           stdout=tunnel_log, stderr=subprocess.STDOUT)
 del token
 url = None
@@ -105,7 +122,7 @@ It checks the endpoint once a minute and stops after 10 hours.
 """),
 code("""
 for i in range(600):
-    alive = executor.poll() is None and tunnel.poll() is None
+    alive = executor.poll() is None and relay.poll() is None and tunnel.poll() is None
     try:
         ok, _ = check(url + "/runnable"); status = "PASS" if ok else "FAIL"
     except Exception as e:
