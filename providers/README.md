@@ -20,7 +20,8 @@ a wrong guess is worse than an abstention.
 
 | Slug | Intents | Sources | Truth cases |
 |---|---|---|---|
-| `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD (via the CIRCL mirror first), CISA KEV, FIRST EPSS | [19](cases/cve-facts-nvd.jsonl) |
+| `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD (via the CIRCL mirror first), CISA KEV, FIRST EPSS | [19](cases/cve-facts-nvd.jsonl), all pass live |
+| `dns-tls-facts` | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | Cloudflare and Google DoH (must agree), live TLS handshake with a two-sided canary | [23](cases/dns-tls-facts.jsonl), all pass live |
 
 They are served at `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. `GET /p` lists them
 all.
@@ -43,7 +44,8 @@ providers/
 ```
 
 One Vercel function, [`site/api/providers.py`](../site/api/providers.py), serves every Miner, so
-adding a Miner adds no function. `tools/sync_site_api.py` copies the package into the site, and
+adding a Miner adds no function. `python -m providers.serve` serves the same routes from one
+process, for a VM or container. See [docs/HOSTING_MINERS.md](../docs/HOSTING_MINERS.md). `tools/sync_site_api.py` copies the package into the site, and
 CI fails if that copy is stale.
 
 ## Adding a Miner

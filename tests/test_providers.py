@@ -291,6 +291,37 @@ class DnsTls(unittest.TestCase):
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
 
 
+class StandaloneServer(unittest.TestCase):
+    def test_routes_match_vercel(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from providers import serve
+        r = nvd_routes("CVE-2024-0001")
+        serve.FETCHER = FakeFetcher(r)
+        serve.Handler.limiter = serve.RateLimiter(3)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_port}"
+        try:
+            with urllib.request.urlopen(base + "/healthz") as h:
+                self.assertEqual(json.loads(h.read()), {"ok": True})
+            self.assertIn("cve-facts-nvd", json.loads(urllib.request.urlopen(base + "/p").read())["miners"])
+            post = lambda path: urllib.request.urlopen(urllib.request.Request(
+                base + path, data=b'{"cve_id": "CVE-2024-0001"}', headers={"Content-Type": "application/json"}))
+            self.assertEqual(json.loads(post("/p/cve-facts-nvd/triage").read())["cvss_base_score"], 9.8)
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                post("/p/nope/triage")
+            self.assertEqual(e.exception.code, 404)
+            post("/p/cve-facts-nvd/triage").read()  # 3rd POST this minute: still allowed
+            with self.assertRaises(urllib.error.HTTPError) as e:  # 4th: over the limit of 3
+                post("/p/cve-facts-nvd/triage")
+            self.assertEqual(e.exception.code, 429)
+        finally:
+            srv.shutdown()
+
+
 class Yaml(unittest.TestCase):
     def test_committed_yaml_matches_the_code(self):
         """miner/<slug>.yaml is what gets registered; it must be exactly what the code generates."""

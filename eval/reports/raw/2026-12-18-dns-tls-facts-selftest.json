@@ -1,0 +1,197 @@
+{
+  "service": "dns-tls-facts",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/dns-tls-facts",
+  "ran_at": "2026-12-18T20:23:27Z",
+  "passed": 23,
+  "total": 23,
+  "skipped": [],
+  "p50_ms": 204,
+  "max_ms": 322,
+  "results": [
+    {
+      "id": "dns-mx-yes",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 265,
+      "reason": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-null-mx-counts",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 220,
+      "reason": "MX lookup for example.com: NOERROR, 1 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-nodata",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 229,
+      "reason": "AAAA lookup for ipv4only.arpa: NOERROR, 0 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-nxdomain",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 192,
+      "reason": "A lookup for nonexistent-xyz-123.com: NXDOMAIN, 0 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-caa",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 182,
+      "reason": "CAA lookup for google.com: NOERROR, 1 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-cname",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 220,
+      "reason": "CNAME lookup for www.github.com: NOERROR, 1 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-srv-missing",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 202,
+      "reason": "SRV lookup for google.com: NOERROR, 0 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-ptr-from-ip",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 231,
+      "reason": "PTR lookup for 8.8.8.8.in-addr.arpa: NOERROR, 1 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-free-text",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 212,
+      "reason": "TXT lookup for github.com: NOERROR, 24 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-url-input",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 161,
+      "reason": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "dns-no-type",
+      "endpoint": "/dns",
+      "ok": true,
+      "problems": [],
+      "ms": 167,
+      "reason": null
+    },
+    {
+      "id": "email-mx-ok",
+      "endpoint": "/email",
+      "ok": true,
+      "problems": [],
+      "ms": 157,
+      "reason": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "email-nodata-is-ok",
+      "endpoint": "/email",
+      "ok": true,
+      "problems": [],
+      "ms": 171,
+      "reason": "AAAA lookup for ipv4only.arpa: NOERROR, 0 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "email-nxdomain",
+      "endpoint": "/email",
+      "ok": true,
+      "problems": [],
+      "ms": 192,
+      "reason": "MX lookup for nonexistent-xyz-123.com: NXDOMAIN, 0 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "email-dmarc-alias",
+      "endpoint": "/email",
+      "ok": true,
+      "problems": [],
+      "ms": 199,
+      "reason": "TXT lookup for _dmarc.google.com: NOERROR, 1 record(s); 2 of 2 resolvers agree."
+    },
+    {
+      "id": "tls-valid-google",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 322,
+      "reason": "The certificate of google.com:443 is valid and trusted (issuer Google Trust Services, expires Feb 22 08:34:08 2027 GMT)."
+    },
+    {
+      "id": "tls-valid-github",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 192,
+      "reason": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT)."
+    },
+    {
+      "id": "tls-expired",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 237,
+      "reason": "The certificate of expired.badssl.com:443 failed verification: certificate has expired."
+    },
+    {
+      "id": "tls-self-signed",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 296,
+      "reason": "The certificate of self-signed.badssl.com:443 failed verification: self-signed certificate."
+    },
+    {
+      "id": "tls-wrong-host",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 300,
+      "reason": "The certificate of wrong.host.badssl.com:443 failed verification: Hostname mismatch, certificate is not valid for 'wrong.host.badssl.com'.."
+    },
+    {
+      "id": "tls-untrusted-root",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 252,
+      "reason": "The certificate of untrusted-root.badssl.com:443 failed verification: self-signed certificate in certificate chain."
+    },
+    {
+      "id": "tls-question",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 199,
+      "reason": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT)."
+    },
+    {
+      "id": "tls-unreachable",
+      "endpoint": "/tls",
+      "ok": true,
+      "problems": [],
+      "ms": 204,
+      "reason": "Could not reach nonexistent-xyz-123.com:443: OSError: [Errno 16] Device or resource busy. That says nothing about its certificate."
+    }
+  ]
+}

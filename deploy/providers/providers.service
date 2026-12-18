@@ -1,0 +1,23 @@
+# systemd unit for the provider-kit Miners on a VM (no Docker).
+#   sudo cp deploy/providers/providers.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now providers
+[Unit]
+Description=AdversarialEval provider-kit Miners
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=miner
+WorkingDirectory=/opt/adversarialeval
+# Optional keys live here, never in the repo: NVD_API_KEY=...
+EnvironmentFile=-/etc/providers.env
+ExecStart=/usr/bin/python3 -m providers.serve --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
