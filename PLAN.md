@@ -1,5 +1,8 @@
 # Plan
 
+> **Season II Part 2 (17 Dec 2026 to 1 Jan 2027):** the current plan is
+> [docs/PART2_PLAN.md](docs/PART2_PLAN.md). Part 1 below is kept as the record.
+
 Deadline: **Dec 1, 2026, 23:59 UTC**. Checkpoints: **Nov 14** (integration milestone),
 **Nov 20** (community showcase). Today: Nov 4.
 
