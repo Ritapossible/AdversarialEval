@@ -181,6 +181,116 @@ class CveFacts(unittest.TestCase):
         self.assertEqual(list(CVSS_ORDER), order)
 
 
+def doh_routes(name, rtype, cf, gg):
+    """cf / gg: (status, n_records) or None for a resolver that is down."""
+    from providers.services.dnstls import RESOLVERS, TYPES
+    import urllib.parse
+    r, fail = {}, set()
+    for (label, tmpl), spec in zip(RESOLVERS, (cf, gg)):
+        url = tmpl.format(name=urllib.parse.quote(name), type=rtype)
+        if spec is None:
+            fail.add(url)
+            continue
+        st, n = spec
+        r[url] = (200, {"Status": st, "Answer": [{"type": TYPES[rtype], "data": f"r{i}"} for i in range(n)]})
+    return r, fail
+
+
+DNS = REGISTRY["dns-tls-facts"]
+
+
+class DnsTls(unittest.TestCase):
+    def ask(self, path, body, routes=None, fail=frozenset()):
+        s, a = DNS.handle(path, json.dumps(body).encode(), FakeFetcher(routes or {}, fail))
+        if s == 200:
+            self.assertEqual(schema.check(DNS.endpoint(path).intent, a), [], a)
+        return s, a
+
+    def test_two_resolvers_agree(self):
+        r, f = doh_routes("gmail.com", "MX", (0, 5), (0, 5))
+        _, a = self.ask("/dns", {"name": "gmail.com", "record_type": "mx"}, r, f)
+        self.assertEqual((a["has_record"], a["verified"], a["confidence"]), (True, True, 1.0))
+
+    def test_disagreement_is_not_verified(self):
+        r, f = doh_routes("x.com", "TXT", (0, 1), (0, 0))
+        _, a = self.ask("/dns", {"name": "x.com", "record_type": "TXT"}, r, f)
+        self.assertEqual((a["has_record"], a["verified"]), (None, False))
+        self.assertEqual(len(a["resolvers"]), 2)
+
+    def test_one_resolver_down(self):
+        r, f = doh_routes("x.com", "A", (3, 0), None)
+        _, a = self.ask("/dns", {"name": "x.com", "record_type": "A"}, r, f)
+        self.assertEqual((a["has_record"], a["verified"], a["confidence"]), (False, True, 0.8))
+        _, a = self.ask("/dns", {"name": "x.com", "record_type": "A"}, {}, {"cloudflare", "dns.google"})
+        self.assertEqual((a["has_record"], a["verified"]), (None, False))
+
+    def test_email_status_and_alias(self):
+        r, f = doh_routes("ipv4only.arpa", "AAAA", (0, 0), (0, 0))
+        _, a = self.ask("/email", {"domain": "ipv4only.arpa", "record_type": "AAAA"}, r, f)
+        self.assertIs(a["lookup_ok"], True)  # NOERROR with no answer is a successful lookup
+        r, f = doh_routes("_dmarc.google.com", "TXT", (0, 1), (0, 1))
+        _, a = self.ask("/email", {"domain": "google.com", "record_type": "DMARC"}, r, f)
+        self.assertEqual((a["lookup_ok"], a["name"], a["record_type"]), (True, "_dmarc.google.com", "TXT"))
+        self.assertTrue(any("DMARC" in x for x in a["limitations"]))
+        r, f = doh_routes("nope.example", "MX", (3, 0), (3, 0))
+        self.assertIs(self.ask("/email", {"domain": "nope.example", "record_type": "MX"}, r, f)[1]["lookup_ok"], False)
+
+    def test_ptr_and_missing_type(self):
+        r, f = doh_routes("8.8.8.8.in-addr.arpa", "PTR", (0, 1), (0, 1))
+        self.assertIs(self.ask("/dns", {"name": "8.8.8.8", "record_type": "PTR"}, r, f)[1]["has_record"], True)
+        self.assertEqual(self.ask("/dns", {"name": "gmail.com"})[0], 400)
+
+    def tls(self, probe, body={"host": "example.org"}):
+        from providers.services import dnstls
+        dnstls.PROBE = probe
+        dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
+        return self.ask("/tls", body)[1]
+
+    def test_tls_outcomes(self):
+        canary_fails = lambda h, p=443: {"ok": False, "verify": 10, "message": "certificate has expired"}
+        ok = lambda h, p=443: canary_fails(h) if h == "expired.badssl.com" else \
+            {"ok": True, "not_after": "Jan 1 2027", "not_before": "x", "issuer": "CA", "subject": h, "tls_version": "TLSv1.3"}
+        a = self.tls(ok)
+        self.assertEqual((a["certificate_valid"], a["verified"], a["issuer"]), (True, True, "CA"))
+        bad_host = lambda h, p=443: ok(h) if h == "www.google.com" else canary_fails(h)
+        a = self.tls(bad_host)
+        self.assertEqual((a["certificate_valid"], a["verified"]), (False, True))
+        self.assertIn("expired", a["reason"])
+        unreach = lambda h, p=443: canary_fails(h) if h == "expired.badssl.com" else \
+            ok(h) if h == "www.google.com" else {"unreachable": "timeout"}
+        a = self.tls(unreach)
+        self.assertEqual((a["certificate_valid"], a["verified"]), (None, False))
+
+    def test_tls_port_and_question(self):
+        seen = []
+        def probe(h, p=443):
+            if h == "expired.badssl.com":
+                return {"ok": False, "verify": 10, "message": "expired"}
+            seen.append((h, p))
+            return {"ok": True, "not_after": "", "not_before": "", "issuer": "CA", "subject": h, "tls_version": "TLSv1.3"}
+        self.tls(probe, {"host": "https://Example.org:8443/x"})
+        self.tls(probe, {"question": "Is the TLS certificate of github.com currently valid and trusted?"})
+        self.assertEqual([s for s in seen if s[0] != "www.google.com"], [("example.org", 8443), ("github.com", 443)])
+
+    def test_intercepting_network_abstains(self):
+        everything_valid = lambda h, p=443: {"ok": True, "not_after": "", "not_before": "", "issuer": "Proxy",
+                                             "subject": h, "tls_version": "TLSv1.3"}
+        a = self.tls(everything_valid, {"host": "expired.badssl.com"})
+        self.assertEqual((a["certificate_valid"], a["verified"]), (None, False))
+        self.assertIn("intercepts", a["reason"])
+
+    def test_missing_trust_store_abstains(self):
+        nothing_valid = lambda h, p=443: {"ok": False, "verify": 20, "message": "unable to get local issuer certificate"}
+        a = self.tls(nothing_valid, {"host": "github.com"})
+        self.assertEqual((a["certificate_valid"], a["verified"]), (None, False))
+        self.assertIn("trust store", a["reason"])
+
+    def tearDown(self):
+        from providers.services import dnstls
+        dnstls.PROBE = dnstls.tls_probe
+        dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
+
+
 class Yaml(unittest.TestCase):
     def test_committed_yaml_matches_the_code(self):
         """miner/<slug>.yaml is what gets registered; it must be exactly what the code generates."""

@@ -11,6 +11,7 @@ Cases are JSONL, one per line:
              CVE_LOOKUP comparator); strings match exactly, case-insensitive.
 - verified : the answer's verified flag must equal this (an abstention case sets it false).
 - status   : expected HTTP status (default 200).
+- tags     : e.g. ["live-tls"]; --skip-tags leaves them out (a run that skips says so).
 
 Every answer is also checked against the intent's published schema. A case passes only when the
 values, the verified flag and the schema all agree. The run fails below --min (default 100%):
@@ -85,14 +86,16 @@ def run_case(service, case: dict, fetcher, url: str | None) -> dict:
             "problems": problems, "ms": ms, "reason": ans.get("reason")}
 
 
-def run(service, *, url: str | None = None, fetcher=None) -> dict:
+def run(service, *, url: str | None = None, fetcher=None, skip_tags: tuple[str, ...] = ()) -> dict:
     fetcher = fetcher or HttpFetcher()
-    results = [run_case(service, c, fetcher, url) for c in load_cases(service.slug)]
+    cases = load_cases(service.slug)
+    skipped = [c["id"] for c in cases if set(c.get("tags", ())) & set(skip_tags)]
+    results = [run_case(service, c, fetcher, url) for c in cases if c["id"] not in skipped]
     passed = sum(r["ok"] for r in results)
     lat = sorted(r["ms"] for r in results)
     return {"service": service.slug, "version": service.version, "target": url or "in-process",
             "ran_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "passed": passed, "total": len(results),
+            "passed": passed, "total": len(results), "skipped": skipped,
             "p50_ms": lat[len(lat) // 2] if lat else None, "max_ms": lat[-1] if lat else None,
             "results": results}
 
@@ -104,10 +107,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url", help="test a deployed service instead of the in-process one")
     ap.add_argument("--min", type=float, default=1.0, help="pass fraction required (default 1.0)")
     ap.add_argument("--report", help="write the full JSON report here")
+    ap.add_argument("--skip-tags", default="", help="comma-separated case tags to skip, e.g. live-tls")
     a = ap.parse_args(argv)
-    rep = run(REGISTRY[a.slug], url=a.url)
+    rep = run(REGISTRY[a.slug], url=a.url, skip_tags=tuple(x for x in a.skip_tags.split(",") if x))
     for r in rep["results"]:
         print(("PASS " if r["ok"] else "FAIL ") + f"{r['id']:<28} {r['ms']:>6} ms  " + "; ".join(r["problems"]))
+    if rep["skipped"]:
+        print(f"skipped {len(rep['skipped'])} (tags {a.skip_tags}): {', '.join(rep['skipped'])}")
     print(f"{rep['passed']}/{rep['total']} passed, p50 {rep['p50_ms']} ms, max {rep['max_ms']} ms ({rep['target']})")
     if a.report:
         Path(a.report).parent.mkdir(parents=True, exist_ok=True)

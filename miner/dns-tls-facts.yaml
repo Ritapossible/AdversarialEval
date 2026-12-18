@@ -1,0 +1,139 @@
+version: "1"
+kind: "miner"
+slug: "dns-tls-facts"
+protocol: "generic"
+name: "DNS and TLS Facts (two resolvers, live handshake) by AdversarialEval"
+description: "Live DNS and TLS facts with their evidence. DNS lookups are asked of two independent DNS-over-HTTPS resolvers (Cloudflare and Google) and verified only when they agree; both raw answers are returned. Email record words (SPF, DMARC, MTA-STS, TLSRPT, BIMI) are looked up at the record they live in, and the answer says so. TLS is a real handshake with the system trust store and hostname checking; a failed verification is a definite false with its reason, an unreachable host is no answer, and a canary makes the service abstain on any network that intercepts TLS. Sources: Cloudflare DNS over HTTPS (public resolver, free use); Google Public DNS over HTTPS (public resolver, free use); TLS handshake (live check, no third-party data). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/dns"
+    external_path: "/p/dns-tls-facts/dns"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether the DNS lookup of one record type for one name returned at least one record, checked by two resolvers, with the records, status code and both raw answers. PTR accepts an IP address."
+    intents:
+      - "DNS_RECORD_LOOKUP_GENERAL"
+    params:
+      body:
+        required:
+          - name: "name"
+            type: "string"
+            intents:
+              - "DNS_RECORD_LOOKUP_GENERAL"
+            description: "Domain name (an IP address for PTR)"
+          - name: "record_type"
+            type: "string"
+            intents:
+              - "DNS_RECORD_LOOKUP_GENERAL"
+            description: "DNS record type: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR"
+  - path: "/email"
+    external_path: "/p/dns-tls-facts/email"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether the DNS lookup of one record type for an email domain succeeded (status NOERROR), checked by two resolvers, with the records found (MX, SPF TXT, DMARC at _dmarc and the rest)."
+    intents:
+      - "EMAIL_SECURITY_GENERAL"
+    params:
+      body:
+        required:
+          - name: "domain"
+            type: "string"
+            intents:
+              - "EMAIL_SECURITY_GENERAL"
+            description: "Email domain, e.g. example.com"
+          - name: "record_type"
+            type: "string"
+            intents:
+              - "EMAIL_SECURITY_GENERAL"
+            description: "DNS record type, e.g. MX or TXT (SPF and DMARC also accepted)"
+  - path: "/tls"
+    external_path: "/p/dns-tls-facts/tls"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether the TLS certificate of a host is currently valid and trusted, from a live handshake with hostname checking; returns issuer, expiry and, on failure, the verification reason (expired, self-signed, wrong host)."
+    intents:
+      - "SSL_VERIFICATION_CERT"
+    params:
+      body:
+        required:
+          - name: "host"
+            type: "string"
+            intents:
+              - "SSL_VERIFICATION_CERT"
+            description: "Hostname, optionally with :port"
+input_schema:
+  type: "object"
+  required:
+    - "name"
+    - "record_type"
+    - "domain"
+    - "host"
+  properties:
+    name:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    record_type:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    domain:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    host:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: "/dns"
+    input:
+      name:
+        from: "name"
+      record_type:
+        from: "record_type"
+    output:
+      has_record:
+        path: "has_record"
+  EMAIL_SECURITY_GENERAL:
+    endpoint: "/email"
+    input:
+      domain:
+        from: "domain"
+      record_type:
+        from: "record_type"
+    output:
+      lookup_ok:
+        path: "lookup_ok"
+  SSL_VERIFICATION_CERT:
+    endpoint: "/tls"
+    input:
+      host:
+        from: "host"
+    output:
+      certificate_valid:
+        path: "certificate_valid"
+semantics:
+  supported_intents:
+    - "DNS_RECORD_LOOKUP_GENERAL"
+    - "EMAIL_SECURITY_GENERAL"
+    - "SSL_VERIFICATION_CERT"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"
