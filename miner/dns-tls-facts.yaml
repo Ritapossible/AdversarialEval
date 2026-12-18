@@ -77,11 +77,6 @@ endpoints:
             description: "Hostname, optionally with :port"
 input_schema:
   type: "object"
-  required:
-    - "name"
-    - "record_type"
-    - "domain"
-    - "host"
   properties:
     name:
       type: "string"

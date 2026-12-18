@@ -332,6 +332,10 @@ class Yaml(unittest.TestCase):
             url = next(l for l in text.splitlines() if l.startswith("base_url:")).split('"')[1]
             self.assertEqual(text, yamlgen.render(svc, url), f"regenerate miner/{slug}.yaml")
 
+    def test_top_level_required_only_when_every_endpoint_needs_it(self):
+        self.assertEqual(yamlgen.build(CVE, "https://x")["input_schema"]["required"], ["cve_id"])
+        self.assertNotIn("required", yamlgen.build(DNS, "https://x")["input_schema"])
+
     def test_generated_yaml_is_stable_and_complete(self):
         t1 = yamlgen.render(CVE, "https://adversarialeval.vercel.app")
         self.assertEqual(t1, yamlgen.render(CVE, "https://adversarialeval.vercel.app/"))

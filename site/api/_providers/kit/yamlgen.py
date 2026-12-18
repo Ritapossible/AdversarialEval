@@ -53,7 +53,12 @@ def dump(obj: Any, indent: int = 0) -> str:
 
 def build(service, base_url: str) -> dict:
     base_url = base_url.rstrip("/")
-    endpoints, intent_mapping, props, required = [], {}, {}, []
+    endpoints, intent_mapping, props = [], {}, {}
+    # A field is required at the top level only if every endpoint requires it; otherwise each
+    # endpoint's own params say what it needs (a DNS lookup does not need a TLS host).
+    per_ep = [{p.name for p in e.params if p.required} for e in service.endpoints]
+    common = set.intersection(*per_ep) if per_ep else set()
+    required: list[str] = []
     for e in service.endpoints:
         endpoints.append({
             "path": e.path,
@@ -72,7 +77,7 @@ def build(service, base_url: str) -> dict:
         })
         for p in e.params:
             props.setdefault(p.name, {"type": p.type, "minLength": 1, "maxLength": 2048})
-            if p.required and p.name not in required:
+            if p.required and p.name in common and p.name not in required:
                 required.append(p.name)
         out = {}
         for field, path in e.output.items():
@@ -102,7 +107,7 @@ def build(service, base_url: str) -> dict:
                          "property": "size_bytes", "value_bytes": 65536, "operator": "lte"}],
         "errors": {"message_path": "error"},
         "endpoints": endpoints,
-        "input_schema": {"type": "object", "required": required, "properties": props},
+        "input_schema": {"type": "object", **({"required": required} if required else {}), "properties": props},
         "intent_mapping": intent_mapping,
         "semantics": {
             "supported_intents": service.intents,
