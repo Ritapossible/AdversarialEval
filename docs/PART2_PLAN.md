@@ -60,29 +60,28 @@ Hosting:
 
 ## Miner roster
 
-AE = this repo. VS = a second repo for non-security sources, which shares the kit.
+Revised 18 Dec, after reading each intent's live schema (`providers/schemas/`). The schemas are
+narrower than the intent names suggest. VULNERABILITY_TRIAGE asks for one number, the NVD v3.1
+score. EMAIL_SECURITY asks whether a DNS lookup succeeded. So one source family often serves
+several intents. The judges count distinct services and test each Miner-Intent pair, so we build
+one Miner per source family with all the intents it can honestly serve. We do not split one
+Miner into several registrations, because duplicate registrations do not count.
 
-| # | Service | Intent | Source (licence) | Mission | Repo | Wave |
+AE = this repo. VS = a second repo for non-security sources, built on the same kit.
+
+| # | Miner (slug) | Intents | Source (licence) | Mission | Repo | Status |
 |---|---|---|---|---|---|---|
-| M1 | Vulnerability triage | VULNERABILITY_TRIAGE | OSV, NVD, CISA KEV, FIRST EPSS | 10 | AE | 1 |
-| M2 | CVSS lookup | CVE_LOOKUP_CVSS | NVD (public domain) | 10 | AE | 1 |
-| M3 | Fix verification: does upgrading close the advisory? | CODE_PATCH_VERIFY | OSV ranges | 10 | AE | 1 |
-| M4 | Email security posture | EMAIL_SECURITY | DNS over HTTPS, 2 resolvers | 07, 16 | AE | 1 |
-| M5 | TLS certificate check | SSL_VERIFICATION_CERT | live handshake, CT logs | 10 | AE | 1 |
-| M6 | DNS records with resolver agreement | DNS_RECORD_LOOKUP | 2 DoH resolvers | 10 | AE | 1 |
-| M7 | URL safety | URL_SAFE, URL_SCAN_VERDICT | URLhaus (abuse.ch, CC0) | 07 | AE | 2 |
-| M8 | Malware hash | MALWARE_DETECTION_HASH | MalwareBazaar (CC0) | 10 | AE | 2 |
-| M9 | Threat indicator | THREAT_INTELLIGENCE_INDICATOR | ThreatFox (CC0) | 10 | AE | 2 |
-| M10 | Sanctions screening | SANCTIONS_SCREENING_MATCH | OFAC SDN, UN consolidated list | 02 | VS | 3 |
-| M11 | Legal entity lookup | CORPORATE_REGISTRY_LOOKUP | GLEIF LEI (CC0) | 16, 03 | VS | 3 |
-| M12 | Filings monitor | REGULATORY_FILING_MONITOR | SEC EDGAR | 04, 03 | VS | 3 |
-| M13 | Scholarly search | ACADEMIC_SEARCH | OpenAlex (CC0), Crossref | 18, 17 | VS | 3 |
-| M14 | Weather verification | WEATHER_FORECAST_VERIFY | Open-Meteo archive (CC BY 4.0) | 06 | VS | 3 |
-| M15 | Storm alerts | STORM_ALERT | US NWS (public domain) | 06 | VS | 3 |
-| M16 | Air quality | AIR_QUALITY_INDEX | Open-Meteo air quality | 06 | VS | 3 |
+| M1 | `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD via CIRCL mirror, CISA KEV, FIRST EPSS | 10 | AE | built, 19/19 |
+| M2 | DNS and TLS facts | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | 2 DoH resolvers, live TLS handshake | 10, 07 | AE | next |
+| M3 | CI check verifier | CODE_PATCH_VERIFY_GENERAL | GitHub checks API | 10 | AE | wave 1 |
+| M4 | abuse.ch threat facts | URL_SAFE_GENERAL, URL_SCAN_VERDICT, MALWARE_DETECTION_HASH, THREAT_INTELLIGENCE_INDICATOR | URLhaus, MalwareBazaar, ThreatFox (CC0) | 10, 07 | AE | needs the Auth-Key |
+| M5 | Sanctions screening | SANCTIONS_SCREENING_MATCH | OFAC SDN, UN list | 02 | VS | wave 3 |
+| M6 | Legal entity lookup | CORPORATE_REGISTRY_LOOKUP | GLEIF LEI (CC0) | 16, 03 | VS | wave 3 |
+| M7 | Filings monitor | REGULATORY_FILING_MONITOR | SEC EDGAR | 04, 03 | VS | wave 3 |
+| M8 | Scholarly search | ACADEMIC_SEARCH | OpenAlex (CC0), Crossref | 18, 17 | VS | wave 3 |
+| M9 | Weather and air | WEATHER_FORECAST_VERIFY, STORM_ALERT, AIR_QUALITY_INDEX | Open-Meteo, US NWS | 06 | VS | wave 3 |
 
-The exact request and response format per intent is checked before building each service.
-Licences are confirmed and written into each YAML.
+Each wave 3 schema is read before its build.
 
 ## Evaluators
 

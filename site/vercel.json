@@ -11,6 +11,9 @@
     },
     "api/monad.py": {
       "maxDuration": 60
+    },
+    "api/providers.py": {
+      "maxDuration": 30
     }
   },
   "cleanUrls": true,
@@ -46,6 +49,20 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/p",
+      "destination": "/api/providers"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/api/providers?slug=:slug"
+    },
+    {
+      "source": "/p/:slug/:ep",
+      "destination": "/api/providers?slug=:slug&ep=:ep"
     }
   ]
 }

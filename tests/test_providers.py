@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Offline tests for the provider kit and its services: no network.
+
+    python tests/test_providers.py
+"""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from providers.kit import params as P, schema, yamlgen  # noqa: E402
+from providers.kit.answer import Answer  # noqa: E402
+from providers.kit.http import Response, SourceError  # noqa: E402
+from providers.kit.service import Endpoint, MissingParam, Param, Service  # noqa: E402
+from providers.services import REGISTRY  # noqa: E402
+from providers.services.cvefacts import EPSS_API, KEV_FEED, MIRROR, NVD_API  # noqa: E402
+
+FIX = ROOT / "tests" / "fixtures" / "providers"
+
+
+class FakeFetcher:
+    """Serves saved responses by URL; anything unknown is a 404. Records every URL asked."""
+
+    def __init__(self, routes: dict[str, tuple[int, object]] | None = None, fail: set[str] = frozenset()):
+        self.routes, self.fail, self.asked = routes or {}, fail, []
+
+    def get(self, url, *, headers=None, ttl=None):
+        self.asked.append(url)
+        if any(f in url for f in self.fail):
+            raise SourceError(f"{url}: simulated outage")
+        status, body = self.routes.get(url, (404, {}))
+        return Response(status, json.dumps(body).encode(), url)
+
+
+def nvd_routes(*cves: str) -> dict:
+    r = {NVD_API.format(c): (200, json.loads((FIX / f"nvd-{c}.json").read_text())) for c in cves}
+    r[KEV_FEED] = (200, json.loads((FIX / "kev.json").read_text()))
+    for c in cves:
+        r[EPSS_API.format(c)] = (200, {"data": [{"cve": c, "epss": "0.5", "percentile": "0.9", "date": "2026-12-18"}]})
+    return r
+
+
+CVE = REGISTRY["cve-facts-nvd"]
+
+
+class Params(unittest.TestCase):
+    def test_cve_from_field_nested_and_text(self):
+        self.assertEqual(P.cve_id({"cve_id": "cve-2024-3094"}), "CVE-2024-3094")
+        self.assertEqual(P.cve_id({"params": {"cve_id": "CVE-2021-44228"}}), "CVE-2021-44228")
+        self.assertEqual(P.cve_id({"params": '{"cve": "CVE-2014-0160"}'}), "CVE-2014-0160")
+        self.assertEqual(P.cve_id({"question": "What is the CVSS v3 base score of CVE-2017-0144?"}), "CVE-2017-0144")
+        self.assertIsNone(P.cve_id({"cve_id": "log4j"}))
+
+    def test_body_forms(self):
+        self.assertEqual(P.parse_body(b'"CVE-2024-3094"'), {"text": "CVE-2024-3094"})
+        self.assertEqual(P.parse_body(b"not json"), {"text": "not json"})
+        self.assertEqual(P.parse_body(b"[1,2]"), {})
+        self.assertEqual(P.parse_body(b""), {})
+
+    def test_host_url_ip_hash(self):
+        self.assertEqual(P.hostname("https://User@Example.COM:8443/a?b"), "example.com")
+        self.assertEqual(P.host({"question": "Is the certificate of api.github.com valid?"}), "api.github.com")
+        self.assertEqual(P.url({"url": "example.com/login"}), "http://example.com/login")
+        self.assertEqual(P.ip({"indicator": "seen from 8.8.8.8 today"}), "8.8.8.8")
+        h = "a" * 64
+        self.assertEqual(P.file_hash({"indicator": h.upper()}), h)
+        self.assertEqual(P.choice({"record_type": "mx"}, ("record_type",), ("A", "MX", "TXT")), "MX")
+        self.assertEqual(P.choice({"question": "TXT records of x.org"}, ("record_type",), ("A", "MX", "TXT")), "TXT")
+
+
+class SchemaCheck(unittest.TestCase):
+    def test_conforming_and_not(self):
+        self.assertEqual(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": 9.8, "verified": True}), [])
+        self.assertEqual(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": None, "verified": False}), [])
+        self.assertTrue(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": None, "verified": True}))
+        self.assertTrue(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": 11, "verified": True}))
+        self.assertTrue(schema.check("CVE_LOOKUP_CVSS", {"cvss_score": 5.0, "severity": "SEVERE", "verified": True}))
+        self.assertTrue(schema.check("CVE_LOOKUP_CVSS", {"verified": True}))  # scored field missing
+
+
+class ServiceEnvelope(unittest.TestCase):
+    def setUp(self):
+        def boom(body, f):
+            raise RuntimeError("secret internals")
+
+        def needs(body, f):
+            raise MissingParam("no thing")
+
+        def source(body, f):
+            raise SourceError("down")
+        mk = lambda p, h: Endpoint(p, "VULNERABILITY_TRIAGE_GENERAL", "d", [Param("cve_id", "string", "d")], h,
+                                   {"cvss_base_score": "cvss_base_score"}, empty={"cvss_base_score": None})
+        self.svc = Service("t", "T", "0", "d", [mk("/boom", boom), mk("/needs", needs), mk("/src", source)], [])
+
+    def test_errors_never_guess_or_leak(self):
+        s, a = self.svc.handle("/boom", b"{}", None)
+        self.assertEqual((s, a["verified"], a["cvss_base_score"]), (200, False, None))
+        self.assertNotIn("secret", json.dumps(a))
+        s, a = self.svc.handle("/src", b"{}", None)
+        self.assertEqual((s, a["verified"]), (200, False))
+        self.assertEqual(self.svc.handle("/needs", b"{}", None)[0], 400)
+        self.assertEqual(self.svc.handle("/nope", b"{}", None)[0], 404)
+        self.assertEqual(self.svc.handle("/boom", b"x" * 70_000, None)[0], 413)
+
+    def test_unverified_confidence_capped(self):
+        d = Answer({"x": 1}, verified=False, reason="r", confidence=0.9).to_dict("s", "1")
+        self.assertLessEqual(d["confidence"], 0.2)
+        self.assertEqual(d["label"], "unverified")
+
+
+class CveFacts(unittest.TestCase):
+    def ask(self, path, body, routes, fail=frozenset()):
+        f = FakeFetcher(routes, fail)
+        s, a = CVE.handle(path, json.dumps(body).encode(), f)
+        self.assertEqual(s, 200)
+        ep = CVE.endpoint(path)
+        self.assertEqual(schema.check(ep.intent, a), [], a)
+        return a
+
+    def test_nvd_primary_beats_cna_listed_first(self):
+        a = self.ask("/triage", {"cve_id": "CVE-2024-0001"}, nvd_routes("CVE-2024-0001"))
+        self.assertEqual((a["cvss_base_score"], a["score_source"], a["verified"]), (9.8, "nvd", True))
+        a = self.ask("/cvss", {"cve_id": "CVE-2024-0001"}, nvd_routes("CVE-2024-0001"))
+        self.assertEqual((a["cvss_score"], a["severity"]), (9.8, "CRITICAL"))
+
+    def test_cna_v31_beats_v40_and_is_flagged(self):
+        a = self.ask("/cvss", {"cve_id": "CVE-2026-148938"}, nvd_routes("CVE-2026-148938"))
+        self.assertEqual((a["cvss_score"], a["score_source"], a["cvss_version"]), (7.3, "cna", "3.1"))
+        self.assertLess(a["confidence"], 1.0)
+        self.assertTrue(any("CNA" in x for x in a["limitations"]))
+
+    def test_v4_only_scored_by_cvss_but_not_by_triage(self):
+        r = nvd_routes("CVE-2026-138608")
+        self.assertEqual(self.ask("/cvss", {"cve_id": "CVE-2026-138608"}, r)["cvss_version"], "4.0")
+        a = self.ask("/triage", {"cve_id": "CVE-2026-138608"}, r)
+        self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+
+    def test_v2_is_never_scored(self):
+        a = self.ask("/cvss", {"cve_id": "CVE-1999-0001"}, nvd_routes("CVE-1999-0001"))
+        self.assertEqual((a["cvss_score"], a["verified"], a["cvss_v2_score"]), (None, False, 5.0))
+
+    def test_rejected_and_unknown_abstain(self):
+        a = self.ask("/cvss", {"cve_id": "CVE-2026-10728"}, nvd_routes("CVE-2026-10728"))
+        self.assertEqual((a["cvss_score"], a["verified"]), (None, False))
+        self.assertIn("REJECTED", a["reason"])
+        a = self.ask("/triage", {"cve_id": "CVE-2099-99999"}, {})
+        self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+
+    def test_kev_and_epss_are_context_and_outages_do_not_block(self):
+        r = nvd_routes("CVE-2024-0001")
+        a = self.ask("/triage", {"cve_id": "CVE-2024-0001"}, r, fail={"cisa.gov", "first.org"})
+        self.assertEqual((a["cvss_base_score"], a["verified"], a["in_kev"], a["epss"]), (9.8, True, None, None))
+        self.assertEqual(len(a["limitations"]), 2)
+
+    def test_mirror_first_then_nvd(self):
+        rec = json.loads((FIX / "nvd-CVE-2024-0001.json").read_text())["vulnerabilities"][0]["cve"]
+        r = nvd_routes("CVE-2024-0001")
+        r[MIRROR.format("cve-2024-0001")] = (200, rec)
+        f = FakeFetcher(r)
+        s, a = CVE.handle("/triage", b'{"cve_id": "CVE-2024-0001"}', f)
+        self.assertEqual(a["cvss_base_score"], 9.8)
+        self.assertNotIn(NVD_API.format("CVE-2024-0001"), f.asked)
+        self.assertIn("mirror", a["evidence"][0]["detail"])
+        f = FakeFetcher(nvd_routes("CVE-2024-0001"), fail={"circl.lu"})  # mirror down: NVD answers
+        self.assertEqual(CVE.handle("/triage", b'{"cve_id": "CVE-2024-0001"}', f)[1]["cvss_base_score"], 9.8)
+
+    def test_nvd_outage_is_unverified_not_error(self):
+        a = self.ask("/cvss", {"cve_id": "CVE-2024-0001"}, {}, fail={"nvd.nist.gov", "circl.lu"})
+        self.assertEqual((a["verified"], a["cvss_score"]), (False, None))
+
+    def test_same_rule_as_truth_source(self):
+        """The miner and truth-sources/cve-cvss/select.js must pick the same score order."""
+        from providers.services.cvefacts import CVSS_ORDER
+        import re
+        js = (ROOT / "truth-sources" / "cve-cvss" / "select.js").read_text()
+        block = js.split("const ORDER = [", 1)[1].split("];", 1)[0]
+        order = re.findall(r'\["(\w+)",\s*"(\w+)"\]', block)
+        self.assertEqual(len(order), 6)
+        self.assertEqual(list(CVSS_ORDER), order)
+
+
+class Yaml(unittest.TestCase):
+    def test_committed_yaml_matches_the_code(self):
+        """miner/<slug>.yaml is what gets registered; it must be exactly what the code generates."""
+        for slug, svc in REGISTRY.items():
+            committed = ROOT / "miner" / f"{slug}.yaml"
+            self.assertTrue(committed.exists(), f"run: python -m providers.kit.yamlgen {slug} --out {committed}")
+            text = committed.read_text()
+            url = next(l for l in text.splitlines() if l.startswith("base_url:")).split('"')[1]
+            self.assertEqual(text, yamlgen.render(svc, url), f"regenerate miner/{slug}.yaml")
+
+    def test_generated_yaml_is_stable_and_complete(self):
+        t1 = yamlgen.render(CVE, "https://adversarialeval.vercel.app")
+        self.assertEqual(t1, yamlgen.render(CVE, "https://adversarialeval.vercel.app/"))
+        doc = yamlgen.build(CVE, "https://adversarialeval.vercel.app")
+        self.assertEqual(doc["semantics"]["supported_intents"], ["CVE_LOOKUP_CVSS", "VULNERABILITY_TRIAGE_GENERAL"])
+        for e in doc["endpoints"]:
+            self.assertTrue(e["description"] and e["intents"] and e["params"]["body"]["required"])
+        # every scored field of every intent is mapped
+        for e in CVE.endpoints:
+            for f in schema.scored_fields(e.intent):
+                self.assertIn(f, doc["intent_mapping"][e.intent]["output"])
+        try:
+            import yaml  # optional: proves the emitter writes valid YAML
+        except ImportError:
+            return
+        self.assertEqual(yaml.safe_load(t1), doc)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
