@@ -125,6 +125,13 @@ class CveFacts(unittest.TestCase):
         a = self.ask("/cvss", {"cve_id": "CVE-2024-0001"}, nvd_routes("CVE-2024-0001"))
         self.assertEqual((a["cvss_score"], a["severity"]), (9.8, "CRITICAL"))
 
+    def test_nvd_score_found_by_source_when_labelled_secondary(self):
+        """NVD's record for Zerologon lists Microsoft 5.5 first and NVD's own 10.0 second, both
+        typed "Secondary" (saved 2026-12-18). NVD's score is the one scored by nvd@nist.gov."""
+        for path, field in (("/triage", "cvss_base_score"), ("/cvss", "cvss_score")):
+            a = self.ask(path, {"cve_id": "CVE-2020-1472"}, nvd_routes("CVE-2020-1472"))
+            self.assertEqual((a[field], a["score_source"], a["verified"]), (10.0, "nvd", True))
+
     def test_cna_v31_beats_v40_and_is_flagged(self):
         a = self.ask("/cvss", {"cve_id": "CVE-2026-148938"}, nvd_routes("CVE-2026-148938"))
         self.assertEqual((a["cvss_score"], a["score_source"], a["cvss_version"]), (7.3, "cna", "3.1"))
@@ -289,6 +296,93 @@ class DnsTls(unittest.TestCase):
         from providers.services import dnstls
         dnstls.PROBE = dnstls.tls_probe
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
+
+
+CI = REGISTRY["ci-check-verifier"]
+GH = "https://api.github.com/repos/o/r"
+SHA = "a" * 40
+
+
+def gh_routes(checks=(), statuses=(), sha=SHA):
+    """checks: (name, status, conclusion, id); statuses: (context, state)."""
+    runs = [{"id": i, "name": n, "status": s, "conclusion": c, "app": {"slug": "github-actions"}} for n, s, c, i in checks]
+    return {
+        f"{GH}/commits/{sha[:7]}": (200, {"sha": sha}),
+        f"{GH}/commits/{sha}": (200, {"sha": sha}),
+        f"{GH}/commits/{sha}/check-runs?per_page=100&page=1": (200, {"total_count": len(runs), "check_runs": runs}),
+        f"{GH}/commits/{sha}/status": (200, {"state": "pending" if not statuses else "x",
+                                             "statuses": [{"context": c, "state": s} for c, s in statuses]}),
+    }
+
+
+class CiCheck(unittest.TestCase):
+    def ask(self, body, routes, status=200):
+        s, a = CI.handle("/patch", json.dumps(body).encode(), FakeFetcher(routes))
+        self.assertEqual(s, status, a)
+        if s == 200:
+            self.assertEqual(schema.check("CODE_PATCH_VERIFY_GENERAL", a), [], a)
+        return a
+
+    def test_parses_every_form(self):
+        from providers.services.cicheck import parse_patch
+        cases = {
+            "https://github.com/o/r/commit/abc1234": ("ref", "abc1234"),
+            "https://github.com/o/r/pull/12/files": ("pr", "12"),
+            "https://github.com/o/r/actions/runs/99/job/1": ("run", "99"),
+            "https://github.com/o/r/tree/release/1.x": ("ref", "release/1.x"),
+            "o/r@main": ("ref", "main"), "o/r#7": ("pr", "7"), "PR 42 in o/r": ("pr", "42"),
+            "Did o/r abc1234 pass?": ("ref", "abc1234"),
+        }
+        for text, (kind, val) in cases.items():
+            p = parse_patch(text)
+            self.assertEqual((p["kind"], p.get("ref") or p.get("n") or p.get("id"), p["owner"], p["repo"]),
+                             (kind, val, "o", "r"), text)
+        for text in ("did the build pass?", "see src/app.py", ""):
+            self.assertIsNone(parse_patch(text), text)
+
+    def test_failing_check_beats_green_status(self):
+        a = self.ask({"patch": "o/r@aaaaaaa"}, gh_routes([("test", "completed", "failure", 1)], [("Vercel", "success")]))
+        self.assertEqual((a["conclusion"], a["passed"], a["commit"], a["verified"]), ("failure", False, SHA, True))
+        self.assertEqual(a["pipeline"], "Vercel, test")
+
+    def test_rerun_replaces_the_failure_it_reran(self):
+        r = gh_routes([("test", "completed", "failure", 1), ("test", "completed", "success", 2)])
+        a = self.ask({"patch": f"o/r@{SHA}"}, r)
+        self.assertEqual((a["conclusion"], a["passed"]), ("success", True))
+
+    def test_running_check_is_pending_and_not_guessed(self):
+        r = gh_routes([("lint", "completed", "success", 1), ("test", "in_progress", None, 2)])
+        a = self.ask({"patch": f"o/r@{SHA}"}, r)
+        self.assertEqual((a["conclusion"], a["passed"], a["verified"]), ("pending", None, False))
+
+    def test_cancelled_and_timed_out_fail(self):
+        for concl in ("cancelled", "timed_out"):
+            a = self.ask({"patch": f"o/r@{SHA}"}, gh_routes([("test", "completed", concl, 1), ("lint", "completed", "success", 2)]))
+            self.assertEqual((a["conclusion"], a["passed"]), (concl, False))
+
+    def test_no_ci_abstains_and_empty_status_list_is_ignored(self):
+        a = self.ask({"patch": f"o/r@{SHA}"}, gh_routes())
+        self.assertEqual((a["conclusion"], a["passed"], a["verified"], a["commit"]), (None, None, False, SHA))
+        a = self.ask({"patch": f"o/r@{SHA}"}, gh_routes([("test", "completed", "skipped", 1)]))
+        self.assertEqual((a["conclusion"], a["passed"]), ("skipped", None))
+
+    def test_pull_request_uses_head_commit(self):
+        r = gh_routes([("test", "completed", "success", 1)])
+        r[f"{GH}/pulls/5"] = (200, {"head": {"sha": SHA}, "state": "open", "merged_at": None})
+        a = self.ask({"patch": "https://github.com/o/r/pull/5"}, r)
+        self.assertEqual((a["conclusion"], a["passed"], a["commit"], a["pull_request"]), ("success", True, SHA, 5))
+
+    def test_actions_run(self):
+        r = {f"{GH}/actions/runs/9": (200, {"name": "ci", "status": "completed", "conclusion": "failure", "head_sha": SHA})}
+        a = self.ask({"patch": "https://github.com/o/r/actions/runs/9"}, r)
+        self.assertEqual((a["conclusion"], a["passed"], a["pipeline"], a["commit"]), ("failure", False, "ci", SHA))
+
+    def test_missing_things_abstain_and_rate_limit_is_not_a_guess(self):
+        a = self.ask({"patch": "o/r#404"}, {})
+        self.assertEqual((a["verified"], a["passed"]), (False, None))
+        a = self.ask({"patch": f"o/r@{SHA}"}, {f"{GH}/commits/{SHA}": (403, {"message": "rate limit"})})
+        self.assertEqual((a["verified"], a["passed"], a["conclusion"]), (False, None, None))
+        self.ask({"patch": "no repository here"}, {}, status=400)
 
 
 class StandaloneServer(unittest.TestCase):

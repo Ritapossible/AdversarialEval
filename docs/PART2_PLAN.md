@@ -71,9 +71,9 @@ AE = this repo. VS = a second repo for non-security sources, built on the same k
 
 | # | Miner (slug) | Intents | Source (licence) | Mission | Repo | Status |
 |---|---|---|---|---|---|---|
-| M1 | `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD via CIRCL mirror, CISA KEV, FIRST EPSS | 10 | AE | built, 19/19 |
-| M2 | DNS and TLS facts | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | 2 DoH resolvers, live TLS handshake | 10, 07 | AE | built, 23/23 live |
-| M3 | CI check verifier | CODE_PATCH_VERIFY_GENERAL | GitHub checks API | 10 | AE | wave 1 |
+| M1 | `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD via CIRCL mirror, CISA KEV, FIRST EPSS | 10 | AE | 6493 rejected 12-18 (CVSS 0/1); NVD-source fix, 22/22; resubmit |
+| M2 | DNS and TLS facts | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | 2 DoH resolvers, live TLS handshake | 10, 07 | AE | 6494 registered 12-18 |
+| M3 | CI check verifier | CODE_PATCH_VERIFY_GENERAL | GitHub checks API | 10 | AE | built, 10/10 |
 | M4 | abuse.ch threat facts | URL_SAFE_GENERAL, URL_SCAN_VERDICT, MALWARE_DETECTION_HASH, THREAT_INTELLIGENCE_INDICATOR | URLhaus, MalwareBazaar, ThreatFox (CC0) | 10, 07 | AE | needs the Auth-Key |
 | M5 | Sanctions screening | SANCTIONS_SCREENING_MATCH | OFAC SDN, UN list | 02 | VS | wave 3 |
 | M6 | Legal entity lookup | CORPORATE_REGISTRY_LOOKUP | GLEIF LEI (CC0) | 16, 03 | VS | wave 3 |

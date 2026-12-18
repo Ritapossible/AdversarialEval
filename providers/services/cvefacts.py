@@ -5,7 +5,7 @@ Intents:
   /triage  VULNERABILITY_TRIAGE_GENERAL cvss_base_score: strictly the NVD primary CVSS v3.1 score
 
 Which score is returned is the whole question, so the rule is explicit:
-  1. NVD's own (Primary, nvd@nist.gov) v3.1 metric.
+  1. NVD's own v3.1 metric (scored by nvd@nist.gov, whatever its type label says).
   2. If NVD has not scored it, the CNA's (Secondary) v3.1 metric, said so in score_source.
   3. /cvss only, the same order as our CVE_LOOKUP_CVSS truth source: v3.0 after v3.1 at each
      level, then v4.0; cvss_version says which. CVSS v2 is retired and never scored (it is
@@ -52,11 +52,25 @@ CVSS_ORDER = (("cvssMetricV31", "Primary"), ("cvssMetricV30", "Primary"),
 TRIAGE_ORDER = (("cvssMetricV31", "Primary"), ("cvssMetricV31", "Secondary"))
 
 
+def role(m: dict) -> str:
+    """"Primary" when NVD scored it, else "Secondary" (the CNA or another scorer).
+
+    Decided by who scored it, not by the type label: NVD's records now list NVD's own score as
+    type "Secondary" for some CVEs (CVE-2020-1472: Microsoft 5.5 first, then nvd@nist.gov 10.0,
+    both "Secondary"), and taking the label at its word returns the CNA's score as if it were
+    NVD's.
+    """
+    src = m.get("source")
+    if src == NVD_SOURCE or (m.get("type") == "Primary" and not src):
+        return "Primary"
+    return "Secondary"
+
+
 def pick_metric(metrics: dict, order: tuple[tuple[str, str], ...]) -> dict | None:
     for key, typ in order:
         for m in metrics.get(key) or []:
             data = m.get("cvssData") or {}
-            if m.get("type") == typ and isinstance(data.get("baseScore"), (int, float)):
+            if role(m) == typ and isinstance(data.get("baseScore"), (int, float)):
                 return {"key": key, "score": float(data["baseScore"]),
                         "version": str(data.get("version") or key[-2] + "." + key[-1]),
                         "vector": data.get("vectorString"),
