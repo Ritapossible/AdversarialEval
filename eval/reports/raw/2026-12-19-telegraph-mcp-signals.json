@@ -1,0 +1,388 @@
+{
+  "89c34c7e": {
+    "signal_hash": "0x89c34c7e0fdd2a52d4c158a005bcd933c4c7f4f138e6a15ff7cb795a80c95d71",
+    "kind": "direct_result",
+    "signal": {
+      "id": "684b8110-8d55-4cc7-852d-630fee76c708",
+      "signal_hash": "0x89c34c7e0fdd2a52d4c158a005bcd933c4c7f4f138e6a15ff7cb795a80c95d71",
+      "kind": "direct_result",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "miner_slug": "patchsignal-cve",
+      "subnet_id": "220",
+      "intent_id": "CVE_LOOKUP_CVSS",
+      "result_id": "f8ba14c5-c873-4b0d-a2e9-4f356d49fd14",
+      "created_at": "2026-12-19T15:56:06.013595Z"
+    },
+    "payload": {
+      "intent_id": "CVE_LOOKUP_CVSS",
+      "miner_slug": "patchsignal-cve",
+      "subnet_id": "220",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "request": "What is the CVSS v3 base score of CVE-2017-0144?",
+      "response": {
+        "cve_id": "CVE-2017-0144",
+        "cvss_score": 8.8,
+        "cwe": [
+          "NVD-CWE-noinfo"
+        ],
+        "description": "CVE-2017-0144. Severity: HIGH. CVSS base score: 8.8. Impact/details: Microsoft Windows SMBv1 server; remote attacker; can lead to remote/arbitrary code execution. Known exploitation: confirmed exploitation in the wild.",
+        "last_modified": "2026-08-14T05:16:53.770",
+        "published": "2017-03-17T00:59:04.010",
+        "references": [
+          "http://packetstormsecurity.com/files/154690/DOUBLEPULSAR-Payload-Execution-Neutralization.html",
+          "http://packetstormsecurity.com/files/156196/SMB-DOUBLEPULSAR-Remote-Code-Execution.html",
+          "http://www.securityfocus.com/bid/96704",
+          "http://www.securitytracker.com/id/1037991",
+          "https://cert-portal.siemens.com/productcert/pdf/ssa-701903.pdf"
+        ],
+        "severity": "HIGH",
+        "source": "NVD + CVE.org",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "timestamp": "2026-12-19T15:56:04.869498581Z"
+    },
+    "result": {
+      "id": "f8ba14c5-c873-4b0d-a2e9-4f356d49fd14",
+      "type": "direct",
+      "source": "user",
+      "status": "success",
+      "created_at": "2026-12-19T15:56:06.01113Z",
+      "signal_hash": "0x89c34c7e0fdd2a52d4c158a005bcd933c4c7f4f138e6a15ff7cb795a80c95d71",
+      "routing_mode": "auto",
+      "question": {
+        "hash": "8f8656747dd88c2b7b8d0759ae587d54ea98742bd8721d61bf89d02618b7c43e",
+        "text": "What is the CVSS v3 base score of CVE-2017-0144?",
+        "category": "",
+        "interest_score": 0,
+        "affected_pct": 0,
+        "audience_pct": 0,
+        "source_url": ""
+      },
+      "routing": {
+        "subnet_id": "220",
+        "subnet_name": "PatchSignal CVE Miner",
+        "miner_slug": "patchsignal-cve",
+        "reasoning": "Intent: intent given by the caller\nMiner: The user is asking for information about a specific CVE identifier (CVE-2017-0144), and the intent is classified as CVE_LOOKUP_CVSS. The PatchSignal CVE Miner has an endpoint at /cve that serves this intent by accepting a 'cve_id' parameter. Therefore, this endpoint is used, and the provided 'cve_id' is mapped directly to the miner's 'cve_id' parameter.",
+        "intent": "CVE_LOOKUP_CVSS"
+      },
+      "execution": {
+        "result": {
+          "cve_id": "CVE-2017-0144",
+          "cvss_score": 8.8,
+          "cwe": [
+            "NVD-CWE-noinfo"
+          ],
+          "description": "CVE-2017-0144. Severity: HIGH. CVSS base score: 8.8. Impact/details: Microsoft Windows SMBv1 server; remote attacker; can lead to remote/arbitrary code execution. Known exploitation: confirmed exploitation in the wild.",
+          "last_modified": "2026-08-14T05:16:53.770",
+          "published": "2017-03-17T00:59:04.010",
+          "references": [
+            "http://packetstormsecurity.com/files/154690/DOUBLEPULSAR-Payload-Execution-Neutralization.html",
+            "http://packetstormsecurity.com/files/156196/SMB-DOUBLEPULSAR-Remote-Code-Execution.html",
+            "http://www.securityfocus.com/bid/96704",
+            "http://www.securitytracker.com/id/1037991",
+            "https://cert-portal.siemens.com/productcert/pdf/ssa-701903.pdf"
+          ],
+          "severity": "HIGH",
+          "source": "NVD + CVE.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        "cost_usd": 0.01,
+        "duration_ms": 1005,
+        "timestamp": "2026-12-19T15:56:04.869498581Z"
+      }
+    },
+    "verification": {
+      "algorithm": "keccak256",
+      "commitment": "payload",
+      "verified": true
+    }
+  },
+  "e74af275": {
+    "signal_hash": "0xe74af275b647ef67a801ac5da4996dcdc195e7db07f3893b2b8c9af0b5d5a087",
+    "kind": "direct_result",
+    "signal": {
+      "id": "8358ee0f-d18e-48a3-b257-cc318fdcf0a8",
+      "signal_hash": "0xe74af275b647ef67a801ac5da4996dcdc195e7db07f3893b2b8c9af0b5d5a087",
+      "kind": "direct_result",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "miner_slug": "dns-tls-facts",
+      "subnet_id": "6494",
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "result_id": "95c9dfec-7bda-4be3-acd3-8ad34da6c7b2",
+      "created_at": "2026-12-19T15:56:15.39036Z"
+    },
+    "payload": {
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "miner_slug": "dns-tls-facts",
+      "subnet_id": "6494",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "request": "What are the MX records for gmail.com?",
+      "response": {
+        "answer": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree.",
+        "answered_at": "2026-12-19T15:56:14Z",
+        "confidence": 1,
+        "evidence": [
+          {
+            "detail": "NOERROR, 5 record(s): 40 alt4.gmail-smtp-in.l.google.com.; 10 alt1.gmail-smtp-in.l.google.com.; 5 gmail-smtp-in.l.google.com.; 20 alt2.gmail-smtp-in.l.google.com.; 30 alt3.gmail-smtp-in.l.google.com.",
+            "fetched_at": "2026-12-19T15:56:14Z",
+            "source": "Cloudflare DoH",
+            "url": "https://cloudflare-dns.com/dns-query?name=gmail.com&type=MX"
+          },
+          {
+            "detail": "NOERROR, 5 record(s): 10 alt1.gmail-smtp-in.l.google.com.; 40 alt4.gmail-smtp-in.l.google.com.; 30 alt3.gmail-smtp-in.l.google.com.; 5 gmail-smtp-in.l.google.com.; 20 alt2.gmail-smtp-in.l.google.com.",
+            "fetched_at": "2026-12-19T15:56:14Z",
+            "source": "Google Public DNS DoH",
+            "url": "https://dns.google/resolve?name=gmail.com&type=MX"
+          }
+        ],
+        "has_record": true,
+        "label": "yes",
+        "limitations": [],
+        "name": "gmail.com",
+        "reason": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree.",
+        "record_type": "MX",
+        "records": [
+          "40 alt4.gmail-smtp-in.l.google.com.",
+          "10 alt1.gmail-smtp-in.l.google.com.",
+          "5 gmail-smtp-in.l.google.com.",
+          "20 alt2.gmail-smtp-in.l.google.com.",
+          "30 alt3.gmail-smtp-in.l.google.com."
+        ],
+        "resolvers": [
+          {
+            "records": [
+              "40 alt4.gmail-smtp-in.l.google.com.",
+              "10 alt1.gmail-smtp-in.l.google.com.",
+              "5 gmail-smtp-in.l.google.com.",
+              "20 alt2.gmail-smtp-in.l.google.com.",
+              "30 alt3.gmail-smtp-in.l.google.com."
+            ],
+            "resolver": "Cloudflare DoH",
+            "status": 0
+          },
+          {
+            "records": [
+              "10 alt1.gmail-smtp-in.l.google.com.",
+              "40 alt4.gmail-smtp-in.l.google.com.",
+              "30 alt3.gmail-smtp-in.l.google.com.",
+              "5 gmail-smtp-in.l.google.com.",
+              "20 alt2.gmail-smtp-in.l.google.com."
+            ],
+            "resolver": "Google Public DNS DoH",
+            "status": 0
+          }
+        ],
+        "service": "dns-tls-facts",
+        "service_version": "1.0.0",
+        "status": "NOERROR",
+        "verified": true
+      },
+      "timestamp": "2026-12-19T15:56:14.25285792Z"
+    },
+    "result": {
+      "id": "95c9dfec-7bda-4be3-acd3-8ad34da6c7b2",
+      "type": "direct",
+      "source": "user",
+      "status": "success",
+      "created_at": "2026-12-19T15:56:15.387901Z",
+      "signal_hash": "0xe74af275b647ef67a801ac5da4996dcdc195e7db07f3893b2b8c9af0b5d5a087",
+      "routing_mode": "auto",
+      "question": {
+        "hash": "fcc18306e901516084a48e4d01a4d200a5d620cc0dbeef86d0d20554f2f1b608",
+        "text": "What are the MX records for gmail.com?",
+        "category": "",
+        "interest_score": 0,
+        "affected_pct": 0,
+        "audience_pct": 0,
+        "source_url": ""
+      },
+      "routing": {
+        "subnet_id": "6494",
+        "subnet_name": "DNS and TLS Facts (two resolvers, live handshake) by AdversarialEval",
+        "miner_slug": "dns-tls-facts",
+        "reasoning": "Intent: intent given by the caller\nMiner: input schema v3 mapped in code to POST /dns",
+        "intent": "DNS_RECORD_LOOKUP_GENERAL"
+      },
+      "execution": {
+        "result": {
+          "answer": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree.",
+          "answered_at": "2026-12-19T15:56:14Z",
+          "confidence": 1,
+          "evidence": [
+            {
+              "detail": "NOERROR, 5 record(s): 40 alt4.gmail-smtp-in.l.google.com.; 10 alt1.gmail-smtp-in.l.google.com.; 5 gmail-smtp-in.l.google.com.; 20 alt2.gmail-smtp-in.l.google.com.; 30 alt3.gmail-smtp-in.l.google.com.",
+              "fetched_at": "2026-12-19T15:56:14Z",
+              "source": "Cloudflare DoH",
+              "url": "https://cloudflare-dns.com/dns-query?name=gmail.com&type=MX"
+            },
+            {
+              "detail": "NOERROR, 5 record(s): 10 alt1.gmail-smtp-in.l.google.com.; 40 alt4.gmail-smtp-in.l.google.com.; 30 alt3.gmail-smtp-in.l.google.com.; 5 gmail-smtp-in.l.google.com.; 20 alt2.gmail-smtp-in.l.google.com.",
+              "fetched_at": "2026-12-19T15:56:14Z",
+              "source": "Google Public DNS DoH",
+              "url": "https://dns.google/resolve?name=gmail.com&type=MX"
+            }
+          ],
+          "has_record": true,
+          "label": "yes",
+          "limitations": [],
+          "name": "gmail.com",
+          "reason": "MX lookup for gmail.com: NOERROR, 5 record(s); 2 of 2 resolvers agree.",
+          "record_type": "MX",
+          "records": [
+            "40 alt4.gmail-smtp-in.l.google.com.",
+            "10 alt1.gmail-smtp-in.l.google.com.",
+            "5 gmail-smtp-in.l.google.com.",
+            "20 alt2.gmail-smtp-in.l.google.com.",
+            "30 alt3.gmail-smtp-in.l.google.com."
+          ],
+          "resolvers": [
+            {
+              "records": [
+                "40 alt4.gmail-smtp-in.l.google.com.",
+                "10 alt1.gmail-smtp-in.l.google.com.",
+                "5 gmail-smtp-in.l.google.com.",
+                "20 alt2.gmail-smtp-in.l.google.com.",
+                "30 alt3.gmail-smtp-in.l.google.com."
+              ],
+              "resolver": "Cloudflare DoH",
+              "status": 0
+            },
+            {
+              "records": [
+                "10 alt1.gmail-smtp-in.l.google.com.",
+                "40 alt4.gmail-smtp-in.l.google.com.",
+                "30 alt3.gmail-smtp-in.l.google.com.",
+                "5 gmail-smtp-in.l.google.com.",
+                "20 alt2.gmail-smtp-in.l.google.com."
+              ],
+              "resolver": "Google Public DNS DoH",
+              "status": 0
+            }
+          ],
+          "service": "dns-tls-facts",
+          "service_version": "1.0.0",
+          "status": "NOERROR",
+          "verified": true
+        },
+        "cost_usd": 0.01,
+        "duration_ms": 1507,
+        "timestamp": "2026-12-19T15:56:14.25285792Z"
+      }
+    },
+    "verification": {
+      "algorithm": "keccak256",
+      "commitment": "payload",
+      "verified": true
+    }
+  },
+  "cf210530": {
+    "signal_hash": "0xcf21053067c1a8d3b75fb8e1cbb5a21cb08ba0b935a23cf5eafe154711b44a87",
+    "kind": "direct_result",
+    "signal": {
+      "id": "1b5a26b7-9d24-4889-82f6-e98936dc1442",
+      "signal_hash": "0xcf21053067c1a8d3b75fb8e1cbb5a21cb08ba0b935a23cf5eafe154711b44a87",
+      "kind": "direct_result",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "miner_slug": "dns-tls-facts",
+      "subnet_id": "6494",
+      "intent_id": "SSL_VERIFICATION_CERT",
+      "result_id": "58e0fb1f-7b41-4903-b09b-74f12bb3ae22",
+      "created_at": "2026-12-19T15:56:22.065812Z"
+    },
+    "payload": {
+      "intent_id": "SSL_VERIFICATION_CERT",
+      "miner_slug": "dns-tls-facts",
+      "subnet_id": "6494",
+      "wallet_address": "0x3d664b9203bdaff79a5e412f9a0ca273ab0b5f49",
+      "request": "Is the TLS certificate for github.com valid and when does it expire?",
+      "response": {
+        "answer": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT).",
+        "answered_at": "2026-12-19T15:56:21Z",
+        "certificate_valid": true,
+        "confidence": 1,
+        "evidence": [
+          {
+            "detail": "valid; issuer Sectigo Limited; expires Jan 27 23:59:59 2027 GMT; TLSv1.3",
+            "fetched_at": "2026-12-19T15:56:21Z",
+            "source": "TLS handshake",
+            "url": "https://github.com/"
+          }
+        ],
+        "host": "github.com",
+        "issuer": "Sectigo Limited",
+        "label": "valid",
+        "limitations": [],
+        "not_after": "Jan 27 23:59:59 2027 GMT",
+        "not_before": "Oct 30 00:00:00 2026 GMT",
+        "port": 443,
+        "reason": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT).",
+        "service": "dns-tls-facts",
+        "service_version": "1.0.0",
+        "tls_version": "TLSv1.3",
+        "verified": true
+      },
+      "timestamp": "2026-12-19T15:56:22.062265941Z"
+    },
+    "result": {
+      "id": "58e0fb1f-7b41-4903-b09b-74f12bb3ae22",
+      "type": "direct",
+      "source": "user",
+      "status": "success",
+      "created_at": "2026-12-19T15:56:22.062647Z",
+      "signal_hash": "0xcf21053067c1a8d3b75fb8e1cbb5a21cb08ba0b935a23cf5eafe154711b44a87",
+      "routing_mode": "auto",
+      "question": {
+        "hash": "5b030c8d282f292e4def00006c987468abcd68914f354ae400122db751475008",
+        "text": "Is the TLS certificate for github.com valid and when does it expire?",
+        "category": "",
+        "interest_score": 0,
+        "affected_pct": 0,
+        "audience_pct": 0,
+        "source_url": ""
+      },
+      "routing": {
+        "subnet_id": "6494",
+        "subnet_name": "DNS and TLS Facts (two resolvers, live handshake) by AdversarialEval",
+        "miner_slug": "dns-tls-facts",
+        "reasoning": "Intent: miner dns-tls-facts given by the caller\nMiner: input schema v4 mapped in code to POST /tls",
+        "intent": "SSL_VERIFICATION_CERT"
+      },
+      "execution": {
+        "result": {
+          "answer": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT).",
+          "answered_at": "2026-12-19T15:56:21Z",
+          "certificate_valid": true,
+          "confidence": 1,
+          "evidence": [
+            {
+              "detail": "valid; issuer Sectigo Limited; expires Jan 27 23:59:59 2027 GMT; TLSv1.3",
+              "fetched_at": "2026-12-19T15:56:21Z",
+              "source": "TLS handshake",
+              "url": "https://github.com/"
+            }
+          ],
+          "host": "github.com",
+          "issuer": "Sectigo Limited",
+          "label": "valid",
+          "limitations": [],
+          "not_after": "Jan 27 23:59:59 2027 GMT",
+          "not_before": "Oct 30 00:00:00 2026 GMT",
+          "port": 443,
+          "reason": "The certificate of github.com:443 is valid and trusted (issuer Sectigo Limited, expires Jan 27 23:59:59 2027 GMT).",
+          "service": "dns-tls-facts",
+          "service_version": "1.0.0",
+          "tls_version": "TLSv1.3",
+          "verified": true
+        },
+        "cost_usd": 0.01,
+        "duration_ms": 550,
+        "timestamp": "2026-12-19T15:56:22.062265941Z"
+      }
+    },
+    "verification": {
+      "algorithm": "keccak256",
+      "commitment": "payload",
+      "verified": true
+    }
+  }
+}
