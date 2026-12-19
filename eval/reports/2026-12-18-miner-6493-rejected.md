@@ -56,3 +56,34 @@ not what the node marked wrong. The four public comparator keys still answer cor
 does not publish the question it asked or its reference, and we do not ask for hidden rows.
 Approved Miners on CVE_LOOKUP_CVSS were asked 2 or 3 questions; this one was asked 1, so a single
 miss rejects it. Raw JSON: `raw/2026-12-19-miner-6493*.json`.
+
+## Why it failed again: what the public material shows
+
+- Both intents are graded by an evaluator model, not by an exact compare. VULNERABILITY_TRIAGE is
+  `judgment` (adapter 1439). CVE_LOOKUP_CVSS is `hybrid` (adapter 1424, comparator with 300 bps
+  tolerance, fusion pass 7000) per `/engine/v1/intents/<INTENT>`.
+- The public kit (`third_party/minicheck/kit/float_runtime/train_adapter.py`) says hybrid answers
+  are the **whole Miner response body**, judged against a reference line `<question>=<value> (<date>)`
+  in `### Task / ### Reference / ### Answer`, cut to 512 tokens.
+- Our body put 10 reference URLs, KEV and EPSS numbers and `cvss_v2_score` (9.3 for EternalBlue,
+  beside the real 8.8) ahead of the plain explanation, which sat near the end where the 512-token
+  cut can drop it. The second CVSS number is the kind of thing a consistency judge reads as a
+  contradiction.
+- The approved Miners on CVE_LOOKUP_CVSS whose public YAMLs we read (0-zk-cve-nvd 3/3, livecert
+  2/2) lead with a plain `answer` sentence ("CVE-2017-0144 has a CVSS v3.1 base score of 8.8.");
+  none carries a second CVSS score. A third (aegis-guard-miner 3/3) leads with the score fields.
+- Our parser also answered 400 when the CVE id sat under an unexpected key (`{"key": ...}`).
+
+This is the best-supported explanation, not a proof: the node does not say which question it
+asked.
+
+## Changes (this commit)
+
+- Kit: every body now starts with `answer` (one plain sentence), then the scored fields, label,
+  confidence and reason; long context (evidence, lists) comes last.
+- cve-facts-nvd: `cvss_v2_score` is only returned when no newer score exists; 5 references, not 10.
+- Kit: a CVE id (or any identifier) is found under any key, as a last resort; GET with query
+  parameters answers like POST (on Vercel and the standalone server).
+- Registration: cve-facts-nvd now registers VULNERABILITY_TRIAGE_GENERAL only (`register=` on the
+  Service). /cvss stays served, so CVE_LOOKUP_CVSS can be added back with one Edit once triage is
+  active.

@@ -45,16 +45,23 @@ class Answer:
     evidence: list[Evidence] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)  # off-chain context, e.g. KEV, EPSS
+    answer: str | None = None  # one plain sentence that answers the question; defaults to reason
 
     def to_dict(self, service: str, version: str) -> dict:
+        """Key order is deliberate: evaluators read the whole body cut to 512 tokens, so the plain
+        answer and the scored fields come first and long context (evidence, lists) comes last."""
         conf = self.confidence if self.verified else min(self.confidence, 0.2)
-        out = dict(self.fields)
-        out.update(self.extra)
+        out: dict[str, Any] = {"answer": self.answer or self.reason}
+        out.update(self.fields)
         out.update({
             "verified": self.verified,
             "label": self.label if self.label is not None else ("verified" if self.verified else "unverified"),
             "confidence": round(max(0.0, min(1.0, conf)), 3),
             "reason": self.reason,
+        })
+        for k, v in self.extra.items():
+            out.setdefault(k, v)
+        out.update({
             "evidence": [e.to_dict() for e in self.evidence],
             "limitations": list(self.limitations),
             "service": service,

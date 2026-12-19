@@ -1,6 +1,7 @@
 """Every provider-kit Miner behind one Vercel function.
 
     POST /p/<slug>/<endpoint>   {"cve_id": "CVE-2024-3094"}  -> the Miner's answer envelope
+    GET  /p/<slug>/<endpoint>?cve_id=...  -> the same answer, for callers that only GET
     GET  /p/<slug>              -> health of that Miner
     GET  /p                     -> the list of Miners
 
@@ -38,7 +39,17 @@ class handler(BaseHTTPRequestHandler):  # Vercel's Python runtime looks for this
         return (q.get("slug") or [""])[0], (q.get("ep") or [""])[0]
 
     def do_GET(self):
-        slug, _ = self._route()
+        slug, ep = self._route()
+        if slug and ep:  # GET /p/<slug>/<endpoint>?cve_id=... answers like the POST
+            if not LIMITER.allow(client_ip(self.headers, self.client_address[0])):
+                return self._send(429, {"error": "rate limit exceeded"})
+            svc = REGISTRY.get(slug)
+            if svc is None:
+                return self._send(404, {"error": f"unknown miner {slug!r}", "miners": sorted(REGISTRY)})
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            body = {k: v[0] for k, v in q.items() if k not in ("slug", "ep") and v}
+            status, out = svc.handle(ep, body, FETCHER)
+            return self._send(status, out)
         if not slug:
             return self._send(200, {"ok": True, "miners": {s: v.health() for s, v in REGISTRY.items()}})
         svc = REGISTRY.get(slug)

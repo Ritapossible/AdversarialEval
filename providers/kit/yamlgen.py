@@ -55,10 +55,10 @@ def build(service, base_url: str) -> dict:
     endpoints, intent_mapping, props = [], {}, {}
     # A field is required at the top level only if every endpoint requires it; otherwise each
     # endpoint's own params say what it needs (a DNS lookup does not need a TLS host).
-    per_ep = [{p.name for p in e.params if p.required} for e in service.endpoints]
+    per_ep = [{p.name for p in e.params if p.required} for e in service.registered()]
     common = set.intersection(*per_ep) if per_ep else set()
     required: list[str] = []
-    for e in service.endpoints:
+    for e in service.registered():
         endpoints.append({
             "path": e.path,
             "external_path": f"/p/{service.slug}{e.path}",
@@ -109,7 +109,7 @@ def build(service, base_url: str) -> dict:
         "input_schema": {"type": "object", **({"required": required} if required else {}), "properties": props},
         "intent_mapping": intent_mapping,
         "semantics": {
-            "supported_intents": service.intents,
+            "supported_intents": [e.intent for e in service.registered()],
             "signal_mapping": {"label_field": service.label_field, "confidence_field": "confidence",
                                "reason_field": "reason"},
         },

@@ -132,6 +132,17 @@ class CveFacts(unittest.TestCase):
             a = self.ask(path, {"cve_id": "CVE-2020-1472"}, nvd_routes("CVE-2020-1472"))
             self.assertEqual((a[field], a["score_source"], a["verified"]), (10.0, "nvd", True))
 
+    def test_body_leads_with_a_plain_answer_and_one_score(self):
+        """Evaluators read the whole body cut to 512 tokens: the answer sentence comes first and no
+        second CVSS score (the retired v2 one) sits beside the real one."""
+        a = self.ask("/cvss", {"cve_id": "CVE-2020-1472"}, nvd_routes("CVE-2020-1472"))
+        self.assertEqual(list(a)[:3], ["answer", "cve_id", "cvss_score"])
+        self.assertEqual(a["answer"], "CVE-2020-1472 has a CVSS 3.1 base score of 10.0 (CRITICAL), scored by NVD.")
+        self.assertNotIn("cvss_v2_score", a)
+        self.assertLessEqual(len(a["references"]), 5)
+        a = self.ask("/triage", {"key": "CVE-2020-1472"}, nvd_routes("CVE-2020-1472"))  # id under any key
+        self.assertEqual(a["cvss_base_score"], 10.0)
+
     def test_cna_v31_beats_v40_and_is_flagged(self):
         a = self.ask("/cvss", {"cve_id": "CVE-2026-148938"}, nvd_routes("CVE-2026-148938"))
         self.assertEqual((a["cvss_score"], a["score_source"], a["cvss_version"]), (7.3, "cna", "3.1"))
@@ -408,7 +419,8 @@ class StandaloneServer(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as e:
                 post("/p/nope/triage")
             self.assertEqual(e.exception.code, 404)
-            post("/p/cve-facts-nvd/triage").read()  # 3rd POST this minute: still allowed
+            got = json.loads(urllib.request.urlopen(base + "/p/cve-facts-nvd/triage?cve_id=CVE-2024-0001").read())
+            self.assertEqual(got["cvss_base_score"], 9.8)  # GET with query params: 3rd call, allowed
             with self.assertRaises(urllib.error.HTTPError) as e:  # 4th: over the limit of 3
                 post("/p/cve-facts-nvd/triage")
             self.assertEqual(e.exception.code, 429)
@@ -434,11 +446,14 @@ class Yaml(unittest.TestCase):
         t1 = yamlgen.render(CVE, "https://adversarialeval.vercel.app")
         self.assertEqual(t1, yamlgen.render(CVE, "https://adversarialeval.vercel.app/"))
         doc = yamlgen.build(CVE, "https://adversarialeval.vercel.app")
-        self.assertEqual(doc["semantics"]["supported_intents"], ["CVE_LOOKUP_CVSS", "VULNERABILITY_TRIAGE_GENERAL"])
+        # /cvss is served but not registered (CVE.register), so the YAML names triage only
+        self.assertEqual(doc["semantics"]["supported_intents"], ["VULNERABILITY_TRIAGE_GENERAL"])
+        self.assertEqual([e["path"] for e in doc["endpoints"]], ["/triage"])
+        self.assertEqual(list(doc["intent_mapping"]), ["VULNERABILITY_TRIAGE_GENERAL"])
         for e in doc["endpoints"]:
             self.assertTrue(e["description"] and e["intents"] and e["params"]["body"]["required"])
         # every scored field of every intent is mapped
-        for e in CVE.endpoints:
+        for e in CVE.registered():
             for f in schema.scored_fields(e.intent):
                 self.assertIn(f, doc["intent_mapping"][e.intent]["output"])
         try:

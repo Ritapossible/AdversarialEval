@@ -10,7 +10,7 @@ Which score is returned is the whole question, so the rule is explicit:
   2. If NVD has not scored it, the CNA's (Secondary) v3.1 metric, said so in score_source.
   3. /cvss only, the same order as our CVE_LOOKUP_CVSS truth source: v3.0 after v3.1 at each
      level, then v4.0; cvss_version says which. CVSS v2 is retired and never scored (it is
-     returned as cvss_v2_score context only).
+     returned as cvss_v2_score context only when no newer score exists).
 A rejected or unknown CVE is answered verified false with a null score, never a guess.
 
 KEV and EPSS never change the score. They are returned beside it (in_kev, epss) because "is it
@@ -165,9 +165,11 @@ def _answer(cve: str, f: Fetcher, *, triage: bool) -> Answer:
     extra, ctx_ev, gaps = context(cve, f)
     extra.update({"nvd_status": status, "published": (rec.get("published") or "")[:10] or None})
     v2 = pick_metric(metrics, (("cvssMetricV2", "Primary"), ("cvssMetricV2", "Secondary")))
-    if v2:
-        extra["cvss_v2_score"] = v2["score"]
+    if v2:  # retired; kept out of the body's fields so the body carries one CVSS score
+        ev.detail = f"{ev.detail}; a CVSS v2 score also exists and is not used"
     if m is None:
+        if v2:  # the only score there is: worth showing, though it is not answered as the score
+            extra["cvss_v2_score"] = v2["score"]
         have = ", ".join(sorted(k.replace("cvssMetric", "") for k in metrics if k.startswith("cvssMetric"))) or "none"
         ans = unverified(empty, f"NVD has no CVSS {'v3.1' if triage else ''} score for {cve} "
                          f"(versions present: {have}; status {status}).", evidence=[ev, *ctx_ev],
@@ -191,9 +193,11 @@ def _answer(cve: str, f: Fetcher, *, triage: bool) -> Answer:
     else:
         fields = {"cve_id": cve, "cvss_score": m["score"], "severity": sev,
                   "description": _english(rec),
-                  "references": [r["url"] for r in (rec.get("references") or [])[:10] if r.get("url")]}
+                  "references": [r["url"] for r in (rec.get("references") or [])[:5] if r.get("url")]}
     kev_note = {True: " It is in CISA KEV (exploited in the wild).", False: "", None: ""}[extra["in_kev"]]
+    who = "NVD" if nvd_scored else f"the CNA ({m['source']})"
     return Answer(fields=fields, verified=True, label=sev,
+                  answer=f"{cve} has a CVSS {m['version']} base score of {m['score']} ({sev}), scored by {who}.",
                   confidence=1.0 if nvd_scored else 0.8,
                   reason=f"{cve}: CVSS {m['version']} base score {m['score']} ({sev}), "
                          f"{'NVD primary' if nvd_scored else 'CNA'} score.{kev_note}",
@@ -248,4 +252,7 @@ SERVICE = Service(
     ],
     limitations=["NVD rate-limits keyless clients to 5 requests per 30 s; answers are cached for 1 hour.",
                  "EPSS and KEV are context only; they never change the score."],
+    # /cvss stays served, but only triage is registered: the node rejected CVE_LOOKUP_CVSS twice
+    # (0 of 1) on a question it does not publish. See eval/reports/2026-12-18-miner-6493-rejected.md.
+    register=("VULNERABILITY_TRIAGE_GENERAL",),
 )

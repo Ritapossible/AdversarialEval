@@ -18,6 +18,7 @@ import json
 import logging
 import threading
 import time
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .kit.http import HttpFetcher
@@ -75,6 +76,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "miners": {s: v.health() for s, v in REGISTRY.items()}})
         if len(parts) == 2 and parts[0] == "p" and parts[1] in REGISTRY:
             return self._send(200, REGISTRY[parts[1]].health())
+        if len(parts) == 3 and parts[0] == "p" and parts[1] in REGISTRY:  # GET with query params
+            if not self.limiter.allow(self._ip()):
+                return self._send(429, {"error": "rate limit exceeded"})
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            status, obj = REGISTRY[parts[1]].handle(parts[2], {k: v[0] for k, v in q.items() if v}, FETCHER)
+            return self._send(status, obj)
         self._send(404, {"error": "not found"})
 
     def do_POST(self):

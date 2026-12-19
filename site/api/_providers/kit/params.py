@@ -71,9 +71,25 @@ def candidates(body: dict[str, Any], names: tuple[str, ...]) -> list[str]:
         v = flat.get(k)
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             v = str(v)
-        if isinstance(v, str) and v.strip() and v not in seen:
+        if isinstance(v, str) and v.strip() and v.strip() not in seen:
             seen.append(v.strip())
+    for v in _strings(body):  # last resort: the value may sit under any key, e.g. {"key": "..."}
+        if v not in seen:
+            seen.append(v)
     return seen
+
+
+def _strings(obj: Any, depth: int = 0) -> list[str]:
+    """Every non-empty string value in the body, depth-first, at most four levels down."""
+    if depth > 4:
+        return []
+    if isinstance(obj, str):
+        return [obj.strip()] if obj.strip() else []
+    if isinstance(obj, dict):
+        return [s for v in obj.values() for s in _strings(v, depth + 1)]
+    if isinstance(obj, list):
+        return [s for v in obj[:50] for s in _strings(v, depth + 1)]
+    return []
 
 
 def _first(body: dict, names: tuple[str, ...], fn: Callable[[str], str | None]) -> str | None:

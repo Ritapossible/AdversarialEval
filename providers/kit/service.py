@@ -58,6 +58,11 @@ class Service:
     sources: list[Source]
     limitations: list[str] = field(default_factory=list)
     label_field: str = "label"
+    # Intents written into the registration YAML; None means all. Unlisted endpoints stay served.
+    register: tuple[str, ...] | None = None
+
+    def registered(self) -> list[Endpoint]:
+        return [e for e in self.endpoints if self.register is None or e.intent in self.register]
 
     def endpoint(self, path: str) -> Endpoint | None:
         path = "/" + path.strip("/")

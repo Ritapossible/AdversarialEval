@@ -20,7 +20,7 @@ a wrong guess is worse than an abstention.
 
 | Slug | Intents | Sources | Truth cases |
 |---|---|---|---|
-| `cve-facts-nvd` | CVE_LOOKUP_CVSS, VULNERABILITY_TRIAGE_GENERAL | NVD (via the CIRCL mirror first), CISA KEV, FIRST EPSS | [22](cases/cve-facts-nvd.jsonl), all pass live |
+| `cve-facts-nvd` | VULNERABILITY_TRIAGE_GENERAL registered (CVE_LOOKUP_CVSS served at /cvss, not registered) | NVD (via the CIRCL mirror first), CISA KEV, FIRST EPSS | [22](cases/cve-facts-nvd.jsonl), all pass live |
 | `dns-tls-facts` | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | Cloudflare and Google DoH (must agree), live TLS handshake with a two-sided canary | [23](cases/dns-tls-facts.jsonl), all pass live |
 | `ci-check-verifier` | CODE_PATCH_VERIFY_GENERAL | GitHub REST API: check runs (latest run of each check), commit statuses, pulls, Actions runs | [10](cases/ci-check-verifier.jsonl) |
 
