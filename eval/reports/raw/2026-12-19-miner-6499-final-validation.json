@@ -1,0 +1,1 @@
+{"registration_id":6499,"slug":"ci-check-verifier","activation_status":"active","mode":"enforce","intents":[{"intent_id":"CODE_PATCH_VERIFY_GENERAL","state":"approved","basis":"graded","asked":5,"answered":3,"graded":5,"passed":3,"reason":"passed 3 of 5 graded questions; needed 3","decided_at":"2026-12-19T22:27:02Z","attempts":1,"routable":true}]}
