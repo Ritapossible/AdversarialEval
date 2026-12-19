@@ -188,6 +188,48 @@ class CveFacts(unittest.TestCase):
         a = self.ask("/cvss", {"cve_id": "CVE-2024-0001"}, {}, fail={"nvd.nist.gov", "circl.lu"})
         self.assertEqual((a["verified"], a["cvss_score"]), (False, None))
 
+    @staticmethod
+    def cveorg(cve, cna_metrics, adp_metrics=(), state="PUBLISHED"):
+        from providers.services.cvefacts import CVEORG_API
+        return CVEORG_API.format(cve), (200, {
+            "cveMetadata": {"cveId": cve, "state": state, "assignerShortName": "acme",
+                            "datePublished": "2026-12-15T10:00:00Z"},
+            "containers": {"cna": {"metrics": list(cna_metrics),
+                                   "descriptions": [{"lang": "en", "value": "A flaw in Acme."}],
+                                   "references": [{"url": "https://acme.example/advisory"}]},
+                           "adp": [{"providerMetadata": {"shortName": "CISA-ADP"}, "metrics": list(adp_metrics)}]}})
+
+    def test_not_in_nvd_yet_answers_from_the_cve_record(self):
+        url, body = self.cveorg("CVE-2026-9999", [{"cvssV3_1": {"version": "3.1", "baseScore": 7.5,
+                                                                "baseSeverity": "HIGH"}}])
+        for ep, field in (("/triage", "cvss_base_score"), ("/cvss", "cvss_score")):
+            a = self.ask(ep, {"cve_id": "CVE-2026-9999"}, {url: body})
+            self.assertEqual((a[field], a["verified"], a["score_source"]), (7.5, True, "cve.org"))
+            self.assertIn("acme", a["answer"])
+            self.assertTrue(any("not scored" in x for x in a["limitations"]))
+        self.assertEqual(a["description"], "A flaw in Acme.")
+
+    def test_triage_takes_cisa_v31_when_nvd_has_only_v40(self):
+        r = nvd_routes("CVE-2024-0001")
+        rec = r[NVD_API.format("CVE-2024-0001")][1]["vulnerabilities"][0]["cve"]
+        rec["metrics"] = {"cvssMetricV40": [{"source": "acme", "type": "Secondary",
+                                             "cvssData": {"version": "4.0", "baseScore": 8.7}}]}
+        url, body = self.cveorg("CVE-2024-0001", [{"cvssV4_0": {"version": "4.0", "baseScore": 8.7}}],
+                                [{"cvssV3_1": {"version": "3.1", "baseScore": 8.1, "baseSeverity": "HIGH"}}])
+        r[url] = body
+        a = self.ask("/triage", {"cve_id": "CVE-2024-0001"}, r)
+        self.assertEqual((a["cvss_base_score"], a["score_source"]), (8.1, "cve.org"))
+        self.assertIn("CISA-ADP", a["answer"])
+        a = self.ask("/cvss", {"cve_id": "CVE-2024-0001"}, r)  # /cvss already had NVD's v4.0
+        self.assertEqual((a["cvss_score"], a["score_source"]), (8.7, "cna"))
+
+    def test_no_score_anywhere_still_abstains(self):
+        url, body = self.cveorg("CVE-2026-9998", [], state="RESERVED")
+        a = self.ask("/triage", {"cve_id": "CVE-2026-9998"}, {url: body})
+        self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+        a = self.ask("/triage", {"cve_id": "CVE-2026-9998"}, {}, fail={"cveawg.mitre.org"})
+        self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+
     def test_same_rule_as_truth_source(self):
         """The miner and truth-sources/cve-cvss/select.js must pick the same score order."""
         from providers.services.cvefacts import CVSS_ORDER

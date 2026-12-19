@@ -11,6 +11,9 @@ Which score is returned is the whole question, so the rule is explicit:
   3. /cvss only, the same order as our CVE_LOOKUP_CVSS truth source: v3.0 after v3.1 at each
      level, then v4.0; cvss_version says which. CVSS v2 is retired and never scored (it is
      returned as cvss_v2_score context only when no newer score exists).
+  4. If NVD has no record or no such score yet (its analysis backlog), the official CVE record at
+     CVE.org: the CNA's score, then CISA's (CISA-ADP), in the same version order. NVD copies these
+     in later, so this is the same score earlier, not a different source of truth.
 A rejected or unknown CVE is answered verified false with a null score, never a guess.
 
 KEV and EPSS never change the score. They are returned beside it (in_kev, epss) because "is it
@@ -33,6 +36,8 @@ MIRROR = "https://vulnerability.circl.lu/api/vulnerability/fkie_{}"
 KEV_FEED = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EPSS_API = "https://api.first.org/data/v1/epss?cve={}"
 NVD_SOURCE = "nvd@nist.gov"
+CVEORG_API = "https://cveawg.mitre.org/api/cve/{}"
+CVEORG_PAGE = "https://www.cve.org/CVERecord?id={}"
 
 
 def severity_of(score: float | None, version: str) -> str | None:
@@ -108,6 +113,44 @@ def nvd_record(cve: str, f: Fetcher) -> tuple[dict | None, Evidence]:
     return (vulns[0].get("cve") if vulns else None), ev
 
 
+def cveorg_metric(cve: str, f: Fetcher, *, triage: bool) -> tuple[dict | None, Evidence | None, dict]:
+    """The score in the official CVE record (CVE.org): the CNA's, then CISA-ADP's.
+
+    Used only when NVD has no record or no usable score. Returns the metric (shaped like
+    pick_metric's), its evidence, and the record's description and dates for the answer body.
+    """
+    try:
+        r = f.get(CVEORG_API.format(urllib.parse.quote(cve)), ttl=3600)
+        if r.status != 200:
+            return None, None, {}
+        d = r.json()
+    except (SourceError, ValueError):
+        return None, None, {}
+    meta = d.get("cveMetadata") or {}
+    if str(meta.get("state", "")).upper() != "PUBLISHED":
+        return None, None, {}
+    cont = d.get("containers") or {}
+    cna = cont.get("cna") or {}
+    scorers = [(meta.get("assignerShortName") or "CNA", cna)]
+    adp = sorted(cont.get("adp") or [], key=lambda a: (a.get("providerMetadata") or {}).get("shortName") != "CISA-ADP")
+    scorers += [((a.get("providerMetadata") or {}).get("shortName") or "ADP", a) for a in adp]
+    info = {"description": next((x.get("value", "") for x in cna.get("descriptions") or [] if x.get("lang", "").startswith("en")), ""),
+            "published": (meta.get("datePublished") or "")[:10] or None,
+            "references": [x["url"] for x in (cna.get("references") or [])[:5] if x.get("url")]}
+    for key in (("cvssV3_1",) if triage else ("cvssV3_1", "cvssV3_0", "cvssV4_0")):
+        for who, c in scorers:
+            for m in c.get("metrics") or []:
+                data = m.get(key) or {}
+                if isinstance(data.get("baseScore"), (int, float)):
+                    ev = Evidence("CVE.org CVE record", CVEORG_PAGE.format(cve),
+                                  f"CVSS {data.get('version')} {data['baseScore']} from {who} (state PUBLISHED)")
+                    return ({"key": key, "score": float(data["baseScore"]),
+                             "version": str(data.get("version") or key[5] + "." + key[7]),
+                             "vector": data.get("vectorString"), "severity": data.get("baseSeverity"),
+                             "source": who, "type": "Secondary"}, ev, info)
+    return None, None, info
+
+
 def context(cve: str, f: Fetcher) -> tuple[dict, list[Evidence], list[str]]:
     """KEV and EPSS for the CVE. Failures become limitations, never errors."""
     extra: dict = {"in_kev": None, "kev": None, "epss": None, "epss_percentile": None}
@@ -155,15 +198,24 @@ def _answer(cve: str, f: Fetcher, *, triage: bool) -> Answer:
     score_field = "cvss_base_score" if triage else "cvss_score"
     empty = {score_field: None} if triage else {"cve_id": cve, "cvss_score": None, "severity": None}
     rec, ev = nvd_record(cve, f)
-    if rec is None:
-        return unverified(empty, f"{cve} is not in NVD. It may be reserved or mistyped.", evidence=[ev])
-    status = rec.get("vulnStatus", "")
+    status = (rec or {}).get("vulnStatus", "")
     if status.lower() == "rejected":
         return unverified(empty, f"{cve} is REJECTED in NVD, so it has no score.", evidence=[ev])
-    metrics = rec.get("metrics") or {}
-    m = pick_metric(metrics, TRIAGE_ORDER if triage else CVSS_ORDER)
+    metrics = (rec or {}).get("metrics") or {}
+    m = pick_metric(metrics, TRIAGE_ORDER if triage else CVSS_ORDER) if rec else None
+    org_ev, org = None, {}
+    if m is None:  # NVD has no record or no such score yet: the official CVE record may have it
+        m, org_ev, org = cveorg_metric(cve, f, triage=triage)
+    if rec is None and m is None:
+        why = (f"{cve} is published in the CVE.org record list, but no one has scored it yet and NVD "
+               "has not analysed it." if org else f"{cve} is in neither NVD nor CVE.org. It may be "
+               "reserved or mistyped.")
+        return unverified(empty, why, evidence=[ev, Evidence("CVE.org CVE record", CVEORG_PAGE.format(cve))]
+                          if org else [ev])
     extra, ctx_ev, gaps = context(cve, f)
-    extra.update({"nvd_status": status, "published": (rec.get("published") or "")[:10] or None})
+    published = (rec or {}).get("published") or org.get("published") or ""
+    extra.update({"nvd_status": status or ("not in NVD yet" if rec is None else ""),
+                  "published": published[:10] or None})
     v2 = pick_metric(metrics, (("cvssMetricV2", "Primary"), ("cvssMetricV2", "Secondary")))
     if v2:  # retired; kept out of the body's fields so the body carries one CVSS score
         ev.detail = f"{ev.detail}; a CVSS v2 score also exists and is not used"
@@ -172,36 +224,39 @@ def _answer(cve: str, f: Fetcher, *, triage: bool) -> Answer:
             extra["cvss_v2_score"] = v2["score"]
         have = ", ".join(sorted(k.replace("cvssMetric", "") for k in metrics if k.startswith("cvssMetric"))) or "none"
         ans = unverified(empty, f"NVD has no CVSS {'v3.1' if triage else ''} score for {cve} "
-                         f"(versions present: {have}; status {status}).", evidence=[ev, *ctx_ev],
-                         limitations=gaps)
+                         f"(versions present: {have}; status {status}), and neither does its CVE.org record.",
+                         evidence=[ev, *ctx_ev], limitations=gaps)
         ans.extra = extra
         return ans
-    nvd_scored = m["type"] == "Primary"
+    nvd_scored = org_ev is None and m["type"] == "Primary"
     sev = (m["severity"] or severity_of(m["score"], m["version"]) or "").upper() or None
-    ev.detail = (f"{ev.detail}; CVSS {m['version']} {m['score']} {sev} from "
-                 f"{'NVD' if nvd_scored else 'the CNA (' + str(m['source']) + ')'}; status {status}")
+    who = "NVD" if nvd_scored else (f"{m['source']} in the CVE.org record" if org_ev else f"the CNA ({m['source']})")
+    if org_ev is None:
+        ev.detail = f"{ev.detail}; CVSS {m['version']} {m['score']} {sev} from {who}; status {status}"
     extra.update({"cvss_version": m["version"], "cvss_vector": m["vector"],
-                  "score_source": "nvd" if nvd_scored else "cna", "severity_label": sev})
+                  "score_source": "nvd" if nvd_scored else ("cve.org" if org_ev else "cna"),
+                  "severity_label": sev})
     lim = list(gaps)
     if not nvd_scored:
-        lim.append("NVD has not scored this CVE yet; the CNA's score is returned and may be revised.")
+        lim.append(f"NVD has not scored this CVE yet; the score from {who} is returned and may be revised.")
     if not triage and not m["version"].startswith("3"):
         lim.append(f"No CVSS v3 score exists; this is the CVSS {m['version']} score.")
 
     if triage:
         fields = {"cvss_base_score": m["score"]}
     else:
+        refs = [r["url"] for r in (rec.get("references") or [])[:5] if r.get("url")] if rec else org.get("references", [])
+        desc = _english(rec) if rec else " ".join(org.get("description", "").split())[:300]
         fields = {"cve_id": cve, "cvss_score": m["score"], "severity": sev,
-                  "description": _english(rec),
-                  "references": [r["url"] for r in (rec.get("references") or [])[:5] if r.get("url")]}
+                  "description": desc, "references": refs}
     kev_note = {True: " It is in CISA KEV (exploited in the wild).", False: "", None: ""}[extra["in_kev"]]
-    who = "NVD" if nvd_scored else f"the CNA ({m['source']})"
     return Answer(fields=fields, verified=True, label=sev,
                   answer=f"{cve} has a CVSS {m['version']} base score of {m['score']} ({sev}), scored by {who}.",
                   confidence=1.0 if nvd_scored else 0.8,
                   reason=f"{cve}: CVSS {m['version']} base score {m['score']} ({sev}), "
-                         f"{'NVD primary' if nvd_scored else 'CNA'} score.{kev_note}",
-                  evidence=[ev, *ctx_ev], limitations=lim, extra=extra)
+                         f"{'NVD primary' if nvd_scored else who} score.{kev_note}",
+                  evidence=[e for e in (ev if rec else None, org_ev, *ctx_ev) if e],
+                  limitations=lim, extra=extra)
 
 
 def _cve(body: dict) -> str:

@@ -5,9 +5,10 @@
     python tools/fetch_intent_schemas.py NEW_INTENT ...  # add snapshots
     python tools/fetch_intent_schemas.py --check         # exit 1 if a live request/response schema moved
 
-Only `request`, `response` and `class` are compared: the evaluation block (current adapter, scoring
-keys) changes with every canonical promotion and does not change what a Miner must send.
-Needs the network, so it runs before a registration, not in offline CI.
+Only `request`, `response` and `class` fail the check: they are what a Miner must send and answer.
+A change of evaluator (adapter, comparator, fusion) does not change the contract, so --check only
+warns about it; a new evaluator can still change which answers pass, as CVE_LOOKUP_CVSS showed.
+Needs the network, so it runs before a registration and hourly in miner-health, not in offline CI.
 """
 import json
 import sys
@@ -31,11 +32,26 @@ def contract(d: dict) -> dict:
     return {k: d.get(k) for k in ("class", "request", "response")}
 
 
+def grader(d: dict) -> dict:
+    e = d.get("evaluation") or {}
+    a = e.get("adapter") or {}
+    return {"kind": e.get("kind"), "via": e.get("via"), "adapter": a.get("registration_id"),
+            "adapter_hash": a.get("hash"), "comparator": e.get("comparator"), "fusion": e.get("fusion")}
+
+
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     intents = args or sorted(p.stem for p in DIR.glob("*.json"))
     if "--check" in sys.argv:
-        moved = [i for i in intents if contract(live(i)) != contract(json.loads((DIR / f"{i}.json").read_text()))]
+        moved = []
+        for i in intents:
+            now, saved = live(i), json.loads((DIR / f"{i}.json").read_text())
+            if contract(now) != contract(saved):
+                moved.append(i)
+            elif grader(now) != grader(saved):
+                was, new = grader(saved), grader(now)
+                diff = ", ".join(f"{k} {was[k]!r} -> {new[k]!r}" for k in new if was[k] != new[k] and k != "adapter_hash")
+                print(f"::warning::{i}: the evaluator changed ({diff or 'adapter hash'}). Recheck validation.")
         if moved:
             sys.exit(f"live schema changed for: {', '.join(moved)}. Review, then refresh the snapshots.")
         print(f"{len(intents)} schemas match the node")

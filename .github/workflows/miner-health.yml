@@ -1,6 +1,6 @@
 # Hourly check of every deployed provider-kit Miner against its own truth cases.
 # The run history is the uptime and correctness record for the reliability criterion.
-# It only reads; it never commits.
+# It also checks the intent contracts for drift. It only reads; it never commits.
 name: miner-health
 on:
   schedule:
@@ -32,3 +32,15 @@ jobs:
           name: health-${{ matrix.slug }}-${{ github.run_id }}
           path: health-${{ matrix.slug }}.json
           retention-days: 30
+  contract:
+    # The node's intent contracts can change mid-season. A changed request or response schema fails
+    # this job; a new evaluator on an intent we serve shows as a warning on the run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare live intent schemas with our snapshots
+        run: python tools/fetch_intent_schemas.py --check
