@@ -15,6 +15,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -41,17 +43,15 @@ type result struct {
 func main() {
 	url := flag.String("url", "http://127.0.0.1:8088", "executor URL")
 	batchPath := flag.String("batch", "", "batch.json from tools/rehearse_batch.py")
-	foundation := flag.String("foundation-json", "third_party/foundation/foundation.json", "foundation.json")
+	foundation := flag.String("foundation-json", "third_party/minicheck/foundation-ref/foundation.json", "foundation.json")
 	adapterHash := flag.String("adapter-hash", "", "keccak256 of the package (0x optional)")
 	per := flag.Int("per-request", 15, "pairs per request (the node sends 15)")
 	out := flag.String("out", "", "write per-pair scores here")
 	flag.Parse()
 
-	var f struct {
-		FoundationHash string `json:"foundation_hash"`
-		TokenizerHash  string `json:"tokenizer_hash"`
-	}
-	must(readJSON(*foundation, &f))
+	f, err := foundationIdentity(*foundation)
+	must(err)
+	fmt.Printf("identity: foundation %s, tokenizer %s\n", f.FoundationHash, f.TokenizerHash)
 	var b struct {
 		Pairs []pair `json:"pairs"`
 	}
@@ -113,6 +113,38 @@ func main() {
 		data, _ := json.MarshalIndent(res, "", " ")
 		must(os.WriteFile(*out, append(data, '\n'), 0o644))
 	}
+}
+
+type identity struct {
+	FoundationHash string `json:"foundation_hash"`
+	TokenizerHash  string `json:"tokenizer_hash"`
+	TokenizerSHA   string `json:"tokenizer_sha256"`
+}
+
+// foundationIdentity returns the F and T a validator sends. The current foundation
+// (tg-foundation-v3, kit 702b82c) is identified by the SHA-256 of foundation.json itself and
+// names its tokenizer in tokenizer_sha256; the Part 1 manifest carried both as fields.
+// Either way, an empty value is refused here rather than sent.
+func foundationIdentity(path string) (identity, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return identity{}, err
+	}
+	var id identity
+	if err := json.Unmarshal(data, &id); err != nil {
+		return identity{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if id.FoundationHash == "" {
+		sum := sha256.Sum256(data)
+		id.FoundationHash = hex.EncodeToString(sum[:])
+	}
+	if id.TokenizerHash == "" {
+		id.TokenizerHash = id.TokenizerSHA
+	}
+	if id.TokenizerHash == "" {
+		return identity{}, fmt.Errorf("%s names no tokenizer hash", path)
+	}
+	return id, nil
 }
 
 func readJSON(path string, v any) error {

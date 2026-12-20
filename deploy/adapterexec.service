@@ -11,6 +11,11 @@ EnvironmentFile=/etc/adapterexec.env
 ExecStart=/opt/adversarialeval/runs/bin/adapterexec --package ${PACKAGE} --listen 127.0.0.1:8080
 Restart=always
 RestartSec=5
+# The executor holds about 2.6 GB. On a small VM it must be the last process the kernel kills and
+# must never be pushed into swap mid-batch (validators time out), so it gets a low OOM score
+# and, when a co-hosted app is capped in its own slice, the memory it needs.
+OOMScoreAdjust=-800
+MemorySwapMax=512M
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

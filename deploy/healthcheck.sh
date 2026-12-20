@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Check a PUBLIC executor exactly as a validator would: the node's own client with its SSRF
-# guard ON (no WASM_REMOTE_ALLOW_PRIVATE), 15 pairs, identity echo checked. Run it from any
-# machine with the repo, Go and Python (`tokenizers`), e.g. this repo's cloud session.
+# guard ON (no WASM_REMOTE_ALLOW_PRIVATE), 15 pairs (30 texts), identity echo checked. Run it
+# from any machine with the repo, Go, Python and `tokenizers<1`, e.g. this repo's cloud session.
 #   bash deploy/healthcheck.sh https://<EXEC_HOST>/ [pairs.jsonl]
+#   PACKAGE=path/to/X.safetensors bash deploy/healthcheck.sh ...   # another registered package
 set -euo pipefail
 URL=${1:?usage: healthcheck.sh <https-url> [pairs.jsonl]}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-DATA=${2:-$ROOT/data/validation/security_review.val.jsonl}
-PKG=$ROOT/adapters/SECURITY_REVIEW.safetensors
+DATA=${2:-$ROOT/runs/SECURITY_REVIEW-minicheck-ref/security_review.val.jsonl}
+[ -f "$DATA" ] || DATA=$ROOT/data/validation/security_review.val.jsonl
+PKG=${PACKAGE:-$ROOT/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors}
 OUT=$(mktemp -d)
 case "$URL" in https://*) ;; *) echo "validators need https://"; exit 2 ;; esac
-KECCAK=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['keccak256'])" "$PKG.manifest.json")
+bash "$ROOT/scripts/setup_foundation_ref.sh" >/dev/null
+KECCAK=$(bash "$ROOT/deploy/package_hash.sh" "$PKG")
 (cd "$ROOT/tools/remotecheck" && go build -o "$OUT/remotecheck" .)
-python3 "$ROOT/tools/rehearse_batch.py" "$DATA" --out "$OUT/batch.json" --limit 15
+python3 "$ROOT/tools/rehearse_batch.py" "$DATA" --out "$OUT/batch.json" --limit 15 --add-reference
 "$OUT/remotecheck" --url "$URL" --batch "$OUT/batch.json" --adapter-hash "$KECCAK" \
-  --foundation-json "$ROOT/third_party/foundation/foundation.json"
+  --foundation-json "$ROOT/third_party/minicheck/foundation-ref/foundation.json"

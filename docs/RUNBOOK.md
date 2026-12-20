@@ -79,6 +79,12 @@ Check it with `curl -sL <url> | sha256sum`, which must equal the `sha256` from s
 
 ## 6. Executor (public VM, ≥ 5 GB RAM)
 
+> **Part 2 (current foundation `ec915083…`, kit 702b82c):** the commands below are the Part 1
+> ModernBERT path, kept so Part 1 reproduces. For the current foundation use
+> `scripts/setup_foundation_ref.sh`, `scripts/rehearse.sh <package>` (local check with peak
+> memory), then `deploy/setup_vm.sh` and `deploy/healthcheck.sh` (see `deploy/README.md`).
+> Measured: 2.55 GB peak, so 4 GB RAM is enough for the executor alone.
+
 ```bash
 bash scripts/setup_kit.sh --full          # also fetches the 599 MB ONNX, the engine and the tokenizer
 export FOUNDATION_MODEL_PATH=third_party/foundation/foundation_lora_fp32.onnx
