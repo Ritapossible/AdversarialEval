@@ -37,7 +37,8 @@ class SourceError(Exception):
 
 
 class Fetcher(Protocol):
-    def get(self, url: str, *, headers: dict[str, str] | None = None, ttl: float | None = None) -> Response: ...
+    def get(self, url: str, *, headers: dict[str, str] | None = None, ttl: float | None = None,
+            max_bytes: int | None = None) -> Response: ...
 
 
 class TTLCache:
@@ -70,8 +71,11 @@ class HttpFetcher:
         self.max_bytes, self.default_ttl = max_bytes, default_ttl
         self.cache = cache or TTLCache()
 
-    def get(self, url: str, *, headers: dict[str, str] | None = None, ttl: float | None = None) -> Response:
+    def get(self, url: str, *, headers: dict[str, str] | None = None, ttl: float | None = None,
+            max_bytes: int | None = None) -> Response:
+        """max_bytes raises the size cap for one known bulk download (a published list file)."""
         ttl = self.default_ttl if ttl is None else ttl
+        cap = max_bytes or self.max_bytes
         key = url + "|" + json.dumps(sorted((headers or {}).items()))
         if ttl > 0 and (hit := self.cache.get(key)):
             return hit
@@ -85,16 +89,16 @@ class HttpFetcher:
             try:
                 req = urllib.request.Request(url, headers=hdrs, method="GET")
                 with urllib.request.urlopen(req, timeout=min(self.timeout, left)) as r:
-                    resp = Response(r.status, r.read(self.max_bytes + 1), url)
+                    resp = Response(r.status, r.read(cap + 1), url)
             except urllib.error.HTTPError as e:
-                body = e.read(self.max_bytes + 1) if e.fp else b""
+                body = e.read(cap + 1) if e.fp else b""
                 resp = Response(e.code, body, url)
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 last = f"{type(e).__name__}: {e}"
                 time.sleep(min(0.5 * 2 ** attempt, max(0.0, left - 0.5)))
                 continue
-            if len(resp.body) > self.max_bytes:
-                raise SourceError(f"{url}: response larger than {self.max_bytes} bytes")
+            if len(resp.body) > cap:
+                raise SourceError(f"{url}: response larger than {cap} bytes")
             if resp.status == 429 or resp.status >= 500:
                 last = f"HTTP {resp.status}"
                 time.sleep(min(1.0 * 2 ** attempt, max(0.0, left - 0.5)))

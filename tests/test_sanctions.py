@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Offline tests for official-sanctions-screen: small list files written here, no network.
+
+    python tests/test_sanctions.py
+"""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from providers.kit import schema  # noqa: E402
+from providers.kit.http import Response, SourceError  # noqa: E402
+from providers.services import sanctions as S  # noqa: E402
+
+SDN_CSV = b"""35096,"PUTIN, Vladimir Vladimirovich","individual","RUSSIA-EO14024","President",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"DOB 07 Oct 1952."
+12735,"AL-ASSAD, Bashar","individual","SYRIA",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+4697,"HIZBALLAH",-0- ,"FTO] [SDGT",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+17022,"OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY",-0- ,"UKRAINE-EO13662",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+24283,"DERIPASKA, Oleg Vladimirovich","individual","UKRAINE-EO13661",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+56732,"SMITH, Pedro Vincent","individual","ILLICIT-DRUGS-EO14059",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+90001,"KRUPKO, Ivan Ivanovich","individual","BELARUS",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+15036,"ARTAVIL","vessel","IRAN",-0- ,-0- ,"Crude Oil Tanker",-0- ,-0- ,-0- ,-0- ,"IMO 9187629; Vessel Registration Identification IMO 9187629."
+33787,"LONG XING 627","vessel","GLOMAG",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+4632,"BANK MARKAZI JOMHOURI ISLAMI IRAN",-0- ,"IRAN",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"Digital Currency Address - TRX TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81; alt."
+48715,"K M A","vessel","SDGT",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+\x1a"""
+ALT_CSV = b"""35096,1,"aka","PUTIN, Vladimir",-0-
+12735,2,"aka","AL-ASAD, Bashar",-0-
+17022,3,"aka","ROSNEFT",-0-
+"""
+CONS_CSV = b"""32087,"HUAWEI INVESTMENT & HOLDING CO., LTD.",-0- ,"CMIC-EO13959",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+"""
+UN = """<?xml version="1.0" encoding="UTF-8"?><CONSOLIDATED_LIST><INDIVIDUALS>
+<INDIVIDUAL><DATAID>1</DATAID><FIRST_NAME>JOSEPH</FIRST_NAME><SECOND_NAME>KONY</SECOND_NAME>
+<UN_LIST_TYPE>CAR</UN_LIST_TYPE><REFERENCE_NUMBER>CFi.009</REFERENCE_NUMBER>
+<INDIVIDUAL_ALIAS><QUALITY>Low</QUALITY><ALIAS_NAME>Joseph Rao Kony</ALIAS_NAME></INDIVIDUAL_ALIAS>
+<INDIVIDUAL_ALIAS><QUALITY>Low</QUALITY><ALIAS_NAME>Abu Weakname</ALIAS_NAME></INDIVIDUAL_ALIAS>
+</INDIVIDUAL></INDIVIDUALS><ENTITIES><ENTITY><DATAID>2</DATAID><FIRST_NAME>AL-QAIDA</FIRST_NAME>
+<UN_LIST_TYPE>Al-Qaida</UN_LIST_TYPE><REFERENCE_NUMBER>QDe.004</REFERENCE_NUMBER>
+<ENTITY_ALIAS><QUALITY>Good</QUALITY><ALIAS_NAME>The Base</ALIAS_NAME></ENTITY_ALIAS></ENTITY></ENTITIES>
+</CONSOLIDATED_LIST>""".encode()
+CA = """<?xml version="1.0" encoding="UTF-8"?><data-set>
+<record><Country-Pays>Russia / Russie</Country-Pays><LastName-NomDeFamille>ABRAMOVICH</LastName-NomDeFamille>
+<GivenName-Prenom>Roman Arkadyevich</GivenName-Prenom><Aliases-Alias>Роман Аркадьевич Абрамович</Aliases-Alias>
+<Schedule-Annexe>1, Part 1</Schedule-Annexe><Item-NumeroDarticle>541</Item-NumeroDarticle></record>
+<record><Country-Pays>Russia / Russie</Country-Pays><EntityOrShip-EntiteOuNavire>Lukoil PJSC</EntityOrShip-EntiteOuNavire>
+<Schedule-Annexe>1, Part 2</Schedule-Annexe><Item-NumeroDarticle>9</Item-NumeroDarticle></record>
+</data-set>""".encode()
+
+ROUTES = {S.LIST_URLS[S.SDN][0]: SDN_CSV, S.LIST_URLS[S.SDN][1]: ALT_CSV,
+          S.LIST_URLS[S.CONS][0]: CONS_CSV, S.LIST_URLS[S.CONS][1]: b"",
+          S.UN_XML: UN, S.CA_XML: CA}
+
+
+class Lists:
+    def __init__(self, fail=(), routes=None):
+        self.fail, self.routes, self.asked = set(fail), routes or ROUTES, []
+
+    def get(self, url, *, headers=None, ttl=None, max_bytes=None):
+        self.asked.append((url, max_bytes))
+        if any(f in url for f in self.fail):
+            raise SourceError(f"{url}: simulated outage")
+        return Response(200, self.routes[url], url)
+
+
+def ask(body, fetcher=None, status=200):
+    st, a = S.SERVICE.handle("/screen", json.dumps(body).encode(), fetcher or Lists())
+    assert st == status, (st, a)
+    if st == 200:
+        assert schema.check("SANCTIONS_SCREENING_MATCH_GENERAL", a) == [], schema.check("SANCTIONS_SCREENING_MATCH_GENERAL", a)
+    return a
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        S.reset_cache()
+
+    def m(self, name):
+        return ask({"name": name})
+
+
+class Folding(unittest.TestCase):
+    def test_fold_and_tokens(self):
+        self.assertEqual(S.fold("Владимир Путин"), "vladimir putin")
+        self.assertEqual(S.fold("Nicolás O'Brien-Maduro"), "nicolas obrien maduro")
+        self.assertEqual(S.content_tokens("OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY"), ("rosneft", "oil"))
+        self.assertEqual(S.content_tokens("Dr. Ayman al-Zawahiri"), ("ayman", "zawahiri"))
+        self.assertEqual(S.content_tokens("The Co Ltd"), ("the", "co", "ltd"))   # nothing but stop words: keep them
+
+    def test_token_rules(self):
+        self.assertGreaterEqual(S.token_sim("asad", "assad"), S.TOKEN_SIM)
+        self.assertGreater(S.token_sim("hezbollah", "hizballah"), 0)              # same consonants
+        self.assertEqual(S.token_sim("ivanov", "ivanovich"), 0)                    # patronymic is not a surname
+        self.assertEqual(S.token_sim("627", "628"), 0)                             # numbers exact
+        self.assertEqual(S.token_sim("v", "vladimir"), 0.9)                        # the query's initial
+        self.assertEqual(S.token_sim("khamenei", "k"), 0)                          # a listed initial is not a word
+
+    def test_clean_query(self):
+        for text, want in {"Is Vladimir Putin sanctioned?": "Vladimir Putin",
+                           "Screen \"Rosneft\" against the OFAC SDN list": "Rosneft",
+                           "check M/T Long Xing 627 for sanctions": "Long Xing 627",
+                           "Please search for Hamas on the UN list.": "Hamas"}.items():
+            self.assertEqual(S.clean_query(text), want, text)
+
+
+class Screening(Base):
+    def test_order_script_spelling_alias(self):
+        for name in ("Vladimir Putin", "Владимир Путин", "PUTIN, Vladimir Vladimirovich", "V. Putin",
+                     "Bashar Al Asad", "Bashar al-Assad", "Hezbollah", "Roman Abramovich", "Роман Абрамович"):
+            a = self.m(name)
+            self.assertEqual((a["matched"], a["verified"]), (True, True), name)
+            self.assertGreaterEqual(a["match_score"], S.MATCH_AT, name)
+
+    def test_answer_shape(self):
+        a = self.m("Vladimir Putin")
+        self.assertEqual(list(a)[:6], ["answer", "name", "matched", "matches", "lists", "match_score"])
+        self.assertIn("OFAC SDN: PUTIN, Vladimir Vladimirovich", a["matches"][0])
+        self.assertIn("id 35096", a["matches"][0])
+        self.assertEqual(a["lists"], ["OFAC SDN"])
+        self.assertEqual(a["label"], "match")
+
+    def test_one_word_rules(self):
+        for name, want in {"Rosneft": True, "Lukoil": True, "Gazprom": False, "Deripaska": True,
+                           "Smith": False, "Huawei": True, "Bank": False}.items():
+            self.assertIs(self.m(name)["matched"], want, name)
+
+    def test_clean_names_and_near_misses_are_not_matches(self):
+        for name in ("Taylor Swift", "Microsoft Corporation", "Ivan Ivanov", "Long Xing 699", "Ayatollah K"):
+            a = self.m(name)
+            self.assertEqual((a["matched"], a["verified"]), (False, True), name)
+            self.assertLess(a["match_score"], S.MATCH_AT, name)
+            self.assertEqual(a["label"], "clear")
+
+    def test_identifiers(self):
+        self.assertIn("ARTAVIL", self.m("IMO 9187629")["matches"][0])
+        self.assertIn("BANK MARKAZI", self.m("TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81")["matches"][0])
+        self.assertTrue(self.m("M/T Long Xing 627")["matched"])
+
+    def test_weak_alias_is_only_a_possible_match(self):
+        a = self.m("Abu Weakname")
+        self.assertFalse(a["matched"])
+        self.assertTrue(any("KONY" in p for p in a["possible_matches"]))
+        self.assertTrue(self.m("Joseph Kony")["matched"])
+
+    def test_every_list_is_read_with_a_raised_size_cap(self):
+        f = Lists()
+        ask({"name": "x y"}, f)
+        self.assertEqual({u for u, _ in f.asked}, set(ROUTES))
+        self.assertTrue(all(cap == S.MAX_LIST_BYTES for _, cap in f.asked))
+        ask({"name": "Hamas"}, f)                        # the next question uses the cached lists
+        self.assertEqual(len(f.asked), len(ROUTES))
+
+
+class Outages(Base):
+    def test_no_clear_answer_without_every_list(self):
+        a = ask({"name": "Taylor Swift"}, Lists(fail={"scsanctions.un.org"}))
+        self.assertEqual((a["matched"], a["verified"]), (None, False))
+        self.assertIn("could not be read", a["reason"])
+        self.assertEqual(a["lists_unavailable"], [S.UN])
+
+    def test_a_match_on_a_list_that_was_read_still_counts(self):
+        a = ask({"name": "Vladimir Putin"}, Lists(fail={"scsanctions.un.org"}))
+        self.assertEqual((a["matched"], a["verified"]), (True, True))
+
+    def test_nothing_readable_abstains(self):
+        a = ask({"name": "Vladimir Putin"}, Lists(fail={"https://"}))
+        self.assertEqual((a["matched"], a["verified"], a["confidence"]), (None, False, 0.0))
+
+    def test_broken_file_is_an_outage_not_an_empty_list(self):
+        r = dict(ROUTES)
+        r[S.UN_XML] = b"<CONSOLIDATED_LIST></CONSOLIDATED"
+        a = ask({"name": "Taylor Swift"}, Lists(routes=r))
+        self.assertIsNone(a["matched"])
+        r[S.UN_XML] = b"<CONSOLIDATED_LIST></CONSOLIDATED_LIST>"          # well-formed but empty
+        S.reset_cache()
+        self.assertIsNone(ask({"name": "Taylor Swift"}, Lists(routes=r))["matched"])
+
+    def test_last_good_copy_is_kept_when_a_refresh_fails(self):
+        ask({"name": "x"}, Lists())
+        for snap in S._SNAPS.values():
+            snap.loaded -= S.REFRESH + 1                  # every list is due again
+        a = ask({"name": "Joseph Kony"}, Lists(fail={"scsanctions.un.org"}))
+        self.assertEqual((a["matched"], a["verified"]), (True, True))
+        self.assertTrue(any("last copy" in x for x in a["limitations"]))
+
+    def test_empty_request_is_400(self):
+        ask({"name": "  "}, status=400)
+        ask({}, status=400)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

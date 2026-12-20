@@ -26,7 +26,7 @@ class FakeFetcher:
     def __init__(self, routes: dict[str, tuple[int, object]] | None = None, fail: set[str] = frozenset()):
         self.routes, self.fail, self.asked = routes or {}, fail, []
 
-    def get(self, url, *, headers=None, ttl=None):
+    def get(self, url, *, headers=None, ttl=None, max_bytes=None):
         self.asked.append(url)
         if any(f in url for f in self.fail):
             raise SourceError(f"{url}: simulated outage")
