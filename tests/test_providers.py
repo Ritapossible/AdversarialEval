@@ -31,7 +31,7 @@ class FakeFetcher:
         if any(f in url for f in self.fail):
             raise SourceError(f"{url}: simulated outage")
         status, body = self.routes.get(url, (404, {}))
-        return Response(status, json.dumps(body).encode(), url)
+        return Response(status, body if isinstance(body, bytes) else json.dumps(body).encode(), url)
 
 
 def nvd_routes(*cves: str) -> dict:
@@ -303,9 +303,51 @@ class DnsTls(unittest.TestCase):
     def tls(self, probe, body={"host": "example.org"}):
         from providers.services import dnstls
         dnstls.PROBE = probe
-        dnstls.RETRY_DELAYS = (0, 0)
+        dnstls.RETRY_DELAYS, dnstls.CRL_FETCHER = (0, 0), None
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
         return self.ask("/tls", body)[1]
+
+    @staticmethod
+    def der(tag, *parts):
+        v = b"".join(parts)
+        n = len(v)
+        ln = bytes([n]) if n < 128 else bytes([0x80 | ((n.bit_length() + 7) // 8)]) + n.to_bytes((n.bit_length() + 7) // 8, "big")
+        return bytes([tag]) + ln + v
+
+    def crl(self, serials, version=True):
+        d = self.der
+        entries = [d(0x30, d(0x02, s.to_bytes((s.bit_length() + 8) // 8, "big")), d(0x17, b"221231235959Z")) for s in serials]
+        tbs = ([d(0x02, b"\x01")] if version else []) + [d(0x30, d(0x06, b"\x2a\x86")), d(0x30, d(0x31, b"x")),
+               d(0x17, b"261201000000Z"), d(0x17, b"261208000000Z")] + ([d(0x30, *entries)] if serials else [])
+        return d(0x30, d(0x30, *tbs), d(0x30, d(0x06, b"\x2a")), d(0x03, b"\x00sig"))
+
+    def test_crl_parser(self):
+        from providers.services.dnstls import crl_revocation
+        big = 0x46CE53EED15B26BAD38A67EE760D91E4  # high bit set: DER adds a 0x00 byte
+        for version in (True, False):
+            b = self.crl([5, big] + list(range(100, 200)), version)
+            self.assertEqual(crl_revocation(b, "46CE53EED15B26BAD38A67EE760D91E4"), "2022-12-31 23:59:59 UTC")
+            self.assertEqual(crl_revocation(b, "05"), "2022-12-31 23:59:59 UTC")
+            self.assertIsNone(crl_revocation(b, "06"))
+        self.assertIsNone(crl_revocation(self.crl([]), "05"))
+
+    def test_revoked_certificate_is_invalid(self):
+        url = "http://crl.example/ca.crl"
+        good = lambda h, p=443: {"ok": False, "verify": 10, "message": "expired"} if h == "expired.badssl.com" else \
+            {"ok": True, "not_after": "Feb 15 2027", "not_before": "x", "issuer": "CA", "subject": h,
+             "tls_version": "TLSv1.3", "serial": "0A" if h == "revoked.example" else "0B", "crl": [url]}
+        from providers.services import dnstls
+        dnstls.PROBE, dnstls.RETRY_DELAYS, dnstls.CRL_FETCHER = good, (0, 0), None
+        dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
+        routes = {url: (200, self.crl([10]))}
+        s, a = self.ask("/tls", {"host": "revoked.example"}, routes)
+        self.assertEqual((a["certificate_valid"], a["verified"], a["revocation"]), (False, True, "revoked"))
+        self.assertIn("revoked", a["reason"])
+        s, a = self.ask("/tls", {"host": "fine.example"}, routes)
+        self.assertEqual((a["certificate_valid"], a["revocation"]), (True, "good"))
+        self.assertIn("not revoked", a["reason"])
+        s, a = self.ask("/tls", {"host": "fine.example"}, {url: (503, b"")})
+        self.assertEqual((a["certificate_valid"], a["verified"], a["revocation"]), (True, True, "not checked"))
 
     def test_tls_retries_a_dropped_connection(self):
         calls = []
@@ -369,6 +411,7 @@ class DnsTls(unittest.TestCase):
         from providers.services import dnstls
         dnstls.PROBE = dnstls.tls_probe
         dnstls.RETRY_DELAYS = (0.5, 1.5)
+        dnstls.CRL_FETCHER = dnstls.HttpFetcher(timeout=4.0, deadline=6.0, retries=1, max_bytes=8_000_000)
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
 
 

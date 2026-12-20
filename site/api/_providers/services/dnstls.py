@@ -13,6 +13,10 @@ answers, its answer is returned with lower confidence and the gap listed.
 TLS is a real handshake with the system trust store, SNI and hostname checking. A verification
 failure (expired, self-signed, wrong host, untrusted chain) is a verified "false" with the reason.
 A host that cannot be reached is unverified, because it says nothing about the certificate.
+A certificate that verifies is then looked up in its CA's revocation list (the CRL named in the
+certificate, required for public CAs since 2024): listed means a verified "false". If the CRL
+cannot be read, the handshake result stands and the gap is listed. The CRL signature is not
+re-checked; its URL comes from a certificate that has just verified.
 
 Integrity guard: a network that intercepts TLS (a proxy re-signing traffic) makes every certificate
 look valid, and a missing trust store makes every certificate look invalid. Before trusting a
@@ -32,7 +36,7 @@ from typing import Callable
 
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified
-from ..kit.http import Fetcher, SourceError
+from ..kit.http import Fetcher, HttpFetcher, SourceError
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 
 RESOLVERS = (
@@ -188,13 +192,79 @@ def tls_probe(host: str, port: int = 443, timeout: float = 6.0) -> dict:
                 return {"ok": True, "not_after": c.get("notAfter"), "not_before": c.get("notBefore"),
                         "issuer": dict(x[0] for x in c.get("issuer", ())).get("organizationName"),
                         "subject": dict(x[0] for x in c.get("subject", ())).get("commonName"),
-                        "tls_version": t.version()}
+                        "tls_version": t.version(), "serial": c.get("serialNumber"),
+                        "crl": [u for u in c.get("crlDistributionPoints") or () if u.startswith("http")]}
     except ssl.SSLCertVerificationError as e:
         return {"ok": False, "verify": e.verify_code, "message": e.verify_message or str(e)}
     except ssl.SSLError as e:
         return {"ok": False, "verify": None, "message": f"TLS handshake failed: {e.reason or e}"}
     except (OSError, socket.timeout) as e:
         return {"unreachable": f"{type(e).__name__}: {e}"}
+
+
+def _der(b: bytes, i: int) -> tuple[int, int, int]:
+    """(tag, start of value, end of value) of the DER element at i."""
+    tag, n = b[i], b[i + 1]
+    i += 2
+    if n & 0x80:
+        k = n & 0x7F
+        n, i = int.from_bytes(b[i:i + k], "big"), i + k
+    return tag, i, i + n
+
+
+def _children(b: bytes, start: int, end: int):
+    while start < end:
+        tag, vs, ve = _der(b, start)
+        yield tag, vs, ve
+        start = ve
+
+
+def crl_revocation(crl: bytes, serial_hex: str) -> str | None:
+    """The revocation time if serial_hex is listed in this DER CRL, else None.
+
+    CertificateList ::= SEQ { tbsCertList SEQ { version?, sigAlg, issuer, thisUpdate, nextUpdate?,
+    revokedCertificates SEQ OF SEQ { serial INTEGER, revocationDate Time, ext? }?, [0] ext? }, ... }
+    """
+    want = int(serial_hex, 16)
+    _, s0, e0 = _der(crl, 0)
+    _, s1, e1 = _der(crl, s0)
+    fields = list(_children(crl, s1, e1))
+    # revokedCertificates is the first SEQUENCE after issuer (the 2nd SEQUENCE, or 3rd with no version)
+    seqs = [f for f in fields if f[0] == 0x30]
+    if len(seqs) < 3:
+        return None  # no revoked certificates at all
+    _, rs, re_ = seqs[2]
+    for _, es, ee in _children(crl, rs, re_):
+        items = list(_children(crl, es, ee))
+        if items and items[0][0] == 0x02 and int.from_bytes(crl[items[0][1]:items[0][2]], "big", signed=False) == want:
+            t = crl[items[1][1]:items[1][2]].decode("ascii", "replace") if len(items) > 1 else ""
+            m = re.fullmatch(r"(\d{2}|\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)Z", t)
+            if not m:
+                return t or "an unstated time"
+            y = m.group(1) if len(m.group(1)) == 4 else ("20" if int(m.group(1)) < 50 else "19") + m.group(1)
+            return f"{y}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}:{m.group(6)} UTC"
+    return None
+
+
+# A CRL may not hold up a TLS answer for long: a slow CA server means "not checked", not a timeout.
+CRL_FETCHER: Fetcher | None = HttpFetcher(timeout=4.0, deadline=6.0, retries=1, max_bytes=8_000_000)
+
+
+def revocation_check(r: dict, f: Fetcher) -> tuple[str | None, str | None, str]:
+    """('revoked'|'good'|None, revocation time, detail). None when the CRL could not be read."""
+    if not r.get("serial") or not r.get("crl"):
+        return None, None, "the certificate names no CRL"
+    url, f = r["crl"][0], CRL_FETCHER or f
+    try:
+        resp = f.get(url, ttl=3600)
+        if resp.status != 200:
+            return None, None, f"CRL {url} answered HTTP {resp.status}"
+        when = crl_revocation(resp.body, r["serial"])
+    except (SourceError, IndexError, ValueError) as e:
+        return None, None, f"CRL {url} could not be read ({type(e).__name__})"
+    if when is None:
+        return "good", None, f"serial {r['serial']} is not in the CA's CRL {url}"
+    return "revoked", when, f"serial {r['serial']} is listed in the CA's CRL {url}, revoked at {when}"
 
 
 class _Canary:
@@ -267,11 +337,24 @@ def handle_tls(body: dict, f: Fetcher) -> Answer:
                           "That says nothing about its certificate.", evidence=[Evidence("TLS handshake", ev_url, r["unreachable"])])
     if r["ok"]:
         detail = f"valid; issuer {r['issuer']}; expires {r['not_after']}; {r['tls_version']}"
+        rev, when, rev_detail = revocation_check(r, f)
+        extra = {"host": host, "port": port, "issuer": r["issuer"], "not_after": r["not_after"],
+                 "not_before": r["not_before"], "tls_version": r["tls_version"],
+                 "revocation": rev or "not checked"}
+        crl_ev = Evidence("CA revocation list (CRL)", r["crl"][0] if r.get("crl") else ev_url, rev_detail)
+        if rev == "revoked":
+            ans = Answer(fields={"certificate_valid": False}, verified=True, label="invalid",
+                         reason=f"The certificate of {target} was revoked by its CA (issuer {r['issuer']}) at {when}.",
+                         evidence=[Evidence("TLS handshake", ev_url, detail), crl_ev])
+            ans.extra = extra
+            return ans
         ans = Answer(fields={"certificate_valid": True}, verified=True, label="valid",
-                     reason=f"The certificate of {target} is valid and trusted (issuer {r['issuer']}, expires {r['not_after']}).",
-                     evidence=[Evidence("TLS handshake", ev_url, detail)])
-        ans.extra = {"host": host, "port": port, "issuer": r["issuer"], "not_after": r["not_after"],
-                     "not_before": r["not_before"], "tls_version": r["tls_version"]}
+                     reason=f"The certificate of {target} is valid and trusted (issuer {r['issuer']}, expires {r['not_after']}"
+                            + (", not revoked)." if rev == "good" else ")."),
+                     evidence=[Evidence("TLS handshake", ev_url, detail), crl_ev])
+        if rev is None:
+            ans.limitations.append(f"Revocation not checked: {rev_detail}.")
+        ans.extra = extra
         return ans
     ans = Answer(fields={"certificate_valid": False}, verified=True, label="invalid",
                  reason=f"The certificate of {target} failed verification: {r['message']}.",
