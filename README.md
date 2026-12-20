@@ -35,6 +35,8 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 | Dataset | [Hugging Face](https://huggingface.co/datasets/Ritapossible/adversarialeval-security-review) · [GitHub release v1.0](https://github.com/Ritapossible/AdversarialEval/releases/tag/dataset-v1.0) (zip with dataset card and checksums) · [`release/`](release/adversarialeval-security-review-v1/): 264 train, 87 validation, 40 independent test pairs |
 | Evidence | every report signed and [anchored on Solana](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) · [evidence index](docs/SUBMISSION_EVIDENCE.md) |
 
+> **Part 2 judges:** the new work is in [Part 2](#part-2). The rest of this page is Part 1.
+
 > **Disclosure.** This is a hackathon entry, and Season II awards prizes. The contributor wallet
 > named below uploads evaluation material to `SECURITY_REVIEW_GENERAL`. The adapter's registration
 > decision followed a rule fixed before any test data existed
@@ -62,8 +64,58 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 
 ![AdversarialEval anatomy: a dimple-key test bench. Two keys identical but for one dimple; the lock checks every pin, and pin 4 refuses the wrong key](docs/assets/adversarialeval-anatomy.png)
 
+## Part 2
+
+**Season II Part 2 (17 Dec 2026 to 1 Jan 2027).** Everything in this section was built in Part 2.
+Everything else in this README is Part 1 work, kept for context and not submitted again.
+
+| What | Status | Evidence |
+|---|---|---|
+| **Provider kit:** one shared kit (`providers/kit`) for building Miners. A Miner can't be registered until it passes its own truth cases. Every answer leads with a plain sentence and carries its sources; when the facts can't be checked, the Miner abstains instead of guessing | Used by all 3 Miners | [`providers/`](providers/README.md), [`docs/HOSTING_MINERS.md`](docs/HOSTING_MINERS.md) |
+| **Miner 6493 cve-facts-nvd:** `VULNERABILITY_TRIAGE_GENERAL` from NVD, CVE.org and CISA KEV | Active, approved 2/3 | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
+| **Miner 6494 dns-tls-facts:** `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL` from two DNS resolvers and a live TLS handshake. It retries dropped connections and checks the CA's revocation list | Active: DNS 4/4, SSL 3/3, email 2/3 | [`dnstls.py`](providers/services/dnstls.py) |
+| **Miner 6499 ci-check-verifier:** `CODE_PATCH_VERIFY_GENERAL` from GitHub check runs, commit statuses and Actions runs (the latest re-run wins) | Active, approved 3/5 | [`cicheck.py`](providers/services/cicheck.py) |
+| **Uptime and correctness:** an hourly workflow tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
+| **GitHub Action:** any repo can check a CVE, a certificate, an email record or a commit's CI through our Miners, paid from the user's own Anjoman key | Live; the first run on GitHub's runners passed | below, [run report](eval/reports/2026-12-20-github-action.md) |
+| **Official Telegraph MCP:** paid asks through `@telegraphprotocol/telegraph-protocol-mcp`, signals checked on the node | Done | [report](eval/reports/2026-12-19-telegraph-mcp-evidence.md) |
+| **`CVE_LOOKUP_CVSS` grading:** found that since evaluator 1424 took over, 1 of 15 graded questions passed, though Miners give the correct NVD score. Reported to the Telegraph team | Waiting on Telegraph; 6493 adds this intent back once it's fixed | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
+| **Smart contract security review** of the Telegraph Diamond (Sepolia), for the Smart Contract Security track | In progress. Following Telegraph's rules, any finding is reported only through a private advisory, so no details are published here | n/a |
+| **Bounty missions** [#198](https://github.com/telegraphprotocol/bounties/issues/198) (Model Economy), [#195](https://github.com/telegraphprotocol/bounties/issues/195) (Consumer Platform), [#202](https://github.com/telegraphprotocol/bounties/issues/202) (Web3 and DeFi) | Claimed, progress posted | the issues |
+
+Plan and decisions: [`docs/PART2_PLAN.md`](docs/PART2_PLAN.md).
+
+### GitHub Action: use our Miners in your CI
+
+Add one step to any workflow. It asks one of our Miners through Telegraph, paid from **your own**
+Anjoman key (about $0.01 a check), and fails the step on a bad answer. The job summary shows the
+answer, its sources, the node's signal hash and the payment receipt.
+
+```yaml
+- uses: Ritapossible/AdversarialEval@main
+  with:
+    check: cve            # cve, tls, email or ci
+    target: CVE-2024-3094 # a CVE id, a host, "domain DMARC", or owner/repo@sha
+    cvss-threshold: "7.0" # cve only
+    anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
+```
+
+| Check | Intent | Miner | Fails when |
+|---|---|---|---|
+| `cve` | `VULNERABILITY_TRIAGE_GENERAL` | 6493 | CVSS at or above the threshold |
+| `tls` | `SSL_VERIFICATION_CERT` | 6494 | the certificate is invalid (expired, wrong host, untrusted, revoked) |
+| `email` | `EMAIL_SECURITY_GENERAL` | 6494 | the record lookup fails (e.g. no `_dmarc` record) |
+| `ci` | `CODE_PATCH_VERIFY_GENERAL` | 6499 | the commit's CI failed |
+
+`miner: ranked` lets the node choose instead. A Miner that can't verify the answer says so
+(`unverified`), and by default that doesn't fail the step; add `fail-on: fail,unverified` to make it
+fail. The ask is never retried, because a retry pays twice. Inputs reach the script only through
+environment variables, so a value can't run as shell code. Logic: [`action/telegraph_check.py`](action/telegraph_check.py),
+tests in [`tests/test_action.py`](tests/test_action.py), live run in
+[`2026-12-20-github-action.md`](eval/reports/2026-12-20-github-action.md).
+
 ## Contents
 
+- [Part 2](#part-2) (new work, 17 Dec to 1 Jan)
 - [The problem](#the-problem)
 - [Results: Apps & Agents (Dependency.Guard)](#results-apps--agents-dependencyguard)
 - [Results: Evaluators](#results-evaluators)
@@ -239,35 +291,6 @@ The same idea, applied to the organisers' commercial use cases. We chose depth o
 The Dependency.Guard Mind reviewed the #22, #23 and #49 results. Its advice was "Named miners, never
 the default route", and it caught a gap in our #22 report, now fixed
 ([reply](mind/evidence/2026-12-01-new-use-cases.mind.json)).
-
-## Use our Miners in your CI (GitHub Action)
-
-Add one step to any workflow. It asks one of our Miners through Telegraph, paid from **your own**
-Anjoman key (about $0.01 a check), and fails the step on a bad answer. The job summary shows the
-answer, its sources, the node's signal hash and the payment receipt.
-
-```yaml
-- uses: Ritapossible/AdversarialEval@main
-  with:
-    check: cve            # cve, tls, email or ci
-    target: CVE-2024-3094 # a CVE id, a host, "domain DMARC", or owner/repo@sha
-    cvss-threshold: "7.0" # cve only
-    anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
-```
-
-| Check | Intent | Miner | Fails when |
-|---|---|---|---|
-| `cve` | `VULNERABILITY_TRIAGE_GENERAL` | 6493 | CVSS at or above the threshold |
-| `tls` | `SSL_VERIFICATION_CERT` | 6494 | the certificate is invalid (expired, wrong host, untrusted, revoked) |
-| `email` | `EMAIL_SECURITY_GENERAL` | 6494 | the record lookup fails (e.g. no `_dmarc` record) |
-| `ci` | `CODE_PATCH_VERIFY_GENERAL` | 6499 | the commit's CI failed |
-
-`miner: ranked` lets the node choose instead. A Miner that can't verify the answer says so
-(`unverified`), and by default that doesn't fail the step; add `fail-on: fail,unverified` to make it
-fail. The ask is never retried, because a retry pays twice. Inputs reach the script only through
-environment variables, so a value can't run as shell code. Logic: [`action/telegraph_check.py`](action/telegraph_check.py),
-tests in [`tests/test_action.py`](tests/test_action.py), live run in
-[`2026-12-20-github-action.md`](eval/reports/2026-12-20-github-action.md).
 
 ## Evidence you can check
 
