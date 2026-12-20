@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for official-sanctions-screen: small list files written here, no network.
+"""Offline tests for sanctions-list-screen: small list files written here, no network.
 
     python tests/test_sanctions.py
 """
