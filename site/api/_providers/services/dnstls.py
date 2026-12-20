@@ -230,6 +230,19 @@ class _Canary:
 
 PROBE: Callable[..., dict] = tls_probe
 CANARY_CHECK = _Canary(lambda h: PROBE(h))
+RETRY_DELAYS: tuple[float, ...] = (0.5, 1.5)  # pauses before the 2nd and 3rd attempt
+
+
+def probe_with_retry(host: str, port: int = 443) -> tuple[dict, int]:
+    """Probe again when the host could not be reached (reset, timeout): some hosts drop
+    connections now and then. A handshake that completes, good or bad, is final at once."""
+    r, tries = PROBE(host, port), 1
+    for d in RETRY_DELAYS:
+        if "unreachable" not in r:
+            break
+        time.sleep(d)
+        r, tries = PROBE(host, port), tries + 1
+    return r, tries
 
 
 def handle_tls(body: dict, f: Fetcher) -> Answer:
@@ -247,9 +260,10 @@ def handle_tls(body: dict, f: Fetcher) -> Answer:
         return unverified({"certificate_valid": None}, problem + " Nothing was guessed.",
                           evidence=[Evidence("canary handshakes", f"https://{CANARY}/",
                                              f"{CANARY} must fail and {CONTROL} must pass")])
-    r = PROBE(host, port)
+    r, tries = probe_with_retry(host, port)
     if "unreachable" in r:
-        return unverified({"certificate_valid": None}, f"Could not reach {target}: {r['unreachable']}. "
+        times = f" ({tries} attempts)" if tries > 1 else ""
+        return unverified({"certificate_valid": None}, f"Could not reach {target}{times}: {r['unreachable']}. "
                           "That says nothing about its certificate.", evidence=[Evidence("TLS handshake", ev_url, r["unreachable"])])
     if r["ok"]:
         detail = f"valid; issuer {r['issuer']}; expires {r['not_after']}; {r['tls_version']}"

@@ -15,6 +15,8 @@ How the verdict is formed, every step from GitHub's REST API:
   - a commit: every check run (only the latest run of each check counts, so a passing re-run
               replaces the failure it re-ran) plus legacy commit statuses (an empty status list,
               which GitHub reports as "pending", is ignored)
+  - no checks and no statuses: the commit's GitHub Actions workflow runs, latest of each
+              workflow (GitHub returns no check runs for some older commits)
   - combined: failure > timed_out > cancelled > pending > success > neutral > skipped
 passed is true only for success and false for failure, timed_out and cancelled. For pending,
 neutral or skipped, and when a commit has no CI at all, passed is null: nothing has passed or
@@ -118,7 +120,21 @@ def _ref_verdict(gh: GitHub, o: str, r: str, ref: str) -> tuple[str | None, str,
                        [f"{s.get('context')}: {status_state(s)}" for s in statuses]) or "no checks or statuses"
     ev = [Evidence("GitHub check runs and statuses", f"https://github.com/{o}/{r}/commit/{sha}", detail)]
     pipes = sorted({c.get("name") for c in latest.values() if c.get("name")} | {s.get("context") for s in statuses if s.get("context")})
-    return combine(states), sha, ev, {"checks": len(latest), "statuses": len(statuses), "pipelines": pipes}
+    more = {"checks": len(latest), "statuses": len(statuses), "pipelines": pipes}
+    if not states:  # no check runs or statuses come back for some older commits: ask Actions directly
+        d = gh.get(f"{base}/actions/runs?head_sha={sha}&per_page=100", ttl=60) or {}
+        wf: dict = {}
+        for run in d.get("workflow_runs") or []:  # latest attempt of each workflow counts
+            k = run.get("workflow_id") or run.get("name")
+            if k not in wf or int(run.get("id", 0)) > int(wf[k].get("id", 0)):
+                wf[k] = run
+        if wf:
+            states = [check_state(w) for w in wf.values()]
+            ev.append(Evidence("GitHub Actions runs for the commit", f"https://github.com/{o}/{r}/actions?query=sha%3A{sha}",
+                               ", ".join(f"{w.get('name')}: {check_state(w)}" for w in wf.values())))
+            more.update({"workflow_runs": len(wf), "pipelines": sorted({w.get("name") for w in wf.values() if w.get("name")}),
+                         "source": "actions runs"})
+    return combine(states), sha, ev, more
 
 
 def handle(body: dict, f: Fetcher) -> Answer:

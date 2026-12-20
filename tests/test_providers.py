@@ -303,8 +303,28 @@ class DnsTls(unittest.TestCase):
     def tls(self, probe, body={"host": "example.org"}):
         from providers.services import dnstls
         dnstls.PROBE = probe
+        dnstls.RETRY_DELAYS = (0, 0)
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
         return self.ask("/tls", body)[1]
+
+    def test_tls_retries_a_dropped_connection(self):
+        calls = []
+        def flaky(h, p=443):
+            if h == "expired.badssl.com":
+                return {"ok": False, "verify": 10, "message": "certificate has expired"}
+            if h == "www.google.com":
+                return {"ok": True, "not_after": "", "not_before": "", "issuer": "CA", "subject": h, "tls_version": "TLSv1.3"}
+            calls.append(h)
+            if len(calls) < 3:
+                return {"unreachable": "ConnectionResetError: [Errno 104] Connection reset by peer"}
+            return {"ok": False, "verify": 18, "message": "self-signed certificate"}
+        a = self.tls(flaky, {"host": "self-signed.badssl.com"})
+        self.assertEqual((a["certificate_valid"], a["verified"], len(calls)), (False, True, 3))
+        calls.clear()
+        a = self.tls(lambda h, p=443: flaky(h) if h in ("expired.badssl.com", "www.google.com")
+                     else (calls.append(h), {"unreachable": "TimeoutError: timed out"})[1], {"host": "x.example"})
+        self.assertEqual((a["certificate_valid"], a["verified"], len(calls)), (None, False, 3))
+        self.assertIn("3 attempts", a["reason"])
 
     def test_tls_outcomes(self):
         canary_fails = lambda h, p=443: {"ok": False, "verify": 10, "message": "certificate has expired"}
@@ -348,6 +368,7 @@ class DnsTls(unittest.TestCase):
     def tearDown(self):
         from providers.services import dnstls
         dnstls.PROBE = dnstls.tls_probe
+        dnstls.RETRY_DELAYS = (0.5, 1.5)
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
 
 
@@ -418,6 +439,20 @@ class CiCheck(unittest.TestCase):
         self.assertEqual((a["conclusion"], a["passed"], a["verified"], a["commit"]), (None, None, False, SHA))
         a = self.ask({"patch": f"o/r@{SHA}"}, gh_routes([("test", "completed", "skipped", 1)]))
         self.assertEqual((a["conclusion"], a["passed"]), ("skipped", None))
+
+    def test_old_commit_falls_back_to_actions_runs(self):
+        r = gh_routes()
+        r[f"{GH}/actions/runs?head_sha={SHA}&per_page=100"] = (200, {"workflow_runs": [
+            {"id": 1, "workflow_id": 10, "name": "tests", "status": "completed", "conclusion": "failure"},
+            {"id": 2, "workflow_id": 10, "name": "tests", "status": "completed", "conclusion": "success"},
+            {"id": 3, "workflow_id": 11, "name": "docs", "status": "completed", "conclusion": "success"}]})
+        a = self.ask({"patch": f"o/r@{SHA}"}, r)
+        self.assertEqual((a["conclusion"], a["passed"], a["verified"], a["pipeline"]), ("success", True, True, "docs, tests"))
+        self.assertEqual((a["workflow_runs"], a["source"]), (2, "actions runs"))
+        r[f"{GH}/actions/runs?head_sha={SHA}&per_page=100"] = (200, {"workflow_runs": [
+            {"id": 4, "workflow_id": 10, "name": "tests", "status": "completed", "conclusion": "failure"}]})
+        a = self.ask({"patch": f"o/r@{SHA}"}, r)
+        self.assertEqual((a["conclusion"], a["passed"]), ("failure", False))
 
     def test_pull_request_uses_head_commit(self):
         r = gh_routes([("test", "completed", "success", 1)])
