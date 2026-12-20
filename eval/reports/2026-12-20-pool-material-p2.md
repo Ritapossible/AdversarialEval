@@ -1,0 +1,104 @@
+# Part 2 evaluation-pool material: batches P2-1 and P2-3 (2026-12-20)
+
+Two batches of reference-aware preference pairs, built from public records fetched today. Status:
+**built and checked, waiting for human review; not uploaded.** The rows themselves stay private
+(`data/private/p2/`, git-ignored), because pool rows can land in the hidden testing half. Reviewers
+get them privately on request. This report gives only aggregates.
+
+Rules followed: anjoman.ai/docs/scoring/contribute-evaluation-data (updated 2026-12-17). Every
+`preference_pair` row carries `prompt`, `truth`, `chosen`, `rejected`, `intent_id` and an https
+`provenance.source_url`.
+
+| Batch | Intent | Rows | Reference source | Second check |
+|---|---|---|---|---|
+| P2-1 | VULNERABILITY_TRIAGE_GENERAL | 160 | NVD CVE record (CIRCL mirror of the NVD feed) | NVD CVE API 2.0: **160 of 160 agree** |
+| P2-3 | CODE_PATCH_VERIFY_GENERAL | 94 | GitLab CI pipeline, jobs and commit (REST API v4) | Re-read of every pipeline: **94 of 94 unchanged** |
+
+## What each batch tests
+
+**P2-1.** The intent's own definition: `cvss_base_score` is "CVSS v3.1 base score ... the NVD
+primary score (not an EPSS probability or percentile)". The right answer is NVD's own v3.1 score.
+Each wrong answer is a real number from the same record that a Miner can plausibly return instead:
+
+| Mistake | Rows |
+|---|---|
+| another CVE's score (the lookup hit the wrong record) | 57 |
+| EPSS probability given as the score | 38 |
+| retired CVSS v2 score given as the v3.1 score | 38 |
+| the CNA's v3.1 score where NVD scored differently | 18 |
+| CVSS v4.0 score given as the v3.1 score | 9 |
+
+- CVEs: 533 candidates (300 from CISA KEV, 233 from OSV.dev records of 40 packages in 8 ecosystems).
+  346 had NVD's own v3.1 score; only those are used, so no reference is ambiguous. CVE ids that
+  appear in any tracked file of this repository are excluded.
+- Each `truth` names NVD's score and vector, and also lists the other numbers on the record that are
+  not the answer, so the judge can tell a plausible wrong value from the right one.
+
+**P2-3.** `passed` (scored) and `conclusion` for a commit, from 10 open-source projects on
+gitlab.com, gitlab.gnome.org and gitlab.freedesktop.org. Only pipelines that finished at least 48 h
+earlier, and commits with exactly one pipeline, are used. Mapping: success → success/true, failed →
+failure/false, canceled → cancelled/false, skipped → skipped/false.
+
+| Mistake | Rows |
+|---|---|
+| another commit's pipeline, with the opposite result | 24 |
+| passed pipeline called "pending" because optional manual jobs did not run | 23 |
+| failed pipeline read from one of its successful jobs | 19 |
+| cancelled pipeline reported as passed | 16 |
+| skipped pipeline reported as passed | 7 |
+| passed-with-warnings pipeline read as failed from an allow_failure job | 5 |
+
+## Checks (all pass)
+
+| Check | P2-1 | P2-3 | Limit |
+|---|---|---|---|
+| Node row rules (fields, sizes, identical_answers, truth ≠ rejected) | pass | pass | |
+| Prompt in the judge's 400 chars, truth in its 700 | pass | pass | |
+| Max prompt similarity inside the batch | 75% | 80% | node rejects ≥ 85% |
+| Max similarity to any prompt we publish | 21% | 0% | < 85% |
+| Rendered row (Task / Reference / Answer), foundation tokenizer | 404 tokens max | 342 max | 512 |
+| "Pick the longer or shorter answer" (kit measure, ties half) | 53% | 59% | ≤ 65% |
+| Kit word-only probe, prompt hidden | 59.6% | 62.9% | ≤ 65% |
+| Kit dataset gate (`float_runtime/train_adapter.gate_dataset`, kit 702b82c) | PASS | PASS | |
+| Wrong answer holds the higher score (P2-1) | 80 of 160 | | ~50% |
+| Right answer is `passed=true` (P2-3) | | 47 of 94 | ~50% |
+| One mistake type's share | 36% max | 26% max | ≤ 40% |
+
+The kit warns that the answer closest to the reference wins on 95% (P2-1) and 100% (P2-3) of pairs.
+That warning is about training data. For pool material, judging the answer against the `truth`
+is exactly what the node does, so it is expected here.
+
+## Problems found and fixed while building
+
+- **"Pick the higher number" shortcut (P2-1).** In the first build, the right answer had the higher
+  score in 117 of 160 rows (73%), because EPSS and v2 values are almost always below NVD's. Mistakes
+  are now chosen so the wrong answer is higher in half the rows.
+- **"Always say failed" and word tells (P2-3).** The first build failed the kit gate: "pick the
+  longer answer" scored 78% and the word probe 83%. Wrong answers alone used words like "job" and
+  "no failed jobs". Chosen and rejected answers now cite the same evidence and differ only in the
+  conclusion, and passed and failed are balanced.
+- **A wrong reference (P2-3).** One `truth` said all failed jobs were allowed to fail when only some
+  were. References now list the failed jobs that count separately from those allowed to fail.
+- **Rounded EPSS (P2-1).** EPSS 0.0090 was printed as "0.0", which hid the mistake. EPSS values keep
+  four decimals.
+- **Upload script.** `tools/upload_pool.sh` found the repo root by counting folders from the file,
+  so it failed for any file below `data/private/`. Its length gate now uses the kit's measure.
+
+## Provenance and reproducibility
+
+- Every fetched response is stored as served, with URL, fetch time (UTC) and sha256, and the batches
+  are built only from those bytes (`--offline` rebuilds them identically). The sidecar meta of each
+  row names its sources, its mistake kind and the decisive fact.
+- `source_kind` is `vulnerability_database` (P2-1) and `ci_record` (P2-3), so no row is downgraded
+  to `unverified`.
+- The generators are not published: with the public feeds and a fixed seed they would reveal which
+  cases are in the pool. The generic checker is public (`tools/material/check_batch.py`, tested
+  in CI).
+
+## Next
+
+1. Human review of every row (`review.py export` → CSV → `apply`). The upload script refuses
+   unreviewed rows.
+2. The owner signs and uploads each batch under its intent; check `/api/evalpool/submissions/mine`.
+   Rows count from the next epoch.
+3. Then record the node's verdict per row (eligible, near_duplicate, duplicate_case) here.

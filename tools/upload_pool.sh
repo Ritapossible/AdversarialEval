@@ -46,19 +46,22 @@ if bad: sys.exit(f"{bad} rows would be rejected")
 rows = [json.loads(l) for l in raw.decode("utf-8").splitlines() if l.strip()]
 ratio = [max(len(r["chosen"]), len(r["rejected"])) / max(1, min(len(r["chosen"]), len(r["rejected"]))) for r in rows]
 over = [n for n, x in enumerate(ratio, 1) if x > 1.25]
-longer = sum(len(r["chosen"]) > len(r["rejected"]) for r in rows) / len(rows)
+# the official kit's measure: "pick the longer (or the shorter) answer", ties counted as half, <= 65%
+lo = sum(len(r["chosen"]) > len(r["rejected"]) for r in rows)
+sh = sum(len(r["chosen"]) < len(r["rejected"]) for r in rows)
+rule = (max(lo, sh) + (len(rows) - lo - sh) / 2) / len(rows)
 if over: sys.exit(f"length gate: {len(over)} rows have a length ratio over 1.25 (first: row {over[0]})")
-if len(rows) >= 20 and not 0.35 <= longer <= 0.65:
-    sys.exit(f"length gate: chosen is longer in {longer:.0%} of rows (allowed 35% to 65%)")
-print(f"length gate: max ratio {max(ratio):.2f}, chosen longer in {longer:.0%} of rows")
+if len(rows) >= 20 and rule > 0.65:
+    sys.exit(f"length gate: picking the {'longer' if lo >= sh else 'shorter'} answer is right on {rule:.0%} of rows (> 65%)")
+print(f"length gate: max ratio {max(ratio):.2f}, length rule right on {rule:.0%} of rows")
 PY
 
 # U2 rule: every uploaded row must have been reviewed by a person (tools/review_pool.py).
 # The pool file carries no review flag itself, so check the sidecar meta by row id.
-python3 - "$FILE" "$DRY" <<'PY' || exit 2
+python3 - "$FILE" "$DRY" "$ROOT" <<'PY' || exit 2
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(sys.argv[1]).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(Path(sys.argv[3]) / "tools"))   # the repo root, wherever the file sits under data/private
 from common import read_jsonl, row_id
 path, dry = Path(sys.argv[1]), sys.argv[2] == "1"
 metas = {}
