@@ -1,0 +1,84 @@
+version: "1"
+kind: "miner"
+slug: "company-register-check"
+protocol: "generic"
+name: "Company Register Check (Brønnøysund, Sirene, GLEIF) by AdversarialEval"
+description: "Whether a company is active in its register, read live from official sources: Norway's Brønnøysund Register Centre, France's INSEE Sirene directory and the Global LEI Index (GLEIF) for every other jurisdiction, including US states and Canadian provinces. A name or an identifier (LEI, Norwegian organisation number, SIREN/SIRET or a register number such as HRB 6684) returns the registered legal name, the identifier, active, the jurisdiction, the registered address and the incorporation date. Legal forms are compared written one way (\"Siemens AG\" is \"Siemens Aktiengesellschaft\"; \"Siemens Energy AG\" is another company). Bankrupt, liquidating, ceased, dissolved or deleted is inactive; a lapsed LEI alone is not. A company the register does not hold is not found, never inactive, and namesakes that disagree on status are listed instead of guessed between. Sources: Brønnøysund Register Centre, Enhetsregisteret API (Norwegian Licence for Open Government Data (NLOD)); Recherche d'entreprises API (INSEE Sirene) (Licence Ouverte / Etalab 2.0); GLEIF Global LEI Index API (CC0 1.0). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/company"
+    external_path: "/p/company-register-check/company"
+    method: "POST"
+    content_type: "application/json"
+    description: "Look up one company by name or identifier in the register of its jurisdiction. Returns legal_name, registration_id, active, jurisdiction, registered_address and incorporated, with the register's own status words."
+    intents:
+      - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    params:
+      body:
+        required:
+          - name: "company"
+            type: "string"
+            intents:
+              - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+            description: "Company name or registry identifier (LEI, organisation number, SIREN, register number)"
+          - name: "jurisdiction"
+            type: "string"
+            intents:
+              - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+            description: "Country or jurisdiction of registration, e.g. Norway, FR, Delaware, US-CA"
+input_schema:
+  type: "object"
+  required:
+    - "company"
+    - "jurisdiction"
+  properties:
+    company:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    jurisdiction:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: "/company"
+    input:
+      company:
+        from: "company"
+      jurisdiction:
+        from: "jurisdiction"
+    output:
+      legal_name:
+        path: "legal_name"
+      registration_id:
+        path: "registration_id"
+      active:
+        path: "active"
+      jurisdiction:
+        path: "jurisdiction"
+      registered_address:
+        path: "registered_address"
+      incorporated:
+        path: "incorporated"
+semantics:
+  supported_intents:
+    - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"

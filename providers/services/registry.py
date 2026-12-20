@@ -1,0 +1,522 @@
+"""Company Register Check: is a company active in its register, read live from official registers?
+
+Intent:
+  /company  CORPORATE_REGISTRY_LOOKUP_GENERAL  legal_name, registration_id, active, jurisdiction,
+                                               registered_address, incorporated
+
+Where each answer comes from:
+  - Norway  : Brønnøysund Register Centre (Enhetsregisteret). Bankrupt, under liquidation, under
+              forced dissolution or deleted is inactive.
+  - France  : the State's company directory (recherche-entreprises.api.gouv.fr, from INSEE Sirene).
+              A unit marked ceased (état administratif C) is inactive.
+  - Any other jurisdiction, and Norway or France when the national register has no match: the
+    Global LEI Index (GLEIF), for every entity that holds an LEI, including US states and Canadian
+    provinces. Entity status INACTIVE (dissolved, merged, no longer operating) is inactive. A lapsed
+    LEI registration only means the LEI was not renewed, so it does not make a company inactive.
+
+How the company is found:
+  - An identifier is looked up directly: an LEI anywhere, a 9-digit organisation number in Norway,
+    a SIREN or SIRET in France, or a register number GLEIF records ("HRB 6684", "00445790").
+  - A name is compared with legal forms written one way ("Siemens AG" is "Siemens
+    Aktiengesellschaft", "Tesco Public Limited Company" is "Tesco PLC"); "Siemens Energy AG" is a
+    different company. An exact name beats a name that differs only in its legal form.
+  - Namesakes in the same jurisdiction that disagree on status are not guessed between: the answer
+    is unverified and lists them, unless exactly one of them has a current (ISSUED) LEI.
+A company the register does not hold is reported not found (active null), never inactive, and a
+register that cannot be reached is an outage, never a status.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+import urllib.parse
+from dataclasses import dataclass, field
+
+from ..kit import params as P
+from ..kit.answer import Answer, Evidence, unverified
+from ..kit.http import Fetcher, SourceError
+from ..kit.names import fold
+from ..kit.service import Endpoint, MissingParam, Param, Service, Source
+
+GLEIF = "https://api.gleif.org/api/v1/lei-records"
+BRREG = "https://data.brreg.no/enhetsregisteret/api/enheter"
+SIRENE = "https://recherche-entreprises.api.gouv.fr/search"
+
+# ---------------------------------------------------------------- jurisdictions
+
+COUNTRIES = {
+    "afghanistan": "AF", "albania": "AL", "algeria": "DZ", "argentina": "AR", "armenia": "AM", "australia": "AU",
+    "austria": "AT", "azerbaijan": "AZ", "bahamas": "BS", "bahrain": "BH", "bangladesh": "BD", "belarus": "BY",
+    "belgium": "BE", "bermuda": "BM", "bolivia": "BO", "bosnia and herzegovina": "BA", "brazil": "BR",
+    "british virgin islands": "VG", "bulgaria": "BG", "canada": "CA", "cayman islands": "KY", "chile": "CL",
+    "china": "CN", "colombia": "CO", "costa rica": "CR", "croatia": "HR", "cyprus": "CY", "czechia": "CZ",
+    "czech republic": "CZ", "denmark": "DK", "ecuador": "EC", "egypt": "EG", "estonia": "EE", "finland": "FI",
+    "france": "FR", "georgia": "GE", "germany": "DE", "deutschland": "DE", "ghana": "GH", "gibraltar": "GI",
+    "greece": "GR", "guernsey": "GG", "hong kong": "HK", "hungary": "HU", "iceland": "IS", "india": "IN",
+    "indonesia": "ID", "ireland": "IE", "isle of man": "IM", "israel": "IL", "italy": "IT", "japan": "JP",
+    "jersey": "JE", "jordan": "JO", "kazakhstan": "KZ", "kenya": "KE", "korea": "KR", "south korea": "KR",
+    "kuwait": "KW", "latvia": "LV", "lebanon": "LB", "liechtenstein": "LI", "lithuania": "LT", "luxembourg": "LU",
+    "malaysia": "MY", "malta": "MT", "mauritius": "MU", "mexico": "MX", "moldova": "MD", "monaco": "MC",
+    "montenegro": "ME", "morocco": "MA", "netherlands": "NL", "the netherlands": "NL", "holland": "NL",
+    "new zealand": "NZ", "nigeria": "NG", "north macedonia": "MK", "norway": "NO", "norge": "NO", "oman": "OM",
+    "pakistan": "PK", "panama": "PA", "peru": "PE", "philippines": "PH", "poland": "PL", "portugal": "PT",
+    "qatar": "QA", "romania": "RO", "russia": "RU", "russian federation": "RU", "saudi arabia": "SA",
+    "serbia": "RS", "singapore": "SG", "slovakia": "SK", "slovenia": "SI", "south africa": "ZA", "spain": "ES",
+    "sri lanka": "LK", "sweden": "SE", "switzerland": "CH", "taiwan": "TW", "thailand": "TH", "tunisia": "TN",
+    "turkey": "TR", "turkiye": "TR", "ukraine": "UA", "united arab emirates": "AE", "uae": "AE",
+    "united kingdom": "GB", "uk": "GB", "great britain": "GB", "britain": "GB", "england": "GB",
+    "england and wales": "GB", "wales": "GB", "scotland": "GB", "northern ireland": "GB", "united states": "US",
+    "united states of america": "US", "usa": "US", "us": "US", "america": "US", "uruguay": "UY",
+    "uzbekistan": "UZ", "venezuela": "VE", "vietnam": "VN", "viet nam": "VN",
+}
+US_STATES = {
+    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+    "connecticut": "CT", "delaware": "DE", "district of columbia": "DC", "florida": "FL", "hawaii": "HI",
+    "idaho": "ID", "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY",
+    "louisiana": "LA", "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI",
+    "minnesota": "MN", "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
+    "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+    "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "oregon": "OR", "pennsylvania": "PA",
+    "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX",
+    "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV",
+    "wisconsin": "WI", "wyoming": "WY",
+}
+CA_PROVINCES = {"alberta": "AB", "british columbia": "BC", "manitoba": "MB", "new brunswick": "NB",
+                "newfoundland and labrador": "NL", "nova scotia": "NS", "ontario": "ON",
+                "prince edward island": "PE", "quebec": "QC", "saskatchewan": "SK"}
+ISO2 = set(COUNTRIES.values())
+
+
+@dataclass(frozen=True)
+class Where:
+    country: str            # ISO 3166-1 alpha-2
+    sub: str | None = None  # ISO 3166-2 subdivision such as US-DE, when one was named
+
+    def label(self) -> str:
+        return self.sub or self.country
+
+
+def parse_jurisdiction(text: str | None) -> Where | None:
+    if not text:
+        return None
+    raw = text.strip()
+    m = re.fullmatch(r"\s*([A-Za-z]{2})\s*[-_ ]\s*([A-Za-z]{2})\s*", raw)  # "US-DE", "CA ON"
+    if m and m.group(1).upper() in ("US", "CA"):
+        return Where(m.group(1).upper(), f"{m.group(1).upper()}-{m.group(2).upper()}")
+    if re.fullmatch(r"[A-Za-z]{2}", raw):
+        code = raw.upper().replace("UK", "GB")
+        return Where(code) if code in ISO2 or code == "GB" else None
+    t = fold(raw)
+    t = re.sub(r"^(?:the\s+)?(?:state|province|republic|kingdom|commonwealth)\s+of\s+", "", t)
+    for name, code in sorted(US_STATES.items(), key=lambda kv: -len(kv[0])):
+        if re.search(rf"\b{name}\b", t) and not (name == "georgia" and "country" in t):
+            return Where("US", f"US-{code}")
+    for name, code in sorted(CA_PROVINCES.items(), key=lambda kv: -len(kv[0])):
+        if re.search(rf"\b{name}\b", t):
+            return Where("CA", f"CA-{code}")
+    for name, code in sorted(COUNTRIES.items(), key=lambda kv: -len(kv[0])):
+        if re.search(rf"\b{name}\b", t):
+            return Where(code)
+    return None
+
+
+def in_jurisdiction(where: Where, jurisdiction: str | None, address_country: str | None) -> bool:
+    j = (jurisdiction or "").upper()
+    if where.sub:
+        return j == where.sub
+    return j == where.country or j.startswith(where.country + "-") or (address_country or "").upper() == where.country
+
+
+# ---------------------------------------------------------------- company names
+
+LONG_FORMS = [  # folded long form -> short form, longest first
+    ("gesellschaft mit beschrankter haftung", "gmbh"), ("societe par actions simplifiee", "sas"),
+    ("public limited company", "plc"), ("limited liability company", "llc"), ("limited liability partnership", "llp"),
+    ("limited partnership", "lp"), ("naamloze vennootschap", "nv"), ("besloten vennootschap", "bv"),
+    ("societa per azioni", "spa"), ("societa a responsabilita limitata", "srl"), ("sociedad anonima", "sa"),
+    ("societe anonyme", "sa"), ("societas europaea", "se"), ("aktiengesellschaft", "ag"),
+    ("kommanditgesellschaft", "kg"), ("allmennaksjeselskap", "asa"), ("aksjeselskap", "as"), ("aktiebolag", "ab"),
+    ("aktieselskab", "as"), ("osakeyhtio", "oy"), ("incorporated", "inc"), ("corporation", "corp"),
+    ("company", "co"), ("limited", "ltd"), ("proprietary", "pty"), ("public company", "plc"),
+]
+FORMS = {"gmbh", "sas", "plc", "llc", "llp", "lp", "nv", "bv", "spa", "srl", "sa", "se", "ag", "kg", "asa", "as",
+         "ab", "oy", "oyj", "inc", "corp", "co", "ltd", "pty", "pte", "sarl", "sl", "kk", "aps", "ug", "eg",
+         "ev", "lda", "ltda", "bhd", "sdn", "pvt", "jsc", "pjsc", "ooo"}
+FORM_LONG = {short: long for long, short in LONG_FORMS}
+
+
+def canon(name: str) -> str:
+    """Folded company name with legal forms written one way: "Siemens Aktiengesellschaft" -> "siemens ag"."""
+    t = " " + fold(name.replace("&", " and ")) + " "
+    for long, short in LONG_FORMS:
+        t = t.replace(f" {long} ", f" {short} ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"^the ", "", t)
+
+
+def base(name: str) -> str:
+    """canon() without the legal forms at the end: "siemens ag" -> "siemens"."""
+    words = canon(name).split()
+    while len(words) > 1 and words[-1] in FORMS:
+        words.pop()
+    return " ".join(words)
+
+
+def has_form(name: str) -> bool:
+    return canon(name) != base(name)
+
+
+def expand(name: str) -> str | None:
+    """The long legal form for a search: "Siemens AG" -> "Siemens Aktiengesellschaft"."""
+    words = name.strip().rstrip(".").split()
+    if len(words) > 1:
+        short = fold(words[-1])
+        if short in FORM_LONG and short not in ("co",):
+            return " ".join(words[:-1] + [FORM_LONG[short].title()])
+    return None
+
+
+# ---------------------------------------------------------------- records
+
+@dataclass
+class Record:
+    source: str
+    legal_name: str
+    registration_id: str | None
+    active: bool | None
+    status: str
+    jurisdiction: str | None
+    address: str | None
+    incorporated: str | None
+    url: str
+    country: str | None = None
+    lei: str | None = None
+    lei_status: str | None = None
+    extra: dict = field(default_factory=dict)
+
+
+def gleif_date(value: str | None) -> str | None:
+    """GLEIF stores a local date as UTC midnight of the issuer's zone: 1996-08-27T22:00:00Z is 28 Aug."""
+    if not value:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return value[:10]
+    if t.hour >= 12:
+        t += dt.timedelta(days=1)
+    return t.date().isoformat()
+
+
+def from_gleif(r: dict) -> Record:
+    a = r["attributes"]
+    e, reg = a["entity"], a["registration"]
+    addr = e.get("legalAddress") or {}
+    status = (e.get("status") or "").upper()
+    active = True if status == "ACTIVE" else False if status == "INACTIVE" else None
+    exp = (e.get("expiration") or {}).get("reason")
+    if exp and active:
+        active = False
+    line = ", ".join(x for x in [" ".join(addr.get("addressLines") or []), " ".join(
+        x for x in (addr.get("postalCode"), addr.get("city")) if x), addr.get("country")] if x)
+    words = [f"entity {status or 'unknown'}"] + ([f"expired: {exp}"] if exp else []) + [f"LEI {reg.get('status')}"]
+    return Record("GLEIF", e["legalName"]["name"], e.get("registeredAs") or r["id"], active, ", ".join(words),
+                  e.get("jurisdiction"), line or None, gleif_date(e.get("creationDate")),
+                  f"https://search.gleif.org/#/record/{r['id']}", addr.get("country"), r["id"], reg.get("status"),
+                  {"other_names": [n["name"] for n in e.get("otherNames") or []][:5],
+                   "legal_form": (e.get("legalForm") or {}).get("id")})
+
+
+def from_brreg(e: dict, deleted: bool = False) -> Record:
+    words = {"konkurs": "bankrupt", "underAvvikling": "under liquidation",
+             "underTvangsavviklingEllerTvangsopplosning": "under forced dissolution"}
+    flags = [k for k in words if e.get(k)]
+    gone = deleted or bool(e.get("slettedato"))
+    status = ", ".join([words[f] for f in flags] + ([f"deleted {e.get('slettedato') or ''}".strip()] if gone else [])) or "registered"
+    addr = e.get("forretningsadresse") or e.get("postadresse") or {}
+    line = ", ".join(x for x in [" ".join(addr.get("adresse") or []), " ".join(
+        x for x in (addr.get("postnummer"), addr.get("poststed")) if x), addr.get("landkode")] if x)
+    n = e.get("organisasjonsnummer")
+    return Record("Brønnøysund Register Centre", e.get("navn") or "", n, not (flags or gone), status, "NO",
+                  line or None, e.get("stiftelsesdato") or e.get("registreringsdatoEnhetsregisteret"),
+                  f"https://virksomhet.brreg.no/nb/oppslag/enheter/{n}", "NO",
+                  extra={"legal_form": (e.get("organisasjonsform") or {}).get("kode")})
+
+
+def from_sirene(r: dict) -> Record:
+    state = r.get("etat_administratif")
+    siege = r.get("siege") or {}
+    closed = r.get("date_fermeture")
+    status = "active (A)" if state == "A" else f"ceased (C){' on ' + closed if closed else ''}" if state == "C" else f"state {state}"
+    return Record("INSEE Sirene (recherche-entreprises.api.gouv.fr)", r.get("nom_raison_sociale") or r.get("nom_complet") or "",
+                  r.get("siren"), True if state == "A" else False if state == "C" else None, status, "FR",
+                  siege.get("adresse"), r.get("date_creation"),
+                  f"https://annuaire-entreprises.data.gouv.fr/entreprise/{r.get('siren')}", "FR",
+                  extra={"legal_form": r.get("nature_juridique"), "trade_name": r.get("nom_complet")})
+
+
+# ---------------------------------------------------------------- sources
+
+def _json(f: Fetcher, url: str, what: str, ok=(200,)) -> tuple[int, dict | None]:
+    r = f.get(url, ttl=600)
+    if r.status in ok:
+        return r.status, r.json()
+    if r.status in (404, 410):
+        return r.status, (r.json() if r.body[:1] == b"{" else None)
+    if r.status in (400, 422):
+        return r.status, None
+    raise SourceError(f"{what} answered HTTP {r.status}")
+
+
+def gleif_search(f: Fetcher, params: dict[str, str]) -> list[Record]:
+    q = urllib.parse.urlencode({**params, "page[size]": "50"})
+    _, d = _json(f, f"{GLEIF}?{q}", "GLEIF")
+    return [from_gleif(r) for r in (d or {}).get("data") or []]
+
+
+def gleif_lei(f: Fetcher, lei: str) -> Record | None:
+    st, d = _json(f, f"{GLEIF}/{lei}", "GLEIF")
+    return from_gleif(d["data"]) if st == 200 and d else None
+
+
+def brreg_number(f: Fetcher, orgnr: str) -> Record | None:
+    st, d = _json(f, f"{BRREG}/{orgnr}", "Brønnøysund")
+    if st == 200 and d:
+        return from_brreg(d)
+    if st == 410 and d:  # removed from the register: Brønnøysund still answers with the deletion date
+        return from_brreg(d, deleted=True)
+    return None
+
+
+def brreg_search(f: Fetcher, name: str) -> list[Record]:
+    _, d = _json(f, f"{BRREG}?{urllib.parse.urlencode({'navn': name, 'size': 50})}", "Brønnøysund")
+    return [from_brreg(e) for e in ((d or {}).get("_embedded") or {}).get("enheter") or []]
+
+
+def sirene_search(f: Fetcher, q: str) -> list[Record]:
+    _, d = _json(f, f"{SIRENE}?{urllib.parse.urlencode({'q': q, 'per_page': 25})}", "recherche-entreprises")
+    return [from_sirene(r) for r in (d or {}).get("results") or []]
+
+
+# ---------------------------------------------------------------- identifiers and choice
+
+LEI_RE = re.compile(r"\b([A-Z0-9]{18}[0-9]{2})\b")
+
+
+def valid_lei(s: str) -> bool:
+    digits = "".join(str(int(c, 36)) for c in s)
+    return int(digits) % 97 == 1
+
+
+def find_lei(text: str) -> str | None:
+    for m in LEI_RE.finditer(text.upper()):
+        if re.search(r"[A-Z]", m.group(1)) and valid_lei(m.group(1)):
+            return m.group(1)
+    return None
+
+
+def looks_like_number(text: str) -> bool:
+    """A register number rather than a name: mostly digits, e.g. "00445790", "HRB 6684", "923 609 016"."""
+    t = text.strip()
+    digits = sum(c.isdigit() for c in t)
+    return digits >= 4 and digits >= len(re.sub(r"[\s.\-/]", "", t)) * 0.5
+
+
+def pick(cands: list[Record], name: str) -> tuple[list[Record], str]:
+    """The records whose name is this company, best kind of match first, and how they matched."""
+    want, want_base = canon(name), base(name)
+    exact = [c for c in cands if canon(c.legal_name) == want or any(canon(n) == want for n in c.extra.get("other_names", ()))]
+    if exact:
+        return exact, "exact legal name"
+    if has_form(name):  # "Siemens AG" must not become "Siemens GmbH"
+        return [], ""
+    same = [c for c in cands if base(c.legal_name) == want_base]
+    return same, "same name with a legal form"
+
+
+def settle(found: list[Record]) -> tuple[Record | None, list[Record], str]:
+    """(answer, namesakes, note). None when namesakes disagree and nothing breaks the tie."""
+    uniq = {(c.source, c.registration_id, c.lei): c for c in found}
+    found = list(uniq.values())
+    if len(found) == 1:
+        return found[0], [], ""
+    statuses = {c.active for c in found}
+    ranked = sorted(found, key=lambda c: (c.lei_status == "ISSUED", c.active is True), reverse=True)
+    if len(statuses) == 1:
+        return ranked[0], ranked[1:], f"{len(found)} registered entities share this name and status"
+    issued = [c for c in found if c.lei_status == "ISSUED"]
+    if len(issued) == 1:
+        return issued[0], [c for c in found if c is not issued[0]], \
+            "namesakes disagree on status; the one with a current LEI registration is answered"
+    return None, ranked, "namesakes in this jurisdiction disagree on status"
+
+
+def lookup(company: str, where: Where | None, f: Fetcher) -> tuple[list[Record], list[str], str]:
+    """(records found for the company, sources asked, how it matched)."""
+    asked: list[str] = []
+    lei = find_lei(company)
+    if lei:
+        asked.append("GLEIF")
+        rec = gleif_lei(f, lei)
+        return ([rec] if rec else []), asked, "LEI"
+    digits = re.sub(r"[\s.\-]", "", company)
+    if where and where.country == "NO" and re.fullmatch(r"\d{9}", digits):
+        asked.append("Brønnøysund")
+        rec = brreg_number(f, digits)
+        return ([rec] if rec else []), asked, "organisation number"
+    if where and where.country == "FR" and re.fullmatch(r"\d{9}|\d{14}", digits):
+        asked.append("Sirene")
+        recs = [r for r in sirene_search(f, digits[:9]) if r.registration_id == digits[:9]]
+        return recs, asked, "SIREN"
+    if where and looks_like_number(company):
+        asked.append("GLEIF")
+        recs = gleif_search(f, {"filter[entity.registeredAs]": company.strip()})
+        norm = lambda s: re.sub(r"[\s.\-/]", "", s or "").lstrip("0").upper()
+        recs = [r for r in recs if in_jurisdiction(where, r.jurisdiction, r.country)
+                and norm(r.registration_id) == norm(company)]
+        return recs, asked, "register number"
+    if where and where.country in ("NO", "FR"):
+        asked.append("Brønnøysund" if where.country == "NO" else "Sirene")
+        recs = brreg_search(f, company) if where.country == "NO" else sirene_search(f, company)
+        got, how = pick(recs, company)
+        if got:
+            return got, asked, how
+    asked.append("GLEIF")
+    country = {"filter[entity.legalAddress.country]": where.country} if where else {}
+    seen: list[Record] = []
+    queries = [{"filter[entity.legalName]": company, **country}]
+    long = expand(company)
+    if long:
+        queries.append({"filter[entity.names]": long, **country})
+    queries.append({"filter[entity.names]": company, **country})
+    if where:
+        queries.append({"filter[entity.legalName]": company})  # registered in one place, address in another
+    for q in queries:
+        seen += gleif_search(f, q)
+        inside = [r for r in seen if where is None or in_jurisdiction(where, r.jurisdiction, r.country)]
+        got, how = pick(inside, company)
+        if got:
+            return got, asked, how
+    return [], asked, ""
+
+
+# ---------------------------------------------------------------- the endpoint
+
+EMPTY = {"legal_name": None, "registration_id": None, "active": None, "jurisdiction": None,
+         "registered_address": None, "incorporated": None}
+
+
+def split_request(body: dict) -> tuple[str | None, str | None]:
+    flat = P.flatten(body)
+    company = next((flat[k].strip() for k in ("company", "company_name", "name", "entity", "lei", "registration_id",
+                                               "organisation_number", "organization_number", "id")
+                    if isinstance(flat.get(k), str) and flat[k].strip()), None)
+    juris = next((flat[k].strip() for k in ("jurisdiction", "country", "state", "registry", "region")
+                  if isinstance(flat.get(k), str) and flat[k].strip()), None)
+    if company is None:  # free text: "Is Equinor ASA (Norway) still active?"
+        for t in P.candidates(body, ()):
+            if juris and t == juris:  # the jurisdiction alone is not a company
+                continue
+            m = re.search(r"(?:is|check|look\s*up)?\s*\"?(.+?)\"?\s*(?:\(([^)]+)\)|,\s*([A-Za-z .]+)$|\s+in\s+([A-Za-z .]+?))?"
+                          r"\s*(?:still\s+)?(?:active|registered|in good standing|dissolved)?\s*\??$", t, re.I)
+            if m and m.group(1).strip():
+                company = m.group(1).strip()
+                juris = juris or next((g for g in m.groups()[1:] if g), None)
+                break
+    if company:
+        m = re.fullmatch(r"(.+?)\s*\(([^)]+)\)\s*", company)   # "Equinor ASA (Norway)" or "Tesco PLC (00445790)"
+        if m:
+            inner = m.group(2)
+            if parse_jurisdiction(inner) and not juris:
+                company, juris = m.group(1), inner
+            elif find_lei(inner) or looks_like_number(inner):
+                company = inner
+    return (company[:256] if company else None), (juris[:256] if juris else None)
+
+
+def handle(body: dict, f: Fetcher) -> Answer:
+    company, juris_text = split_request(body)
+    if not company:
+        raise MissingParam("no company name or identifier in `company`")
+    where = parse_jurisdiction(juris_text)
+    if juris_text and where is None and not find_lei(company):
+        return unverified(dict(EMPTY), f"The jurisdiction {juris_text!r} is not one this service recognises "
+                          "(give a country, a US state or a Canadian province). Nothing was guessed.")
+    found, asked, how = lookup(company, where, f)
+    if not found:
+        place = f" in {where.label()}" if where else ""
+        return unverified(dict(EMPTY), f"{company} was not found{place} in {', '.join(asked)}. Not found is not "
+                          "the same as inactive, so active is left empty.",
+                          limitations=["GLEIF holds only entities with an LEI; many small companies have none."
+                                       if "GLEIF" in asked else "Only the national register was searched."])
+    rec, namesakes, note = settle(found)
+    others = [f"{c.legal_name} ({c.registration_id}, {c.jurisdiction}): {c.status}" for c in namesakes[:5]]
+    if rec is None:
+        ans = unverified(dict(EMPTY), f"{len(found)} entities named {company} in {where.label() if where else 'the register'} "
+                         "disagree on status, so none is chosen. Give the registration number to decide.",
+                         evidence=[Evidence(c.source, c.url, c.status) for c in found[:5]])
+        ans.extra = {"namesakes": others}
+        return ans
+    fields = {"legal_name": rec.legal_name, "registration_id": rec.registration_id, "active": rec.active,
+              "jurisdiction": rec.jurisdiction, "registered_address": rec.address, "incorporated": rec.incorporated}
+    state = {True: "active", False: "inactive", None: "of unknown status"}[rec.active]
+    reason = (f"{rec.legal_name} ({rec.registration_id}, {rec.jurisdiction}) is {state} in {rec.source}: {rec.status}"
+              + (f"; matched by {how}" if how else "") + (f"; {note}" if note else "") + ".")
+    extra = {"lei": rec.lei, "register_status": rec.status, "matched_by": how, **{k: v for k, v in rec.extra.items() if v}}
+    if canon(rec.legal_name) != canon(company):  # e.g. a Japanese legal name found by its Latin name
+        alias = next((n for n in rec.extra.get("other_names", ()) if canon(n) == canon(company)), None)
+        if alias:
+            extra["name_as_asked"] = alias
+    if others:
+        extra["namesakes"] = others
+    ans = Answer(fields=fields, verified=rec.active is not None, label=state if rec.active is not None else "unknown",
+                 confidence=(0.8 if rec.lei_status not in (None, "ISSUED") else 0.9 if note else 0.97)
+                 if rec.active is not None else 0.0, reason=reason,
+                 evidence=[Evidence(rec.source, rec.url, rec.status)], extra=extra)
+    if rec.source == "GLEIF":
+        ans.limitations.append("Status is the GLEIF entity status reported by the LEI issuer, not a national "
+                               "register's own good-standing certificate.")
+        lei_note = {"LAPSED": "the LEI was not renewed, so the issuer has not re-checked this record recently",
+                    "RETIRED": "the LEI was retired, which usually follows the entity ceasing or merging",
+                    "MERGED": "the entity merged into another",
+                    "ANNULLED": "the LEI was issued in error and annulled"}.get(rec.lei_status or "")
+        if rec.lei_status and rec.lei_status != "ISSUED":
+            ans.limitations.append(f"The LEI registration is {rec.lei_status}: {lei_note or 'not current'}.")
+    return ans
+
+
+SERVICE = Service(
+    slug="company-register-check",
+    name="Company Register Check (Brønnøysund, Sirene, GLEIF) by AdversarialEval",
+    version="1.0.0",
+    description=("Whether a company is active in its register, read live from official sources: Norway's "
+                 "Brønnøysund Register Centre, France's INSEE Sirene directory and the Global LEI Index "
+                 "(GLEIF) for every other jurisdiction, including US states and Canadian provinces. A name or "
+                 "an identifier (LEI, Norwegian organisation number, SIREN/SIRET or a register number such as "
+                 "HRB 6684) returns the registered legal name, the identifier, active, the jurisdiction, the "
+                 "registered address and the incorporation date. Legal forms are compared written one way "
+                 "(\"Siemens AG\" is \"Siemens Aktiengesellschaft\"; \"Siemens Energy AG\" is another company). "
+                 "Bankrupt, liquidating, ceased, dissolved or deleted is inactive; a lapsed LEI alone is not. "
+                 "A company the register does not hold is not found, never inactive, and namesakes that "
+                 "disagree on status are listed instead of guessed between."),
+    endpoints=[
+        Endpoint(path="/company", intent="CORPORATE_REGISTRY_LOOKUP_GENERAL",
+                 description=("Look up one company by name or identifier in the register of its jurisdiction. "
+                              "Returns legal_name, registration_id, active, jurisdiction, registered_address and "
+                              "incorporated, with the register's own status words."),
+                 params=[Param("company", "string", "Company name or registry identifier (LEI, organisation number, SIREN, register number)"),
+                         Param("jurisdiction", "string", "Country or jurisdiction of registration, e.g. Norway, FR, Delaware, US-CA")],
+                 handler=handle,
+                 output={"legal_name": "legal_name", "registration_id": "registration_id", "active": "active",
+                         "jurisdiction": "jurisdiction", "registered_address": "registered_address",
+                         "incorporated": "incorporated"},
+                 empty=dict(EMPTY)),
+    ],
+    sources=[Source("Brønnøysund Register Centre, Enhetsregisteret API", "https://data.brreg.no/enhetsregisteret/api/docs/index.html",
+                    "Norwegian Licence for Open Government Data (NLOD)"),
+             Source("Recherche d'entreprises API (INSEE Sirene)", "https://recherche-entreprises.api.gouv.fr/docs/",
+                    "Licence Ouverte / Etalab 2.0"),
+             Source("GLEIF Global LEI Index API", "https://api.gleif.org/api/v1", "CC0 1.0")],
+    limitations=["Outside Norway and France, only entities that hold an LEI can be found.",
+                 "Status comes from the register or the LEI issuer; it is not a legal certificate of good standing."],
+)

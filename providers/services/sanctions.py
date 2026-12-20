@@ -1,4 +1,4 @@
-"""Sanctions List Screen: is a name on the OFAC or UN sanctions lists, read from the publishers?
+"""Sanctions List Screen: is a name on the OFAC, UN or Canada sanctions lists, read from the publishers?
 
 Intent:
   /screen  SANCTIONS_SCREENING_MATCH_GENERAL  name, matched, matches, lists, match_score
@@ -38,7 +38,6 @@ import io
 import re
 import threading
 import time
-import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -46,6 +45,7 @@ from dataclasses import dataclass, field
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified, utc_now
 from ..kit.http import Fetcher, SourceError
+from ..kit.names import fold, jaro_winkler
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 
 OFAC = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports"
@@ -110,13 +110,6 @@ COMMON_SURNAMES = {"smith", "johnson", "williams", "brown", "jones", "garcia", "
                    "schneider", "fischer", "weber", "meyer", "wagner", "becker", "rossi", "russo", "silva",
                    "santos", "oliveira", "souza", "pereira", "costa", "ferreira", "dubois", "bernard", "moreau"}
 
-CYRILLIC = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z",
-            "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
-            "с": "s", "т": "t", "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh",
-            "щ": "shch", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya", "і": "i", "ї": "yi",
-            "є": "ye", "ґ": "g", "ў": "u"}
-CYR_TABLE = str.maketrans(CYRILLIC)
-
 IMO_RE = re.compile(r"\bIMO\s*(?:number\s*)?(\d{7})\b", re.I)
 WALLET_RE = re.compile(r"Digital Currency Address - ([A-Z0-9]+) ([A-Za-z0-9]{20,})")
 WALLET_TOKEN = re.compile(r"\b(?:0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[0-9a-z]{25,62}"
@@ -125,54 +118,10 @@ WALLET_TOKEN = re.compile(r"\b(?:0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,3
 
 # ---------------------------------------------------------------- folding and similarity
 
-def fold(text: str) -> str:
-    """Lowercase ASCII words: accents removed, Cyrillic transliterated, punctuation dropped."""
-    t = (text or "").lower().translate(CYR_TABLE)
-    t = unicodedata.normalize("NFKD", t)
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    t = re.sub(r"['’`´ʼ]", "", t)          # O'Brien -> obrien
-    t = re.sub(r"[^a-z0-9]+", " ", t)
-    return t.strip()
-
-
 def content_tokens(text: str) -> tuple[str, ...]:
     words = fold(text).split()
     kept = tuple(w for w in words if w not in STOP)
     return kept or tuple(words)
-
-
-def jaro_winkler(a: str, b: str) -> float:
-    if a == b:
-        return 1.0
-    la, lb = len(a), len(b)
-    if not la or not lb:
-        return 0.0
-    window = max(la, lb) // 2 - 1
-    am, bm = [False] * la, [False] * lb
-    m = 0
-    for i, c in enumerate(a):
-        for j in range(max(0, i - window), min(lb, i + window + 1)):
-            if not bm[j] and b[j] == c:
-                am[i] = bm[j] = True
-                m += 1
-                break
-    if not m:
-        return 0.0
-    t, k = 0, 0
-    for i in range(la):
-        if am[i]:
-            while not bm[k]:
-                k += 1
-            if a[i] != b[k]:
-                t += 1
-            k += 1
-    jaro = (m / la + m / lb + (m - t / 2) / m) / 3
-    prefix = 0
-    for x, y in zip(a[:4], b[:4]):
-        if x != y:
-            break
-        prefix += 1
-    return jaro + prefix * 0.1 * (1 - jaro)
 
 
 def skeleton(t: str) -> str:
