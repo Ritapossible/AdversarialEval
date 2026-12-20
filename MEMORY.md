@@ -6,6 +6,56 @@ within each section.
 
 ---
 
+## Part 2 rules (read 2026-12-20 from anjoman.ai/dashboard/hackathon/season-2/part-2/rules; re-read before submitting)
+
+**Window and prizes.** 17 Dec 2026 00:00 UTC to **1 Jan 2027 23:59 UTC** (our freeze 1 Jan 20:00 UTC). $3,000, 13 awards:
+Miners/Providers 6 x $250, Evaluator Adapters 3 x $250, Evaluation Pool Material 3 x $200, Smart Contract Security 1 x $150.
+One award per track per team (our ceiling $850). Prizes are competitive; unfilled prizes stay unawarded.
+
+**What counts**
+- Only distinct new Part 2 work, or a substantive improvement made in Part 2. Reusing Part 1 work is allowed with rights and
+  attribution, but work already rewarded can't win again. Each qualified contribution counts once across missions and tracks.
+- Duplicate services, near-identical wrappers, renamed files, repeated deployments, minor versions, extra wallets: count once.
+- "Quality is the entry threshold. Every accepted unit counts." More distinct working units = better odds.
+- Hackathon judging does not change protocol rankings or earnings.
+
+**MCP (all three main tracks).** Installing and meaningfully using the official Telegraph MCP is required for Miners, Evaluator
+Adapters AND Evaluation Pool Material. Evidence: a reproducible mission-related request, the actual result, client and version,
+network, and delivery or accounting evidence, with a clear spending limit. The Anjoman Skill alone doesn't count; our own MCP
+doesn't count. No separate MCP prize.
+
+**Miners.** Counted unit: distinct working Miner services, each Miner-Intent pair tested. Gate 70/100, quality 24/35.
+Tie-breakers: useful breadth and mission relevance, then independently measured quality, then verified repeat use and reliability.
+
+**Evaluator Adapters and Pool Material (same 100-point scorecard per adapter or batch).**
+- Valid measurements, quality discrimination and baseline evidence 40 (**gate 28/40**); integrity and resistance to
+  manipulation 20; repeatability and protocol compatibility 15; useful coverage and demonstrated improvement 20; docs 5.
+  **Each entry needs 70/100.**
+- Adapter must provide: a compatible, versioned adapter, repeatable tests, valid reference evidence, integrity safeguards, and a
+  fair baseline comparison (equivalent conditions) or credible new coverage; show what it measures and how to reproduce it.
+  Judges count distinct evaluation capabilities. Tie-breakers: validity, useful coverage, reproducible improvement.
+- Material must provide: valid, distinct, useful items for the evaluation path, with provenance, reference validity, scope,
+  diversity and reproducibility. Duplicate, paraphrased, superficial, invalid or leaked items are excluded. Protected material
+  goes to reviewers privately. Material can qualify before canonical activation if reviewers can check compatibility and value.
+  Tie-breakers: meaningful cases and edge conditions, reference validity, reproducibility.
+- Node facts (12-20, /api/wasm): an adapter must beat the incumbent AND the foundation (no adapter) by at least 2 pairs on the
+  node's sample; most "rejected, no reason" entries are hosting failures (our 1277: runnable 404). Always-on host first.
+
+**Smart Contract Security.** Scope `contracts/evm/**` at a1c5af2 plus the Sepolia diamond 0x72a7…a08b. Report only through a
+private GitHub Security Advisory; never in Issues, Discord, email or our repo. Duplicate root causes count once; ties go to the
+first complete valid private report. Never move live funds, disrupt services or test outside scope.
+
+**Submission (website form; GitHub issues only record progress).** Entrant/team, track, mission references, a complete
+contribution inventory; working artifacts or endpoints, canonical Intent IDs, versions, reproducible instructions, network;
+**a 2 to 5 minute demo** with representative inputs, results, error cases, costs and limitations; MCP evidence and showcase
+consent. Adapters: versioned artifact, method, target, tests, baseline or new-coverage evidence. Material: batch IDs, item
+counts, provenance, references, review evidence.
+
+**Fair play.** No fabricated receipts, collusive traffic, duplicate or copied claims, manipulation or disclosure of protected
+evaluation material. Appeals within 72 h of the provisional result, for factual or calculation errors only.
+
+**Missions.** `/claim` is non-exclusive and reserves nothing; post `/progress` every 72 h or the claim is released.
+
 ## Live state
 
 | Item | Value | As of |
