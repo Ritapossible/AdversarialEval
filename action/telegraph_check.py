@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import sys
 import urllib.error
 import urllib.request
@@ -20,6 +21,15 @@ ASK_URL = "https://backend.telegraphprotocol.com/engine/ask"
 # check name -> (intent, request builder, default Miner, decide(result, threshold) -> pass/fail/unverified)
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
 HEX = re.compile(r"0x[0-9a-fA-F]{64}")
+# Everything below comes from a remote Miner and is untrusted. It must never be able to write an
+# output of its own (GITHUB_OUTPUT delimiter injection) or run a workflow command (a log line
+# starting with "::"), or it could turn its own verdict into a pass.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def clean(text: str, limit: int) -> str:
+    """One line of untrusted text: control characters and newlines removed, length capped."""
+    return CONTROL.sub(" ", " ".join(str(text).split()))[:limit]
 
 
 def _cve(target: str) -> dict:
@@ -81,8 +91,9 @@ def ask(url: str, key: str, intent: str, params: dict, timeout: float) -> dict:
                          "check GET /agent/spend before running again."}
 
 
-def evaluate(check: str, body: dict, threshold: float) -> dict:
-    """Turn an Anjoman body into the Action's outputs. Pure, so it is unit tested."""
+def evaluate(check: str, body: dict, threshold: float, expect_miner: str = "") -> dict:
+    """Turn an Anjoman body into the Action's outputs. Pure, so it is unit tested.
+    With expect_miner, an answer from any other Miner is never a pass or fail: it is unverified."""
     out = {"verdict": "unverified", "reason": "", "answer": "", "miner": "", "signal": "", "receipt": "",
            "cost": "", "evidence": []}
     if "error" in body:
@@ -92,7 +103,7 @@ def evaluate(check: str, body: dict, threshold: float) -> dict:
     res = top.get("result") or {}
     if not isinstance(res, dict):
         res = {}
-    out["miner"] = str(top.get("miner_id") or "")
+    out["miner"] = clean(top.get("miner_id") or "", 40)
     sig = top.get("signal_hash")
     out["signal"] = sig if isinstance(sig, str) and HEX.fullmatch(sig) else ""
     pays = top.get("payments") or []
@@ -100,9 +111,18 @@ def evaluate(check: str, body: dict, threshold: float) -> dict:
     out["receipt"] = rc if isinstance(rc, str) and HEX.fullmatch(rc) else ""
     cost = top.get("cost_usd_total", top.get("cost_usd"))
     out["cost"] = f"{float(cost):g}" if isinstance(cost, (int, float)) else ""
-    out["answer"] = str(res.get("answer") or res.get("reason") or "")[:600]
-    out["evidence"] = [e.get("url") for e in res.get("evidence") or [] if isinstance(e, dict) and e.get("url")][:5]
+    out["answer"] = clean(res.get("answer") or res.get("reason") or "", 600)
+    out["evidence"] = [clean(e["url"], 300) for e in res.get("evidence") or []
+                       if isinstance(e, dict) and isinstance(e.get("url"), str)
+                       and re.match(r"https?://", e["url"])][:5]
+    if not isinstance(body.get("result"), dict):
+        out["reason"] = "Anjoman returned no result"
+        return out
+    if expect_miner and out["miner"] != expect_miner:
+        out["reason"] = f"answered by Miner {out['miner'] or '?'}, not the requested Miner {expect_miner}"
+        return out
     out["verdict"], out["reason"] = CHECKS[check][3](res, threshold)
+    out["reason"] = clean(out["reason"], 300)
     return out
 
 
@@ -119,6 +139,22 @@ def summary(check: str, target: str, o: dict) -> str:
         lines.append(f"Receipt: `{o['receipt']}`  ")
     lines += [f"- {u}" for u in o["evidence"]]
     return "\n".join(lines) + "\n"
+
+
+def output_block(key: str, value: str) -> str:
+    """A GITHUB_OUTPUT entry with a fresh random delimiter that the value cannot contain."""
+    while True:
+        delim = f"TG_{secrets.token_hex(16)}"
+        if delim not in value:
+            return f"{key}<<{delim}\n{value}\n{delim}\n"
+
+
+def log_untrusted(text: str) -> None:
+    """Print text that holds remote content with workflow commands switched off around it."""
+    token = secrets.token_hex(16)
+    print(f"::stop-commands::{token}")
+    print(text)
+    print(f"::{token}::")
 
 
 def _write(name: str, text: str) -> None:
@@ -152,16 +188,20 @@ def main() -> int:
     elif not miner.isdigit():
         print("::error::miner must be a numeric Miner id, or 'ranked' for the node's own routing")
         return 2
-    url = (env.get("INPUT_ENDPOINT") or ASK_URL).rstrip("/") + (f"/{miner}" if miner else "")
+    endpoint = (env.get("INPUT_ENDPOINT") or ASK_URL).rstrip("/")
+    if not endpoint.startswith("https://"):
+        print("::error::endpoint must be an https:// URL (the API key is sent to it)")
+        return 2
+    url = endpoint + (f"/{miner}" if miner else "")
     body = ask(url, key, intent, params, float(env.get("INPUT_TIMEOUT") or 300))
-    o = evaluate(check, body, threshold)
-    for k in ("verdict", "reason", "answer", "miner", "signal", "receipt", "cost"):
-        _write("GITHUB_OUTPUT", f"{k}<<__TG_EOF__\n{o[k]}\n__TG_EOF__\n")
+    o = evaluate(check, body, threshold, expect_miner=miner)
+    _write("GITHUB_OUTPUT", "".join(output_block(k, o[k]) for k in
+                                     ("verdict", "reason", "answer", "miner", "signal", "receipt", "cost")))
     _write("GITHUB_STEP_SUMMARY", summary(check, target, o))
-    print(summary(check, target, o))
+    log_untrusted(summary(check, target, o))
     fail_on = {v.strip() for v in (env.get("INPUT_FAIL_ON") or "fail").split(",") if v.strip()}
     if o["verdict"] in fail_on:
-        print(f"::error::Telegraph {check} check: {o['verdict']}: {o['reason']}")
+        print(f"::error::Telegraph {check} check: {o['verdict']}: {clean(o['reason'], 300)}")
         return 1
     return 0
 

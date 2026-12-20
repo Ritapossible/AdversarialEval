@@ -29,8 +29,15 @@ jobs:
           target: Ritapossible/AdversarialEval@afb7e3048243783169f44c41f325e4479bb33c06
           anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
       - name: Expected verdicts
+        # Outputs come from remote answers: pass them through env, never paste ${{ }} into the script.
+        env:
+          TLS: ${{ steps.tls.outputs.verdict }}
+          CI: ${{ steps.ci.outputs.verdict }}
+          CVE: ${{ steps.cve.outputs.verdict }}
+          CVE_MINER: ${{ steps.cve.outputs.miner }}
         run: |
-          test "${{ steps.tls.outputs.verdict }}" = pass
-          test "${{ steps.ci.outputs.verdict }}" = pass
+          test "$TLS" = pass
+          test "$CI" = pass
           # Log4Shell is CVSS 10, so the cve step reports fail without failing the job (fail-on: unverified).
-          test "${{ steps.cve.outputs.verdict }}" = fail
+          test "$CVE" = fail
+          test "$CVE_MINER" = 6493

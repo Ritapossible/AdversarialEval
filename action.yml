@@ -37,6 +37,12 @@ outputs:
   receipt:
     description: The payment receipt hash
     value: ${{ steps.ask.outputs.receipt }}
+  miner:
+    description: The Miner that answered (a different Miner than requested makes the verdict unverified)
+    value: ${{ steps.ask.outputs.miner }}
+  cost:
+    description: What the ask cost in USD
+    value: ${{ steps.ask.outputs.cost }}
 runs:
   using: composite
   steps:

@@ -340,6 +340,11 @@ class DnsTls(unittest.TestCase):
         dnstls.PROBE, dnstls.RETRY_DELAYS, dnstls.CRL_FETCHER = good, (0, 0), None
         dnstls.CANARY_CHECK = dnstls._Canary(lambda h: dnstls.PROBE(h))
         routes = {url: (200, self.crl([10]))}
+        from unittest import mock   # the CRL host must resolve to a public address (SSRF guard)
+        public = lambda h, port, **kw: [(2, 1, 6, "", ("93.184.215.14", port))]
+        patcher = mock.patch.object(dnstls.socket, "getaddrinfo", public)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         s, a = self.ask("/tls", {"host": "revoked.example"}, routes)
         self.assertEqual((a["certificate_valid"], a["verified"], a["revocation"]), (False, True, "revoked"))
         self.assertIn("revoked", a["reason"])
@@ -406,6 +411,37 @@ class DnsTls(unittest.TestCase):
         a = self.tls(nothing_valid, {"host": "github.com"})
         self.assertEqual((a["certificate_valid"], a["verified"]), (None, False))
         self.assertIn("trust store", a["reason"])
+
+    def test_tls_refuses_non_public_targets(self):
+        """SSRF guard: no handshake (and no CRL download) toward loopback, private, link-local or
+        metadata addresses, whether given as an IP or as a name that resolves there."""
+        from unittest import mock
+        from providers.services import dnstls
+        ok = lambda h, p=443: {"ok": True, "not_after": "", "not_before": "", "issuer": "CA", "subject": h,
+                               "tls_version": "TLSv1.3"}
+        canary = lambda h, p=443: {"ok": False, "verify": 10, "message": "expired"} if h == "expired.badssl.com" else ok(h)
+        for host in ("127.0.0.1", "10.1.2.3", "169.254.169.254", "[::1]", "100.64.0.1"):
+            self.tls(canary, {"host": host})
+            self.assertEqual(self.ask("/tls", {"host": host})[0], 400, host)
+        self.assertEqual(self.ask("/tls", {"host": "example.org:22"})[0], 400)       # not a TLS port
+
+        def resolves(*addrs):
+            return lambda h, port, **kw: [(2, 1, 6, "", (a, port)) for a in addrs]
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("192.168.1.10")):
+            self.assertEqual(dnstls.tls_probe("internal.example")["blocked"].split(" resolves")[0], "internal.example")
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("93.184.215.14", "127.0.0.1")):
+            self.assertIn("blocked", dnstls.tls_probe("mixed.example"))                # any private answer blocks
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("::ffff:10.0.0.1")):
+            self.assertIn("blocked", dnstls.tls_probe("mapped.example"))
+        dnstls.PROBE = dnstls.tls_probe
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("10.0.0.7")):
+            self.assertEqual(self.ask("/tls", {"host": "rebind.example"})[0], 400)
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("169.254.169.254")):
+            rev, _, why = dnstls.revocation_check({"serial": "01", "crl": ["http://crl.example/x.crl"]}, None)
+        self.assertEqual(rev, None)
+        self.assertIn("non-public", why)
+        rev, _, why = dnstls.revocation_check({"serial": "01", "crl": ["http://crl.example:8080/x.crl"]}, None)
+        self.assertIn("not a plain web address", why)
 
     def tearDown(self):
         from providers.services import dnstls

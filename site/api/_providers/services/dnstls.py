@@ -182,11 +182,53 @@ def handle_email(body: dict, f: Fetcher) -> Answer:
 
 # ---------------------------------------------------------------- TLS
 
+# Ports where a TLS service is expected. Anything else is refused, so the service can't be used to
+# probe arbitrary ports on someone's host.
+TLS_PORTS = frozenset({443, 8443, 4443, 9443, 465, 993, 995, 636, 853, 990, 5061, 6697, 5223, 8883})
+
+
+class BlockedTarget(ValueError):
+    """The name resolves to an address that is not on the public internet."""
+
+
+def public_ip(host: str, port: int) -> str:
+    """The address to connect to, only if EVERY address the name resolves to is public.
+
+    Server-side request forgery guard: a caller must not be able to point the handshake (or the
+    CRL download) at loopback, private, link-local (cloud metadata, 169.254.169.254), CGNAT,
+    multicast or reserved space. All addresses are checked, not just the first, and the caller
+    connects to the returned address itself, so a second DNS answer can't swap in a private one
+    between check and connect (DNS rebinding).
+    """
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError) as e:
+        raise OSError(f"cannot resolve {host}: {e}") from e
+    addrs = []
+    for info in infos:
+        a = ipaddress.ip_address(info[4][0].split("%")[0])
+        if isinstance(a, ipaddress.IPv6Address) and a.ipv4_mapped:
+            a = a.ipv4_mapped
+        if not a.is_global or a.is_multicast:
+            raise BlockedTarget(f"{host} resolves to {a}, which is not a public internet address")
+        addrs.append(str(a))
+    if not addrs:
+        raise OSError(f"cannot resolve {host}")
+    return addrs[0]
+
+
 def tls_probe(host: str, port: int = 443, timeout: float = 6.0) -> dict:
-    """{'ok': True, cert...} | {'ok': False, 'verify': code, 'message': ...} | {'unreachable': msg}."""
+    """{'ok': True, cert...} | {'ok': False, 'verify': code, 'message': ...} | {'unreachable': msg}
+    | {'blocked': msg} when the host is not a public address (never connected to)."""
     ctx = trust_context()
     try:
-        with socket.create_connection((host, port), timeout=timeout) as s:
+        ip = public_ip(host, port)
+    except BlockedTarget as e:
+        return {"blocked": str(e)}
+    except OSError as e:
+        return {"unreachable": f"{type(e).__name__}: {e}"}
+    try:
+        with socket.create_connection((ip, port), timeout=timeout) as s:
             with ctx.wrap_socket(s, server_hostname=host) as t:
                 c = t.getpeercert()
                 return {"ok": True, "not_after": c.get("notAfter"), "not_before": c.get("notBefore"),
@@ -255,6 +297,15 @@ def revocation_check(r: dict, f: Fetcher) -> tuple[str | None, str | None, str]:
     if not r.get("serial") or not r.get("crl"):
         return None, None, "the certificate names no CRL"
     url, f = r["crl"][0], CRL_FETCHER or f
+    u = urllib.parse.urlsplit(url)
+    try:
+        if u.scheme not in ("http", "https") or not u.hostname or u.port not in (None, 80, 443):
+            return None, None, f"CRL URL {url} is not a plain web address, so it was not fetched"
+        public_ip(u.hostname, u.port or (443 if u.scheme == "https" else 80))
+    except BlockedTarget:
+        return None, None, f"CRL URL {url} points at a non-public address, so it was not fetched"
+    except (OSError, ValueError):
+        return None, None, f"CRL host of {url} could not be resolved"
     try:
         resp = f.get(url, ttl=3600)
         if resp.status != 200:
@@ -284,7 +335,7 @@ class _Canary:
         with self._lock:
             if self._state is None or time.monotonic() - self._at > self.ttl:
                 bad, good = self.probe(CANARY), self.probe(CONTROL)
-                if "unreachable" in bad or "unreachable" in good:
+                if any(k in r for r in (bad, good) for k in ("unreachable", "blocked")):
                     self._state = ""  # cannot tell; do not block (per-host results still stand)
                 elif bad.get("ok"):
                     self._state = (f"This network intercepts TLS: {CANARY}, whose certificate expired, verified. "
@@ -323,6 +374,14 @@ def handle_tls(body: dict, f: Fetcher) -> Answer:
         raise MissingParam("no hostname in the request")
     m = re.search(r":(\d{1,5})(?:[/?#]|$)", re.sub(r"^[a-z]+://", "", raw.strip(), flags=re.I))
     port = int(m.group(1)) if m and 0 < int(m.group(1)) < 65536 else 443
+    if port not in TLS_PORTS:
+        raise MissingParam(f"port {port} is not a TLS service port this check covers ({', '.join(map(str, sorted(TLS_PORTS)))})")
+    try:
+        lit = ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        lit = None
+    if lit is not None and (not lit.is_global or lit.is_multicast):
+        raise MissingParam(f"{host} is not a public internet address; only public hosts are checked")
     target = f"{host}:{port}"
     ev_url = f"https://{host}:{port}/" if port != 443 else f"https://{host}/"
     problem = CANARY_CHECK.problem()
@@ -331,6 +390,8 @@ def handle_tls(body: dict, f: Fetcher) -> Answer:
                           evidence=[Evidence("canary handshakes", f"https://{CANARY}/",
                                              f"{CANARY} must fail and {CONTROL} must pass")])
     r, tries = probe_with_retry(host, port)
+    if "blocked" in r:
+        raise MissingParam(r["blocked"] + "; only public hosts are checked")
     if "unreachable" in r:
         times = f" ({tries} attempts)" if tries > 1 else ""
         return unverified({"certificate_valid": None}, f"Could not reach {target}{times}: {r['unreachable']}. "
