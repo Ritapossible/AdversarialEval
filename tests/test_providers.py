@@ -511,6 +511,19 @@ def gh_routes(checks=(), statuses=(), sha=SHA):
     }
 
 
+GL = "https://gitlab.com/api/v4/projects/grp%2Fsub%2Fproj"
+
+
+def gl_pipe(pid, status, sha=SHA, ref="main"):
+    return {"id": pid, "status": status, "sha": sha, "ref": ref, "source": "push",
+            "web_url": f"https://gitlab.com/grp/sub/proj/-/pipelines/{pid}"}
+
+
+def gl_jobs(*jobs):
+    """jobs: (name, status, allow_failure)."""
+    return [{"name": n, "status": s, "allow_failure": a} for n, s, a in jobs]
+
+
 class CiCheck(unittest.TestCase):
     def ask(self, body, routes, status=200):
         s, a = CI.handle("/patch", json.dumps(body).encode(), FakeFetcher(routes))
@@ -560,6 +573,53 @@ class CiCheck(unittest.TestCase):
         self.assertEqual((a["conclusion"], a["passed"], a["verified"]), ("pending", None, False))
         r = gh_routes([("test", "completed", "startup_failure", 1)])  # a broken workflow file still fails
         self.assertEqual(self.ask({"patch": f"o/r@{SHA}"}, r)["passed"], False)
+
+    def test_gitlab_forms_and_allowlist(self):
+        from providers.services.cicheck import parse_gitlab
+        cases = {"https://gitlab.com/grp/sub/proj/-/merge_requests/12/diffs": ("mr", "12", "grp/sub/proj"),
+                 "gitlab.com/grp/proj/-/commit/abc1234.": ("ref", "abc1234", "grp/proj"),
+                 "Did https://gitlab.gnome.org/GNOME/glib/-/pipelines/99 pass?": ("pipeline", "99", "GNOME/glib"),
+                 "https://salsa.debian.org/a/b/-/tree/release/1.x": ("ref", "release/1.x", "a/b")}
+        for text, (kind, val, path) in cases.items():
+            g = parse_gitlab(text)
+            self.assertEqual((g["kind"], g["val"], g["path"]), (kind, val, path), text)
+        for text in ("https://gitlab.evil.example/a/b/-/commit/abc1234", "https://github.com/o/r/commit/abc1234",
+                     "https://gitlab.com/a/b/-/merge_requests/new"):
+            self.assertIsNone(parse_gitlab(text), text)
+
+    def test_gitlab_pipeline_states(self):
+        for status, concl, passed in (("success", "success", True), ("failed", "failure", False),
+                                      ("canceled", "cancelled", False), ("manual", "pending", None),
+                                      ("running", "pending", None), ("skipped", "skipped", None)):
+            r = {f"{GL}/pipelines/7": (200, gl_pipe(7, status)),
+                 f"{GL}/pipelines/7/jobs?per_page=100&include_retried=false": (200, gl_jobs(("test", "success", False)))}
+            a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/pipelines/7"}, r)
+            self.assertEqual((a["conclusion"], a["passed"], a["verified"], a["commit"]), (concl, passed, passed is not None, SHA), status)
+
+    def test_gitlab_allowed_failure_passes_and_is_reported(self):
+        r = {f"{GL}/pipelines/8": (200, gl_pipe(8, "success")),
+             f"{GL}/pipelines/8/jobs?per_page=100&include_retried=false":
+                 (200, gl_jobs(("build", "success", False), ("lint", "failed", True)))}
+        a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/pipelines/8"}, r)
+        self.assertEqual((a["passed"], a["allowed_failures"], a["jobs"]), (True, ["lint"], {"success": 1, "failed": 1}))
+        self.assertIn("allowed to fail: lint", a["reason"])
+
+    def test_gitlab_mr_falls_back_to_its_newest_pipeline(self):
+        r = {f"{GL}/merge_requests/5": (200, {"iid": 5, "sha": SHA, "state": "merged", "head_pipeline": None}),
+             f"{GL}/merge_requests/5/pipelines": (200, [gl_pipe(10, "failed"), gl_pipe(11, "success")])}
+        a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/merge_requests/5"}, r)
+        self.assertEqual((a["conclusion"], a["pipeline"], a["merge_request"]), ("success", "GitLab pipeline 11", 5))
+
+    def test_gitlab_commit_without_ci_and_missing_things_abstain(self):
+        r = {f"{GL}/repository/commits/abc1234": (200, {"id": SHA, "last_pipeline": None}),
+             f"{GL}/pipelines?sha={SHA}&per_page=20": (200, [])}
+        a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/commit/abc1234"}, r)
+        self.assertEqual((a["passed"], a["verified"], a["commit"]), (None, False, SHA))
+        self.assertIn("no CI pipeline", a["reason"])
+        a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/merge_requests/404"}, {})
+        self.assertEqual((a["passed"], a["verified"]), (None, False))
+        a = self.ask({"patch": "https://gitlab.com/grp/sub/proj/-/pipelines/9"}, {f"{GL}/pipelines/9": (429, {})})
+        self.assertEqual((a["passed"], a["verified"]), (None, False))        # rate limit is not a verdict
 
     def test_cancelled_and_timed_out_fail(self):
         for concl in ("cancelled", "timed_out"):

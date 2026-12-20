@@ -2,8 +2,8 @@ version: "1"
 kind: "miner"
 slug: "ci-check-verifier"
 protocol: "generic"
-name: "CI Check Verifier (GitHub checks) by AdversarialEval"
-description: "Whether a patch's CI passed, read from GitHub itself for a commit, pull request or Actions run. Every check run on the commit counts, only the latest run of each check (a passing re-run replaces its failure), plus legacy commit statuses; any failure wins. passed is true only on success, false on failure, timed_out or cancelled, and null while checks are pending or when a commit has no CI at all. Sources: GitHub REST API (checks, statuses, pulls, Actions runs) (public repository metadata under GitHub's terms). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+name: "CI Check Verifier (GitHub checks, GitLab pipelines) by AdversarialEval"
+description: "Whether a patch's CI passed, read from GitHub itself for a commit, pull request or Actions run, or from GitLab itself for a commit, merge request or pipeline (gitlab.com and the public GNOME, freedesktop, Debian, KDE and Arch Linux GitLab servers). On GitHub every check run on the commit counts, only the latest run of each check (a passing re-run replaces its failure), plus legacy commit statuses; any failure wins. passed is true only on success, false on failure, timed_out or cancelled, and null while checks are pending or when a commit has no CI at all. On GitLab the pipeline's own status decides, so a job allowed to fail never fails a patch. Sources: GitHub REST API (checks, statuses, pulls, Actions runs) (public repository metadata under GitHub's terms); GitLab REST API v4 (pipelines, merge requests, commits, jobs) (public project metadata under each GitLab server's terms). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 300
@@ -24,7 +24,7 @@ endpoints:
     external_path: "/p/ci-check-verifier/patch"
     method: "POST"
     content_type: "application/json"
-    description: "CI result of one patch on GitHub: give the repository with a commit, pull request or Actions run (owner/repo@sha, owner/repo#123 or a github.com link). Returns conclusion, passed, the commit checked and the checks counted."
+    description: "CI result of one patch on GitHub or GitLab: give the repository with a commit, pull request or Actions run (owner/repo@sha, owner/repo#123 or a github.com link), or a GitLab commit, merge request or pipeline URL. Returns conclusion, passed, the commit checked and the checks or pipeline counted."
     intents:
       - "CODE_PATCH_VERIFY_GENERAL"
     params:
@@ -34,7 +34,7 @@ endpoints:
             type: "string"
             intents:
               - "CODE_PATCH_VERIFY_GENERAL"
-            description: "Repository and commit, pull request or CI run, e.g. owner/repo@<sha>, owner/repo#123 or a github.com URL"
+            description: "Repository and commit, pull/merge request or CI run, e.g. owner/repo@<sha>, owner/repo#123, a github.com URL or a GitLab URL"
 input_schema:
   type: "object"
   required:
