@@ -1,0 +1,54 @@
+name: Telegraph security check
+description: Check a CVE, a TLS certificate, an email DNS record or a commit's CI through a Telegraph Miner, paid from your own Anjoman key.
+branding: { icon: shield, color: blue }
+inputs:
+  check:
+    description: "cve, tls, email or ci"
+    required: true
+  target:
+    description: "cve: a CVE id. tls: a host name. email: 'domain RECORD' (DMARC, SPF, MX...). ci: owner/repo@sha or a commit URL."
+    required: true
+  anjoman-api-key:
+    description: Your Anjoman API key, from a repository secret. Each check costs about $0.01 from your Anjoman balance.
+    required: true
+  cvss-threshold:
+    description: For cve, a CVSS base score at or above this fails.
+    default: "7.0"
+  fail-on:
+    description: Verdicts that fail the step, comma separated (fail, unverified).
+    default: fail
+  miner:
+    description: Miner id to ask, or 'ranked' to let the node choose. Blank asks AdversarialEval's Miner for the check (6493 cve, 6494 tls and email, 6499 ci).
+    default: ""
+  timeout:
+    description: Seconds to wait for the answer. The ask is never retried, because a retry pays twice.
+    default: "300"
+outputs:
+  verdict:
+    description: pass, fail or unverified
+    value: ${{ steps.ask.outputs.verdict }}
+  reason:
+    value: ${{ steps.ask.outputs.reason }}
+  answer:
+    value: ${{ steps.ask.outputs.answer }}
+  signal:
+    description: The node's signal hash for this answer
+    value: ${{ steps.ask.outputs.signal }}
+  receipt:
+    description: The payment receipt hash
+    value: ${{ steps.ask.outputs.receipt }}
+runs:
+  using: composite
+  steps:
+    - id: ask
+      shell: bash
+      # Inputs reach the script only through env, never pasted into the shell, so a value can't run as code.
+      env:
+        INPUT_CHECK: ${{ inputs.check }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_KEY: ${{ inputs.anjoman-api-key }}
+        INPUT_THRESHOLD: ${{ inputs.cvss-threshold }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MINER: ${{ inputs.miner }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+      run: python3 "$GITHUB_ACTION_PATH/action/telegraph_check.py"

@@ -1,0 +1,36 @@
+# Runs this repo's own Action (action.yml) by hand against the live network, so the README
+# example is known to work. Needs the ANJOMAN_API_KEY repository secret; costs about $0.03.
+name: action-selftest
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: tls
+        uses: ./
+        with:
+          check: tls
+          target: example.com
+          anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
+      - id: cve
+        uses: ./
+        with:
+          check: cve
+          target: CVE-2021-44228
+          fail-on: unverified
+          anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
+      - id: ci
+        uses: ./
+        with:
+          check: ci
+          target: Ritapossible/AdversarialEval@afb7e3048243783169f44c41f325e4479bb33c06
+          anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
+      - name: Expected verdicts
+        run: |
+          test "${{ steps.tls.outputs.verdict }}" = pass
+          test "${{ steps.ci.outputs.verdict }}" = pass
+          # Log4Shell is CVSS 10, so the cve step reports fail without failing the job (fail-on: unverified).
+          test "${{ steps.cve.outputs.verdict }}" = fail

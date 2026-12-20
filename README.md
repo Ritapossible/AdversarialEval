@@ -240,6 +240,35 @@ The Dependency.Guard Mind reviewed the #22, #23 and #49 results. Its advice was 
 the default route", and it caught a gap in our #22 report, now fixed
 ([reply](mind/evidence/2026-12-01-new-use-cases.mind.json)).
 
+## Use our Miners in your CI (GitHub Action)
+
+Add one step to any workflow. It asks one of our Miners through Telegraph, paid from **your own**
+Anjoman key (about $0.01 a check), and fails the step on a bad answer. The job summary shows the
+answer, its sources, the node's signal hash and the payment receipt.
+
+```yaml
+- uses: Ritapossible/AdversarialEval@main
+  with:
+    check: cve            # cve, tls, email or ci
+    target: CVE-2024-3094 # a CVE id, a host, "domain DMARC", or owner/repo@sha
+    cvss-threshold: "7.0" # cve only
+    anjoman-api-key: ${{ secrets.ANJOMAN_API_KEY }}
+```
+
+| Check | Intent | Miner | Fails when |
+|---|---|---|---|
+| `cve` | `VULNERABILITY_TRIAGE_GENERAL` | 6493 | CVSS at or above the threshold |
+| `tls` | `SSL_VERIFICATION_CERT` | 6494 | the certificate is invalid (expired, wrong host, untrusted, revoked) |
+| `email` | `EMAIL_SECURITY_GENERAL` | 6494 | the record lookup fails (e.g. no `_dmarc` record) |
+| `ci` | `CODE_PATCH_VERIFY_GENERAL` | 6499 | the commit's CI failed |
+
+`miner: ranked` lets the node choose instead. A Miner that can't verify the answer says so
+(`unverified`), and by default that doesn't fail the step; add `fail-on: fail,unverified` to make it
+fail. The ask is never retried, because a retry pays twice. Inputs reach the script only through
+environment variables, so a value can't run as shell code. Logic: [`action/telegraph_check.py`](action/telegraph_check.py),
+tests in [`tests/test_action.py`](tests/test_action.py), live run in
+[`2026-12-20-github-action.md`](eval/reports/2026-12-20-github-action.md).
+
 ## Evidence you can check
 
 | Result | Evidence |
