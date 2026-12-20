@@ -1,4 +1,4 @@
-name: Telegraph security check
+name: AdversarialEval Telegraph check
 description: Check a CVE, a TLS certificate, an email DNS record or a commit's CI through a Telegraph Miner, paid from your own Anjoman key.
 branding: { icon: shield, color: blue }
 inputs:
