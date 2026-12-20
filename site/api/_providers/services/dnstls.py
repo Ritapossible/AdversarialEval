@@ -14,7 +14,7 @@ TLS is a real handshake with the system trust store, SNI and hostname checking. 
 failure (expired, self-signed, wrong host, untrusted chain) is a verified "false" with the reason.
 A host that cannot be reached is unverified, because it says nothing about the certificate.
 A certificate that verifies is then looked up in its CA's revocation list (the CRL named in the
-certificate, required for public CAs since 2024): listed means a verified "false". If the CRL
+certificate, which most public CAs include): listed means a verified "false". If the CRL
 cannot be read, the handshake result stands and the gap is listed. The CRL signature is not
 re-checked; its URL comes from a certificate that has just verified.
 
