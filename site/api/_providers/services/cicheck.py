@@ -53,6 +53,8 @@ PASSED = {"success": True, "failure": False, "timed_out": False, "cancelled": Fa
 
 def parse_patch(text: str) -> dict | None:
     t = text.strip()
+    # Sentence punctuation is never part of a repository, ref or URL: "owner/repo@sha." or "(o/r#12)".
+    t = re.sub(r"[.,;:!?)\]}'\"]+(?=\s|$)", "", t)
     for kind, rx in FORMS:
         m = rx.search(t)
         if m:
@@ -66,7 +68,9 @@ def check_state(c: dict) -> str:
     if c.get("status") != "completed":
         return "pending"
     concl = c.get("conclusion") or "neutral"
-    return {"action_required": "failure", "startup_failure": "failure", "stale": "neutral"}.get(concl, concl)
+    # action_required: the run waits for someone to approve it (e.g. a fork PR), so nothing has
+    # passed or failed yet. startup_failure: the workflow file itself is broken, a real failure.
+    return {"action_required": "pending", "startup_failure": "failure", "stale": "neutral"}.get(concl, concl)
 
 
 def status_state(s: dict) -> str:

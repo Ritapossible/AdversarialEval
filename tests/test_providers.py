@@ -373,6 +373,19 @@ class DnsTls(unittest.TestCase):
         self.assertEqual((a["certificate_valid"], a["verified"], len(calls)), (None, False, 3))
         self.assertIn("3 attempts", a["reason"])
 
+    def test_slow_dead_host_is_not_retried_past_the_deadline(self):
+        from unittest import mock
+        from providers.services import dnstls
+        clock = [0.0]
+        def slow(h, p=443):  # every probe burns a full 6.5 s timeout
+            clock[0] += 6.5
+            return {"unreachable": "TimeoutError: timed out"}
+        with mock.patch.object(dnstls, "PROBE", slow), mock.patch.object(dnstls, "RETRY_DELAYS", (0.5, 1.5)), \
+                mock.patch.object(dnstls.time, "monotonic", lambda: clock[0]), mock.patch.object(dnstls.time, "sleep", lambda d: None):
+            r, tries = dnstls.probe_with_retry("dead.example")
+        self.assertEqual((tries, "unreachable" in r), (1, True))
+        self.assertLessEqual(clock[0], dnstls.TLS_DEADLINE)
+
     def test_tls_outcomes(self):
         canary_fails = lambda h, p=443: {"ok": False, "verify": 10, "message": "certificate has expired"}
         ok = lambda h, p=443: canary_fails(h) if h == "expired.badssl.com" else \
@@ -431,6 +444,36 @@ class DnsTls(unittest.TestCase):
             self.assertEqual(dnstls.tls_probe("internal.example")["blocked"].split(" resolves")[0], "internal.example")
         with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("93.184.215.14", "127.0.0.1")):
             self.assertIn("blocked", dnstls.tls_probe("mixed.example"))                # any private answer blocks
+        tried = []
+
+        class Sock:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def close(self): pass
+
+        def connect(addr, timeout):
+            tried.append(addr[0])
+            if addr[0] != "93.184.215.15":
+                raise TimeoutError("timed out")
+            return Sock()
+
+        class Ctx:  # the handshake on the second address succeeds
+            def wrap_socket(self, s, server_hostname):
+                t = mock.MagicMock()
+                t.__enter__.return_value = t
+                t.getpeercert.return_value = {"notAfter": "x", "subject": ((("commonName", server_hostname),),)}
+                t.version.return_value = "TLSv1.3"
+                return t
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("93.184.215.14", "93.184.215.15", "93.184.215.15")), \
+                mock.patch.object(dnstls.socket, "create_connection", connect), \
+                mock.patch.object(dnstls, "trust_context", lambda: Ctx()):
+            r = dnstls.tls_probe("multi.example")
+        self.assertEqual((r.get("ok"), r.get("address"), tried), (True, "93.184.215.15", ["93.184.215.14", "93.184.215.15"]))
+        tried.clear()
+        with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("93.184.215.14", "93.184.215.16")), \
+                mock.patch.object(dnstls.socket, "create_connection", connect):
+            r = dnstls.tls_probe("dead.example")
+        self.assertIn("93.184.215.16", r["unreachable"])                                  # every address tried
         with mock.patch.object(dnstls.socket, "getaddrinfo", resolves("::ffff:10.0.0.1")):
             self.assertIn("blocked", dnstls.tls_probe("mapped.example"))
         dnstls.PROBE = dnstls.tls_probe
@@ -485,6 +528,9 @@ class CiCheck(unittest.TestCase):
             "https://github.com/o/r/tree/release/1.x": ("ref", "release/1.x"),
             "o/r@main": ("ref", "main"), "o/r#7": ("pr", "7"), "PR 42 in o/r": ("pr", "42"),
             "Did o/r abc1234 pass?": ("ref", "abc1234"),
+            "Check o/r@abc1234.": ("ref", "abc1234"), "Did o/r#7, pass?": ("pr", "7"),
+            "(see https://github.com/o/r/commit/abc1234)": ("ref", "abc1234"),
+            "o/r@release/1.x!": ("ref", "release/1.x"),
         }
         for text, (kind, val) in cases.items():
             p = parse_patch(text)
@@ -507,6 +553,13 @@ class CiCheck(unittest.TestCase):
         r = gh_routes([("lint", "completed", "success", 1), ("test", "in_progress", None, 2)])
         a = self.ask({"patch": f"o/r@{SHA}"}, r)
         self.assertEqual((a["conclusion"], a["passed"], a["verified"]), ("pending", None, False))
+
+    def test_run_waiting_for_approval_is_pending_not_failed(self):
+        r = gh_routes([("lint", "completed", "success", 1), ("test", "completed", "action_required", 2)])
+        a = self.ask({"patch": f"o/r@{SHA}"}, r)
+        self.assertEqual((a["conclusion"], a["passed"], a["verified"]), ("pending", None, False))
+        r = gh_routes([("test", "completed", "startup_failure", 1)])  # a broken workflow file still fails
+        self.assertEqual(self.ask({"patch": f"o/r@{SHA}"}, r)["passed"], False)
 
     def test_cancelled_and_timed_out_fail(self):
         for concl in ("cancelled", "timed_out"):

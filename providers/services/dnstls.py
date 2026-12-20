@@ -190,8 +190,8 @@ class BlockedTarget(ValueError):
     """The name resolves to an address that is not on the public internet."""
 
 
-def public_ip(host: str, port: int) -> str:
-    """The address to connect to, only if EVERY address the name resolves to is public.
+def public_ips(host: str, port: int) -> list[str]:
+    """The addresses to connect to, in resolver order, only if EVERY address the name resolves to is public.
 
     Server-side request forgery guard: a caller must not be able to point the handshake (or the
     CRL download) at loopback, private, link-local (cloud metadata, 169.254.169.254), CGNAT,
@@ -210,37 +210,56 @@ def public_ip(host: str, port: int) -> str:
             a = a.ipv4_mapped
         if not a.is_global or a.is_multicast:
             raise BlockedTarget(f"{host} resolves to {a}, which is not a public internet address")
-        addrs.append(str(a))
+        if str(a) not in addrs:
+            addrs.append(str(a))
     if not addrs:
         raise OSError(f"cannot resolve {host}")
-    return addrs[0]
+    return addrs
 
 
-def tls_probe(host: str, port: int = 443, timeout: float = 6.0) -> dict:
+def public_ip(host: str, port: int) -> str:
+    return public_ips(host, port)[0]
+
+
+def tls_probe(host: str, port: int = 443, timeout: float = 6.0, budget: float = 10.0) -> dict:
     """{'ok': True, cert...} | {'ok': False, 'verify': code, 'message': ...} | {'unreachable': msg}
-    | {'blocked': msg} when the host is not a public address (never connected to)."""
+    | {'blocked': msg} when the host is not a public address (never connected to).
+
+    Every resolved address is tried in order (at most three) until one accepts the connection, all
+    inside one overall budget, so a dead first address does not make a live site look unreachable
+    and a dead host cannot hold the request near the platform's time limit."""
     ctx = trust_context()
     try:
-        ip = public_ip(host, port)
+        ips = public_ips(host, port)[:3]
     except BlockedTarget as e:
         return {"blocked": str(e)}
     except OSError as e:
         return {"unreachable": f"{type(e).__name__}: {e}"}
-    try:
-        with socket.create_connection((ip, port), timeout=timeout) as s:
-            with ctx.wrap_socket(s, server_hostname=host) as t:
+    start, errors = time.monotonic(), []
+    for ip in ips:
+        left = budget - (time.monotonic() - start)
+        if left < 0.5:
+            break
+        try:
+            s = socket.create_connection((ip, port), timeout=min(timeout, left))
+        except OSError as e:  # this address does not answer: try the next one
+            errors.append(f"{ip}: {type(e).__name__}: {e}")
+            continue
+        try:
+            with s, ctx.wrap_socket(s, server_hostname=host) as t:
                 c = t.getpeercert()
                 return {"ok": True, "not_after": c.get("notAfter"), "not_before": c.get("notBefore"),
                         "issuer": dict(x[0] for x in c.get("issuer", ())).get("organizationName"),
                         "subject": dict(x[0] for x in c.get("subject", ())).get("commonName"),
-                        "tls_version": t.version(), "serial": c.get("serialNumber"),
+                        "tls_version": t.version(), "serial": c.get("serialNumber"), "address": ip,
                         "crl": [u for u in c.get("crlDistributionPoints") or () if u.startswith("http")]}
-    except ssl.SSLCertVerificationError as e:
-        return {"ok": False, "verify": e.verify_code, "message": e.verify_message or str(e)}
-    except ssl.SSLError as e:
-        return {"ok": False, "verify": None, "message": f"TLS handshake failed: {e.reason or e}"}
-    except (OSError, socket.timeout) as e:
-        return {"unreachable": f"{type(e).__name__}: {e}"}
+        except ssl.SSLCertVerificationError as e:
+            return {"ok": False, "verify": e.verify_code, "message": e.verify_message or str(e)}
+        except ssl.SSLError as e:
+            return {"ok": False, "verify": None, "message": f"TLS handshake failed: {e.reason or e}"}
+        except OSError as e:
+            errors.append(f"{ip}: {type(e).__name__}: {e}")
+    return {"unreachable": "; ".join(errors) or f"{host}: no address answered within {budget:.0f} s"}
 
 
 def _der(b: bytes, i: int) -> tuple[int, int, int]:
@@ -351,14 +370,19 @@ class _Canary:
 PROBE: Callable[..., dict] = tls_probe
 CANARY_CHECK = _Canary(lambda h: PROBE(h))
 RETRY_DELAYS: tuple[float, ...] = (0.5, 1.5)  # pauses before the 2nd and 3rd attempt
+TLS_DEADLINE = 12.0  # seconds for every attempt together; the platform cuts the request at 30 s
 
 
-def probe_with_retry(host: str, port: int = 443) -> tuple[dict, int]:
-    """Probe again when the host could not be reached (reset, timeout): some hosts drop
-    connections now and then. A handshake that completes, good or bad, is final at once."""
+def probe_with_retry(host: str, port: int = 443, deadline: float = TLS_DEADLINE) -> tuple[dict, int]:
+    """Probe again when the host could not be reached quickly (a reset or a refusal): some hosts
+    drop connections now and then. A handshake that completes, good or bad, is final at once. A
+    probe that timed out is not repeated when a second one could not finish inside the deadline,
+    so a dead host answers in about 10 s instead of three full timeouts."""
+    start = time.monotonic()
     r, tries = PROBE(host, port), 1
     for d in RETRY_DELAYS:
-        if "unreachable" not in r:
+        took = time.monotonic() - start
+        if "unreachable" not in r or took + d + 6.0 > deadline:
             break
         time.sleep(d)
         r, tries = PROBE(host, port), tries + 1
