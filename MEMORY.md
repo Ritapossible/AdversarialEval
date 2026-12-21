@@ -164,7 +164,7 @@ evaluation material. Appeals within 72 h of the provisional result, for factual 
 | Data check | kit dataset gate PASS on train; naive scorers ≤ 58% overall; per-family tells remain (report 11-08) | 11-08 |
 | Our pool rows (SECURITY_REVIEW_GENERAL) | **81 eligible (11-15), all attested**, in the active snapshot (332 rows / 10 submitters, published 11-14 21:45Z). Was: 81 admitted (uploaded 11-14 via the dashboard, wallet 0x31Cf...3095; node API verified, `eval/reports/2026-11-14-pool-upload.md`). Pool: 10 submitters; active snapshot 199 rows from 9. Re-check for `eligible` after the rollover | 11-14 |
 | Our registrations | none | 11-04 |
-| Executor URL | _not deployed_ | |
+| Executor URL | https://38-49-219-17.sslip.io/ (Servarica Slim Slice 4, Ubuntu 24.04, 4 GB + 2 GB swap; adapterexec serving package keccak of evaluator/minicheck-ref/SECURITY_REVIEW.safetensors; healthcheck 12-21 15:30 UTC: identity echoed, 14/15, 4m1s; RAM 2.9 GB used, 921 MB free). NOT registered yet | 12-21 |
 | Dataset (11-10) | train 252 pairs (95 hand + 146 OSV-generated + 11 targeted), validation 39, test 0 (awaiting reviewers); every naive scorer ≤ 54% | 11-10 |
 | Validation (11-11) | 87 pairs: 39 hand-written second voice + 48 held-out generated minimal pairs (13 packages disjoint from training) | 11-11 |
 | Seed variance (11-11) | cpu-v1 config: seed 13 = 76.9%, seed 7 = 87.2% on the 39 hand-written pairs, about 10 points apart | 11-11 |
