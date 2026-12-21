@@ -9,6 +9,7 @@ Cases are JSONL, one per line:
 - expect   : field -> value. Numbers match within `tolerance` (relative, default 3%, the node's
              CVE_LOOKUP comparator); strings match exactly, case-insensitive.
 - verified : the answer's verified flag must equal this (an abstention case sets it false).
+- includes : field -> [partial dicts]; each must match some entry of that list field.
 - status   : expected HTTP status (default 200).
 - tags     : e.g. ["live-tls"]; --skip-tags leaves them out (a run that skips says so).
 
@@ -81,6 +82,11 @@ def run_case(service, case: dict, fetcher, url: str | None) -> dict:
         for k, want in (case.get("expect") or {}).items():
             if not matches(ans.get(k), want, tol):
                 problems.append(f"{k}={ans.get(k)!r}, expected {want!r}")
+        for k, wants in (case.get("includes") or {}).items():  # list fields: each subset must appear
+            items = ans.get(k) if isinstance(ans.get(k), list) else []
+            for w in wants:
+                if not any(isinstance(i, dict) and all(matches(i.get(a), b, tol) for a, b in w.items()) for i in items):
+                    problems.append(f"{k} has no entry matching {w!r}")
     return {"id": case["id"], "endpoint": case["endpoint"], "ok": not problems,
             "problems": problems, "ms": ms, "reason": ans.get("reason")}
 

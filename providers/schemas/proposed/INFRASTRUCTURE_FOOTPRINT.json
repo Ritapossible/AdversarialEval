@@ -1,0 +1,43 @@
+{
+ "intent_id": "INFRASTRUCTURE_FOOTPRINT",
+ "status": "proposed by AdversarialEval for Telegraph Cascade, not published by the node",
+ "class": "judgment",
+ "request": {
+  "params": [
+   {
+    "name": "domain",
+    "type": "string",
+    "required": true,
+    "description": "Domain name of an organisation, e.g. woolworths.com.au"
+   }
+  ]
+ },
+ "response": {
+  "fields": [
+   {
+    "name": "domain",
+    "type": "string",
+    "off_chain": true,
+    "description": "The domain checked"
+   },
+   {
+    "name": "provider_count",
+    "type": "number",
+    "unit": "providers",
+    "range": [
+     0,
+     1000
+    ],
+    "decimals": 0,
+    "scored": true,
+    "description": "Number of distinct outside providers visible in public DNS"
+   },
+   {
+    "name": "providers",
+    "type": "list",
+    "off_chain": true,
+    "description": "[{provider, layer, record}]: layer is dns-hosting, email-inbound, email-sending, dmarc-reporting, web-edge, network or saas-verified; record is the DNS record that shows it"
+   }
+  ]
+ }
+}

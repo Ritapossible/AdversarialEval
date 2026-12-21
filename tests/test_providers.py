@@ -770,6 +770,8 @@ class Yaml(unittest.TestCase):
     def test_committed_yaml_matches_the_code(self):
         """miner/<slug>.yaml is what gets registered; it must be exactly what the code generates."""
         for slug, svc in REGISTRY.items():
+            if not svc.registered():  # served for direct use only (proposed intents): nothing to register
+                continue
             committed = ROOT / "miner" / f"{slug}.yaml"
             self.assertTrue(committed.exists(), f"run: python -m providers.kit.yamlgen {slug} --out {committed}")
             text = committed.read_text()

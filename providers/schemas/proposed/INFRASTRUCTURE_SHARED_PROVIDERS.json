@@ -1,0 +1,43 @@
+{
+ "intent_id": "INFRASTRUCTURE_SHARED_PROVIDERS",
+ "status": "proposed by AdversarialEval for Telegraph Cascade, not published by the node",
+ "class": "judgment",
+ "request": {
+  "params": [
+   {
+    "name": "domains",
+    "type": "list",
+    "required": true,
+    "description": "2 to 6 organisation domains"
+   }
+  ]
+ },
+ "response": {
+  "fields": [
+   {
+    "name": "domains",
+    "type": "list",
+    "off_chain": true,
+    "description": "The domains compared"
+   },
+   {
+    "name": "shared_count",
+    "type": "number",
+    "unit": "providers",
+    "range": [
+     0,
+     1000
+    ],
+    "decimals": 0,
+    "scored": true,
+    "description": "Number of providers shared by at least two of the domains"
+   },
+   {
+    "name": "shared",
+    "type": "list",
+    "off_chain": true,
+    "description": "[{provider, layer, domains, records}] for each shared provider"
+   }
+  ]
+ }
+}

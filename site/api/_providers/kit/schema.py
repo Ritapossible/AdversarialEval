@@ -4,6 +4,10 @@
 Snapshots live in providers/schemas/<INTENT>.json, fetched from
 GET {node}/engine/v1/intents/{INTENT} by tools/fetch_intent_schemas.py. A snapshot makes the build
 reproducible; `--check` in CI fails when the live schema has moved, so drift is caught early.
+
+providers/schemas/proposed/<INTENT>.json holds intents we propose that the node does not publish yet,
+in the same request/response shape. The drift check reads only the top folder, so they are not
+compared with the node.
 """
 from __future__ import annotations
 
@@ -15,7 +19,10 @@ SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 
 
 def load(intent: str) -> dict:
-    return json.loads((SCHEMA_DIR / f"{intent}.json").read_text())
+    path = SCHEMA_DIR / f"{intent}.json"
+    if not path.exists():
+        path = SCHEMA_DIR / "proposed" / f"{intent}.json"
+    return json.loads(path.read_text())
 
 
 def request_params(intent: str) -> list[dict]:
