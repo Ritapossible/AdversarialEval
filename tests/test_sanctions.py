@@ -303,6 +303,13 @@ class CompactShape(unittest.TestCase):
         self.assertTrue(a["answer"].startswith('No match: "Maria Lopez Fernandez" is not on the OFAC SDN'))
         self.assertEqual(list(a)[-1], "answer")
 
+    def test_clear_leaves_look_alikes_to_detail(self):
+        a = ask({"name": "Romka Abram"}, detail=False)
+        self.assertFalse(a["matched"])
+        self.assertNotIn("possible_matches", a)
+        self.assertNotIn("possible", a["answer"])
+        self.assertTrue(ask({"name": "Romka Abram"})["possible_matches"])
+
     def test_abstention_still_says_unverified(self):
         a = ask({"name": "Vladimir Putin"}, Lists(fail={"https://"}), detail=False)
         self.assertIsNone(a["matched"])

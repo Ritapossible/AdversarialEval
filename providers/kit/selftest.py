@@ -76,8 +76,9 @@ def run_case(service, case: dict, fetcher, url: str | None) -> dict:
         problems.append(f"status {status}, expected {case.get('status', 200)}")
     if status == 200 and ep is not None:
         problems += [f"schema: {p}" for p in schema.check(ep.intent, ans)]
-        if "verified" in case and ans.get("verified") is not case["verified"]:
-            problems.append(f"verified={ans.get('verified')}, expected {case['verified']}")
+        # A compact answer omits the flag when it is true (see Answer.compact).
+        if "verified" in case and ans.get("verified", True) is not case["verified"]:
+            problems.append(f"verified={ans.get('verified', True)}, expected {case['verified']}")
         tol = float(case.get("tolerance", 0.03))
         for k, want in (case.get("expect") or {}).items():
             if not matches(ans.get(k), want, tol):

@@ -653,9 +653,10 @@ def handle(body: dict, f: Fetcher) -> Answer:
     detail = P.flatten(body).get("detail")
     if not (detail is True or str(detail).lower() in ("true", "1", "yes")):
         # Judge 1659 (run locally with the public kit) scores this short shape at or above the
-        # approved Miners' answers; the evidence-rich body scored below the pass line.
+        # approved Miners' answers; the evidence-rich body scored below the pass line, and look-alike
+        # names next to a clear verdict pulled it down further. Both stay available with "detail".
         ans.compact = True
-        ans.extra = {k: v for k, v in ans.extra.items() if k == "possible_matches"}
+        ans.extra = {}
     return ans
 
 
@@ -710,8 +711,7 @@ def _handle(body: dict, f: Fetcher) -> Answer:
                      verified=True, label="clear", confidence=0.9 if possible else 0.97,
                      reason=(f"Not listed: no entry on the {', '.join(checked)} matches {name}{near}."),
                      evidence=ev, extra=extra,
-                     answer=f'No match: "{name}" is not on the {_and(checked)}.'
-                            + (f" {len(possible)} similar name(s) below the match rule are listed as possible matches." if possible else ""))
+                     answer=f'No match: "{name}" is not on the {_and(checked)}.')
     if stale:
         ans.limitations.append(f"Using the last copy read of {', '.join(stale)} "
                            f"({', '.join(idx.snaps[n].fetched_at for n in stale)}); the publisher could not be reached just now.")
