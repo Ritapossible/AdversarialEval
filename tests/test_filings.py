@@ -41,6 +41,8 @@ def fts_body(hits, total=None):
 
 
 class Fake:
+    offline_ok = True  # tests run without SEC_CONTACT
+
     def __init__(self, routes, fail=()):
         self.routes, self.fail, self.asked = routes, fail, []
 
@@ -76,7 +78,7 @@ class Filings(unittest.TestCase):
         self.assertTrue(out["urls"][0].startswith("https://www.sec.gov/Archives/edgar/data/731766/000073176624000090/"))
         self.assertTrue(out["verified"])
         self.assertIn("CIK 731766", out["reason"])
-        self.assertTrue(all("@" in h["User-Agent"] for u, h in fake.asked if "sec.gov" in u and h))
+        self.assertTrue(all(h["User-Agent"].startswith("AdversarialEval") for u, h in fake.asked if "sec.gov" in u and h))
 
     def test_form_word_narrows_and_includes_amendments(self):
         out, _ = self.ask({"entity": "UNH 10-K", "period": "2024"})
@@ -131,6 +133,13 @@ class Filings(unittest.TestCase):
         out, _ = self.ask({"entity": "AAPL", "period": "whenever"})
         self.assertEqual(out["filing_count"], 0)
         self.assertTrue(any("not understood" in x for x in out["limitations"]))
+
+    def test_without_a_contact_it_abstains(self):
+        class Live(Fake):
+            offline_ok = False
+        _, out = SVC.handle("/filings", {"entity": "Apple", "period": "2024"}, Live(routes()))
+        self.assertFalse(out["verified"])
+        self.assertIn("SEC_CONTACT", out["reason"])
 
     def test_missing_entity_is_400(self):
         status, _ = SVC.handle("/filings", {"period": "2024"}, Fake(routes()))

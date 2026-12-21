@@ -36,7 +36,9 @@ from ..kit.answer import Answer, Evidence, unverified
 from ..kit.http import Fetcher, SourceError
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 
-SEC_CONTACT = os.environ.get("SEC_CONTACT", "124313160+Ritapossible@users.noreply.github.com")
+# SEC answers only clients whose User-Agent names a reachable contact (it refuses no-reply
+# addresses). The address is set by the operator in the host's environment, never committed.
+SEC_CONTACT = os.environ.get("SEC_CONTACT", "").strip()
 SEC_HEADERS = {"User-Agent": f"AdversarialEval providers {SEC_CONTACT}", "Accept": "application/json"}
 TICKERS = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
@@ -421,6 +423,9 @@ def handle(body: dict, f: Fetcher) -> Answer:
     start, end, pdesc, understood = parse_period(period_text)
     lim = [] if understood else [f"Period not understood; {pdesc.split(' (')[0]} was used."]
     name, form, cyber = split_entity(entity)
+    if not SEC_CONTACT and (name or cyber or form) and not getattr(f, "offline_ok", False):
+        return unverified(_fields(entity, None, []), "SEC EDGAR is not configured on this host (no SEC_CONTACT), "
+                          "so SEC filings cannot be read. Nothing was guessed.", limitations=lim)
     comp = companies(f).find(name) if name else None
 
     if comp:
