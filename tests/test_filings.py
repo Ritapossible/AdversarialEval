@@ -97,6 +97,8 @@ class Filings(unittest.TestCase):
         self.assertIn("describes a cyber incident", out["filings"][0])
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(next(u for u, _ in fake.asked if "efts" in u)).query)
         self.assertEqual(q["ciks"], ["0000731766"])
+        forms = {urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["forms"][0] for u, _ in fake.asked if "efts" in u}
+        self.assertEqual(forms, {"8-K", "8-K/A", "6-K"})  # one form per query: EDGAR ignores comma lists
         self.assertEqual((q["startdt"], q["enddt"]), (["2024-01-01"], ["2024-12-31"]))
         self.assertTrue(any("Item 1C" in x for x in out["limitations"]))
 

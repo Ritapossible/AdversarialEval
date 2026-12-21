@@ -30,6 +30,7 @@ import datetime as dt
 import os
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified
@@ -332,6 +333,20 @@ def fts(query: dict, f: Fetcher) -> tuple[int, list[dict], str]:
     return total, hits, first
 
 
+def fts_many(queries: list[dict], f: Fetcher) -> tuple[int, list[dict], str]:
+    """Several full-text queries, hits merged by accession number; totals added up."""
+    with ThreadPoolExecutor(max_workers=len(queries)) as ex:
+        results = list(ex.map(lambda q: fts(q, f), queries))
+    seen, hits = set(), []
+    for _, hs, _ in results:
+        for h in hs:
+            key = str(h.get("adsh") or h.get("_id", "").split(":")[0])
+            if key not in seen:
+                seen.add(key)
+                hits.append(h)
+    return sum(r[0] for r in results), hits, results[0][2]
+
+
 def fts_url(h: dict) -> str:
     adsh, _, doc = str(h.get("_id", "")).partition(":")
     cik = int((h.get("ciks") or ["0"])[0])
@@ -340,8 +355,12 @@ def fts_url(h: dict) -> str:
 
 # Wording companies use when they disclose an incident. Matched only in event filings (below), because
 # earnings releases repeat the same words in their forward-looking-statement boilerplate.
-CYBER_TEXT = ('"cybersecurity incident" OR "cybersecurity attack" OR "cyber attack" OR "cyberattack" OR '
-              '"ransomware" OR "unauthorized activity" OR "unauthorized access" OR "cyber incident"')
+# EDGAR full-text search takes one form per query (a comma list silently finds nothing) and fails
+# with HTTP 500 on long OR chains, so the wording is split into short groups and each form is asked
+# on its own; results are merged by accession number.
+CYBER_TEXT = ('"cybersecurity incident" OR "unauthorized activity" OR ransomware OR "cyber incident"',
+              '"cyberattack" OR "cyber attack" OR "unauthorized access" OR "cybersecurity attack"')
+CYBER_FORMS = ("8-K", "8-K/A", "6-K")
 EVENT_ITEMS = {"1.05", "8.01", "7.01"}
 
 
@@ -366,9 +385,9 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
                                            filing_url(cik, x))
     ev, lim = [], []
     try:
-        total, hits, url = fts({"q": CYBER_TEXT, "forms": "8-K,8-K/A,6-K,6-K/A",
-                                "ciks": f"{cik:010d}", "dateRange": "custom",
-                                "startdt": start.isoformat(), "enddt": end.isoformat()}, f)
+        total, hits, url = fts_many([{"q": q, "forms": form, "ciks": f"{cik:010d}", "dateRange": "custom",
+                                      "startdt": start.isoformat(), "enddt": end.isoformat()}
+                                     for q in CYBER_TEXT for form in CYBER_FORMS], f)
         extra = skipped = 0
         for h in hits:
             adsh = str(h.get("adsh") or h.get("_id", "").split(":")[0])
@@ -383,7 +402,7 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
                            + (f", items {items}" if items else "") + " (text describes a cyber incident)", fts_url(h))
             extra += 1
         ev.append(Evidence("EDGAR full-text search", url,
-                           f"{total} 8-K/6-K document(s) of CIK {cik} use cyber-incident wording in the period; "
+                           f"{len(hits)} 8-K/6-K filing(s) of CIK {cik} use cyber-incident wording in the period; "
                            f"{extra} added (not already counted from Item 1.05), {skipped} left out as earnings "
                            "or other routine filings"))
     except SourceError as e:
@@ -393,8 +412,9 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
 
 
 def cyber_market(start: dt.date, end: dt.date, f: Fetcher) -> tuple[list[tuple], list[Evidence], list[str]]:
-    total, hits, url = fts({"q": '"Item 1.05" OR "Material Cybersecurity Incidents"', "forms": "8-K,8-K/A", "dateRange": "custom",
-                            "startdt": start.isoformat(), "enddt": end.isoformat()}, f)
+    total, hits, url = fts_many([{"q": '"Item 1.05" OR "Material Cybersecurity Incidents"', "forms": form,
+                                  "dateRange": "custom", "startdt": start.isoformat(), "enddt": end.isoformat()}
+                                 for form in ("8-K", "8-K/A")], f)
     seen, out = set(), []
     for h in hits:
         if "1.05" not in (h.get("items") or []):
