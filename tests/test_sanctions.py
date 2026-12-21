@@ -25,6 +25,8 @@ SDN_CSV = b"""35096,"PUTIN, Vladimir Vladimirovich","individual","RUSSIA-EO14024
 33787,"LONG XING 627","vessel","GLOMAG",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
 4632,"BANK MARKAZI JOMHOURI ISLAMI IRAN",-0- ,"IRAN",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"Digital Currency Address - TRX TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81; alt."
 48715,"K M A","vessel","SDGT",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+10987,"GARCIA DURAN, Maria Del Rosario","individual","SDNTK",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
+26146,"FERNANDEZ CONCEPCION, Carlos Ariel","individual","SDNTK",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0-
 \x1a"""
 ALT_CSV = b"""35096,1,"aka","PUTIN, Vladimir",-0-
 12735,2,"aka","AL-ASAD, Bashar",-0-
@@ -49,9 +51,22 @@ CA = """<?xml version="1.0" encoding="UTF-8"?><data-set>
 <Schedule-Annexe>1, Part 2</Schedule-Annexe><Item-NumeroDarticle>9</Item-NumeroDarticle></record>
 </data-set>""".encode()
 
+UK = """<?xml version="1.0" encoding="utf-8"?><Designations><DateGenerated>17/12/2026</DateGenerated>
+<Designation><UniqueID>RUS1444</UniqueID><Names><Name><Name6>PJSC Aeroflot</Name6><NameType>Primary Name</NameType></Name>
+<Name><Name6>Aeroflot Russian Airlines</Name6><NameType>Alias</NameType></Name></Names>
+<RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName><IndividualEntityShip>Entity</IndividualEntityShip></Designation>
+<Designation><UniqueID>RUS0270</UniqueID><Names><Name><Name1>Roman</Name1><Name2>Arkadyevich</Name2><Name6>ABRAMOVICH</Name6>
+<NameType>Primary Name</NameType></Name><Name><Name1>Romka</Name1><Name6>Abram</Name6><NameType>Alias</NameType>
+<AliasStrength>Low quality a.k.a</AliasStrength></Name></Names>
+<RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName><IndividualEntityShip>Individual</IndividualEntityShip></Designation>
+<Designation><UniqueID>DPR0075</UniqueID><Names><Name><Name6>Petrel 8</Name6><NameType>Primary Name</NameType></Name></Names>
+<RegimeName>The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+<IndividualEntityShip>Ship</IndividualEntityShip><ShipDetails><Ship><IMONumbers><IMONumber>IMO9562233</IMONumber></IMONumbers></Ship></ShipDetails></Designation>
+</Designations>""".encode()
+
 ROUTES = {S.LIST_URLS[S.SDN][0]: SDN_CSV, S.LIST_URLS[S.SDN][1]: ALT_CSV,
           S.LIST_URLS[S.CONS][0]: CONS_CSV, S.LIST_URLS[S.CONS][1]: b"",
-          S.UN_XML: UN, S.CA_XML: CA}
+          S.UN_XML: UN, S.CA_XML: CA, S.UK_XML: UK}
 
 
 class Lists:
@@ -122,7 +137,7 @@ class Screening(Base):
         self.assertEqual(a["label"], "match")
 
     def test_one_word_rules(self):
-        for name, want in {"Rosneft": True, "Lukoil": True, "Gazprom": False, "Deripaska": True,
+        for name, want in {"Rosneft": True, "Lukoil": True, "Gazprom": False, "Deripaska": False,
                            "Smith": False, "Huawei": True, "Bank": False}.items():
             self.assertIs(self.m(name)["matched"], want, name)
 
@@ -138,6 +153,32 @@ class Screening(Base):
         self.assertIn("BANK MARKAZI", self.m("TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81")["matches"][0])
         self.assertTrue(self.m("M/T Long Xing 627")["matched"])
 
+    def test_uk_list(self):
+        a = self.m("Aeroflot")
+        self.assertEqual((a["matched"], a["lists"]), (True, [S.UK]))
+        self.assertIn("UK Sanctions List: PJSC Aeroflot [entity; Russia; id RUS1444]", a["matches"][0])
+        self.assertTrue(any("ABRAMOVICH, Roman Arkadyevich" in x and "RUS0270" in x for x in self.m("Roman Abramovich")["matches"]))
+        self.assertIn("Petrel 8", self.m("IMO 9562233")["matches"][0])
+        self.assertFalse(self.m("Romka Abram")["matched"])          # a low quality a.k.a. is only a possible match
+
+    def test_one_surname_alone_is_not_a_match(self):
+        a = self.m("Deripaska")
+        self.assertFalse(a["matched"])
+        self.assertTrue(any("DERIPASKA" in p for p in a["possible_matches"]))
+
+    def test_common_names_need_most_of_the_listed_name(self):
+        for name in ("Maria Garcia", "Carlos Hernandez", "Mario Garcia Duran"):
+            self.assertFalse(self.m(name)["matched"], name)
+        self.assertTrue(self.m("Maria Del Rosario Garcia Duran")["matched"])
+        self.assertTrue(self.m("Maria Garcia Duran")["matched"])            # one listed word left over
+
+    def test_close_spelling_keeps_the_first_letter_and_short_words_are_strict(self):
+        self.assertEqual(S.token_sim("hernandez", "fernandez"), 0)
+        self.assertEqual(S.token_sim("maria", "mario"), 0)
+        self.assertEqual(S.token_sim("rusal", "rusag"), 0)
+        self.assertGreater(S.token_sim("vladmir", "vladimir"), S.TOKEN_SIM)
+        self.assertGreater(S.token_sim("hasan", "hassan"), S.SHORT_SIM)
+
     def test_weak_alias_is_only_a_possible_match(self):
         a = self.m("Abu Weakname")
         self.assertFalse(a["matched"])
@@ -148,7 +189,7 @@ class Screening(Base):
         f = Lists()
         ask({"name": "x y"}, f)
         self.assertEqual({u for u, _ in f.asked}, set(ROUTES))
-        self.assertTrue(all(cap == S.MAX_LIST_BYTES for _, cap in f.asked))
+        self.assertTrue(all(cap == (S.MAX_LIST_BYTES_UK if u == S.UK_XML else S.MAX_LIST_BYTES) for u, cap in f.asked))
         ask({"name": "Hamas"}, f)                        # the next question uses the cached lists
         self.assertEqual(len(f.asked), len(ROUTES))
 

@@ -2,8 +2,8 @@ version: "1"
 kind: "miner"
 slug: "sanctions-list-screen"
 protocol: "generic"
-name: "Sanctions List Screen (OFAC, UN, Canada) by AdversarialEval"
-description: "Screens a person, company, vessel or wallet against sanctions lists read from their publishers every hour: the US Treasury OFAC SDN list with its a.k.a. names, OFAC's Consolidated non-SDN lists, the UN Security Council Consolidated List and Canada's Consolidated Autonomous Sanctions List, with aliases and original-script names. Names are compared word by word in any order after removing accents, punctuation, legal forms and name particles, with Cyrillic transliterated, so \"Vladimir Putin\" matches \"PUTIN, Vladimir Vladimirovich\" and \"Владимир Путин\" matches too. Close spellings match; look-alike names below the rule come back as possible matches, never as matches. IMO numbers and digital currency addresses are matched exactly. matched is null, not false, when a list could not be read. A name match is not identity confirmation. Sources: OFAC SDN and Consolidated lists (US Treasury) (US government work, public domain); UN Security Council Consolidated List (public, published by the United Nations); Canada Consolidated Autonomous Sanctions List (Global Affairs Canada) (Open Government Licence - Canada). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+name: "Sanctions List Screen (OFAC, UN, UK, Canada) by AdversarialEval"
+description: "Screens a person, company, vessel or wallet against sanctions lists read from their publishers every hour: the US Treasury OFAC SDN list with its a.k.a. names, OFAC's Consolidated non-SDN lists, the UN Security Council Consolidated List, the UK Sanctions List (FCDO) and Canada's Consolidated Autonomous Sanctions List, with aliases and original-script names. Names are compared word by word in any order after removing accents, punctuation, legal forms and name particles, with Cyrillic transliterated, so \"Vladimir Putin\" matches \"PUTIN, Vladimir Vladimirovich\" and \"Владимир Путин\" matches too. Close spellings match. A query must name nearly all of a listed name, so a common first name and surname that are only part of a longer listed name, or a surname alone, come back as possible matches, never as matches. IMO numbers and digital currency addresses are matched exactly. matched is null, not false, when a list could not be read. A name match is not identity confirmation. Sources: OFAC SDN and Consolidated lists (US Treasury) (US government work, public domain); UN Security Council Consolidated List (public, published by the United Nations); Canada Consolidated Autonomous Sanctions List (Global Affairs Canada) (Open Government Licence - Canada); UK Sanctions List (Foreign, Commonwealth and Development Office) (Open Government Licence v3.0). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 300
@@ -24,7 +24,7 @@ endpoints:
     external_path: "/p/sanctions-list-screen/screen"
     method: "POST"
     content_type: "application/json"
-    description: "Screen one person or entity name (or an IMO number or wallet address) against the OFAC SDN, OFAC non-SDN, UN and Canada consolidated lists. Returns matched, the matching entries with list, type, programs and id, the lists checked and the best match score."
+    description: "Screen one person or entity name (or an IMO number or wallet address) against the OFAC SDN, OFAC non-SDN, UN, UK and Canada consolidated lists. Returns matched, the matching entries with list, type, programs and id, the lists checked and the best match score."
     intents:
       - "SANCTIONS_SCREENING_MATCH_GENERAL"
     params:

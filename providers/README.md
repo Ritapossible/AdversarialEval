@@ -23,7 +23,7 @@ a wrong guess is worse than an abstention.
 | `cve-facts-nvd` | VULNERABILITY_TRIAGE_GENERAL registered (CVE_LOOKUP_CVSS served at /cvss, not registered) | NVD (via the CIRCL mirror first), CISA KEV, FIRST EPSS | [22](cases/cve-facts-nvd.jsonl), all pass live |
 | `dns-tls-facts` | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | Cloudflare and Google DoH (must agree), live TLS handshake with a two-sided canary | [23](cases/dns-tls-facts.jsonl), all pass live |
 | `ci-check-verifier` | CODE_PATCH_VERIFY_GENERAL | GitHub REST API: check runs (latest run of each check), commit statuses, pulls, Actions runs; GitLab REST API v4: pipelines, merge requests, commits (gitlab.com and five public GitLab servers) | [16](cases/ci-check-verifier.jsonl), all pass live |
-| `sanctions-list-screen` | SANCTIONS_SCREENING_MATCH_GENERAL | OFAC SDN and Consolidated (non-SDN) exports, UN Security Council Consolidated List, Canada's Consolidated Autonomous Sanctions List, re-read hourly | [20](cases/sanctions-list-screen.jsonl), all pass live |
+| `sanctions-list-screen` | SANCTIONS_SCREENING_MATCH_GENERAL | OFAC SDN and Consolidated (non-SDN) exports, UN Security Council Consolidated List, Canada's Consolidated Autonomous Sanctions List, UK Sanctions List (FCDO), re-read hourly | [23](cases/sanctions-list-screen.jsonl), all pass |
 | `company-register-check` | CORPORATE_REGISTRY_LOOKUP_GENERAL | Brønnøysund (Norway), INSEE Sirene via recherche-entreprises (France), GLEIF LEI index (everywhere else) | [17](cases/company-register-check.jsonl), all pass live |
 
 They are served at `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. `GET /p` lists them

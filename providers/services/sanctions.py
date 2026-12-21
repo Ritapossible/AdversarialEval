@@ -1,4 +1,4 @@
-"""Sanctions List Screen: is a name on the OFAC, UN or Canada sanctions lists, read from the publishers?
+"""Sanctions List Screen: is a name on the OFAC, UN, UK or Canada sanctions lists, read from the publishers?
 
 Intent:
   /screen  SANCTIONS_SCREENING_MATCH_GENERAL  name, matched, matches, lists, match_score
@@ -8,20 +8,23 @@ Lists, downloaded from their publishers and re-read every hour:
   - OFAC Consolidated (non-SDN) list: SSI, NS-MBS, CMIC, FSE, PLC and the other non-SDN programs
   - UN Security Council Consolidated List, names, aliases and original-script names
   - Canada's Consolidated Autonomous Sanctions List (SEMA and JVCFOA), names, aliases, vessels
+  - the UK Sanctions List (FCDO), names, aliases, non-Latin names, ships with IMO numbers
 
 How a name is compared:
   1. Both sides are folded the same way: accents removed, Cyrillic transliterated, punctuation and
      case dropped, and legal forms ("JSC", "Ltd", "Aktiengesellschaft") and name particles ("al",
      "bin", "van") left out of the comparison.
   2. Word order does not matter: "Vladimir Putin" is compared with "PUTIN, Vladimir Vladimirovich"
-     word by word. A word matches exactly, by a close spelling (Jaro-Winkler 0.88 or more, words of
-     four letters or more), by the same consonants in a long word ("Hezbollah" and "Hizballah"), or
-     as an initial.
+     word by word. A word matches exactly, by a close spelling with the same first letter
+     (Jaro-Winkler 0.88 or more for words of six letters or more, 0.93 for words of four or five),
+     by the same consonants in a long word ("Hezbollah" and "Hizballah"), or as an initial.
   3. A listed name is a match when every word of the query is found in it, the words found are
-     close (average 0.92 or more), and they cover at least half of the listed name (two fifths
-     when the spelling is exact). A one-word query matches only a listed name that is that one word,
-     an entity whose first distinctive word it is (for example "Rosneft"), or a person whose listed
-     surname it is (for example "Deripaska"), and only when that word is rare on the lists.
+     close (average 0.92 or more), and they cover nearly all of the listed name: at most one listed
+     word left over, or two thirds of it. So "Vladimir Putin" matches PUTIN, Vladimir Vladimirovich,
+     but "Maria Garcia" does not match GARCIA DURAN, Maria Del Rosario. A one-word query matches
+     only a listed name that is that one word, or an entity whose first distinctive word it is
+     (for example "Rosneft") when that word is rare on the lists. A surname alone ("Deripaska") is
+     only a possible match.
   4. IMO numbers and digital currency addresses are matched exactly against the identifiers the
      lists publish.
 match_score is the best score from 0 to 1. Every match scores 0.9 or more, and a name below the rule
@@ -54,25 +57,31 @@ SDN, CONS, UN = "OFAC SDN", "OFAC Consolidated (non-SDN)", "UN Security Council 
 CA = "Canada Consolidated Autonomous Sanctions List"
 CA_XML = ("https://www.international.gc.ca/world-monde/assets/office_docs/international_relations-"
           "relations_internationales/sanctions/sema-lmes.xml")
+UK = "UK Sanctions List"
+UK_XML = "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
 LIST_URLS = {
     SDN: (f"{OFAC}/SDN.CSV", f"{OFAC}/ALT.CSV"),
     CONS: (f"{OFAC}/CONS_PRIM.CSV", f"{OFAC}/CONS_ALT.CSV"),
     UN: (UN_XML,),
     CA: (CA_XML,),
+    UK: (UK_XML,),
 }
 LIST_PAGES = {
     SDN: "https://sanctionssearch.ofac.treas.gov/",
     CONS: "https://ofac.treasury.gov/consolidated-sanctions-list-non-sdn-lists",
     UN: "https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list",
     CA: "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/consolidated-consolide.aspx?lang=eng",
+    UK: "https://www.gov.uk/government/publications/the-uk-sanctions-list",
 }
 REFRESH = 3600.0       # seconds between re-reads of a list
 STALE_OK = 24 * 3600.0  # a list that cannot be re-read is still used for a day, and the answer says so
 MAX_LIST_BYTES = 16_000_000
+MAX_LIST_BYTES_UK = 40_000_000  # the UK XML is about 22 MB
 
 MATCH_AT = 0.9
 POSSIBLE_AT = 0.75
 TOKEN_SIM = 0.88
+SHORT_SIM = 0.93   # words of five letters or fewer
 
 # Name particles and legal forms: kept for display, left out of the comparison.
 PARTICLES = {"al", "el", "ul", "ad", "as", "an", "bin", "ibn", "bint", "ben", "de", "da", "del", "der",
@@ -96,19 +105,6 @@ GENERIC = {"bank", "group", "holding", "holdings", "international", "trading", "
            "university", "institute", "research", "scientific", "center", "centre", "logistics",
            "marine", "maritime", "finance", "financial", "capital", "partners", "agency", "office"}
 RARE_DF = 25       # a one-word entity query must name a word that heads at most this many entries
-RARE_SURNAME = 4   # a one-word person query must be a surname listed on at most this many people
-# Surnames shared by millions: on their own they identify nobody, so they never match alone.
-COMMON_SURNAMES = {"smith", "johnson", "williams", "brown", "jones", "garcia", "miller", "davis", "rodriguez",
-                   "martinez", "hernandez", "lopez", "gonzalez", "wilson", "anderson", "thomas", "taylor",
-                   "moore", "jackson", "martin", "white", "harris", "clark", "lewis", "walker", "young",
-                   "perez", "sanchez", "ramirez", "torres", "flores", "rivera", "gomez", "diaz", "morales",
-                   "reyes", "cruz", "ortiz", "gutierrez", "chavez", "ivanov", "smirnov", "kuznetsov", "popov",
-                   "petrov", "sokolov", "volkov", "kozlov", "novikov", "morozov", "wang", "zhang", "chen",
-                   "yang", "huang", "zhao", "zhou", "kumar", "singh", "sharma", "patel", "khan", "ahmed",
-                   "hassan", "hussein", "hussain", "mohammed", "muhammad", "mohamed", "ali", "ibrahim",
-                   "abdullah", "rahman", "kim", "park", "choi", "nguyen", "tran", "pham", "muller", "schmidt",
-                   "schneider", "fischer", "weber", "meyer", "wagner", "becker", "rossi", "russo", "silva",
-                   "santos", "oliveira", "souza", "pereira", "costa", "ferreira", "dubois", "bernard", "moreau"}
 
 IMO_RE = re.compile(r"\bIMO\s*(?:number\s*)?(\d{7})\b", re.I)
 WALLET_RE = re.compile(r"Digital Currency Address - ([A-Z0-9]+) ([A-Za-z0-9]{20,})")
@@ -142,7 +138,9 @@ def token_sim(q: str, l: str) -> float:
     if min(len(q), len(l)) < 4 or abs(len(q) - len(l)) >= 3:
         return 0.0                         # "Ivanov" is not "Ivanovich": a patronymic is not a surname
     s = jaro_winkler(q, l)
-    if s >= TOKEN_SIM:
+    # A close spelling keeps the first letter ("Fernandez" is not "Hernandez"), and a short word needs a
+    # closer spelling ("Maria" is not "Mario", "Rusal" is not "RusAg").
+    if q[0] == l[0] and s >= (SHORT_SIM if min(len(q), len(l)) <= 5 else TOKEN_SIM):
         return s
     if min(len(q), len(l)) >= 6 and abs(len(q) - len(l)) <= 2 and len(skeleton(q)) >= 4 and skeleton(q) == skeleton(l):
         return TOKEN_SIM + 0.02
@@ -261,6 +259,46 @@ def parse_un(raw: bytes) -> tuple[list[Entry], list[tuple[str, str, bool]]]:
     return entries, aliases
 
 
+UK_REGIME = re.compile(r"^The\s+|\s*\((?:Sanctions|Asset-Freezing)\)|\s*\(EU Exit\)|\s+Regulations\s+\d{4}$", re.I)
+
+
+def parse_uk(raw: bytes) -> tuple[list[Entry], list[tuple[str, str, bool]]]:
+    """The FCDO UK Sanctions List XML: one Designation per person, entity or ship, read as a stream
+    so the 22 MB file is never held as one tree."""
+    entries, aliases = [], []
+    for _, el in ET.iterparse(io.BytesIO(raw), events=("end",)):
+        if el.tag != "Designation":
+            continue
+        uid = _text(el, "UniqueID")
+        kind = {"individual": "individual", "ship": "vessel"}.get(_text(el, "IndividualEntityShip").lower(), "entity")
+        names: list[tuple[str, bool, bool]] = []   # (name, primary, weak)
+        for n in el.iter("Name"):
+            given = " ".join(x for x in (_text(n, f"Name{i}") for i in range(1, 6)) if x)
+            last = _text(n, "Name6")
+            if kind == "individual" and given and last:
+                full = f"{last}, {given}"
+            else:
+                full = " ".join(x for x in (given, last) if x)
+            if full:
+                names.append((full, _text(n, "NameType").lower().startswith("primary"),
+                              _text(n, "AliasStrength").lower().startswith("low")))
+        for n in el.iter("NameNonLatinScript"):
+            if n.text and n.text.strip():
+                names.append((n.text.strip(), False, False))
+        if not uid or not names:
+            el.clear()
+            continue
+        primary = next((x for x, p, _ in names if p), names[0][0])
+        ids = {m for m in (re.sub(r"\D", "", x.text or "") for x in el.iter("IMONumber")) if len(m) == 7}
+        regime = UK_REGIME.sub("", _text(el, "RegimeName")).strip()
+        entries.append(Entry(UK, uid, primary, kind, regime, ids))
+        aliases.extend((uid, x, weak) for x, _, weak in names if x != primary)
+        el.clear()
+    if not entries:
+        raise SourceError("UK list: the XML had no designations")
+    return entries, aliases
+
+
 @dataclass
 class Snapshot:
     entries: list[Entry]
@@ -272,7 +310,7 @@ class Snapshot:
 def fetch_list(name: str, f: Fetcher) -> Snapshot:
     bodies = []
     for url in LIST_URLS[name]:
-        r = f.get(url, headers={"Accept": "*/*"}, ttl=0, max_bytes=MAX_LIST_BYTES)
+        r = f.get(url, headers={"Accept": "*/*"}, ttl=0, max_bytes=MAX_LIST_BYTES_UK if name == UK else MAX_LIST_BYTES)
         if r.status != 200:
             raise SourceError(f"{name}: {url} answered HTTP {r.status}")
         bodies.append(r.body)
@@ -280,6 +318,8 @@ def fetch_list(name: str, f: Fetcher) -> Snapshot:
         entries, aliases = parse_un(bodies[0])
     elif name == CA:
         entries, aliases = parse_canada(bodies[0])
+    elif name == UK:
+        entries, aliases = parse_uk(bodies[0])
     else:
         entries, aliases = parse_ofac(name, *bodies)
     return Snapshot(entries, aliases, utc_now(), time.monotonic())
@@ -293,7 +333,6 @@ class Index:
         self.by_token: dict[str, list[int]] = {}
         self.by_id: dict[str, list[int]] = {}
         self.head_df: dict[str, int] = {}
-        self.surname_df: dict[str, int] = {}
         for snap in snaps.values():
             base = len(self.entries)
             self.entries.extend(snap.entries)
@@ -305,13 +344,6 @@ class Index:
             for uid, alias, weak in snap.aliases:
                 if uid in pos:
                     self._add(pos[uid], alias, weak)
-        people: dict[str, set[int]] = {}
-        for rec in self.names:
-            if self.entries[rec.entry].kind == "individual" and "," in rec.display:
-                sur = content_tokens(rec.display.split(",")[0])
-                if len(sur) == 1:
-                    people.setdefault(sur[0], set()).add(rec.entry)
-        self.surname_df = {k: len(v) for k, v in people.items()}
         for rec in self.names:
             if self.entries[rec.entry].kind != "individual":
                 head = next((t for t in rec.tokens if t not in GENERIC), None)
@@ -430,7 +462,9 @@ def score_name(q: tuple[str, ...], rec: NameRec, idx: Index) -> Hit:
     full = len(found) == len(q)
     if len(q) >= 2:
         avg = sum(found) / len(found) if found else 0.0
-        ok = full and avg >= 0.92 and (l_cov >= 0.5 or (avg >= 0.97 and l_cov >= 0.4))
+        # The query must name nearly all of the listed name: at most one listed word left over (a middle
+        # name or patronymic), or two thirds of it. "Maria Garcia" is not GARCIA DURAN, Maria Del Rosario.
+        ok = full and avg >= 0.92 and l_cov >= 0.5 and (len(l) - len(found) <= 1 or l_cov >= 2 / 3)
         why = "every word of the name is in the listed name"
     else:
         ok, why = False, ""
@@ -440,10 +474,6 @@ def score_name(q: tuple[str, ...], rec: NameRec, idx: Index) -> Hit:
               and q[0] not in GENERIC and next((t for t in l if t not in GENERIC), None) == q[0]
               and idx.head_df.get(q[0], 0) <= RARE_DF):
             ok, why = True, "the entity's name starts with this distinctive word"
-        elif (full and sims[0] == 1.0 and entry.kind == "individual" and len(q[0]) >= 5 and "," in rec.display
-              and q[0] not in COMMON_SURNAMES
-              and content_tokens(rec.display.split(",")[0]) == q and idx.surname_df.get(q[0], 99) <= RARE_SURNAME):
-            ok, why = True, "this rare surname is the listed person's surname"
     if rec.weak and ok:
         ok, why = False, "weak alias only"
     score = max(score, MATCH_AT) if ok else min(score, MATCH_AT - 0.01)
@@ -538,21 +568,22 @@ def handle(body: dict, f: Fetcher) -> Answer:
 
 SERVICE = Service(
     slug="sanctions-list-screen",
-    name="Sanctions List Screen (OFAC, UN, Canada) by AdversarialEval",
-    version="1.0.0",
+    name="Sanctions List Screen (OFAC, UN, UK, Canada) by AdversarialEval",
+    version="1.1.0",
     description=("Screens a person, company, vessel or wallet against sanctions lists read from their "
                  "publishers every hour: the US Treasury OFAC SDN list with its a.k.a. names, OFAC's "
-                 "Consolidated non-SDN lists, the UN Security Council Consolidated List and Canada's "
-                 "Consolidated Autonomous Sanctions List, with aliases and original-script names. Names are compared word by word in any order after removing "
+                 "Consolidated non-SDN lists, the UN Security Council Consolidated List, the UK Sanctions List "
+                 "(FCDO) and Canada's Consolidated Autonomous Sanctions List, with aliases and original-script names. Names are compared word by word in any order after removing "
                  "accents, punctuation, legal forms and name particles, with Cyrillic transliterated, so "
                  "\"Vladimir Putin\" matches \"PUTIN, Vladimir Vladimirovich\" and \"Владимир Путин\" matches "
-                 "too. Close spellings match; look-alike names below the rule come back as possible matches, "
-                 "never as matches. IMO numbers and digital currency addresses are matched exactly. matched "
+                 "too. Close spellings match. A query must name nearly all of a listed name, so a common first "
+                 "name and surname that are only part of a longer listed name, or a surname alone, come back as "
+                 "possible matches, never as matches. IMO numbers and digital currency addresses are matched exactly. matched "
                  "is null, not false, when a list could not be read. A name match is not identity confirmation."),
     endpoints=[
         Endpoint(path="/screen", intent="SANCTIONS_SCREENING_MATCH_GENERAL",
                  description=("Screen one person or entity name (or an IMO number or wallet address) against "
-                              "the OFAC SDN, OFAC non-SDN, UN and Canada consolidated lists. Returns matched, the "
+                              "the OFAC SDN, OFAC non-SDN, UN, UK and Canada consolidated lists. Returns matched, the "
                               "matching entries with list, type, programs and id, the lists checked and the "
                               "best match score."),
                  params=[Param("name", "string", "Person, company, vessel name, IMO number or wallet address to screen")],
@@ -566,8 +597,10 @@ SERVICE = Service(
                     "US government work, public domain"),
              Source("UN Security Council Consolidated List", UN_XML, "public, published by the United Nations"),
              Source("Canada Consolidated Autonomous Sanctions List (Global Affairs Canada)", CA_XML,
-                    "Open Government Licence - Canada")],
-    limitations=["Lists covered: OFAC SDN, OFAC non-SDN consolidated, UN and Canada. EU, UK and other national lists are not covered.",
+                    "Open Government Licence - Canada"),
+             Source("UK Sanctions List (Foreign, Commonwealth and Development Office)", UK_XML,
+                    "Open Government Licence v3.0")],
+    limitations=["Lists covered: OFAC SDN, OFAC non-SDN consolidated, UN, UK and Canada. The EU list and other national lists are not covered.",
                  "Name matching is not identity confirmation.",
                  "Lists are re-read every hour; a designation published minutes ago may not be included yet."],
 )
