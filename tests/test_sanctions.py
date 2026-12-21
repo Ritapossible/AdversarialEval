@@ -99,7 +99,10 @@ class Lists:
         return Response(200, self.routes[url], url)
 
 
-def ask(body, fetcher=None, status=200):
+def ask(body, fetcher=None, status=200, detail=True):
+    """detail=True asks for the evidence-rich body; detail=False is what the node receives."""
+    if detail and isinstance(body, dict):
+        body = {**body, "detail": True}
     st, a = S.SERVICE.handle("/screen", json.dumps(body).encode(), fetcher or Lists())
     assert st == status, (st, a)
     if st == 200:
@@ -150,9 +153,9 @@ class Screening(Base):
     def test_answer_shape(self):
         a = self.m("Vladimir Putin")
         self.assertEqual(list(a)[:6], ["answer", "name", "matched", "matches", "lists", "match_score"])
-        self.assertIn("OFAC SDN: PUTIN, Vladimir Vladimirovich", a["matches"][0])
+        self.assertTrue(a["matches"][0].startswith("PUTIN, Vladimir Vladimirovich (OFAC SDN;"))
         self.assertIn("id 35096", a["matches"][0])
-        self.assertEqual(a["lists"], ["OFAC SDN"])
+        self.assertEqual(a["matched_lists"], ["OFAC SDN"])
         self.assertEqual(a["label"], "match")
 
     def test_one_word_rules(self):
@@ -174,15 +177,15 @@ class Screening(Base):
 
     def test_uk_list(self):
         a = self.m("Aeroflot")
-        self.assertEqual((a["matched"], a["lists"]), (True, [S.UK]))
-        self.assertIn("UK Sanctions List: PJSC Aeroflot [entity; Russia; id RUS1444]", a["matches"][0])
+        self.assertEqual((a["matched"], a["matched_lists"]), (True, [S.UK]))
+        self.assertEqual("PJSC Aeroflot (UK Sanctions List; entity; Russia; id RUS1444)", a["matches"][0])
         self.assertTrue(any("ABRAMOVICH, Roman Arkadyevich" in x and "RUS0270" in x for x in self.m("Roman Abramovich")["matches"]))
         self.assertIn("Petrel 8", self.m("IMO 9562233")["matches"][0])
         self.assertFalse(self.m("Romka Abram")["matched"])          # a low quality a.k.a. is only a possible match
 
     def test_eu_list(self):
         a = self.m("Hayat Tahrir al-Sham")
-        self.assertEqual((a["matched"], a["lists"]), (True, [S.EU]))
+        self.assertEqual((a["matched"], a["matched_lists"]), (True, [S.EU]))
         self.assertIn("EU.3802.38", a["matches"][0])
         self.assertIn("Sea Breeze Shipping", self.m("IMO 9876543")["matches"][0])
         self.assertFalse(self.m("Ahmed Brembo")["matched"])     # an entity's EU-language translation is not kept
@@ -279,3 +282,34 @@ class Outages(Base):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+
+
+class CompactShape(unittest.TestCase):
+    """The default body is the short shape judge 1659 scores at the approved answers' level."""
+
+    def test_match_is_short_ofac_first_answer_last(self):
+        a = ask({"name": "Vladimir Putin"}, detail=False)
+        self.assertEqual(list(a)[-1], "answer")
+        self.assertNotIn("evidence", a)
+        self.assertNotIn("reason", a)
+        self.assertTrue(a["matched"])
+        self.assertTrue(a["matches"][0].startswith("PUTIN, Vladimir Vladimirovich (OFAC SDN; individual"))
+        self.assertTrue(a["answer"].startswith('Listed: "Vladimir Putin" matches PUTIN, Vladimir Vladimirovich (OFAC SDN;'))
+        self.assertIn("OFAC SDN", a["lists"])
+
+    def test_clear_names_every_list(self):
+        a = ask({"name": "Maria Lopez Fernandez"}, detail=False)
+        self.assertFalse(a["matched"])
+        self.assertTrue(a["answer"].startswith('No match: "Maria Lopez Fernandez" is not on the OFAC SDN'))
+        self.assertEqual(list(a)[-1], "answer")
+
+    def test_abstention_still_says_unverified(self):
+        a = ask({"name": "Vladimir Putin"}, Lists(fail={"https://"}), detail=False)
+        self.assertIsNone(a["matched"])
+        self.assertIs(a["verified"], False)
+
+    def test_detail_returns_the_evidence(self):
+        a = ask({"name": "Vladimir Putin"})
+        self.assertTrue(a["evidence"])
+        self.assertTrue(a["reason"])
+

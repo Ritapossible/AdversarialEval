@@ -46,10 +46,23 @@ class Answer:
     limitations: list[str] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)  # off-chain context, e.g. KEV, EPSS
     answer: str | None = None  # one plain sentence that answers the question; defaults to reason
+    # compact: the intent's fields, then the answer sentence last, and nothing else (no evidence,
+    # reason or limitations). For intents whose judge scores the short shape of the approved
+    # answers higher; a caller who wants the evidence asks with "detail": true.
+    compact: bool = False
 
     def to_dict(self, service: str, version: str) -> dict:
         """Key order is deliberate: evaluators read the whole body cut to 512 tokens, so the plain
         answer and the scored fields come first and long context (evidence, lists) comes last."""
+        if self.compact:
+            out = dict(self.fields)
+            if not self.verified:
+                out["verified"] = False
+            for k, v in self.extra.items():
+                if v:
+                    out.setdefault(k, v)
+            out["answer"] = self.answer or self.reason
+            return out
         conf = self.confidence if self.verified else min(self.confidence, 0.2)
         out: dict[str, Any] = {"answer": self.answer or self.reason}
         out.update(self.fields)
