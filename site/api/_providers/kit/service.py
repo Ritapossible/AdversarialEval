@@ -28,6 +28,7 @@ class Param:
     type: str
     description: str
     required: bool = True
+    max_length: int = 2048
 
 
 @dataclass(frozen=True)

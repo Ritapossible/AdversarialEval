@@ -665,6 +665,75 @@ class CiCheck(unittest.TestCase):
         self.ask({"patch": "no repository here"}, {}, status=400)
 
 
+class FakeChat:
+    def __init__(self, replies, key="k"):
+        self.replies, self.key, self.calls = list(replies), key, []
+
+    def _call(self, model, system, user, max_tokens, timeout):
+        self.calls.append((model, user))
+        return self.replies.pop(0) if self.replies else None
+
+
+class PatchReview(unittest.TestCase):
+    DIFF = ("Bug: divide() crashes when b is 0; it should return None.\n--- a/calc.py\n+++ b/calc.py\n"
+            "@@ -1,2 +1,4 @@\n def divide(a, b):\n+    if b == 0:\n+        return None\n     return a / b\n")
+
+    def chat(self, replies, key="k"):
+        from providers.kit.llm import Chat
+        c = Chat(["m1", "m2"], budget=20, key=key)
+        fake = FakeChat(replies, key)
+        c._call = fake._call
+        return c, fake
+
+    def test_what_is_reviewable(self):
+        from providers.services.cicheck import reviewable
+        self.assertTrue(reviewable(self.DIFF))
+        self.assertTrue(reviewable("Is this fix right?\ndef add(a, b):\n    return a - b\nclass X:\n    pass"))
+        for t in ("did the build pass?", "o/r#7", "the patch is fine", "+1 from me"):
+            self.assertFalse(reviewable(t), t)
+
+    def test_review_pass_and_fail(self):
+        from providers.services import cicheck
+        c, fake = self.chat(['```json\n{"passed": true, "reason": "The b == 0 guard returns None."}\n```'])
+        a = cicheck.review_answer(self.DIFF, c).to_dict("s", "1")
+        self.assertEqual((a["conclusion"], a["passed"], a["verified"], a["label"]), ("success", True, False, "review-pass"))
+        self.assertEqual((a["pipeline"], a["model"]), ("patch review (no CI run)", "m1"))
+        self.assertIn("b == 0", a["answer"])
+        self.assertIn("no tests or CI were run", a["limitations"][0])
+        self.assertEqual(schema.check("CODE_PATCH_VERIFY_GENERAL", a), [])
+        self.assertIn("divide", fake.calls[0][1])
+        c, _ = self.chat(['{"passed": false, "reason": "It still divides by zero."}'])
+        a = cicheck.review_answer(self.DIFF, c).to_dict("s", "1")
+        self.assertEqual((a["conclusion"], a["passed"], a["label"]), ("failure", False, "review-fail"))
+
+    def test_unreadable_reply_falls_back_to_the_next_model(self):
+        from providers.services import cicheck
+        c, fake = self.chat(["I think it is fine", '{"passed": "yes"}', '{"passed": true, "reason": "ok"}'])
+        a = cicheck.review_answer(self.DIFF, c).to_dict("s", "1")
+        self.assertEqual([m for m, _ in fake.calls], ["m1", "m2"])        # two models, no third call
+        self.assertIsNone(a["passed"])
+        self.assertIn("did not answer", a["reason"])
+
+    def test_no_key_abstains_without_a_call(self):
+        from providers.services import cicheck
+        c, fake = self.chat(['{"passed": true}'], key="")
+        a = cicheck.review_answer(self.DIFF, c).to_dict("s", "1")
+        self.assertEqual((a["passed"], a["verified"], fake.calls), (None, False, []))
+        self.assertIn("No review model is configured", a["reason"])
+
+    def test_a_ci_reference_still_wins_over_review(self):
+        from providers.services import cicheck
+        called = []
+        orig = cicheck.review_answer
+        cicheck.review_answer = lambda *a, **k: called.append(1)
+        try:
+            s, a = CI.handle("/patch", json.dumps({"patch": f"o/r@{SHA}\n" + self.DIFF}).encode(),
+                             FakeFetcher(gh_routes([("test", "completed", "success", 1)])))
+        finally:
+            cicheck.review_answer = orig
+        self.assertEqual((s, a["passed"], called), (200, True, []))
+
+
 class StandaloneServer(unittest.TestCase):
     def test_routes_match_vercel(self):
         import threading

@@ -75,7 +75,7 @@ def build(service, base_url: str) -> dict:
             }},
         })
         for p in e.params:
-            props.setdefault(p.name, {"type": p.type, "minLength": 1, "maxLength": 2048})
+            props.setdefault(p.name, {"type": p.type, "minLength": 1, "maxLength": p.max_length})
             if p.required and p.name in common and p.name not in required:
                 required.append(p.name)
         out = {}
