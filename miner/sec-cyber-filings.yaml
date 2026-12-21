@@ -1,0 +1,74 @@
+version: "1"
+kind: "miner"
+slug: "sec-cyber-filings"
+protocol: "generic"
+name: "Regulatory Filings with Cyber-Incident Disclosures (SEC EDGAR, Federal Register) by AdversarialEval"
+description: "Counts and lists a company's SEC filings in a period, read live from EDGAR (name, ticker or CIK; a form word such as 10-K or 8-K narrows the count). Add a cyber word (cybersecurity incident, breach, ransomware) and only its cyber-incident disclosures are counted: 8-K filings that report Item 1.05, plus 8-K and 6-K filings whose text mentions a cybersecurity incident, each labelled with how it was found. A cyber concern with no company counts Item 1.05 filings across the market. Products and concerns that are not companies are counted in the Federal Register. Every filing comes with its sec.gov or federalregister.gov link; a company that is not an SEC filer gets no count rather than a guess. Sources: SEC EDGAR submissions API (US government data, public; SEC fair-access policy (declared User-Agent, under 10 requests/s)); SEC EDGAR full-text search (US government data, public); Federal Register API (US government data, public domain). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/filings"
+    external_path: "/p/sec-cyber-filings/filings"
+    method: "POST"
+    content_type: "application/json"
+    description: "Number of matching regulatory filings for a company, product or concern in a period, newest first, with titles and links; cyber-incident disclosures when the entity names a cyber concern."
+    intents:
+      - "REGULATORY_FILING_MONITOR_GENERAL"
+    params:
+      body:
+        required:
+          - name: "entity"
+            type: "string"
+            intents:
+              - "REGULATORY_FILING_MONITOR_GENERAL"
+            description: "Company, product or concern, e.g. 'UnitedHealth cybersecurity incident' or 'Apple 10-K'"
+          - name: "period"
+            type: "string"
+            intents:
+              - "REGULATORY_FILING_MONITOR_GENERAL"
+            description: "Period to search, e.g. last 12 months, 2024, Q1 2025, since 2024-06-01"
+input_schema:
+  type: "object"
+  required:
+    - "entity"
+    - "period"
+  properties:
+    entity:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    period:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: "/filings"
+    input:
+      entity:
+        from: "entity"
+      period:
+        from: "period"
+    output:
+      filing_count:
+        path: "filing_count"
+semantics:
+  supported_intents:
+    - "REGULATORY_FILING_MONITOR_GENERAL"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"
