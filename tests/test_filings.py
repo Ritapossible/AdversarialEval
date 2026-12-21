@@ -94,7 +94,7 @@ class Filings(unittest.TestCase):
         out, fake = self.ask({"entity": "UnitedHealth cybersecurity incident", "period": "2024"}, fts=fts_body(hits))
         self.assertEqual(out["filing_count"], 2)  # 1.05 once, plus the 8.01 text mention; the 10-K is not counted
         self.assertIn("Item 1.05", out["filings"][1])
-        self.assertIn("describes a cyber incident", out["filings"][0])
+        self.assertIn("cyber-incident wording", out["filings"][0])
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(next(u for u, _ in fake.asked if "efts" in u)).query)
         self.assertEqual(q["ciks"], ["0000731766"])
         forms = {urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["forms"][0] for u, _ in fake.asked if "efts" in u}

@@ -344,7 +344,10 @@ def fts_many(queries: list[dict], f: Fetcher) -> tuple[int, list[dict], str]:
             if key not in seen:
                 seen.add(key)
                 hits.append(h)
-    return sum(r[0] for r in results), hits, results[0][2]
+    # A form search also returns that form's amendments, so totals overlap: "complete" means every
+    # query returned all of its own hits, not that the totals add up.
+    complete = all(len(hs) >= total for total, hs, _ in results)
+    return (len(hits) if complete else sum(r[0] for r in results)), hits, results[0][2]
 
 
 def fts_url(h: dict) -> str:
@@ -399,7 +402,7 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
             items = ",".join(h.get("items") or [])
             form = h.get("form") or h.get("file_type") or "8-K"
             found[adsh] = (h.get("file_date", ""), f"{form} filed {h.get('file_date', '')}"
-                           + (f", items {items}" if items else "") + " (text describes a cyber incident)", fts_url(h))
+                           + (f", items {items}" if items else "") + " (cyber-incident wording in the text; not an Item 1.05 report)", fts_url(h))
             extra += 1
         ev.append(Evidence("EDGAR full-text search", url,
                            f"{len(hits)} 8-K/6-K filing(s) of CIK {cik} use cyber-incident wording in the period; "
@@ -482,7 +485,7 @@ def handle(body: dict, f: Fetcher) -> Answer:
             out, ev2, lim2 = cyber_company(cik, ctitle, inwin, start, end, f)
             n = len(out)
             reason = (f"{who} made {n} cyber-incident disclosure(s) to the SEC in {pdesc}"
-                      + (": 8-K Item 1.05 filings plus 8-K event filings (items 8.01, 7.01) and 6-K reports whose text describes a cyber incident." if n else
+                      + (": 8-K Item 1.05 reports of a material cybersecurity incident, plus 8-K event filings (items 8.01, 7.01) and 6-K reports that use cyber-incident wording, each labelled." if n else
                          "; no 8-K Item 1.05 filing and no event filing describing a cyber incident."))
             lim += lim2 + ["The yearly 10-K Item 1C (cyber risk management) is not an incident and is not counted.",
                            "Filings found by their wording (not Item 1.05) may describe a past, minor or third-party incident; read them before relying on them."]
