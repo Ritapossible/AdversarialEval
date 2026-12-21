@@ -22,15 +22,26 @@ jobs:
         with:
           python-version: "3.11"
       - name: Self-test against the live Miner
+        # Some truth cases read third-party test hosts (badssl.com), which time out now and then.
+        # A failed run is repeated once after 90 s; the job fails only if the second run fails too,
+        # and both reports are kept.
         run: |
-          python -m providers.kit.selftest ${{ matrix.slug }} \
-            --url https://adversarialeval.vercel.app/p/${{ matrix.slug }} \
-            --min 0.9 --report health-${{ matrix.slug }}.json
+          run() {
+            python -m providers.kit.selftest ${{ matrix.slug }} \
+              --url https://adversarialeval.vercel.app/p/${{ matrix.slug }} \
+              --min 0.9 --report "$1"
+          }
+          if ! run health-${{ matrix.slug }}.json; then
+            echo "::warning::${{ matrix.slug }} failed the first run; repeating once in 90 s"
+            mv health-${{ matrix.slug }}.json health-${{ matrix.slug }}-first.json || true
+            sleep 90
+            run health-${{ matrix.slug }}.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: health-${{ matrix.slug }}-${{ github.run_id }}
-          path: health-${{ matrix.slug }}.json
+          path: health-${{ matrix.slug }}*.json
           retention-days: 30
   contract:
     # The node's intent contracts can change mid-season. A changed request or response schema fails
