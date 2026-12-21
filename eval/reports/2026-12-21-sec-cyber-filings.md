@@ -31,3 +31,15 @@ PASS no-entity                       144 ms
 - Market-wide Item 1.05, last 12 months: 28 filings.
 
 Not registered yet. Registration needs the owner's wallet.
+
+## Registered: 6758 (17:37 UTC)
+
+Owner registration tx 0x8bade9d7c71cac33…a2652921. `GET /api/miners/6758` at 17:37 UTC:
+
+```
+"registration_id":6758,"slug":"sec-cyber-filings","activation_status":"pending",
+"yaml_url":"https://raw.githubusercontent.com/Ritapossible/AdversarialEval/71ba12f4066de0737399ddb718be2293ff2c5ef2/miner/sec-cyber-filings.yaml",
+"yaml_hash":"95e0a1fe64b831da6039ef5c241fe60213a3d70b667555db2baaa79edce760f5",
+"supported_intents":["REGULATORY_FILING_MONITOR_GENERAL"],"rejection_reason":null,
+"validation":[{"intent_id":"REGULATORY_FILING_MONITOR_GENERAL","state":"queued","position":65,"routable":false}]
+```
