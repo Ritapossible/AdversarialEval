@@ -62,3 +62,16 @@ wasmRunnableUrl https://38-49-219-17.sslip.io/
 
 Node at 16:00 UTC: `{"error":"wasm registration not found"}` (not indexed yet). The incumbent is 1059
 (first Canonical, 20/28 vs foundation 15/28); a challenger must beat both by 2 pairs on the node's sample.
+
+### Node status 16:27 UTC
+
+`GET /api/wasm/1870` (indexed; URL and hash fields omitted, they match the read-back above):
+
+```
+"activation_status": "pending", "stage": "awaiting_compatible_material",
+"bond_amount": 0, "is_champion": false, "eval_score": 0,
+"eval": {"decision": "awaiting_material", "reason": "awaiting_compatible_material: awaiting_seed_epoch: no confirmed epoch recorded after the registration (2026-12-21T16:08:01Z)"},
+"registered_at": "2026-12-21T16:08:01Z", "updated_at": "2026-12-21T16:10:17Z"
+```
+
+The node waits for the first confirmed epoch after 16:08 UTC before it samples material. Nothing to fix.
