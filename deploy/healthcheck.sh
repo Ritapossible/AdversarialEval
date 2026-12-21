@@ -9,7 +9,7 @@ URL=${1:?usage: healthcheck.sh <https-url> [pairs.jsonl]}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATA=${2:-$ROOT/runs/SECURITY_REVIEW-minicheck-ref/security_review.val.jsonl}
 [ -f "$DATA" ] || DATA=$ROOT/data/validation/security_review.val.jsonl
-PKG=${PACKAGE:-$ROOT/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors}
+PKG=${PACKAGE:-$ROOT/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors}
 OUT=$(mktemp -d)
 case "$URL" in https://*) ;; *) echo "validators need https://"; exit 2 ;; esac
 bash "$ROOT/scripts/setup_foundation_ref.sh" >/dev/null
