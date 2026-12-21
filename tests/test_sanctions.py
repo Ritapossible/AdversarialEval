@@ -64,9 +64,28 @@ UK = """<?xml version="1.0" encoding="utf-8"?><Designations><DateGenerated>17/12
 <IndividualEntityShip>Ship</IndividualEntityShip><ShipDetails><Ship><IMONumbers><IMONumber>IMO9562233</IMONumber></IMONumbers></Ship></ShipDetails></Designation>
 </Designations>""".encode()
 
+EU_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<export xmlns="http://eu.europa.ec/fpi/fsd/export" generationDate="2026-12-16T17:36:34.526+01:00">
+<sanctionEntity euReferenceNumber="EU.3802.38" logicalId="7351">
+<regulation programme="TAQA"/><subjectType code="enterprise" classificationCode="E"/>
+<nameAlias wholeName="Tahrir al-Sham Hay'at" nameLanguage="" strong="true"/>
+<nameAlias wholeName="Hayat Tahrir al-Sham" nameLanguage="" strong="true"/>
+<nameAlias wholeName="Kadyrov Foundation" nameLanguage="EN" strong="true"/>
+<nameAlias wholeName="Organisation Ahmed Brembo" nameLanguage="SV" strong="true"/></sanctionEntity>
+<sanctionEntity euReferenceNumber="EU.9000.1" logicalId="9000">
+<regulation programme="RUS"/><subjectType code="person" classificationCode="P"/>
+<nameAlias wholeName="Ramzan Akhmatovich KADYROV" nameLanguage="" strong="true"/>
+<nameAlias wholeName="Рамзан Ахматович Кадыров" nameLanguage="RU" strong="true"/></sanctionEntity>
+<sanctionEntity euReferenceNumber="EU.9100.2" logicalId="9100">
+<regulation programme="RUS"/><subjectType code="enterprise" classificationCode="E"/>
+<nameAlias wholeName="Sea Breeze Shipping" nameLanguage="" strong="true"/>
+<identification number="9876543" identificationTypeCode="imo"/></sanctionEntity>
+</export>""".encode()
+EU_COPY = S.eu_compact(EU_XML, "2026-12-21T00:00:00Z")
+
 ROUTES = {S.LIST_URLS[S.SDN][0]: SDN_CSV, S.LIST_URLS[S.SDN][1]: ALT_CSV,
           S.LIST_URLS[S.CONS][0]: CONS_CSV, S.LIST_URLS[S.CONS][1]: b"",
-          S.UN_XML: UN, S.CA_XML: CA, S.UK_XML: UK}
+          S.UN_XML: UN, S.CA_XML: CA, S.UK_XML: UK, S.EU_COPY: EU_COPY}
 
 
 class Lists:
@@ -161,6 +180,33 @@ class Screening(Base):
         self.assertIn("Petrel 8", self.m("IMO 9562233")["matches"][0])
         self.assertFalse(self.m("Romka Abram")["matched"])          # a low quality a.k.a. is only a possible match
 
+    def test_eu_list(self):
+        a = self.m("Hayat Tahrir al-Sham")
+        self.assertEqual((a["matched"], a["lists"]), (True, [S.EU]))
+        self.assertIn("EU.3802.38", a["matches"][0])
+        self.assertIn("Sea Breeze Shipping", self.m("IMO 9876543")["matches"][0])
+        self.assertFalse(self.m("Ahmed Brembo")["matched"])     # an entity's EU-language translation is not kept
+        self.assertTrue(self.m("Ramzan Kadyrov")["matched"])
+        self.assertFalse(self.m("Kadyrov")["matched"])          # a listed person's surname, not the foundation
+        ev = next(e for e in self.m("John Smith")["evidence"] if e["source"] == S.EU)
+        self.assertIn("generated 2026-12-16", ev["detail"])
+
+    def test_eu_copy_keeps_its_provenance(self):
+        import gzip
+        doc = json.loads(gzip.decompress(EU_COPY))
+        self.assertEqual((doc["source"], doc["generated"]), (S.EU_XML, "2026-12-16T17:36:34.526+01:00"))
+        self.assertEqual(len(doc["sha256"]), 64)
+        self.assertEqual(EU_COPY, S.eu_compact(EU_XML, "2026-12-21T00:00:00Z"))   # same file, same bytes
+
+    def test_a_description_after_the_name_is_dropped(self):
+        for q in ("Bashar al-Assad (Syria)", "Joseph Kony, LRA leader", "Oleg Deripaska, Russian oligarch",
+                  "Screen Rosneft against the UK Sanctions List", "Is Aeroflot on the EU sanctions list?",
+                  "Roman Abramovich - former Chelsea owner"):
+            self.assertTrue(self.m(q)["matched"], q)
+        self.assertTrue(self.m("PUTIN, Vladimir Vladimirovich")["matched"])   # a comma inside a name is kept
+        for q in ("Taylor Swift, singer", "Maria Garcia (Spain)", "John Smith, CEO of Acme"):
+            self.assertFalse(self.m(q)["matched"], q)
+
     def test_one_surname_alone_is_not_a_match(self):
         a = self.m("Deripaska")
         self.assertFalse(a["matched"])
@@ -189,7 +235,7 @@ class Screening(Base):
         f = Lists()
         ask({"name": "x y"}, f)
         self.assertEqual({u for u, _ in f.asked}, set(ROUTES))
-        self.assertTrue(all(cap == (S.MAX_LIST_BYTES_UK if u == S.UK_XML else S.MAX_LIST_BYTES) for u, cap in f.asked))
+        self.assertTrue(all(cap == (S.MAX_LIST_BYTES_UK if u in (S.UK_XML, S.EU_COPY) else S.MAX_LIST_BYTES) for u, cap in f.asked))
         ask({"name": "Hamas"}, f)                        # the next question uses the cached lists
         self.assertEqual(len(f.asked), len(ROUTES))
 

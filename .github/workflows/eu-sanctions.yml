@@ -1,0 +1,35 @@
+# Daily refresh of the EU Consolidated Financial Sanctions List copy read by sanctions-list-screen.
+# The Commission's file (about 32 MB) is too slow to download inside a 30 s request, so this job reads
+# it, writes providers/data/eu-sanctions.json.gz (entries, names, programmes, IMO numbers, plus the
+# file's URL, generationDate and sha256) and commits only when the Commission's file changed.
+name: eu-sanctions
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: eu-sanctions
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Read the Commission's file and rebuild the copy
+        run: python tools/eu_sanctions.py
+      - name: Commit when the file changed
+        run: |
+          if git diff --quiet -- providers/data/eu-sanctions.json.gz; then
+            echo "EU list unchanged"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add providers/data/eu-sanctions.json.gz
+          git commit -m "Refresh EU sanctions list copy from the Commission's file"
+          git push
