@@ -65,7 +65,7 @@ def main() -> int:
         f"keccak256 0x{k_new}  (public-constant: the registered adapter hash)\n"
         f"sha256 {hashlib.sha256(new_bytes).hexdigest()}\n"
         f"weights-sha256 {extra['x-weights-sha256']}  (identical to the superseded package's tensor data)\n"
-        f"supersedes-keccak256 0x{k_old}\n")
+        f"supersedes-keccak256 0x{k_old}  (public-constant: the superseded registration hash)\n")
     print(f"wrote {out} ({len(new_bytes)} bytes)\n  keccak256 0x{k_new}\n  superseded 0x{k_old}\n"
           f"  tensors identical: {len(data)} bytes, sha256 {extra['x-weights-sha256']}")
     return 0

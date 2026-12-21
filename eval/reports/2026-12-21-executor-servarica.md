@@ -21,3 +21,19 @@ plumbing and bit-exact scoring path, not a node estimate. Memory on the VM after
 2.9 GiB used of 3.8 GiB, 921 MiB available, swap 15 MiB of 2 GiB used.
 
 Not registered. Registration (owner, signed locally) is the next step.
+
+## Re-registration package (16:00 UTC)
+
+A dry run of `registerWasm` with the original package from the owner's address reverted with
+`IntentRegistryFacet: duplicate wasm hash` (1277 already used `0xa5220ae5…1ecb`). The adapter was
+re-packaged (commit 0f55f22, `evaluator/minicheck-ref-r2/`, see its README): four `x-` metadata keys
+added, tensor data byte for byte the same (weights sha256 `aacc1af8…e0e2`).
+
+- New keccak256 `0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b`, re-checked on the
+  bytes downloaded from the raw GitHub URL at 0f55f22 (HTTP 200, no redirect).
+- Reference executor rehearsal of the new package: identity echoed, 14/15, 3m18s, peak RSS 2.54 GB;
+  per-pair scores identical to the original package's rehearsal on the same batch (`cmp` of the batch and
+  equality of `wasm_scores.json`).
+- `registerWasm` dry run (eth_call from the owner's address, runnable `https://38-49-219-17.sslip.io/`):
+  no revert.
+- Signing page regenerated: `site/register-evaluator.html` (owner signs in her own wallet).

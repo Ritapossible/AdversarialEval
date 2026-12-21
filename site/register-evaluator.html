@@ -19,9 +19,9 @@ dt{color:var(--mut)}dd{margin:0}
 <p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $5 test USDC, refundable.</p>
 <dl>
 <dt>Intent</dt><dd>SECURITY_REVIEW</dd>
-<dt>Package hash</dt><dd><code>0xa5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb</code></dd><!-- public-constant -->
-<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/3d4bf1a51519cb450924f21b0cae929cda83ebf1/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors</code></dd>
-<dt>Runnable</dt><dd><input id="rn" style="width:100%;font-size:.85rem;padding:6px;box-sizing:border-box" placeholder="https://.../runnable" value=""></dd>
+<dt>Package hash</dt><dd><code>0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b</code></dd><!-- public-constant -->
+<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/0f55f224d499c58482346489465c2cc02bd48a04/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors</code></dd>
+<dt>Runnable</dt><dd><input id="rn" style="width:100%;font-size:.85rem;padding:6px;box-sizing:border-box" placeholder="https://.../runnable" value="https://38-49-219-17.sslip.io/"></dd>
 <dt>Fee address</dt><dd>your connected wallet</dd>
 </dl>
 <button id="go">1. Connect wallet</button>
@@ -29,7 +29,7 @@ dt{color:var(--mut)}dd{margin:0}
 <button id="reg" disabled>3. Check, then register</button>
 <div id="log"></div>
 <script>
-const C={"hash": "0xa5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/3d4bf1a51519cb450924f21b0cae929cda83ebf1/evaluator/minicheck-ref/SECURITY_REVIEW.safetensors", "runnable": "", "intent": "SECURITY_REVIEW", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e"}}; /* public-constant: adapter hash */
+const C={"hash": "0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/0f55f224d499c58482346489465c2cc02bd48a04/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors", "runnable": "https://38-49-219-17.sslip.io/", "intent": "SECURITY_REVIEW", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e"}}; /* public-constant: adapter hash */
 const q=new URLSearchParams(location.search).get('runnable');if(q)document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rn').value=q});
 const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
 let me=null;

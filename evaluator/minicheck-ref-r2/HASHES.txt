@@ -1,4 +1,4 @@
 keccak256 0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b  (public-constant: the registered adapter hash)
 sha256 ea5a2ac5d39ce0d8ed5e38a9492da793497d5cdc6ae5b267d57527b38f6d8d66
 weights-sha256 aacc1af8891fa30f2155d38d07e2d5b087385130b70f5578b747d4165d5bd0e2  (identical to the superseded package's tensor data)
-supersedes-keccak256 0xa5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb
+supersedes-keccak256 0xa5220ae546d6daebb6dff9909294cb2363622182998f28d9f0b568ec0eab1ecb  (public-constant: registration 1277 hash)
