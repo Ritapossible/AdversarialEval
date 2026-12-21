@@ -37,3 +37,28 @@ added, tensor data byte for byte the same (weights sha256 `aacc1af8…e0e2`).
 - `registerWasm` dry run (eth_call from the owner's address, runnable `https://38-49-219-17.sslip.io/`):
   no revert.
 - Signing page regenerated: `site/register-evaluator.html` (owner signs in her own wallet).
+
+## Registered: 1870 (16:00 UTC)
+
+Owner updated the VM to 32fb5d5 (new env, restart) at 15:48 UTC. Validator-style check against the VM
+with the new package, 15:49-15:53 UTC:
+
+```
+identity: foundation ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726, tokenizer 8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4
+request 1: pairs 1-15, identity echoed, 14.0/15 correct (93.3%) pass, 4m1s
+total: 14.0/15 pairs ordered correctly (93.3%)
+```
+
+Owner signed `site/register-evaluator.html` in her wallet: bond approve tx 0xa4599697…, registerWasm tx
+0x65d487a4…, registration id 1870. Read back from the Diamond (`getWasm(1870)`):
+
+```
+author 0x31cf659edcdd1a6bf98302cba5e7cea8dc143095
+wasmHash 92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b
+intent SECURITY_REVIEW, active true, bondAmount 100000
+wasmUrl https://raw.githubusercontent.com/Ritapossible/AdversarialEval/0f55f224d499c58482346489465c2cc02bd48a04/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors
+wasmRunnableUrl https://38-49-219-17.sslip.io/
+```
+
+Node at 16:00 UTC: `{"error":"wasm registration not found"}` (not indexed yet). The incumbent is 1059
+(first Canonical, 20/28 vs foundation 15/28); a challenger must beat both by 2 pairs on the node's sample.
