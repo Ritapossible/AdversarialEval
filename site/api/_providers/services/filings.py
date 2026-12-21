@@ -303,7 +303,7 @@ def title(row: dict) -> str:
     t = f"{form} filed {row.get('filingDate', '')}"
     if items:
         t += f", items {items}"
-    if desc and desc.upper() != form.upper():
+    if desc and desc.upper() not in (form.upper(), "PRIMARY DOCUMENT", "DOCUMENT", "FORM " + form.upper()):
         t += f": {desc}"
     return t
 
@@ -338,6 +338,25 @@ def fts_url(h: dict) -> str:
     return ARCHIVE.format(cik=cik, acc=adsh.replace("-", ""), doc=doc)
 
 
+# Wording companies use when they disclose an incident. Matched only in event filings (below), because
+# earnings releases repeat the same words in their forward-looking-statement boilerplate.
+CYBER_TEXT = ('"cybersecurity incident" OR "cybersecurity attack" OR "cyber attack" OR "cyberattack" OR '
+              '"ransomware" OR "unauthorized activity" OR "unauthorized access" OR "cyber incident"')
+EVENT_ITEMS = {"1.05", "8.01", "7.01"}
+
+
+def incident_filing(h: dict) -> bool:
+    """An 8-K counts on its text only when filed under an event item and not with earnings (2.02).
+    A 6-K has no items; it is kept and labelled."""
+    form = str(h.get("form") or h.get("file_type") or "").upper()
+    items = set(h.get("items") or [])
+    if form.startswith("6-K"):
+        return True
+    if "1.05" in items:
+        return True
+    return bool(items & EVENT_ITEMS) and "2.02" not in items
+
+
 def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt.date, f: Fetcher) -> tuple[list[tuple], list[Evidence], list[str]]:
     """[(date, title, url)] of cyber-incident disclosures, evidence, limitations."""
     found: dict[str, tuple] = {}
@@ -347,22 +366,26 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
                                            filing_url(cik, x))
     ev, lim = [], []
     try:
-        total, hits, url = fts({"q": '"cybersecurity incident"', "forms": "8-K,8-K/A,6-K,6-K/A",
+        total, hits, url = fts({"q": CYBER_TEXT, "forms": "8-K,8-K/A,6-K,6-K/A",
                                 "ciks": f"{cik:010d}", "dateRange": "custom",
                                 "startdt": start.isoformat(), "enddt": end.isoformat()}, f)
-        extra = 0
+        extra = skipped = 0
         for h in hits:
             adsh = str(h.get("adsh") or h.get("_id", "").split(":")[0])
             if adsh in found:
                 continue
+            if not incident_filing(h):
+                skipped += 1
+                continue
             items = ",".join(h.get("items") or [])
             form = h.get("form") or h.get("file_type") or "8-K"
             found[adsh] = (h.get("file_date", ""), f"{form} filed {h.get('file_date', '')}"
-                           + (f", items {items}" if items else "") + ' (text mentions "cybersecurity incident")', fts_url(h))
+                           + (f", items {items}" if items else "") + " (text describes a cyber incident)", fts_url(h))
             extra += 1
         ev.append(Evidence("EDGAR full-text search", url,
-                           f'{total} 8-K/6-K document(s) of CIK {cik} mention "cybersecurity incident" in the period; '
-                           f"{extra} not already counted from Item 1.05"))
+                           f"{total} 8-K/6-K document(s) of CIK {cik} use cyber-incident wording in the period; "
+                           f"{extra} added (not already counted from Item 1.05), {skipped} left out as earnings "
+                           "or other routine filings"))
     except SourceError as e:
         lim.append(f"EDGAR full-text search could not be read ({e}): only filings that report Item 1.05 are counted.")
     out = sorted(found.values(), key=lambda x: x[0], reverse=True)
@@ -370,7 +393,7 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
 
 
 def cyber_market(start: dt.date, end: dt.date, f: Fetcher) -> tuple[list[tuple], list[Evidence], list[str]]:
-    total, hits, url = fts({"q": '"Material Cybersecurity Incidents"', "forms": "8-K,8-K/A", "dateRange": "custom",
+    total, hits, url = fts({"q": '"Item 1.05" OR "Material Cybersecurity Incidents"', "forms": "8-K,8-K/A", "dateRange": "custom",
                             "startdt": start.isoformat(), "enddt": end.isoformat()}, f)
     seen, out = set(), []
     for h in hits:
@@ -439,10 +462,10 @@ def handle(body: dict, f: Fetcher) -> Answer:
             out, ev2, lim2 = cyber_company(cik, ctitle, inwin, start, end, f)
             n = len(out)
             reason = (f"{who} made {n} cyber-incident disclosure(s) to the SEC in {pdesc}"
-                      + (": 8-K Item 1.05 filings plus 8-K/6-K filings whose text mentions a cybersecurity incident." if n else
-                         "; no 8-K Item 1.05 filing and no 8-K/6-K mentioning a cybersecurity incident."))
+                      + (": 8-K Item 1.05 filings plus 8-K event filings (items 8.01, 7.01) and 6-K reports whose text describes a cyber incident." if n else
+                         "; no 8-K Item 1.05 filing and no event filing describing a cyber incident."))
             lim += lim2 + ["The yearly 10-K Item 1C (cyber risk management) is not an incident and is not counted.",
-                           "A filing that mentions a cybersecurity incident may describe a past or third-party incident; read it before relying on it."]
+                           "Filings found by their wording (not Item 1.05) may describe a past, minor or third-party incident; read them before relying on them."]
             ans = Answer(fields=_fields(entity, n, out), verified=True, label="cyber-disclosures", confidence=1.0 if not lim2 else 0.8,
                          reason=reason, evidence=ev + ev2, limitations=lim)
         else:
