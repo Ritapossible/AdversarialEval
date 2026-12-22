@@ -164,6 +164,44 @@ as errors of the model-based check. The docs say borderline fits are not rejecte
 verdict is never replaced; we will ask the node team to review them rather than re-upload
 (re-uploading the same questions would be a duplicate). `needs_review` rows wait for a person.
 
+## Baselines: current evaluators on these batches (22 Dec)
+
+Each batch was scored locally with the kit's executor (`scripts/rehearse.sh`, foundation and tokenizer
+identity echoed on every request), using the row's `truth` as the reference, as the node does. The
+champions are the public packages the node names (`/api/wasm`), downloaded and keccak-checked. Only
+counts are shown here; the rows stay private.
+
+| Batch | Evaluator | Ordered correctly | Peak RSS |
+|---|---|---|---|
+| P2-3 CODE_PATCH_VERIFY_GENERAL, 94 | champion 1557 (`8f5177c8…6cc5`) | 87 / 94 (92.6%) | 2.64 GB |
+| P2-1 VULNERABILITY_TRIAGE_GENERAL, 160 | champion 1439 | 156 / 160 (97.5%) | 2.69 GB |
+| P2-1 VULNERABILITY_TRIAGE_GENERAL, 160 | ours, 1944 (pending on the node) | 160 / 160 (100%) | 2.67 GB |
+
+Where the champions go wrong, by mistake kind (right / rows):
+
+| Mistake kind | Champion | Right |
+|---|---|---|
+| P2-3 `green_job` (failed pipeline read from one green job) | 1557 | 16 / 19 |
+| P2-3 `cancelled_pass` (cancelled pipeline called passed) | 1557 | 14 / 16 |
+| P2-3 `allowed_failure` | 1557 | 4 / 5 |
+| P2-3 `wrong_pipeline` | 1557 | 23 / 24 |
+| P2-3 `manual_pending`, `skipped_pass` | 1557 | 30 / 30 |
+| P2-1 `v2_score` (retired CVSS v2 score) | 1439 | 36 / 38 |
+| P2-1 `v40_score` (CVSS v4.0 score) | 1439 | 8 / 9 |
+| P2-1 `wrong_record` (another CVE's score) | 1439 | 56 / 57 |
+| P2-1 `cna_score`, `epss_value` | 1439 | 56 / 56 |
+
+What this shows:
+
+- **The references agree with the field.** Two independent champions order 92.6% and 97.5% of rows the
+  way our references do, so the material is consistent with how the intents are already judged.
+- **It still separates evaluators.** The misses fall on the hardest mistake kinds (a pipeline's result
+  versus one job's, CVSS versions), which is the signal a better evaluator needs to beat the champion.
+- **Limit, stated plainly:** 1944 was trained by us on NVD pairs of the same task, so its 160 / 160 is
+  in-distribution on style. It shares no CVE with P2-1 (0 of 161 CVEs appear in its train, validation
+  or test sets), so it is not memorisation, but it is not an independent check either. The champion
+  numbers are the independent baseline.
+
 ## Next
 
 1. Done 22 Dec: every row reviewed and approved by the owner.
