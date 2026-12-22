@@ -127,8 +127,9 @@ def cveorg_metric(cve: str, f: Fetcher, *, triage: bool) -> tuple[dict | None, E
     except (SourceError, ValueError):
         return None, None, {}
     meta = d.get("cveMetadata") or {}
-    if str(meta.get("state", "")).upper() != "PUBLISHED":
-        return None, None, {}
+    state = str(meta.get("state", "")).upper()
+    if state != "PUBLISHED":  # REJECTED (withdrawn by its CNA) or RESERVED: no score, and the answer says which
+        return None, None, ({"state": state} if state else {})
     cont = d.get("containers") or {}
     cna = cont.get("cna") or {}
     scorers = [(meta.get("assignerShortName") or "CNA", cna)]
@@ -206,10 +207,17 @@ def _answer(cve: str, f: Fetcher, *, triage: bool) -> Answer:
     org_ev, org = None, {}
     if m is None:  # NVD has no record or no such score yet: the official CVE record may have it
         m, org_ev, org = cveorg_metric(cve, f, triage=triage)
+    if rec is None and m is None and org.get("state") == "REJECTED":
+        return unverified(empty, f"{cve} is REJECTED in its CVE.org record (withdrawn by the CVE Numbering "
+                          "Authority), so it has no score.", evidence=[ev, Evidence("CVE.org CVE record", CVEORG_PAGE.format(cve))])
+    if rec is None and m is None and org.get("state") == "RESERVED":
+        return unverified(empty, f"{cve} is RESERVED in CVE.org: the id is assigned but nothing is published yet, "
+                          "so it has no score.", evidence=[ev, Evidence("CVE.org CVE record", CVEORG_PAGE.format(cve))])
     if rec is None and m is None:
+        org = {k: v for k, v in org.items() if k != "state"}
         why = (f"{cve} is published in the CVE.org record list, but no one has scored it yet and NVD "
-               "has not analysed it." if org else f"{cve} is in neither NVD nor CVE.org. It may be "
-               "reserved or mistyped.")
+               "has not analysed it." if org else f"{cve} is in neither NVD nor CVE.org: it may be reserved "
+               "and not yet published, or the id may be mistyped.")
         return unverified(empty, why, evidence=[ev, Evidence("CVE.org CVE record", CVEORG_PAGE.format(cve))]
                           if org else [ev])
     extra, ctx_ev, gaps = context(cve, f)

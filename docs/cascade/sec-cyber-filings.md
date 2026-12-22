@@ -47,5 +47,5 @@ PASS no-entity                       144 ms
 8/8 passed, p50 668 ms, max 3184 ms (https://adversarialeval.vercel.app/p/sec-cyber-filings)
 ```
 
-Registration YAML: https://raw.githubusercontent.com/Ritapossible/AdversarialEval/05078b393627f34fe8c028896c9047bf9b3ffea6/miner/sec-cyber-filings.yaml
+Registration YAML: https://raw.githubusercontent.com/Ritapossible/AdversarialEval/71ba12f4066de0737399ddb718be2293ff2c5ef2/miner/sec-cyber-filings.yaml (registered on chain as Miner 6758)
 (sha256 0x95e0a1fe64b831da6039ef5c241fe60213a3d70b667555db2baaa79edce760f5, public-constant).

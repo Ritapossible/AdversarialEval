@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _providers.kit.http import HttpFetcher  # noqa: E402
-from _providers.kit.service import MAX_BODY  # noqa: E402
+from _providers.kit.service import CLIENT, MAX_BODY  # noqa: E402
 from _providers.services import REGISTRY  # noqa: E402
 from _verify.server import RateLimiter, client_ip  # noqa: E402
 
@@ -41,8 +41,10 @@ class handler(BaseHTTPRequestHandler):  # Vercel's Python runtime looks for this
     def do_GET(self):
         slug, ep = self._route()
         if slug and ep:  # GET /p/<slug>/<endpoint>?cve_id=... answers like the POST
-            if not LIMITER.allow(client_ip(self.headers, self.client_address[0])):
+            ip = client_ip(self.headers, self.client_address[0])
+            if not LIMITER.allow(ip):
                 return self._send(429, {"error": "rate limit exceeded"})
+            CLIENT.set(ip)
             svc = REGISTRY.get(slug)
             if svc is None:
                 return self._send(404, {"error": f"unknown miner {slug!r}", "miners": sorted(REGISTRY)})
@@ -58,8 +60,10 @@ class handler(BaseHTTPRequestHandler):  # Vercel's Python runtime looks for this
         self._send(200, svc.health())
 
     def do_POST(self):
-        if not LIMITER.allow(client_ip(self.headers, self.client_address[0])):
+        ip = client_ip(self.headers, self.client_address[0])
+        if not LIMITER.allow(ip):
             return self._send(429, {"error": "rate limit exceeded"})
+        CLIENT.set(ip)
         slug, ep = self._route()
         svc = REGISTRY.get(slug)
         if svc is None:

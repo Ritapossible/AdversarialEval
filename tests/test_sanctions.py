@@ -3,7 +3,9 @@
 
     python tests/test_sanctions.py
 """
+import gzip
 import json
+import time
 import sys
 import unittest
 from pathlib import Path
@@ -83,9 +85,20 @@ EU_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </export>""".encode()
 EU_COPY = S.eu_compact(EU_XML, "2026-12-21T00:00:00Z")
 
+
+
+def checked_record(copy: bytes, at: float | None = None) -> bytes:
+    """The daily job's record that it compared the copy with the Commission's file at `at`."""
+    doc = json.loads(gzip.decompress(copy))
+    when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if at is None else at))
+    return json.dumps({"checked_at": when, "sha256": doc["sha256"], "generated": doc["generated"]}).encode()
+
+
+EU_CHECKED = checked_record(EU_COPY)
+
 ROUTES = {S.LIST_URLS[S.SDN][0]: SDN_CSV, S.LIST_URLS[S.SDN][1]: ALT_CSV,
           S.LIST_URLS[S.CONS][0]: CONS_CSV, S.LIST_URLS[S.CONS][1]: b"",
-          S.UN_XML: UN, S.CA_XML: CA, S.UK_XML: UK, S.EU_COPY: EU_COPY}
+          S.UN_XML: UN, S.CA_XML: CA, S.UK_XML: UK, S.EU_COPY: EU_COPY, S.EU_CHECKED: EU_CHECKED}
 
 
 class Lists:
@@ -238,7 +251,7 @@ class Screening(Base):
         f = Lists()
         ask({"name": "x y"}, f)
         self.assertEqual({u for u, _ in f.asked}, set(ROUTES))
-        self.assertTrue(all(cap == (S.MAX_LIST_BYTES_UK if u in (S.UK_XML, S.EU_COPY) else S.MAX_LIST_BYTES) for u, cap in f.asked))
+        self.assertTrue(all(cap == (S.MAX_LIST_BYTES_UK if u in (S.UK_XML, S.EU_COPY, S.EU_CHECKED) else S.MAX_LIST_BYTES) for u, cap in f.asked))
         ask({"name": "Hamas"}, f)                        # the next question uses the cached lists
         self.assertEqual(len(f.asked), len(ROUTES))
 
@@ -271,9 +284,17 @@ class Outages(Base):
         ask({"name": "x"}, Lists())
         for snap in S._SNAPS.values():
             snap.loaded -= S.REFRESH + 1                  # every list is due again
-        a = ask({"name": "Joseph Kony"}, Lists(fail={"scsanctions.un.org"}))
+        f = Lists(fail={"scsanctions.un.org"})
+        a = ask({"name": "Joseph Kony"}, f)                # answered at once from the copy in hand
+        self.assertEqual((a["matched"], a["verified"]), (True, True))
+        S.wait_refresh()                                  # the background re-read fails
+        a = ask({"name": "Joseph Kony"}, f)
         self.assertEqual((a["matched"], a["verified"]), (True, True))
         self.assertTrue(any("last copy" in x for x in a["limitations"]))
+        asked = len(f.asked)
+        ask({"name": "Joseph Kony"}, f)
+        S.wait_refresh()
+        self.assertEqual(len(f.asked), asked)             # no new read until RETRY_AFTER has passed
 
     def test_empty_request_is_400(self):
         ask({"name": "  "}, status=400)
@@ -286,6 +307,9 @@ if __name__ == "__main__":
 
 class CompactShape(unittest.TestCase):
     """The default body is the short shape judge 1659 scores at the approved answers' level."""
+
+    def setUp(self):
+        S.reset_cache()
 
     def test_match_is_short_ofac_first_answer_last(self):
         a = ask({"name": "Vladimir Putin"}, detail=False)
@@ -306,9 +330,36 @@ class CompactShape(unittest.TestCase):
     def test_clear_leaves_look_alikes_to_detail(self):
         a = ask({"name": "Romka Abram"}, detail=False)
         self.assertFalse(a["matched"])
-        self.assertNotIn("possible_matches", a)
-        self.assertNotIn("possible", a["answer"])
-        self.assertTrue(ask({"name": "Romka Abram"})["possible_matches"])
+        self.assertNotIn("possible_matches", a)            # the names themselves stay in "detail"
+        self.assertIs(a["possible_match_review"], True)     # but a near miss is never silent
+        d = ask({"name": "Romka Abram"})
+        self.assertTrue(d["possible_matches"])
+        self.assertEqual(d["close_calls"], 1)
+        self.assertTrue(any("best 0.89, match at 0.9" in x for x in d["limitations"]))
+        a = ask({"name": "Maria Lopez Fernandez"}, detail=False)
+        self.assertNotIn("possible_match_review", a)
+
+    def test_long_query_is_capped(self):
+        a = ask({"name": " ".join(["Ali"] * 40)}, detail=True)
+        self.assertTrue(any("first 12 words" in x for x in a["limitations"]))
+
+    def test_eu_copy_age(self):
+        old = time.time() - 3 * 86400
+        r = {**ROUTES, S.EU_CHECKED: checked_record(EU_COPY, old)}
+        doc = json.loads(gzip.decompress(EU_COPY))
+        stale_copy = gzip.compress(json.dumps({**doc, "read_at": "2000-01-01T00:00:00Z"}).encode())
+        r[S.EU_COPY] = stale_copy
+        r[S.EU_CHECKED] = checked_record(stale_copy, old)
+        a = ask({"name": "Maria Lopez Fernandez"}, Lists(routes=r), detail=False)
+        self.assertEqual((a["matched"], a["stale_lists"]), (False, ["EU Consolidated Financial Sanctions List"]))
+        S.reset_cache()
+        r[S.EU_CHECKED] = checked_record(stale_copy, time.time() - 8 * 86400)
+        a = ask({"name": "Maria Lopez Fernandez"}, Lists(routes=r), detail=True)
+        self.assertIsNone(a["matched"])                   # nobody is cleared on a week-old copy
+        self.assertIn("EU Consolidated Financial Sanctions List", a["lists_unavailable"])
+        S.reset_cache()
+        r[S.EU_CHECKED] = b"{}"                           # no usable record: the copy's own date counts
+        self.assertIsNone(ask({"name": "Maria Lopez Fernandez"}, Lists(routes=r))["matched"])
 
     def test_abstention_still_says_unverified(self):
         a = ask({"name": "Vladimir Putin"}, Lists(fail={"https://"}), detail=False)

@@ -227,6 +227,12 @@ class CveFacts(unittest.TestCase):
         url, body = self.cveorg("CVE-2026-9998", [], state="RESERVED")
         a = self.ask("/triage", {"cve_id": "CVE-2026-9998"}, {url: body})
         self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+        self.assertIn("RESERVED in CVE.org", a["reason"])
+        url, body = self.cveorg("CVE-2026-9997", [], state="REJECTED")
+        a = self.ask("/triage", {"cve_id": "CVE-2026-9997"}, {url: body})
+        self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
+        self.assertIn("REJECTED in its CVE.org record", a["reason"])
+        self.assertNotIn("mistyped", a["reason"])
         a = self.ask("/triage", {"cve_id": "CVE-2026-9998"}, {}, fail={"cveawg.mitre.org"})
         self.assertEqual((a["cvss_base_score"], a["verified"]), (None, False))
 
@@ -552,6 +558,20 @@ class CiCheck(unittest.TestCase):
         for text in ("did the build pass?", "see src/app.py", ""):
             self.assertIsNone(parse_patch(text), text)
 
+    def test_unread_check_runs_never_make_a_pass(self):
+        def routes(conclusion):
+            r = gh_routes()
+            for page in (1, 2, 3):
+                runs = [{"id": page * 1000 + i, "name": f"job{page}-{i}", "status": "completed", "conclusion":
+                         conclusion if (page, i) == (2, 5) else "success", "app": {"slug": "x"}} for i in range(100)]
+                r[f"{GH}/commits/{SHA}/check-runs?per_page=100&page={page}"] = (200, {"total_count": 350, "check_runs": runs})
+            return r
+        s, a = CI.handle("/patch", json.dumps({"patch": f"o/r@{SHA}"}).encode(), FakeFetcher(routes("success")))
+        self.assertEqual((a["passed"], a["verified"], a["checks_unread"]), (None, False, 50))
+        self.assertIn("50 of the commit's check runs were not read", a["limitations"][-1])
+        s, a = CI.handle("/patch", json.dumps({"patch": f"o/r@{SHA}"}).encode(), FakeFetcher(routes("failure")))
+        self.assertEqual((a["passed"], a["verified"]), (False, True))   # a failure that was read still counts
+
     def test_failing_check_beats_green_status(self):
         a = self.ask({"patch": "o/r@aaaaaaa"}, gh_routes([("test", "completed", "failure", 1)], [("Vercel", "success")]))
         self.assertEqual((a["conclusion"], a["passed"], a["commit"], a["verified"]), ("failure", False, SHA, True))
@@ -685,6 +705,36 @@ class PatchReview(unittest.TestCase):
         c._call = fake._call
         return c, fake
 
+    def setUp(self):
+        from providers.services import cicheck
+        cicheck.QUOTA = cicheck.ReviewQuota(100, 100, 100)
+
+    def test_review_quota_per_minute_per_day_and_total(self):
+        from providers.services.cicheck import ReviewQuota
+        q = ReviewQuota(per_min=2, per_day=3, total_per_day=4)
+        t = 1_000_000 * 86400.0
+        self.assertEqual([q.take("a", t), q.take("a", t)], [None, None])
+        self.assertIn("this minute", q.take("a", t))
+        self.assertIsNone(q.take("a", t + 60))
+        self.assertIn("for today", q.take("a", t + 120))
+        self.assertIsNone(q.take("b", t))
+        self.assertIn("daily review budget", q.take("c", t))
+        self.assertIsNone(q.take("a", t + 86400))  # a new day resets everything
+
+    def test_review_over_quota_abstains_without_a_model_call(self):
+        from providers.services import cicheck
+        from providers.kit.service import CLIENT
+        c, fake = self.chat(['{"passed": true, "reason": "ok"}'])
+        q = cicheck.ReviewQuota(1, 10, 10)
+        tok = CLIENT.set("203.0.113.9")
+        try:
+            cicheck.review_answer(self.DIFF, c, q)
+            a = cicheck.review_answer(self.DIFF, c, q).to_dict("s", "1")
+        finally:
+            CLIENT.reset(tok)
+        self.assertEqual((a["passed"], a["verified"], len(fake.calls)), (None, False, 1))
+        self.assertIn("not reviewed", a["reason"])
+
     def test_what_is_reviewable(self):
         from providers.services.cicheck import reviewable
         self.assertTrue(reviewable(self.DIFF))
@@ -805,3 +855,93 @@ class Yaml(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+
+
+class NoRedirect(unittest.TestCase):
+    """A fetcher built with follow_redirects=False returns the 3xx instead of following it."""
+
+    def test_redirect_is_returned_not_followed(self):
+        import http.server
+        import threading
+        from providers.kit.http import HttpFetcher
+        hits = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                if self.path == "/crl":
+                    self.send_response(302)
+                    self.send_header("Location", "/internal")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"ok")
+
+            def log_message(self, *a):
+                pass
+
+        import os
+        from unittest import mock
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"}):
+            self._run(srv, hits, HttpFetcher)
+
+    def _run(self, srv, hits, HttpFetcher):
+        try:
+            url = f"http://127.0.0.1:{srv.server_port}/crl"
+            r = HttpFetcher(follow_redirects=False, retries=0).get(url, ttl=0)
+            self.assertEqual((r.status, hits), (302, ["/crl"]))
+            r = HttpFetcher(retries=0).get(url, ttl=0)
+            self.assertEqual((r.status, hits[-1]), (200, "/internal"))
+        finally:
+            srv.shutdown()
+
+
+class Pacing(unittest.TestCase):
+    def test_requests_to_a_limited_host_are_spaced(self):
+        from providers.kit.http import Pacer
+        p = Pacer()
+        p.limit("sec.gov", 20.0)                   # 50 ms apart
+        import time
+        t0 = time.monotonic()
+        waits = [p.wait("https://efts.sec.gov/LATEST/search-index?q=x") for _ in range(4)]
+        self.assertEqual(waits[0], 0.0)
+        self.assertGreater(time.monotonic() - t0, 0.14)   # 4 requests take at least 3 slots
+        self.assertEqual(p.wait("https://example.com/"), 0.0)
+        self.assertEqual(p.wait("https://notsec.gov/"), 0.0)   # suffix match is by whole label
+
+    def test_filings_registers_the_sec_limit(self):
+        from providers.kit.http import PACER
+        from providers.services import filings  # noqa: F401
+        self.assertAlmostEqual(PACER.rules["sec.gov"], 1 / 8.0)
+
+
+class RequestDeadline(unittest.TestCase):
+    def test_calls_after_the_budget_fail_fast_and_share_it(self):
+        import time
+        from providers.kit.http import Deadline, HttpFetcher, SourceError, unbounded
+
+        class Slow:
+            calls = 0
+
+            def get(self, url, **kw):
+                Slow.calls += 1
+                time.sleep(0.4)
+                return None
+
+        inner = Slow()
+        d = Deadline(inner, 1.2)
+        d.get("u1")
+        with self.assertRaises(SourceError):
+            d.get("u2")                       # 0.8 s left: the 0.5 s margin is not crossed yet
+            d.get("u3")
+            d.get("u4")
+        self.assertLessEqual(Slow.calls, 3)
+        self.assertIs(unbounded(d), inner)
+        h = HttpFetcher()
+        kw = {}
+        h.get = lambda url, **k: kw.update(k)
+        Deadline(h, 5).get("x")
+        self.assertIn("until", kw)            # a real fetcher shortens its own timeouts to the deadline

@@ -21,7 +21,8 @@ against the Federal Register: the answer says it is not an SEC filer and abstain
 other regulators (ASX, ASIC, Companies House) are not covered.
 
 SEC asks automated clients to declare a contact in the User-Agent and stay under 10 requests a
-second. Both are kept: SEC_CONTACT sets the address, lookups are cached.
+second. Both are kept: SEC_CONTACT sets the address, lookups are cached, and every request to a
+sec.gov host goes through one shared pacer (8 a second per server instance, kit.http.PACER).
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified
-from ..kit.http import Fetcher, SourceError
+from ..kit.http import PACER, Fetcher, SourceError
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 
 # SEC answers only clients whose User-Agent names a reachable contact (it refuses no-reply
@@ -51,6 +52,8 @@ FEDREG = "https://www.federalregister.gov/api/v1/documents.json?{query}"
 MAX_LIST = 25           # titles and urls returned (newest first); filing_count counts them all
 MAX_OLD_PAGES = 3       # older submission pages read for long periods
 MAX_FTS_PAGES = 5       # 100 hits a page
+SEC_PER_SECOND = 8.0    # SEC's fair-access limit is 10 a second; keep a margin
+PACER.limit("sec.gov", SEC_PER_SECOND)
 
 CYBER = re.compile(r"\b(cyber[\s-]?(?:security)?(?:\s+(?:incident|attack|breach|event)s?)?|data\s+breach(?:es)?|"
                    r"ransomware|hack(?:ed|ing)?|breach(?:es)?|intrusion|unauthori[sz]ed\s+access|"
@@ -404,6 +407,9 @@ def cyber_company(cik: int, name: str, rows: list[dict], start: dt.date, end: dt
             found[adsh] = (h.get("file_date", ""), f"{form} filed {h.get('file_date', '')}"
                            + (f", items {items}" if items else "") + " (cyber-incident wording in the text; not an Item 1.05 report)", fts_url(h))
             extra += 1
+        if len(hits) < total:
+            lim.append(f"Full-text search returned {len(hits)} of {total} matching documents (it serves at most "
+                       f"{MAX_FTS_PAGES * 100} per query); filings past that are not counted, so the count may be low.")
         ev.append(Evidence("EDGAR full-text search", url,
                            f"{len(hits)} 8-K/6-K filing(s) of CIK {cik} use cyber-incident wording in the period; "
                            f"{extra} added (not already counted from Item 1.05), {skipped} left out as earnings "
@@ -431,7 +437,8 @@ def cyber_market(start: dt.date, end: dt.date, f: Fetcher) -> tuple[list[tuple],
     out.sort(key=lambda x: x[0], reverse=True)
     lim = []
     if len(hits) < total:
-        lim.append(f"Full-text search returned {len(hits)} of {total} matching documents; the count covers those read.")
+        lim.append(f"Full-text search returned {len(hits)} of {total} matching documents (it serves at most "
+                   f"{MAX_FTS_PAGES * 100} per query); the count covers those read, so it may be low.")
     return out, [Evidence("EDGAR full-text search", url, f"{total} 8-K document(s) mention the Item 1.05 heading; "
                           f"{len(out)} report Item 1.05")], lim
 

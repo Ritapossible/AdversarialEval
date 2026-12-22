@@ -8,17 +8,25 @@ an honest unverified answer, and only a request with nothing usable in it is a 4
 """
 from __future__ import annotations
 
+import contextvars
 import logging
+import os
 from dataclasses import dataclass, field
 from typing import Callable
 
 from . import params as P
 from .answer import Answer, unverified
-from .http import Fetcher, SourceError
+from .http import Deadline, Fetcher, SourceError
 
 log = logging.getLogger("providers")
 
 MAX_BODY = 65_536
+# One time budget for everything a request does; the hosting function stops at 30 s.
+REQUEST_BUDGET = float(os.environ.get("PROVIDERS_REQUEST_BUDGET", "25"))
+
+# The caller's address for the request being handled, set by the hosting layer. Services that spend
+# a paid resource (the patch review calls a hosted model) use it for their own, tighter quota.
+CLIENT: contextvars.ContextVar[str] = contextvars.ContextVar("client", default="local")
 
 
 @dataclass(frozen=True)
@@ -82,7 +90,7 @@ class Service:
             return 413, {"error": f"body larger than {MAX_BODY} bytes"}
         body = P.parse_body(raw)
         try:
-            ans = ep.handler(body, fetcher)
+            ans = ep.handler(body, Deadline(fetcher, REQUEST_BUDGET))
         except MissingParam as e:
             return 400, {"error": str(e), "expected": [p.name for p in ep.params if p.required]}
         except SourceError as e:

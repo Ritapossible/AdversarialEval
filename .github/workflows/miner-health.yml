@@ -15,7 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slug: [cve-facts-nvd, dns-tls-facts, ci-check-verifier, sanctions-list-screen, company-register-check]
+        slug: [cve-facts-nvd, dns-tls-facts, ci-check-verifier, sanctions-list-screen, company-register-check,
+               sec-cyber-filings, infra-footprint]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -22,6 +22,8 @@ How the company is found:
     different company. An exact name beats a name that differs only in its legal form.
   - Namesakes in the same jurisdiction that disagree on status are not guessed between: the answer
     is unverified and lists them, unless exactly one of them has a current (ISSUED) LEI.
+  - With no place given, namesakes registered in different countries are different companies, so
+    none is chosen either: the answer is unverified and asks for a country or number.
 A company the register does not hold is reported not found (active null), never inactive, and a
 register that cannot be reached is an outage, never a status.
 """
@@ -334,14 +336,22 @@ def pick(cands: list[Record], name: str) -> tuple[list[Record], str]:
     return same, "same name with a legal form"
 
 
-def settle(found: list[Record]) -> tuple[Record | None, list[Record], str]:
-    """(answer, namesakes, note). None when namesakes disagree and nothing breaks the tie."""
+def home(c: Record) -> str:
+    """The country a record belongs to: its address country, else the country part of its jurisdiction."""
+    return (c.country or (c.jurisdiction or "").split("-")[0] or "?").upper()
+
+
+def settle(found: list[Record], where: Where | None = None) -> tuple[Record | None, list[Record], str]:
+    """(answer, namesakes, note). None when namesakes disagree and nothing breaks the tie, or when no
+    place was given and the namesakes are in different countries (they are different companies)."""
     uniq = {(c.source, c.registration_id, c.lei): c for c in found}
     found = list(uniq.values())
     if len(found) == 1:
         return found[0], [], ""
     statuses = {c.active for c in found}
     ranked = sorted(found, key=lambda c: (c.lei_status == "ISSUED", c.active is True), reverse=True)
+    if where is None and len({home(c) for c in found}) > 1:
+        return None, ranked, "companies with this name are registered in different countries"
     if len(statuses) == 1:
         return ranked[0], ranked[1:], f"{len(found)} registered entities share this name and status"
     issued = [c for c in found if c.lei_status == "ISSUED"]
@@ -449,11 +459,15 @@ def handle(body: dict, f: Fetcher) -> Answer:
                           "the same as inactive, so active is left empty.",
                           limitations=["GLEIF holds only entities with an LEI; many small companies have none."
                                        if "GLEIF" in asked else "Only the national register was searched."])
-    rec, namesakes, note = settle(found)
+    rec, namesakes, note = settle(found, where)
     others = [f"{c.legal_name} ({c.registration_id}, {c.jurisdiction}): {c.status}" for c in namesakes[:5]]
     if rec is None:
-        ans = unverified(dict(EMPTY), f"{len(found)} entities named {company} in {where.label() if where else 'the register'} "
-                         "disagree on status, so none is chosen. Give the registration number to decide.",
+        why = (f"{len(found)} entities named {company} are registered in different countries "
+               f"({', '.join(sorted({home(c) for c in found}))}), so none is chosen. Give a country or the "
+               "registration number to decide." if where is None and len({home(c) for c in found}) > 1 else
+               f"{len(found)} entities named {company} in {where.label() if where else 'the register'} "
+               "disagree on status, so none is chosen. Give the registration number to decide.")
+        ans = unverified(dict(EMPTY), why,
                          evidence=[Evidence(c.source, c.url, c.status) for c in found[:5]])
         ans.extra = {"namesakes": others}
         return ans

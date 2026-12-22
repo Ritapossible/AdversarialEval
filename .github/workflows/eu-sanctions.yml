@@ -1,7 +1,8 @@
 # Daily refresh of the EU Consolidated Financial Sanctions List copy read by sanctions-list-screen.
 # The Commission's file (about 32 MB) is too slow to download inside a 30 s request, so this job reads
 # it, writes providers/data/eu-sanctions.json.gz (entries, names, programmes, IMO numbers, plus the
-# file's URL, generationDate and sha256) and commits only when the Commission's file changed.
+# file's URL, generationDate and sha256) when the Commission's file changed, and writes
+# providers/data/eu-sanctions.checked.json on every run so the Miner can see the copy is current.
 name: eu-sanctions
 on:
   schedule:
@@ -23,13 +24,17 @@ jobs:
           python-version: "3.11"
       - name: Read the Commission's file and rebuild the copy
         run: python tools/eu_sanctions.py
-      - name: Commit when the file changed
+      - name: Commit the check record, and the copy when the file changed
         run: |
-          if git diff --quiet -- providers/data/eu-sanctions.json.gz; then
-            echo "EU list unchanged"; exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add providers/data/eu-sanctions.json.gz
-          git commit -m "Refresh EU sanctions list copy from the Commission's file"
+          if git diff --quiet -- providers/data/eu-sanctions.json.gz; then
+            msg="Record EU sanctions list check (file unchanged)"
+          else
+            msg="Refresh EU sanctions list copy from the Commission's file"
+          fi
+          git add providers/data/eu-sanctions.json.gz providers/data/eu-sanctions.checked.json
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "$msg"
+          git pull --rebase --quiet
           git push

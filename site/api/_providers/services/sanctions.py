@@ -54,12 +54,13 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified, utc_now
-from ..kit.http import Fetcher, SourceError
+from ..kit.http import Fetcher, SourceError, unbounded
 from ..kit.names import fold, jaro_winkler
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 
@@ -77,13 +78,18 @@ EU = "EU Consolidated Financial Sanctions List"
 # reads that copy so a cold start stays inside the request budget.
 EU_XML = "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
 EU_COPY = "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/main/providers/data/eu-sanctions.json.gz"
+# Written by the daily job every time it compares the copy with the Commission's file, changed or not,
+# so the Miner can tell a current copy from one whose refresh job stopped.
+EU_CHECKED = "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/main/providers/data/eu-sanctions.checked.json"
+EU_STALE_AFTER = 48 * 3600.0       # older than this: still used, and every answer says so
+EU_UNUSABLE_AFTER = 7 * 86400.0    # older than this: treated as unavailable, so nobody is cleared on it
 LIST_URLS = {
     SDN: (f"{OFAC}/SDN.CSV", f"{OFAC}/ALT.CSV"),
     CONS: (f"{OFAC}/CONS_PRIM.CSV", f"{OFAC}/CONS_ALT.CSV"),
     UN: (UN_XML,),
     CA: (CA_XML,),
     UK: (UK_XML,),
-    EU: (EU_COPY,),
+    EU: (EU_COPY, EU_CHECKED),
 }
 LIST_PAGES = {
     SDN: "https://sanctionssearch.ofac.treas.gov/",
@@ -95,10 +101,14 @@ LIST_PAGES = {
 }
 REFRESH = 3600.0       # seconds between re-reads of a list
 STALE_OK = 24 * 3600.0  # a list that cannot be re-read is still used for a day, and the answer says so
+RETRY_AFTER = 600.0     # after a failed read, the publisher is not asked again for 10 minutes
+REFRESH_TIMEOUT = 300.0  # a background refresh not finished by then may be started again
+MAX_QUERY_WORDS = 12    # longer than any listed name; bounds the cost of a query
 MAX_LIST_BYTES = 16_000_000
 MAX_LIST_BYTES_UK = 40_000_000  # the UK XML is about 22 MB
 
 MATCH_AT = 0.9
+CLOSE_CALL_AT = 0.85   # a clear answer names how many listed names scored this close to the match rule
 POSSIBLE_AT = 0.75
 TOKEN_SIM = 0.88
 SHORT_SIM = 0.93   # words of five letters or fewer
@@ -371,6 +381,29 @@ def eu_compact(raw: bytes, read_at: str) -> bytes:
     return gzip.compress(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0)
 
 
+def parse_utc(text: str) -> float | None:
+    try:
+        return datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def eu_checked_at(copy_raw: bytes, checked_raw: bytes | None) -> float | None:
+    """When the copy was last confirmed against the Commission's file: the job's check record if it
+    describes this same copy, else the time the copy itself was written."""
+    doc = json.loads(gzip.decompress(copy_raw) if copy_raw[:2] == b"\x1f\x8b" else copy_raw)
+    when = parse_utc(doc.get("read_at", ""))
+    if checked_raw:
+        try:
+            rec = json.loads(checked_raw)
+        except ValueError:
+            rec = {}
+        t = parse_utc(rec.get("checked_at", ""))
+        if t and rec.get("sha256") == doc.get("sha256"):
+            when = max(when or 0.0, t)
+    return when
+
+
 def parse_eu_copy(raw: bytes) -> tuple[list[Entry], list[tuple[str, str, bool]], str]:
     doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     entries, aliases = [], []
@@ -389,12 +422,22 @@ class Snapshot:
     fetched_at: str
     loaded: float  # time.monotonic()
     note: str = ""
+    checked: float | None = None  # EU copy: when it was last confirmed against the publisher (epoch s)
+
+    def age(self, now: float | None = None) -> float:
+        """Seconds since the data was confirmed current; 0 for lists read from the publisher itself."""
+        if self.checked is None:
+            return 0.0
+        return max(0.0, (time.time() if now is None else now) - self.checked)
 
 
 def fetch_list(name: str, f: Fetcher) -> Snapshot:
     bodies = []
     for url in LIST_URLS[name]:
         r = f.get(url, headers={"Accept": "*/*"}, ttl=0, max_bytes=MAX_LIST_BYTES_UK if name in (UK, EU) else MAX_LIST_BYTES)
+        if r.status != 200 and url == EU_CHECKED:
+            bodies.append(None)  # no check record yet: the copy's own write time is used
+            continue
         if r.status != 200:
             raise SourceError(f"{name}: {url} answered HTTP {r.status}")
         bodies.append(r.body)
@@ -406,7 +449,11 @@ def fetch_list(name: str, f: Fetcher) -> Snapshot:
         entries, aliases = parse_uk(bodies[0])
     elif name == EU:
         entries, aliases, note = parse_eu_copy(bodies[0])
-        return Snapshot(entries, aliases, utc_now(), time.monotonic(), note)
+        checked = eu_checked_at(bodies[0], bodies[1] if len(bodies) > 1 else None)
+        if checked is None:
+            raise SourceError("EU list: the copy does not say when it was read")
+        when = datetime.fromtimestamp(checked, timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        return Snapshot(entries, aliases, utc_now(), time.monotonic(), f"{note}; last checked {when}", checked)
     else:
         entries, aliases = parse_ofac(name, *bodies)
     return Snapshot(entries, aliases, utc_now(), time.monotonic())
@@ -464,46 +511,106 @@ class Index:
         return sorted(near)
 
 
-_LOCK = threading.Lock()
+_LOCK = threading.Lock()        # guards the dicts below; never held while downloading
+_COLD = threading.Lock()        # only a first read (nothing to answer from yet) makes requests wait
 _SNAPS: dict[str, Snapshot] = {}
 _INDEX: Index | None = None
 _ERRORS: dict[str, str] = {}
+_NEXT_TRY: dict[str, float] = {}     # list -> monotonic time before which it is not asked again
+_REFRESHING: dict[str, float] = {}   # list -> monotonic time its background refresh started
+_THREADS: list[threading.Thread] = []
 
 
 def reset_cache() -> None:
     global _INDEX
+    wait_refresh()
     with _LOCK:
         _SNAPS.clear()
         _ERRORS.clear()
+        _NEXT_TRY.clear()
+        _REFRESHING.clear()
         _INDEX = None
 
 
-def load(f: Fetcher) -> tuple[Index | None, dict[str, str], list[str]]:
-    """The current index, {list: problem} for lists that are not loaded, and the lists answered
-    from an older copy because the latest re-read failed."""
+def wait_refresh(timeout: float = 60.0) -> None:
+    """Wait for background refreshes (tests, and a clean shutdown)."""
+    for t in list(_THREADS):
+        t.join(timeout)
+    _THREADS[:] = [t for t in _THREADS if t.is_alive()]
+
+
+def _read(names: list[str], f: Fetcher) -> dict[str, Snapshot | Exception]:
+    out: dict[str, Snapshot | Exception] = {}
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        futs = {n: pool.submit(fetch_list, n, f) for n in names}
+    for n, fut in futs.items():
+        try:
+            out[n] = fut.result()
+        except (SourceError, ET.ParseError, ValueError, OSError) as e:
+            out[n] = e
+    return out
+
+
+def _apply(results: dict[str, Snapshot | Exception]) -> None:
     global _INDEX
     with _LOCK:
         now = time.monotonic()
-        due = [n for n in LIST_URLS if n not in _SNAPS or now - _SNAPS[n].loaded > REFRESH]
-        if due:
-            with ThreadPoolExecutor(max_workers=len(due)) as pool:
-                futs = {n: pool.submit(fetch_list, n, f) for n in due}
-            changed = False
-            for n, fut in futs.items():
-                try:
-                    _SNAPS[n] = fut.result()
-                    _ERRORS.pop(n, None)
+        changed = False
+        for n, r in results.items():
+            _REFRESHING.pop(n, None)
+            if isinstance(r, Snapshot):
+                _SNAPS[n] = r
+                _ERRORS.pop(n, None)
+                _NEXT_TRY.pop(n, None)
+                changed = True
+            else:
+                _ERRORS[n] = str(r)[:200]
+                _NEXT_TRY[n] = now + RETRY_AFTER
+                if n in _SNAPS and now - _SNAPS[n].loaded > STALE_OK:
+                    del _SNAPS[n]
                     changed = True
-                except (SourceError, ET.ParseError, ValueError, OSError) as e:
-                    _ERRORS[n] = str(e)[:200]
-                    if n in _SNAPS and now - _SNAPS[n].loaded > STALE_OK:
-                        del _SNAPS[n]
-                        changed = True
-            if changed or _INDEX is None:
-                _INDEX = Index(dict(_SNAPS)) if _SNAPS else None
+        snaps = dict(_SNAPS) if changed or _INDEX is None else None
+    if snaps is not None:
+        index = Index(snaps) if snaps else None  # built outside the lock: requests keep answering
+        with _LOCK:
+            if all(_SNAPS.get(n) is s for n, s in snaps.items()) and len(snaps) == len(_SNAPS):
+                _INDEX = index
+
+
+def load(f: Fetcher) -> tuple[Index | None, dict[str, str], list[str]]:
+    """The current index, {list: problem} for lists that are not usable, and the lists answered from
+    an older copy (a failed re-read, or an EU copy not confirmed for 48 hours).
+
+    A list never read yet is read now, and only that makes a request wait. A list that is due is
+    re-read in the background while answers use the copy in hand. A failed read is not retried for
+    RETRY_AFTER, so an unreachable publisher costs one slow read per 10 minutes, not one per request."""
+    with _COLD:
+        with _LOCK:
+            now = time.monotonic()
+            cold = [n for n in LIST_URLS if n not in _SNAPS and now >= _NEXT_TRY.get(n, 0.0)]
+        if cold:
+            _apply(_read(cold, f))
+    with _LOCK:
+        now = time.monotonic()
+        warm = [n for n in LIST_URLS if n in _SNAPS and now - _SNAPS[n].loaded > REFRESH
+                and now >= _NEXT_TRY.get(n, 0.0) and now - _REFRESHING.get(n, -1e18) > REFRESH_TIMEOUT]
+        for n in warm:
+            _REFRESHING[n] = now
+    if warm:
+        bg = unbounded(f)  # the refresh outlives this request, so not its deadline
+        t = threading.Thread(target=lambda: _apply(_read(warm, bg)), daemon=True)
+        _THREADS.append(t)
+        t.start()
+    with _LOCK:
+        wall = time.time()
+        old = {n for n, s in _SNAPS.items() if s.age(wall) > EU_UNUSABLE_AFTER}
         missing = {n: _ERRORS.get(n, "not loaded") for n in LIST_URLS if n not in _SNAPS}
-        stale = sorted(n for n in _ERRORS if n in _SNAPS)
-        return _INDEX, missing, stale
+        for n in old:
+            missing[n] = (f"the copy was last confirmed against the publisher more than "
+                          f"{int(EU_UNUSABLE_AFTER // 86400)} days ago")
+        stale = sorted(n for n in _SNAPS if n not in old and (n in _ERRORS or _SNAPS[n].age(wall) > EU_STALE_AFTER))
+        index = _INDEX
+    return index, missing, stale
 
 
 # ---------------------------------------------------------------- screening
@@ -657,7 +764,11 @@ def handle(body: dict, f: Fetcher) -> Answer:
         # approved Miners' answers; the evidence-rich body scored below the pass line, and look-alike
         # names next to a clear verdict pulled it down further. Both stay available with "detail".
         ans.compact = True
-        ans.extra = {}
+        # Kept in the short body, as plain fields, only when they apply: a flag that a listed name fell
+        # just under the match rule (a person should look), and which lists were answered from an older
+        # copy. Judge 1659 scored a flag field well above a wrong answer, while a sentence about the near
+        # miss in the answer text scored below it (eval/reports/2026-12-22-audit-fixes.md).
+        ans.extra = {k: ans.extra[k] for k in ("possible_match_review", "stale_lists") if ans.extra.get(k)}
     return ans
 
 
@@ -665,13 +776,17 @@ def _handle(body: dict, f: Fetcher) -> Answer:
     name = extract_name(body)
     if not name:
         raise MissingParam("no person or entity name in `name`")
+    words = name.split()
+    cut = len(words) > MAX_QUERY_WORDS
+    if cut:  # no listed name is this long; the cap keeps one query from costing seconds
+        name = " ".join(words[:MAX_QUERY_WORDS])
     empty = {"name": name, "matched": None, "matches": [], "lists": [], "match_score": None}
     idx, missing, stale = load(f)
     if idx is None:
         return unverified(empty, "No sanctions list could be read just now, so nothing was screened. "
                           "Nothing was guessed; ask again shortly.",
                           limitations=[f"{n}: {why}" for n, why in missing.items()])
-    checked = [n for n in LIST_URLS if n in idx.snaps]
+    checked = [n for n in LIST_URLS if n in idx.snaps and n not in missing]
     matches, possible = screen(name, idx)
     for variant in query_variants(name)[1:]:  # a shorter reading counts only when it finds a match
         if matches:
@@ -683,8 +798,10 @@ def _handle(body: dict, f: Fetcher) -> Answer:
     ev = [Evidence(n, LIST_PAGES[n], f"{len(idx.snaps[n].entries)} entries, list read at {idx.snaps[n].fetched_at}"
                    + (f"; {idx.snaps[n].note}" if idx.snaps[n].note else ""))
           for n in checked]
+    close = [h for h in possible if h.score >= CLOSE_CALL_AT]
     extra = {"possible_matches": [describe(h, idx) for h in possible[:5]],
-             "lists_unavailable": sorted(missing), "entries_screened": len(idx.entries)}
+             "lists_unavailable": sorted(missing), "entries_screened": len(idx.entries),
+             "close_calls": len(close), "stale_lists": list(stale)}
     order = {n: i for i, n in enumerate(LIST_URLS)}
     matches = sorted(matches, key=lambda h: (order.get(idx.entries[h.rec.entry].list, 99), -h.score))
     if matches:
@@ -697,7 +814,7 @@ def _handle(body: dict, f: Fetcher) -> Answer:
         ans = Answer(fields={"name": name, "matched": True, "matches": [short(h, idx) for h in matches[:10]],
                              "lists": checked, "match_score": round(max(h.score for h in matches), 6)},
                      verified=True, label="match", confidence=round(min(1.0, top.score), 3), reason=reason,
-                     evidence=ev, extra={**extra, "matched_lists": on},
+                     evidence=ev, extra={**extra, "matched_lists": on, "close_calls": 0},  # a near miss matters only when clearing
                      answer=(f'Listed: "{name}" matches {short(top, idx)}'
                              + (f" and {len(matches) - 1} more listed entr{'y' if len(matches) == 2 else 'ies'}." if len(matches) > 1 else ".")))
     elif missing:
@@ -713,9 +830,21 @@ def _handle(body: dict, f: Fetcher) -> Answer:
                      reason=(f"Not listed: no entry on the {', '.join(checked)} matches {name}{near}."),
                      evidence=ev, extra=extra,
                      answer=f'No match: "{name}" is not on the {_and(checked)}.')
-    if stale:
-        ans.limitations.append(f"Using the last copy read of {', '.join(stale)} "
-                           f"({', '.join(idx.snaps[n].fetched_at for n in stale)}); the publisher could not be reached just now.")
+        if close:
+            ans.extra["possible_match_review"] = True
+            ans.limitations.append(f"{len(close)} listed name{'s' if len(close) > 1 else ''} scored close to the match "
+                                   f"rule (best {max(h.score for h in close):.2f}, match at {MATCH_AT}); a person should "
+                                   "compare them (possible_matches) before treating the name as cleared.")
+    for n in stale:
+        snap = idx.snaps[n]
+        if n in _ERRORS:
+            ans.limitations.append(f"Using the last copy of the {n} read at {snap.fetched_at}; "
+                                   "the publisher could not be reached just now.")
+        else:
+            ans.limitations.append(f"The {n} copy was last confirmed against the publisher "
+                                   f"{snap.age() / 3600:.0f} hours ago; it may miss recent designations.")
+    if cut:
+        ans.limitations.append(f"Only the first {MAX_QUERY_WORDS} words of the name were screened.")
     ans.limitations.append("Name screening only; a match needs a person to confirm identity (date of birth, nationality, IDs).")
     return ans
 

@@ -308,7 +308,10 @@ def crl_revocation(crl: bytes, serial_hex: str) -> str | None:
 
 
 # A CRL may not hold up a TLS answer for long: a slow CA server means "not checked", not a timeout.
-CRL_FETCHER: Fetcher | None = HttpFetcher(timeout=4.0, deadline=6.0, retries=1, max_bytes=8_000_000)
+# Redirects are not followed: the CRL host is checked to be public before the call, and a redirect
+# could point anywhere (an internal address, cloud metadata) that was never checked.
+CRL_FETCHER: Fetcher | None = HttpFetcher(timeout=4.0, deadline=6.0, retries=1, max_bytes=8_000_000,
+                                          follow_redirects=False)
 
 
 def revocation_check(r: dict, f: Fetcher) -> tuple[str | None, str | None, str]:

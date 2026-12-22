@@ -1,4 +1,8 @@
 """sec-cyber-filings: counts come from EDGAR rows, cyber mode counts only incident disclosures."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import datetime as dt
 import json
 import unittest

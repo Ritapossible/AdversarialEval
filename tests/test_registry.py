@@ -155,6 +155,15 @@ class Gleif(unittest.TestCase):
         self.assertEqual((a["active"], a["verified"]), (True, True))      # the current LEI decides
         self.assertIn("namesakes", a)
 
+    def test_namesakes_in_different_countries_need_a_place(self):
+        de = gleif("529900EEEEEEEEEEEE00", "Beta Holding AG", juris="DE", country="DE")
+        ch = gleif("529900FFFFFFFFFFFF00", "Beta Holding AG", juris="CH", country="CH")
+        a = ask({"company": "Beta Holding AG"}, Registers([de, ch]))        # same status, two countries
+        self.assertEqual((a["active"], a["verified"], a["legal_name"]), (None, False, None))
+        self.assertIn("different countries (CH, DE)", a["reason"])
+        a = ask({"company": "Beta Holding AG", "jurisdiction": "Switzerland"}, Registers([de, ch]))
+        self.assertEqual((a["active"], a["verified"], a["jurisdiction"]), (True, True, "CH"))
+
     def test_latin_name_of_a_non_latin_legal_name(self):
         toyota = gleif("5493006W3QUS5LMH6R84", "トヨタ自動車株式会社", juris="JP", country="JP",
                        other=["TOYOTA MOTOR CORPORATION"], reg_as="1803-01-018771")

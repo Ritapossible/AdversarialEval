@@ -39,13 +39,15 @@ from __future__ import annotations
 
 import os
 import re
+import threading
+import time
 import urllib.parse
 
 from ..kit import params as P
 from ..kit.answer import Answer, Evidence, unverified
 from ..kit.http import Fetcher, SourceError
 from ..kit.llm import Chat
-from ..kit.service import Endpoint, MissingParam, Param, Service, Source
+from ..kit.service import CLIENT, Endpoint, MissingParam, Param, Service, Source
 
 API = "https://api.github.com"
 NAME = r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,99})"
@@ -64,7 +66,46 @@ FORMS = [
 REVIEW_MODELS = os.environ.get("CICHECK_REVIEW_MODELS",
                                "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3.5-bolt-e4b").split(",")
 REVIEW_BUDGET = 22.0          # seconds for the model calls; the function may run 30
-MAX_REVIEW_CHARS = 24_000
+MAX_REVIEW_CHARS = 24_000  # part of the registered YAML (Miner 6499); the quota above bounds the cost
+# The review spends the operator's model key, so it has its own quota on top of the site's general
+# limit: per caller per minute and per day, and a total per day. Counts are kept per server instance,
+# so they bound abuse rather than meter it exactly; the provider's own key limits are the backstop.
+REVIEW_PER_MIN = int(os.environ.get("CICHECK_REVIEW_PER_MIN", "4"))
+REVIEW_PER_DAY = int(os.environ.get("CICHECK_REVIEW_PER_DAY", "40"))
+REVIEW_TOTAL_PER_DAY = int(os.environ.get("CICHECK_REVIEW_TOTAL_PER_DAY", "400"))
+
+
+class ReviewQuota:
+    def __init__(self, per_min: int, per_day: int, total_per_day: int):
+        self.per_min, self.per_day, self.total = per_min, per_day, total_per_day
+        self.lock = threading.Lock()
+        self.day, self.minute = -1, -1
+        self.daily: dict[str, int] = {}
+        self.recent: dict[str, int] = {}
+        self.used = 0
+
+    def take(self, client: str, now: float | None = None) -> str | None:
+        """None when the review may run, else why not."""
+        t = time.time() if now is None else now
+        day, minute = int(t // 86400), int(t // 60)
+        with self.lock:
+            if day != self.day:
+                self.day, self.daily, self.used = day, {}, 0
+            if minute != self.minute:
+                self.minute, self.recent = minute, {}
+            if self.used >= self.total:
+                return "the daily review budget of this Miner is used up"
+            if self.daily.get(client, 0) >= self.per_day:
+                return f"this caller has used its {self.per_day} reviews for today"
+            if self.recent.get(client, 0) >= self.per_min:
+                return f"this caller has used its {self.per_min} reviews for this minute"
+            self.daily[client] = self.daily.get(client, 0) + 1
+            self.recent[client] = self.recent.get(client, 0) + 1
+            self.used += 1
+            return None
+
+
+QUOTA = ReviewQuota(REVIEW_PER_MIN, REVIEW_PER_DAY, REVIEW_TOTAL_PER_DAY)
 # A diff (hunk header, ---/+++ file lines, or several +/- lines) or source code (a definition or a block).
 DIFF_RE = re.compile(r"^(?:@@ .* @@|--- \S|\+\+\+ \S|diff --git )|(?:^[+-][^+-].*\n){2,}", re.M)
 CODE_RE = re.compile(r"^\s*(?:def |class |function |fn |func |public |private |static |#include|import |from \S+ import |"
@@ -83,10 +124,16 @@ def reviewable(text: str) -> bool:
     return len(text.strip()) >= 30 and bool(DIFF_RE.search(text) or len(CODE_RE.findall(text)) >= 2)
 
 
-def review_answer(text: str, chat: Chat | None = None) -> Answer:
-    chat = chat or Chat(REVIEW_MODELS, budget=REVIEW_BUDGET)
+def review_answer(text: str, chat: Chat | None = None, quota: ReviewQuota | None = None) -> Answer:
     pipeline = "patch review (no CI run)"
     empty = {"conclusion": None, "passed": None, "commit": None, "pipeline": pipeline}
+    refused = (quota or QUOTA).take(CLIENT.get())
+    if refused:
+        ans = unverified(empty, f"The patch was not reviewed: {refused}. Nothing was guessed. A commit, pull "
+                                "request or CI run link is answered from the CI itself and is not limited this way.")
+        ans.extra = {"target": "patch-text"}
+        return ans
+    chat = chat or Chat(REVIEW_MODELS, budget=REVIEW_BUDGET)
     reply = chat.ask_json(REVIEW_SYSTEM, text[:MAX_REVIEW_CHARS], max_tokens=300,
                           check=lambda d: isinstance(d.get("passed"), bool))
     lim = ["Judged by reading the patch with a language model: no tests or CI were run, so this is a review, "
@@ -107,6 +154,8 @@ def review_answer(text: str, chat: Chat | None = None) -> Answer:
                   extra={"target": "patch-text", "model": reply.model, "model_seconds": reply.seconds},
                   limitations=lim)
 
+
+MAX_CHECK_PAGES = 3   # 100 check runs a page
 
 RANK = ["failure", "timed_out", "cancelled", "pending", "success", "neutral", "skipped"]
 PASSED = {"success": True, "failure": False, "timed_out": False, "cancelled": False}
@@ -168,10 +217,12 @@ def _ref_verdict(gh: GitHub, o: str, r: str, ref: str) -> tuple[str | None, str,
         return None, ref, [Evidence("GitHub commit", f"https://github.com/{o}/{r}/commit/{ref}", "not found")], {}
     sha = commit["sha"]
     runs: list[dict] = []
-    for page in (1, 2, 3):
+    total = 0
+    for page in range(1, MAX_CHECK_PAGES + 1):
         d = gh.get(f"{base}/commits/{sha}/check-runs?per_page=100&page={page}", ttl=30) or {}
         runs += d.get("check_runs") or []
-        if len(runs) >= int(d.get("total_count") or 0):
+        total = int(d.get("total_count") or 0)
+        if len(runs) >= total or not d.get("check_runs"):
             break
     latest: dict[tuple, dict] = {}
     for c in runs:  # a re-run supersedes the earlier run of the same check
@@ -186,6 +237,8 @@ def _ref_verdict(gh: GitHub, o: str, r: str, ref: str) -> tuple[str | None, str,
     ev = [Evidence("GitHub check runs and statuses", f"https://github.com/{o}/{r}/commit/{sha}", detail)]
     pipes = sorted({c.get("name") for c in latest.values() if c.get("name")} | {s.get("context") for s in statuses if s.get("context")})
     more = {"checks": len(latest), "statuses": len(statuses), "pipelines": pipes}
+    if total > len(runs):
+        more["checks_unread"] = total - len(runs)
     if not states:  # no check runs or statuses come back for some older commits: ask Actions directly
         d = gh.get(f"{base}/actions/runs?head_sha={sha}&per_page=100", ttl=60) or {}
         wf: dict = {}
@@ -370,13 +423,20 @@ def handle(body: dict, f: Fetcher) -> Answer:
             ans.extra = extra
             return ans
     passed = PASSED.get(concl)
+    unread = int(extra.get("checks_unread") or 0)
+    if unread and passed is True:  # an unread check could be the one that failed
+        passed = None
     decided = passed is not None
     ans = Answer(fields={"conclusion": concl, "passed": passed, "commit": sha, "pipeline": pipeline},
                  verified=decided, label=concl, confidence=1.0 if decided else 0.0,
                  reason=(f"{o}/{r} {sha[:12] if sha else ''}: CI {concl}"
                          + ("" if decided else f"; {concl} is not a pass or a fail yet, so passed is null") + "."),
                  evidence=ev, extra=extra)
-    if not decided:
+    if unread:
+        ans.limitations.append(f"{unread} of the commit's check runs were not read (GitHub serves "
+                               f"{MAX_CHECK_PAGES * 100} at most here); a failure among the read ones still counts, "
+                               "but a pass is not claimed.")
+    elif not decided:
         ans.limitations.append(f"Conclusion {concl}: ask again when the checks finish.")
     return ans
 
