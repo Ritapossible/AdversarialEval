@@ -58,10 +58,23 @@ Owner ran `git pull` and `deploy/setup_vm.sh` on the VPS at about 10:38 local; k
 **15 / 15** validation pairs, 2m48s. (Run on the VPS itself, the check stopped with `go: command not
 found` because the login shell lacked `/usr/local/go/bin`; the script now adds it.)
 
+## Registration (22 Dec, owner's wallet `0x31Cf…3095`, Sepolia)
+
+Read from the chain (`eth_getLogs` on the registry diamond `0x72a7…a08b`), not from the node, which
+had not yet indexed it at 09:50 UTC:
+
+| Step | Block | Transaction | Event data |
+|---|---|---|---|
+| Register VULNERABILITY_TRIAGE adapter | 12388909 | `0x07938a590515b75acdd874b330b6e29f02e07a894458e0cc13f69c4ce428507f` | registration **1944** (0x798), package hash `d08987ec…dccc` |
+| Deregister 1870 (SECURITY_REVIEW) | 12388911 | `0xdceade4efd36990913b075efb518e0920ba7d75eba0657c52826ce4cc95a7c26` | entity 1870 (0x74e), type 2; bond released |
+
+The page ran the `eth_call` dry run before each send ("registration id would be 1944"; removal check
+passed). Bond was already held and approved, so no new bond was bought.
+
 ## Next
 
 1. Done (above). Owner updates the VPS (`deploy/README.md`, "Switching the VM to a new package"); healthcheck must
    echo keccak `d08987ec…dccc`.
-2. Owner signs `site/register-evaluator.html`: register (step 3), then `deregisterEntity(1870, 2)`
+2. Done (above). Owner signs `site/register-evaluator.html`: register (step 3), then `deregisterEntity(1870, 2)`
    (step 4).
-3. Record both transactions and the node's verdict here.
+3. Record the node's verdict on 1944 here.

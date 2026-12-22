@@ -29,15 +29,18 @@ PAGE = """<!doctype html>
 :root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--line:#ddd9cf;--acc:#b8451f;--ok:#2f7d4f;--bad:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a3a29b;--line:#38362f;--acc:#e0774f;--ok:#6cc08b;--bad:#f08a80}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:24px 16px}
+*{box-sizing:border-box}
+main{max-width:640px;margin:0 auto;padding:24px 16px;min-width:0}
 h1{font-size:1.4rem;margin:0 0 4px}p{margin:8px 0}.mut{color:var(--mut);font-size:.9rem}
-code{font-size:.8rem;word-break:break-all}
+code{font-size:.8rem;word-break:break-all;overflow-wrap:anywhere}
 button{display:block;width:100%;margin:12px 0;padding:14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:1rem}
 button:disabled{opacity:.45}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:12px}
-dt{color:var(--mut)}dd{margin:0}
-#log{white-space:pre-wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.9rem}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:12px}
+dt{color:var(--mut)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.9rem}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
+#log a{color:var(--acc)}
+@media (max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}h1{font-size:1.2rem}}
 </style></head><body><main>
 <h1>Register the SECURITY_REVIEW evaluator</h1>
 <p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $5 test USDC, refundable.</p>
@@ -57,6 +60,7 @@ __DEREG_BUTTON__
 const C=__CONF__; /* public-constant: adapter hash */
 const q=new URLSearchParams(location.search).get('runnable');if(q)document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rn').value=q});
 const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
+const logTx=(t,h)=>{const d=document.createElement('div');d.append(t+' ');const l=document.createElement('a');l.href='https://sepolia.etherscan.io/tx/'+h;l.target='_blank';l.rel='noopener';l.textContent=h.slice(0,10)+'…'+h.slice(-6)+' (open)';d.append(l);$('log').appendChild(d)};
 let me=null;
 const eth=window.ethereum;
 const pad=h=>h.replace(/^0x/,'').toLowerCase().padStart(64,'0');
@@ -64,7 +68,7 @@ const num=n=>BigInt(n).toString(16);
 async function rpc(method,params){return eth.request({method,params})}
 async function call(to,data){return rpc('eth_call',[{from:me,to,data},'latest'])}
 async function waitTx(h){for(let i=0;i<120;i++){const r=await rpc('eth_getTransactionReceipt',[h]);if(r)return r;await new Promise(s=>setTimeout(s,3000))}throw new Error('no receipt yet for '+h)}
-async function send(to,data,label){log(label+': waiting for your wallet...');const h=await rpc('eth_sendTransaction',[{from:me,to,data}]);log(label+' sent '+h);const r=await waitTx(h);if(r.status!=='0x1')throw new Error(label+' failed on chain');log(label+' confirmed','ok');return h}
+async function send(to,data,label){log(label+': waiting for your wallet...');const h=await rpc('eth_sendTransaction',[{from:me,to,data}]);logTx(label+' sent',h);const r=await waitTx(h);if(r.status!=='0x1')throw new Error(label+' failed on chain');log(label+' confirmed','ok');return h}
 function regData(){
   C.runnable=$('rn').value.trim();if(!/^https:\\/\\/[^\\s]+$/.test(C.runnable))throw new Error('Paste the runnable URL (https://...) first');
   // registerWasm(bytes32,string,string,address,string): head of 5 words, then three strings.
