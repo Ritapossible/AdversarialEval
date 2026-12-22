@@ -70,6 +70,10 @@ class Service:
     label_field: str = "label"
     # Intents written into the registration YAML; None means all. Unlisted endpoints stay served.
     register: tuple[str, ...] | None = None
+    # Top-level output_schema for the registration YAML (a JSON Schema of the answer body). Optional
+    # in the Miner standard; the dashboard requires it when the intent has no published response
+    # format yet (a newly registered intent). None leaves it out, so existing YAMLs are unchanged.
+    output_schema: dict | None = None
 
     def registered(self) -> list[Endpoint]:
         return [e for e in self.endpoints if self.register is None or e.intent in self.register]

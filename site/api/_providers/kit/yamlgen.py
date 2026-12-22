@@ -108,6 +108,7 @@ def build(service, base_url: str) -> dict:
         "errors": {"message_path": "error"},
         "endpoints": endpoints,
         "input_schema": {"type": "object", **({"required": required} if required else {}), "properties": props},
+        **({"output_schema": service.output_schema} if service.output_schema else {}),
         "intent_mapping": intent_mapping,
         "semantics": {
             "supported_intents": [e.intent for e in service.registered()],
