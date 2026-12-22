@@ -1,0 +1,33 @@
+# Daily refresh of the Spamhaus DROP copy read by threat-feed-check.
+# Spamhaus asks for at most one download a day; a serverless Miner would download on every cold start.
+# This job reads drop_v4.json and drop_v6.json once a day and commits only when either changed.
+name: spamhaus-drop
+# Manual only until threat-feed-check ships; then add: schedule: - cron: "17 6 * * *"
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: spamhaus-drop
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Read the DROP lists and rebuild the copy
+        run: python tools/spamhaus_drop.py
+      - name: Commit when a list changed
+        run: |
+          if git diff --quiet -- providers/data/spamhaus-drop.json; then
+            echo "DROP unchanged"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add providers/data/spamhaus-drop.json
+          git commit -m "Refresh Spamhaus DROP copy"
+          git push
