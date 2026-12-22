@@ -6,6 +6,8 @@ Miner that the network validates and ranks. Every answer carries `verified`, `ev
 and fetch time) and `limitations`. When a source cannot settle a question the scored field is `null`
 and `verified` is `false`: nothing is guessed, and nothing is mock data.
 
+**The app:** https://adversarialeval.vercel.app/cascade puts these Miners together: an affected organisation's legal entity, sanctions status, SEC cyber disclosures, infrastructure footprint and DMARC policy; My Footprint (which of its providers you share); and CVE severity and exploitation. It is a wrapper over the Miners below, with each answer's source, limits and raw JSON shown, and a JSON download of everything on the page.
+
 Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `providers/services/`.
 
 | Cascade need | Miner (slug) | Endpoint | Telegraph intent | Node status (22 Dec) |

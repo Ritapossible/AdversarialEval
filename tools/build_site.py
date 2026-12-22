@@ -31,6 +31,9 @@ PAGES = [
     ("index.html", "/", "Overview", "What this is and the key results",
      "AdversarialEval: paid AI answers you can check",
      "Evaluation material, an evaluator, a paid benchmark of Telegraph's miners, and Dependency.Guard, which checks paid answers (packages, code, prediction markets) before acting on them."),
+    ("cascade.html", "/cascade", "Cascade", "The Telegraph Cascade app: live Miners, sourced answers",
+     "Telegraph Cascade: cyber-impact checks from live Miners | AdversarialEval",
+     "Who an affected organisation is, what it disclosed, whether it is sanctioned, what it depends on, and which of those dependencies you share. Every value comes from a live Miner with its source."),
     ("evaluators.html", "/evaluators", "Evaluators", "Spot the Flaw, test results, the dataset",
      "Evaluators: Spot the Flaw | AdversarialEval",
      "Two security reviews of the same request, one plausible but wrong in one decisive fact. Play the test, then see how shortcut judges and our evaluator did."),
@@ -65,6 +68,7 @@ def assets() -> dict[str, str]:
         "site.css": (SRC / "base.css").read_text() + "\n" + (SRC / "layout.css").read_text(),
         "nav.js": (SRC / "nav.js").read_text(),
         "spot.js": (SRC / "spot.js").read_text(),
+        "cascade.js": (SRC / "cascade.js").read_text(),
     }
 
 
@@ -83,6 +87,8 @@ def render() -> dict[str, str]:
         scripts = []
         if file == "index.html":
             scripts.append(LEGACY)
+        if file == "cascade.html":
+            scripts.append(f'<script src="/assets/cascade.js?v={version}" defer></script>')
         if file == "evaluators.html":
             scripts.append(f'<script src="/assets/spot.js?v={version}" defer></script>')
         page = (layout.replace("{{title}}", html.escape(title)).replace("{{description}}", html.escape(desc))

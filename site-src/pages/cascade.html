@@ -1,0 +1,95 @@
+<style>
+.cx{--ok:#2f7d4f;--warn:#9a6a00;--bad:#b3261e;--mut:#6b6b66;--line:#e2ddd2;--card:#fff;--acc:#e8501c}
+@media (prefers-color-scheme:dark){.cx{--ok:#6cc08b;--warn:#e0b24f;--bad:#f08a80;--mut:#a3a29b;--line:#38362f;--card:#1d1c19}}
+.cx .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+.cx .tabs button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.cx .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cx form{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0 16px}
+.cx label{display:grid;gap:4px;font-size:.92rem}
+.cx label span{color:var(--mut);font-size:.82rem}
+.cx input,.cx textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;width:100%;box-sizing:border-box}
+.cx .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cx .go{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
+.cx .go:disabled{opacity:.5}
+.cx .ex{border:1px dashed var(--line);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer}
+.cx .cards{display:grid;gap:12px}
+.cx .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.cx .card h3{margin:0 0 2px;font-size:1.02rem}
+.cx .meta{color:var(--mut);font-size:.8rem;font-family:"JetBrains Mono",ui-monospace,monospace;word-break:break-word}
+.cx .chip{display:inline-block;font-size:.75rem;border-radius:999px;padding:2px 9px;margin-left:6px;border:1px solid currentColor;vertical-align:2px}
+.cx .chip.ok{color:var(--ok)}.cx .chip.warn{color:var(--warn)}.cx .chip.bad{color:var(--bad)}.cx .chip.wait{color:var(--mut)}
+.cx .ans{margin:8px 0}
+.cx ul.facts{margin:6px 0;padding-left:18px}
+.cx ul.facts li{margin:2px 0}
+.cx details{margin-top:6px}.cx summary{cursor:pointer;color:var(--mut);font-size:.85rem}
+.cx pre{white-space:pre-wrap;word-break:break-word;font-size:.75rem;max-height:340px;overflow:auto;background:rgba(127,127,127,.08);padding:8px;border-radius:8px}
+.cx .lim li,.cx .ev li{font-size:.85rem}
+.cx table{border-collapse:collapse;width:100%;font-size:.88rem}
+.cx th,.cx td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.cx .rule{border-left:3px solid var(--acc);padding:6px 12px;margin:12px 0;font-size:.92rem}
+.cx .bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cx [hidden]{display:none!important}
+</style>
+<div class="cx">
+  <div class="page-hero">
+    <span class="eyebrow">Telegraph Cascade · live Miners · public sources only</span>
+    <h1>Cascade: what an incident touches, and what it shares with you</h1>
+    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and fetch time. Nothing is generated, estimated or mocked.</p>
+  </div>
+
+  <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-org" aria-selected="true" aria-controls="p-org">1 · Affected organisation</button>
+    <button role="tab" id="t-fp" aria-selected="false" aria-controls="p-fp">2 · My Footprint</button>
+    <button role="tab" id="t-cve" aria-selected="false" aria-controls="p-cve">3 · Vulnerabilities</button>
+  </div>
+
+  <section id="p-org" role="tabpanel" aria-labelledby="t-org">
+    <form id="f-org">
+      <label>Organisation's legal name<span>Used for the company register, the sanctions lists and SEC filings</span><input id="org" required maxlength="120" placeholder="Woolworths Group Limited"></label>
+      <label>Its main web domain<span>Used for the infrastructure footprint and email security</span><input id="dom" maxlength="120" placeholder="woolworths.com.au"></label>
+      <label>Disclosure window<span>For SEC cyber-incident filings, e.g. "2023" or "last 12 months"</span><input id="per" maxlength="40" value="last 24 months"></label>
+      <div class="row"><button class="go" id="go-org">Run the checks</button>
+        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months"}'>Example: Woolworths</button>
+        <button type="button" class="ex" data-ex='{"org":"Clorox","dom":"thecloroxcompany.com","per":"2023"}'>Example: Clorox 2023</button>
+        <button type="button" class="ex" data-ex='{"org":"Rosneft","dom":"rosneft.com","per":"last 12 months"}'>Example: Rosneft</button></div>
+    </form>
+    <div class="cards" id="c-org"></div>
+  </section>
+
+  <section id="p-fp" role="tabpanel" aria-labelledby="t-fp" hidden>
+    <form id="f-fp">
+      <label>Your domain<input id="mine" required maxlength="120" placeholder="yourcompany.com.au"></label>
+      <label>Affected organisations' domains<span>One to five, separated by commas or spaces</span><input id="theirs" required maxlength="400" placeholder="woolworths.com.au, coles.com.au"></label>
+      <div class="row"><button class="go" id="go-fp">Compare footprints</button>
+        <button type="button" class="ex" data-fx='{"mine":"bunnings.com.au","theirs":"woolworths.com.au, coles.com.au"}'>Example: Bunnings vs two grocers</button></div>
+    </form>
+    <div class="cards" id="c-fp"></div>
+  </section>
+
+  <section id="p-cve" role="tabpanel" aria-labelledby="t-cve" hidden>
+    <form id="f-cve">
+      <label>CVE ids named in the incident<span>Up to five, separated by commas or spaces</span><input id="cves" required maxlength="120" placeholder="CVE-2024-3400, CVE-2023-4966"></label>
+      <div class="row"><button class="go" id="go-cve">Check severity and exploitation</button>
+        <button type="button" class="ex" data-cx="CVE-2024-3400, CVE-2023-4966, CVE-2021-44228">Example: three edge-device CVEs</button></div>
+    </form>
+    <div class="cards" id="c-cve"></div>
+  </section>
+
+  <div class="bar"><button type="button" class="ex" id="dl">Download every answer on this page (JSON)</button><button type="button" class="ex" id="share">Copy a link to these checks</button></div>
+
+  <h2>Where the answers come from</h2>
+  <table>
+    <thead><tr><th>Check</th><th>Miner</th><th>Telegraph intent, node status</th><th>Sources</th></tr></thead>
+    <tbody>
+      <tr><td>Legal entity</td><td><code>company-register-check</code></td><td>CORPORATE_REGISTRY_LOOKUP_GENERAL, Miner 6678 active</td><td>GLEIF, Brønnøysund, INSEE Sirene</td></tr>
+      <tr><td>Sanctions</td><td><code>sanctions-list-screen</code></td><td>SANCTIONS_SCREENING_MATCH_GENERAL, Miner 6677 active</td><td>OFAC SDN and non-SDN, UN, UK, Canada, EU lists</td></tr>
+      <tr><td>Cyber disclosures</td><td><code>sec-cyber-filings</code></td><td>REGULATORY_FILING_MONITOR_GENERAL, Miner 6758 approved 3/3</td><td>SEC EDGAR (8-K Item 1.05 and event filings)</td></tr>
+      <tr><td>Infrastructure, My Footprint</td><td><code>infra-footprint</code></td><td>Proposed intents; called directly</td><td>Public DNS via two resolvers, Team Cymru ASN</td></tr>
+      <tr><td>Email security</td><td><code>dns-tls-facts</code></td><td>EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td>Public DNS via two resolvers</td></tr>
+      <tr><td>Vulnerabilities</td><td><code>cve-facts-nvd</code></td><td>VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td>NVD, CISA KEV, FIRST EPSS</td></tr>
+    </tbody>
+  </table>
+  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. ASX data is not used: ASX's terms forbid automated and commercial use without written consent. US SEC filings cover only companies that file with the SEC.</p>
+</div>
