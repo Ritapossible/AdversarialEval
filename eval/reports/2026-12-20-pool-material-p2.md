@@ -95,10 +95,35 @@ is exactly what the node does, so it is expected here.
   cases are in the pool. The generic checker is public (`tools/material/check_batch.py`, tested
   in CI).
 
+## Review and conflict of interest (22 Dec)
+
+**Review.** The owner reviewed all 254 pairs one by one on a private review page (question, reference,
+correct and wrong answer, decisive fact, source link per pair) and approved every one on 22 Dec. The
+upload files are byte-identical to the approved rows (sha256 `342722ef…3014` for P2-1,
+`d1c1baa5…8608` for P2-3).
+
+**Checks repeated before upload.** No duplicate or near-duplicate flag between either batch and any
+public, validation or test set, including the VULNERABILITY_TRIAGE adapter data added on 22 Dec
+(`tools/dedup.py`). Pool status on the node at 08:40 UTC: VULNERABILITY_TRIAGE_GENERAL 1,976 eligible
+rows from 22 contributors; CODE_PATCH_VERIFY_GENERAL 809 from 13. The batches would be about 7% and
+10% of those pools, under the one-contributor limit of half; we had no rows in either before.
+
+**Conflict of interest.** We also run Miners in both intents: 6493 `cve-facts-nvd`
+(VULNERABILITY_TRIAGE_GENERAL) and 6499 `ci-check-verifier` (CODE_PATCH_VERIFY_GENERAL), and the pool
+ranks Miners in those intents, ours included. To keep the material from favouring them:
+- References come only from the public sources named per row (NVD's own score; the GitLab pipeline
+  of the commit's push), never from our Miners' answers, and no row was chosen by running our Miners.
+- Wrong answers are real mistake kinds seen across the field (vendor score as NVD's, another
+  pipeline's result), not weaknesses of other teams' Miners in particular.
+- The flaws reward getting the public record right, which any Miner can do; our Miners get no hint
+  of which cases are in the pool (the generators and case lists stay private and unpublished).
+- On 22 Dec, through the official MCP, the network's top-ranked Miners (not ours) were asked public
+  questions of the same kinds: they missed exactly these two traps
+  (`2026-12-22-telegraph-mcp-evidence.md`).
+
 ## Next
 
-1. Human review of every row (`review.py export` → CSV → `apply`). The upload script refuses
-   unreviewed rows.
+1. Done 22 Dec: every row reviewed and approved by the owner.
 2. The owner signs and uploads each batch under its intent; check `/api/evalpool/submissions/mine`.
    Rows count from the next epoch.
 3. Then record the node's verdict per row (eligible, near_duplicate, duplicate_case) here.
