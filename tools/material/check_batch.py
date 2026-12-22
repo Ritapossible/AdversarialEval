@@ -68,8 +68,12 @@ def published_prompts() -> list[str]:
     return out
 
 
-def tracked_ids() -> set[str]:
-    files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.split(b"\0")
+def tracked_ids() -> set[str] | None:
+    """CVE ids in the files git tracks here; None outside a git checkout (e.g. a reviewer's copy)."""
+    try:
+        files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.split(b"\0")
+    except (OSError, subprocess.CalledProcessError):
+        return None
     ids: set[str] = set()
     for f in files:
         p = ROOT / f.decode()
@@ -162,7 +166,10 @@ def main(argv=None) -> int:
                 pub_worst = max(pub_worst, s)
                 if s >= 0.85:
                     fail.append(f"row {i + 1}: prompt {s:.0%} similar to a published prompt")
-        shared = {c for r in rows for c in CVE.findall(r["prompt"])} & tracked_ids()
+        tracked = tracked_ids()
+        if tracked is None:
+            print("note: not a git checkout, so the check against CVE ids in published files was skipped")
+        shared = {c for r in rows for c in CVE.findall(r["prompt"])} & (tracked or set())
         if shared:
             fail.append(f"CVE ids also in tracked files: {sorted(shared)[:5]}")
 

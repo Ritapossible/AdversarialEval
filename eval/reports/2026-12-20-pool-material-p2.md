@@ -94,6 +94,27 @@ is exactly what the node does, so it is expected here.
 - The generators are not published: with the public feeds and a fixed seed they would reveal which
   cases are in the pool. The generic checker is public (`tools/material/check_batch.py`, tested
   in CI).
+- Rebuild check, 22 Dec: run in a copy of the stored snapshots with no network, both generators
+  give files byte-identical to the uploaded batches (P2-1 160 rows, sha256 `342722ef…`; P2-3 94
+  rows, `d1c1baa5…`). This found one real problem, now fixed: the P2-3 generator measured its "at
+  least 48 hours old" pipeline cutoff from the time of the run, so a rebuild on a later day picked
+  different pipelines. It now measures from the fetch time stored with the snapshot.
+- `tools/material/node_status.py` (public, tested in CI) matches each row of a batch to the node's
+  verdict by recomputing its row hash, so anyone holding the batch can audit the node's decisions
+  row by row without the node returning any content.
+
+### For reviewers: the private package
+
+Judges and Telegraph staff can get the full private package: both batches as uploaded, the sidecar
+meta (sources, mistake kind, decisive fact), the owner's review sheets, every stored source response
+with its sha256, the NVD cross-check, the per-row node verdicts and the generators, with a README
+whose steps rebuild both batches byte for byte offline. It is a 7.3 MB archive,
+`adversarialeval-pool-p2-reviewer.tar.gz`, sha256
+`573ef57d8bb9bee11400925f8bc8ef494dbe3cce32ae45d7e61a3fe411932b86`.
+
+To ask for it, message **Ritapossible** in the Telegraph Discord (#hackathon) from a staff or judge
+account. We send it privately, never in a public channel or this repository, because the rows are
+live hidden test questions.
 
 ## Review and conflict of interest (22 Dec)
 
@@ -149,3 +170,5 @@ verdict is never replaced; we will ask the node team to review them rather than 
 2. Done 22 Dec (above). The owner signs and uploads each batch under its intent; check `/api/evalpool/submissions/mine`.
    Rows count from the next epoch.
 3. Then record the node's verdict per row (eligible, near_duplicate, duplicate_case) here.
+   `python tools/material/node_status.py <batch> --intent <INTENT> --submitter 0x31cf…3095 --meta <meta>`
+   prints the counts per verdict and per mistake kind.

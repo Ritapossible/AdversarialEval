@@ -48,3 +48,4 @@ integrations/netintel/data/reliability/rtt/
 # pool, so they stay private (shared with reviewers privately). The generic checker is public.
 tools/material/*
 !tools/material/check_batch.py
+!tools/material/node_status.py
