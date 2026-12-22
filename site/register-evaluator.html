@@ -15,21 +15,22 @@ dt{color:var(--mut)}dd{margin:0}
 #log{white-space:pre-wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.9rem}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body><main>
-<h1>Register the SECURITY_REVIEW evaluator</h1>
+<h1>Register the VULNERABILITY_TRIAGE evaluator</h1>
 <p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $5 test USDC, refundable.</p>
 <dl>
-<dt>Intent</dt><dd>SECURITY_REVIEW</dd>
-<dt>Package hash</dt><dd><code>0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b</code></dd><!-- public-constant -->
-<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/0f55f224d499c58482346489465c2cc02bd48a04/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors</code></dd>
+<dt>Intent</dt><dd>VULNERABILITY_TRIAGE</dd>
+<dt>Package hash</dt><dd><code>0xd08987ec00978a33e76ca2d24460854428c70cc71b136f681d2aab89b776dccc</code></dd><!-- public-constant -->
+<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/ba02bc001fd7d23a9f9d00526e28b19a28660b34/evaluator/vt-judge/VULNERABILITY_TRIAGE.safetensors</code></dd>
 <dt>Runnable</dt><dd><input id="rn" style="width:100%;font-size:.85rem;padding:6px;box-sizing:border-box" placeholder="https://.../runnable" value="https://38-49-219-17.sslip.io/"></dd>
 <dt>Fee address</dt><dd>your connected wallet</dd>
 </dl>
 <button id="go">1. Connect wallet</button>
 <button id="bond" disabled>2. Get and approve the $5 bond</button>
 <button id="reg" disabled>3. Check, then register</button>
+<button id="dereg" disabled>4. Remove the old evaluator 1870 (after step 3 is confirmed)</button>
 <div id="log"></div>
 <script>
-const C={"hash": "0x92a4b519757bd20a4b5b776ac418aa39def0c1cb4fe46742f82fb13953fa8c0b", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/0f55f224d499c58482346489465c2cc02bd48a04/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors", "runnable": "https://38-49-219-17.sslip.io/", "intent": "SECURITY_REVIEW", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e"}}; /* public-constant: adapter hash */
+const C={"hash": "0xd08987ec00978a33e76ca2d24460854428c70cc71b136f681d2aab89b776dccc", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/ba02bc001fd7d23a9f9d00526e28b19a28660b34/evaluator/vt-judge/VULNERABILITY_TRIAGE.safetensors", "runnable": "https://38-49-219-17.sslip.io/", "intent": "VULNERABILITY_TRIAGE", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e", "dereg": "0x59134d1c"}, "dereg": 1870}; /* public-constant: adapter hash */
 const q=new URLSearchParams(location.search).get('runnable');if(q)document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rn').value=q});
 const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
 let me=null;
@@ -57,7 +58,7 @@ $('go').onclick=async()=>{try{
     await rpc('wallet_addEthereumChain',[{chainId:'0xaa36a7',chainName:'Sepolia',nativeCurrency:{name:'Sepolia ETH',symbol:'ETH',decimals:18},rpcUrls:['https://ethereum-sepolia-rpc.publicnode.com'],blockExplorerUrls:['https://sepolia.etherscan.io']}])}
   const bal=BigInt(await rpc('eth_getBalance',[me,'latest']));log('Sepolia ETH for gas: '+(Number(bal)/1e18).toFixed(5));
   if(bal===0n)log('You need a little Sepolia ETH for gas first.','bad');
-  $('bond').disabled=false;$('reg').disabled=false;
+  $('bond').disabled=false;$('reg').disabled=false;if($('dereg'))$('dereg').disabled=false;
 }catch(e){log(e.message||String(e),'bad')}};
 $('bond').onclick=async()=>{try{
   const bal=BigInt(await call(C.token,C.sel.bal+pad(me)));
@@ -73,6 +74,14 @@ $('reg').onclick=async()=>{try{
   try{const r=await call(C.diamond,data);log('Check passed: registration id would be '+BigInt(r),'ok')}
   catch(e){log('Check failed, nothing sent: '+(e.data&&e.data.message||e.message||e),'bad');return}
   const h=await send(C.diamond,data,'Register');
+  log('Done. Send this transaction hash to Claude: '+h,'ok');
+}catch(e){log(e.message||String(e),'bad')}};
+if($('dereg'))$('dereg').onclick=async()=>{try{
+  const data=C.sel.dereg+pad(num(C.dereg))+pad(num(2));
+  log('Checking the removal of evaluator '+C.dereg+' first (no transaction)...');
+  try{await call(C.diamond,data);log('Check passed','ok')}
+  catch(e){log('Check failed, nothing sent: '+(e.data&&e.data.message||e.message||e),'bad');return}
+  const h=await send(C.diamond,data,'Remove evaluator '+C.dereg);
   log('Done. Send this transaction hash to Claude: '+h,'ok');
 }catch(e){log(e.message||String(e),'bad')}};
 </script></main></body></html>
