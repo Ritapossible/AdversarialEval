@@ -29,6 +29,20 @@
 .cx .rule{border-left:3px solid var(--acc);padding:6px 12px;margin:12px 0;font-size:.92rem}
 .cx .bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .cx [hidden]{display:none!important}
+.cx,.cx *{min-width:0}
+.cx code,.cx .meta,.cx td,.cx .ans,.cx .facts li{overflow-wrap:anywhere}
+.cx .card{overflow:hidden}
+/* Phones: the sources table becomes one block per check, labelled from the header row. */
+@media (max-width:700px){
+ .cx table,.cx tbody,.cx tr,.cx td{display:block;width:auto}
+ .cx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .cx tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+ .cx td{border:0;padding:3px 0}
+ .cx td::before{content:attr(data-label);display:block;color:var(--mut);font-size:.75rem}
+ .cx .tabs button{flex:1 1 auto;padding:8px 10px;font-size:.92rem}
+ .cx .row .go,.cx .bar .ex{flex:1 1 100%}
+ .cx pre{font-size:.7rem}
+}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -83,12 +97,12 @@
   <table>
     <thead><tr><th>Check</th><th>Miner</th><th>Telegraph intent, node status</th><th>Sources</th></tr></thead>
     <tbody>
-      <tr><td>Legal entity</td><td><code>company-register-check</code></td><td>CORPORATE_REGISTRY_LOOKUP_GENERAL, Miner 6678 active</td><td>GLEIF, Brønnøysund, INSEE Sirene</td></tr>
-      <tr><td>Sanctions</td><td><code>sanctions-list-screen</code></td><td>SANCTIONS_SCREENING_MATCH_GENERAL, Miner 6677 active</td><td>OFAC SDN and non-SDN, UN, UK, Canada, EU lists</td></tr>
-      <tr><td>Cyber disclosures</td><td><code>sec-cyber-filings</code></td><td>REGULATORY_FILING_MONITOR_GENERAL, Miner 6758 approved 3/3</td><td>SEC EDGAR (8-K Item 1.05 and event filings)</td></tr>
-      <tr><td>Infrastructure, My Footprint</td><td><code>infra-footprint</code></td><td>Proposed intents; called directly</td><td>Public DNS via two resolvers, Team Cymru ASN</td></tr>
-      <tr><td>Email security</td><td><code>dns-tls-facts</code></td><td>EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td>Public DNS via two resolvers</td></tr>
-      <tr><td>Vulnerabilities</td><td><code>cve-facts-nvd</code></td><td>VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td>NVD, CISA KEV, FIRST EPSS</td></tr>
+      <tr><td data-label="Check">Legal entity</td><td data-label="Miner"><code>company-register-check</code></td><td data-label="Telegraph intent, node status">CORPORATE_REGISTRY_LOOKUP_GENERAL, Miner 6678 active</td><td data-label="Sources">GLEIF, Brønnøysund, INSEE Sirene</td></tr>
+      <tr><td data-label="Check">Sanctions</td><td data-label="Miner"><code>sanctions-list-screen</code></td><td data-label="Telegraph intent, node status">SANCTIONS_SCREENING_MATCH_GENERAL, Miner 6677 active</td><td data-label="Sources">OFAC SDN and non-SDN, UN, UK, Canada, EU lists</td></tr>
+      <tr><td data-label="Check">Cyber disclosures</td><td data-label="Miner"><code>sec-cyber-filings</code></td><td data-label="Telegraph intent, node status">REGULATORY_FILING_MONITOR_GENERAL, Miner 6758 approved 3/3</td><td data-label="Sources">SEC EDGAR (8-K Item 1.05 and event filings)</td></tr>
+      <tr><td data-label="Check">Infrastructure, My Footprint</td><td data-label="Miner"><code>infra-footprint</code></td><td data-label="Telegraph intent, node status">Proposed intents; called directly</td><td data-label="Sources">Public DNS via two resolvers, Team Cymru ASN</td></tr>
+      <tr><td data-label="Check">Email security</td><td data-label="Miner"><code>dns-tls-facts</code></td><td data-label="Telegraph intent, node status">EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td data-label="Sources">Public DNS via two resolvers</td></tr>
+      <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="Telegraph intent, node status">VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
     </tbody>
   </table>
   <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. ASX data is not used: ASX's terms forbid automated and commercial use without written consent. US SEC filings cover only companies that file with the SEC.</p>
