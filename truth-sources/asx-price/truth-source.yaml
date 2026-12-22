@@ -1,0 +1,41 @@
+version: '1'
+kind: miner
+id: 0
+slug: truth-asx-last-price
+protocol: generic
+name: ASX last price (the exchange's own quote, one fixed rule)
+description: >-
+  Free, public, no-key API. For an ASX code, returns the last traded price in Australian
+  dollars exactly as the ASX's own company quote reports it (priceLast, the number shown on
+  asx.com.au). One source, no fallback, no cross-check, so the reference never depends on which
+  feed answered. Prices are delayed about 20 minutes; outside trading hours it is the previous
+  session's close. Answers 404 for a code that is not listed. Operated by the contributor; no
+  model output. Uses ASX quote data but is not endorsed by ASX.
+base_url: https://adversarialeval.vercel.app
+auth:
+  type: none
+endpoints:
+  - path: /api/truth_asx
+    external_path: /api/truth_asx
+    method: GET
+    description: >-
+      The last traded price in Australian dollars of one ASX code. USE THIS for STOCK_PRICE_ASX_EQUITY.
+    intents:
+      - STOCK_PRICE_ASX_EQUITY
+    params:
+      query:
+        required:
+          - name: ticker
+            type: string
+            intents: ['*']
+            description: The ASX code, e.g. BHP.
+intent_mapping:
+  STOCK_PRICE_ASX_EQUITY:
+    endpoint: /api/truth_asx
+    input:
+      ticker: { from: ticker, how: "The ASX code exactly as asked, e.g. BHP." }
+    output:
+      price_aud: { path: price_aud }
+semantics:
+  supported_intents:
+    - STOCK_PRICE_ASX_EQUITY

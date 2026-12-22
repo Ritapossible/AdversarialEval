@@ -1,0 +1,22 @@
+{
+  "intent": "STOCK_PRICE_ASX_EQUITY",
+  "description": "Query names an ASX-listed equity or its ASX code and asks for the CURRENT share price in Australian dollars. A company mentioned in passing does not qualify. Example: \"What is the current share price of BHP (ASX:BHP)?\" -> STOCK_PRICE_ASX_EQUITY. Not: a US-listed share or a price in US dollars (-> STOCK_PRICE_US_EQUITY). Not: a historical price on a past date.",
+  "spec": {
+    "comparatorCode": 2,
+    "toleranceBps": 100,
+    "scale": 100,
+    "questionKeys": [
+      "BHP",
+      "CBA",
+      "CSL",
+      "NAB",
+      "WBC"
+    ],
+    "questionTemplate": "What is the current share price of {key} on the ASX in Australian dollars?",
+    "label": "STOCK_PRICE_ASX_EQUITY current share price",
+    "fusion": "",
+    "responseFormat": "{\"fields\":[{\"name\":\"price_aud\",\"description\":\"Current share price of {key} on the ASX, in Australian dollars\",\"type\":\"number\",\"unit\":\"Australian dollars\",\"range\":[0.001,1000000],\"scored\":true}]}",
+    "truthParams": "{}"
+  },
+  "notes": "Same shape as STOCK_PRICE_US_EQUITY's on-chain spec (relative tolerance 1%, scale 100), registered with registerIntent under the STOCK_PRICE prefix."
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register Intent</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--line:#ddd9cf;--acc:#b8451f;--ok:#2f7d4f;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a3a29b;--line:#38362f;--acc:#e0774f;--ok:#6cc08b;--bad:#f08a80}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+main{max-width:640px;margin:0 auto;padding:24px 16px;min-width:0}
+h1{font-size:1.4rem;margin:0 0 4px}p{margin:8px 0}.mut{color:var(--mut);font-size:.9rem}
+code{font-size:.8rem;word-break:break-all;overflow-wrap:anywhere}
+button{display:block;width:100%;margin:12px 0;padding:14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:1rem}
+button:disabled{opacity:.45}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:12px}
+dt{color:var(--mut)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.9rem}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#log a{color:var(--acc)}
+@media (max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}h1{font-size:1.2rem}}
+</style></head><body><main>
+<h1>Register the STOCK_PRICE_ASX_EQUITY intent</h1>
+<p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $1 test USDC, held while the intent exists; you can take the intent back within 7 days.</p>
+<dl>
+<dt>Intent</dt><dd><code>STOCK_PRICE_ASX_EQUITY</code></dd>
+<dt>Family</dt><dd>STOCK_PRICE (scored by the node's built-in checker)</dd>
+<dt>Question</dt><dd>What is the current share price of {key} on the ASX in Australian dollars?</dd>
+<dt>Asked for</dt><dd>BHP, CBA, CSL, NAB, WBC</dd>
+<dt>Scored field</dt><dd><code>price_aud</code>, within 1% of the reference</dd>
+<dt>Description</dt><dd class="mut">Query names an ASX-listed equity or its ASX code and asks for the CURRENT share price in Australian dollars. A company mentioned in passing does not qualify. Example: &quot;What is the current share price of BHP (ASX:BHP)?&quot; -&gt; STOCK_PRICE_ASX_EQUITY. Not: a US-listed share or a price in US dollars (-&gt; STOCK_PRICE_US_EQUITY). Not: a historical price on a past date.</dd>
+</dl>
+<button id="go">1. Connect wallet</button>
+<button id="bond" disabled>2. Check the bond (approve only if needed)</button>
+<button id="reg" disabled>3. Check, then register the intent</button>
+<div id="log"></div>
+<script>
+const C={"intent": "STOCK_PRICE_ASX_EQUITY", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "data": "0x894d69c7000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000000000000000000000000000000000000001653544f434b5f50524943455f4153585f4551554954590000000000000000000000000000000000000000000000000000000000000000000000000000000001695175657279206e616d657320616e204153582d6c697374656420657175697479206f72206974732041535820636f646520616e642061736b7320666f72207468652043555252454e5420736861726520707269636520696e204175737472616c69616e20646f6c6c6172732e204120636f6d70616e79206d656e74696f6e656420696e2070617373696e6720646f6573206e6f74207175616c6966792e204578616d706c653a202257686174206973207468652063757272656e74207368617265207072696365206f662042485020284153583a424850293f22202d3e2053544f434b5f50524943455f4153585f4551554954592e204e6f743a20612055532d6c6973746564207368617265206f72206120707269636520696e20555320646f6c6c61727320282d3e2053544f434b5f50524943455f55535f455155495459292e204e6f743a206120686973746f726963616c207072696365206f6e2061207061737420646174652e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006400000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000003a0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004200000000000000000000000000000000000000000000000000000000000000520000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000003424850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000034342410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000343534c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000034e4142000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000035742430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a57686174206973207468652063757272656e74207368617265207072696365206f66207b6b65797d206f6e207468652041535820696e204175737472616c69616e20646f6c6c6172733f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a53544f434b5f50524943455f4153585f4551554954592063757272656e7420736861726520707269636500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c27b226669656c6473223a5b7b226e616d65223a2270726963655f617564222c226465736372697074696f6e223a2243757272656e74207368617265207072696365206f66207b6b65797d206f6e20746865204153582c20696e204175737472616c69616e20646f6c6c617273222c2274797065223a226e756d626572222c22756e6974223a224175737472616c69616e20646f6c6c617273222c2272616e6765223a5b302e3030312c313030303030305d2c2273636f726564223a747275657d5d7d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027b7d000000000000000000000000000000000000000000000000000000000000", "gas": "0x6acfc0", "nameArg": "0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001653544f434b5f50524943455f4153585f45515549545900000000000000000000", "sel": {"usd": "0x7a14ea50", "canon": "0xeb807a07", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e"}};
+const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
+const logTx=(t,h)=>{const d=document.createElement('div');d.append(t+' ');const l=document.createElement('a');l.href='https://sepolia.etherscan.io/tx/'+h;l.target='_blank';l.rel='noopener';l.textContent=h.slice(0,10)+'…'+h.slice(-6)+' (open)';d.append(l);$('log').appendChild(d)};
+const eth=window.ethereum;let me;
+const pad=h=>h.replace(/^0x/,'').toLowerCase().padStart(64,'0'), num=n=>BigInt(n).toString(16);
+async function rpc(method,params){return eth.request({method,params})}
+async function call(to,data){return rpc('eth_call',[{from:me,to,data},'latest'])}
+async function waitTx(h){for(let i=0;i<120;i++){const r=await rpc('eth_getTransactionReceipt',[h]);if(r)return r;await new Promise(s=>setTimeout(s,3000))}throw new Error('no receipt yet for '+h)}
+async function send(to,data,label,gas){log(label+': waiting for your wallet...');const tx={from:me,to,data};if(gas)tx.gas=gas;const h=await rpc('eth_sendTransaction',[tx]);logTx(label+' sent',h);const r=await waitTx(h);if(r.status!=='0x1')throw new Error(label+' failed on chain');log(label+' confirmed','ok');return h}
+async function bondNeeded(){return BigInt(await call(C.diamond,C.sel.usd))}
+$('go').onclick=async()=>{try{
+  if(!eth){log('No wallet found in this browser. Open this page inside your wallet app\'s browser.','bad');return}
+  [me]=await rpc('eth_requestAccounts',[]);log('Connected '+me);
+  try{await rpc('wallet_switchEthereumChain',[{chainId:'0xaa36a7'}])}catch(e){
+    await rpc('wallet_addEthereumChain',[{chainId:'0xaa36a7',chainName:'Sepolia',nativeCurrency:{name:'Sepolia ETH',symbol:'ETH',decimals:18},rpcUrls:['https://ethereum-sepolia-rpc.publicnode.com'],blockExplorerUrls:['https://sepolia.etherscan.io']}])}
+  const bal=BigInt(await rpc('eth_getBalance',[me,'latest']));log('Sepolia ETH for gas: '+(Number(bal)/1e18).toFixed(5));
+  if(bal===0n)log('You need a little Sepolia ETH for gas first.','bad');
+  if(BigInt(await call(C.diamond,C.sel.canon+C.nameArg))!==0n){log(C.intent+' is already registered. Nothing to do.','ok');return}
+  $('bond').disabled=false;$('reg').disabled=false;
+}catch(e){log(e.message||String(e),'bad')}};
+$('bond').onclick=async()=>{try{
+  const need=await bondNeeded();log('Bond: '+(Number(need)/1e6)+' test USDC');
+  const bal=BigInt(await call(C.token,C.sel.bal+pad(me)));
+  if(bal<need)await send(C.token,C.sel.mint+pad(me)+pad(num(need-bal)),'Mint test USDC');
+  else log('You already hold it','ok');
+  const al=BigInt(await call(C.token,C.sel.allow+pad(me)+pad(C.diamond)));
+  if(al<need)await send(C.token,C.sel.approve+pad(C.diamond)+pad(num(need)),'Approve bond');
+  else log('Already approved, no transaction needed','ok');
+}catch(e){log(e.message||String(e),'bad')}};
+$('reg').onclick=async()=>{try{
+  log('Checking the registration first (no transaction)...');
+  try{await call(C.diamond,C.data);log('Check passed','ok')}
+  catch(e){log('Check failed, nothing sent: '+(e.data&&e.data.message||e.message||e),'bad');return}
+  const h=await send(C.diamond,C.data,'Register intent',C.gas);
+  log('Done. Send this transaction hash to Claude: '+h,'ok');
+}catch(e){log(e.message||String(e),'bad')}};
+</script></main></body></html>

@@ -1,0 +1,63 @@
+version: "1"
+kind: "miner"
+slug: "asx-share-price"
+protocol: "generic"
+name: "ASX Share Price (exchange quote, Yahoo cross-check) by AdversarialEval"
+description: "The current share price of an ASX-listed security in Australian dollars: the last traded price from the exchange's own quote service (behind asx.com.au), checked against Yahoo Finance's quote. The answer says which source it used and how far the two agree. Prices are delayed about 20 minutes; an unknown code is null, never a guess. Sources: ASX company quote (asx.com.au) (public delayed quote; used with the Telegraph team's go-ahead (Discord, 22 Dec 2026)); Yahoo Finance chart quote (public delayed quote, used only as a cross-check). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/price"
+    external_path: "/p/asx-share-price/price"
+    method: "POST"
+    content_type: "application/json"
+    description: "Last traded price in Australian dollars of one ASX code (BHP, CBA, CSL...), from the ASX's own quote, cross-checked with Yahoo Finance."
+    intents:
+      - "STOCK_PRICE_ASX_EQUITY"
+    params:
+      body:
+        required:
+          - name: "ticker"
+            type: "string"
+            intents:
+              - "STOCK_PRICE_ASX_EQUITY"
+            description: "ASX code, e.g. BHP (ASX:BHP and BHP.AX also accepted)"
+input_schema:
+  type: "object"
+  required:
+    - "ticker"
+  properties:
+    ticker:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  STOCK_PRICE_ASX_EQUITY:
+    endpoint: "/price"
+    input:
+      ticker:
+        from: "ticker"
+    output:
+      price_aud:
+        path: "price_aud"
+        unit: "Australian dollars"
+semantics:
+  supported_intents:
+    - "STOCK_PRICE_ASX_EQUITY"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"
