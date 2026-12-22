@@ -5,6 +5,7 @@
 #   bash deploy/healthcheck.sh https://<EXEC_HOST>/ [pairs.jsonl]
 #   PACKAGE=path/to/X.safetensors bash deploy/healthcheck.sh ...   # another registered package
 set -euo pipefail
+export PATH="/usr/local/go/bin:$PATH"   # setup_vm.sh installs Go here; login shells may not have it
 URL=${1:?usage: healthcheck.sh <https-url> [pairs.jsonl]}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 # Default package: the one the VM is set to serve (PACKAGE in adapterexec.env.example), and pairs

@@ -50,9 +50,17 @@ declares judgment. Same situation and decision as the 7 Dec SECURITY_REVIEW adap
 - Validation was 100% from epoch 0: the task is narrow, so the test split (unseen styles) and the
   champion comparison carry the evidence, not validation.
 
+## VPS switch (22 Dec)
+
+Owner ran `git pull` and `deploy/setup_vm.sh` on the VPS at about 10:38 local; kit pinned at
+`702b82c`, foundation verified. Public health check from outside (node client, SSRF guard on),
+`deploy/healthcheck.sh https://38-49-219-17.sslip.io/`: identity echoed for adapter `d08987ec…dccc`,
+**15 / 15** validation pairs, 2m48s. (Run on the VPS itself, the check stopped with `go: command not
+found` because the login shell lacked `/usr/local/go/bin`; the script now adds it.)
+
 ## Next
 
-1. Owner updates the VPS (`deploy/README.md`, "Switching the VM to a new package"); healthcheck must
+1. Done (above). Owner updates the VPS (`deploy/README.md`, "Switching the VM to a new package"); healthcheck must
    echo keccak `d08987ec…dccc`.
 2. Owner signs `site/register-evaluator.html`: register (step 3), then `deregisterEntity(1870, 2)`
    (step 4).
