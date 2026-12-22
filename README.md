@@ -69,20 +69,50 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 **Season II Part 2 (17 Dec 2026 to 1 Jan 2027).** Everything in this section was built in Part 2.
 Everything else in this README is Part 1 work, kept for context and not submitted again.
 
+Status as checked on the node API, 22 Dec 2026. Ranks change every scoring round; earnings come only
+from paid calls, which the node routes by rank.
+
+**Miners** (all built on one shared provider kit, [`providers/`](providers/README.md): a Miner can't be
+registered until it passes its own truth cases, every answer leads with a plain sentence and carries
+its sources, and when the facts can't be checked it abstains instead of guessing)
+
+| Miner | Intent and sources | Node status (22 Dec) | Evidence |
+|---|---|---|---|
+| **6493 cve-facts-nvd** | `VULNERABILITY_TRIAGE_GENERAL`: NVD, CVE.org, CISA KEV | Approved 2/3; rank 5 of 49 (score 0.98) | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
+| **6494 dns-tls-facts** | `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL`: two DNS resolvers, a live TLS handshake, the CA's revocation list | Approved 4/4, 3/3, 2/3; DNS rank 8 and SSL rank 9, both score 1.0 (tied at the top) | [`dnstls.py`](providers/services/dnstls.py) |
+| **6499 ci-check-verifier** | `CODE_PATCH_VERIFY_GENERAL`: GitHub check runs, statuses and Actions runs (latest re-run wins); GitLab pipelines (allowed failures never fail a patch) | Approved 3/5; rank 13 of 31, score 0 in a round where 4 of 23 scored above 0. On 22 Dec it learned to read questions written as "gitlab.com/group/project commit &lt;sha&gt;" | [`cicheck.py`](providers/services/cicheck.py) |
+| **6677 sanctions-list-screen** | `SANCTIONS_SCREENING_MATCH_GENERAL`: OFAC SDN and non-SDN, UN, UK, Canada and EU list files read from their publishers | Approved 5/5 after a fix; rank 4 of 42 at the top score (0.9999), behind a tie | [`sanctions.py`](providers/services/sanctions.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
+| **6678 company-register-check** | `CORPORATE_REGISTRY_LOOKUP_GENERAL`: Brønnøysund, INSEE Sirene, GLEIF; not found is never inactive | Approved 3/3; last scored in a round where most Miners scored 0 | [`registry.py`](providers/services/registry.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
+| **6758 sec-cyber-filings** | `REGULATORY_FILING_MONITOR_GENERAL`: SEC EDGAR 8-K Item 1.05 and cyber disclosures | Approved 3/3 (22 Dec), not yet scored | [report](eval/reports/2026-12-21-sec-cyber-filings.md), [docs](docs/cascade/sec-cyber-filings.md) |
+| **infra-footprint** | Shared-provider exposure of a domain (NS, MX, SPF, DMARC, CNAME, ASN) | Built and live for the Cascade app; **not registered**: no Telegraph intent asks this question yet (proposed intents in `providers/schemas/proposed/`) | [docs](docs/cascade/infra-footprint.md) |
+
+**Evaluator Adapters**
+
 | What | Status | Evidence |
 |---|---|---|
-| **Provider kit:** one shared kit (`providers/kit`) for building Miners. A Miner can't be registered until it passes its own truth cases. Every answer leads with a plain sentence and carries its sources; when the facts can't be checked, the Miner abstains instead of guessing | Used by all 3 Miners | [`providers/`](providers/README.md), [`docs/HOSTING_MINERS.md`](docs/HOSTING_MINERS.md) |
-| **Miner 6493 cve-facts-nvd:** `VULNERABILITY_TRIAGE_GENERAL` from NVD, CVE.org and CISA KEV | Active, approved 2/3 | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
-| **Miner 6494 dns-tls-facts:** `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL` from two DNS resolvers and a live TLS handshake. It retries dropped connections and checks the CA's revocation list | Active: DNS 4/4, SSL 3/3, email 2/3 | [`dnstls.py`](providers/services/dnstls.py) |
-| **Miner 6499 ci-check-verifier:** `CODE_PATCH_VERIFY_GENERAL` from GitHub check runs, commit statuses and Actions runs (the latest re-run wins), and GitLab pipelines (allowed failures never fail a patch) | Active, approved 3/5 | [`cicheck.py`](providers/services/cicheck.py) |
-| **Miner sanctions-list-screen:** `SANCTIONS_SCREENING_MATCH_GENERAL` from the OFAC SDN and non-SDN, UN, UK and Canada list files, names compared in any order across scripts and spellings | Registered as 6677; rejected 1/4 on 21 Dec, fixed in v1.1.0 (UK list, stricter name rule), needs `updateMiner()` | [`sanctions.py`](providers/services/sanctions.py) |
-| **Miner company-register-check:** `CORPORATE_REGISTRY_LOOKUP_GENERAL` from Brønnøysund, INSEE Sirene and GLEIF; not found is never inactive | Built, 17/17 live, registration pending | [`registry.py`](providers/services/registry.py) |
-| **Uptime and correctness:** a workflow scheduled every hour (GitHub starts scheduled runs late under load, so in practice every 3 to 6 hours) tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
+| **VULNERABILITY_TRIAGE judgment adapter**, new in Part 2 (a family we had not entered). Judges whether an answer gives NVD's own CVSS v3.1 score, against vendor scores passed off as NVD's, v2/v4 scores, EPSS and other traps. Public NVD data only; rule frozen before training | **Registered as 1944** (22 Dec), awaiting judging. Held-out test: 89/90 vs 69/90 for champion 1439; identical bytes and scores when run twice. Served from our own VPS | [rule](eval/RULE-vt-adapter.md), [report](eval/reports/2026-12-22-vt-adapter.md), [package](evaluator/vt-judge/) |
+| Evaluator 1870 (a re-registration of the Part 1 SECURITY_REVIEW adapter) | Deregistered 22 Dec, so the VPS serves only the new work | [report](eval/reports/2026-12-22-vt-adapter.md) |
+| **`CVE_LOOKUP_CVSS` grading issue:** since evaluator 1424 took over, 1 of 15 graded questions passed although Miners give the correct NVD score. Reported to the Telegraph team | Waiting on Telegraph | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
+
+**Evaluation Pool Material**
+
+| What | Status | Evidence |
+|---|---|---|
+| **P2-1: 160 VULNERABILITY_TRIAGE_GENERAL pairs.** NVD's own score as truth, checked against a second NVD source; 5 real mistake kinds (vendor score as NVD's, v2 score, EPSS, another CVE's record) | Reviewed pair by pair and approved by the owner; **uploaded 22 Dec**, all 160 stored and attested. Node check: 140 pending, 8 held for review, 12 rejected as off-intent (we are asking the team to review them) | [report](eval/reports/2026-12-20-pool-material-p2.md) |
+| **P2-3: 94 CODE_PATCH_VERIFY_GENERAL pairs** from public GitLab CI (wrong pipeline, green job in a failed pipeline, manual or cancelled jobs) | Reviewed and approved; **uploaded 22 Dec**, all 94 stored and attested. Node check: 77 pending, 17 held for review | [report](eval/reports/2026-12-20-pool-material-p2.md) |
+| Rows themselves | Kept private (git-ignored), because pool rows can be hidden test questions; the generic checker is public | [`check_batch.py`](tools/material/check_batch.py) |
+
+**Across tracks**
+
+| What | Status | Evidence |
+|---|---|---|
+| **Official Telegraph MCP** (`@telegraphprotocol/telegraph-protocol-mcp` 2.4.4) used for all three tracks: 11 paid asks under a $0.25 limit enforced in the client ($0.09 spent), every signal checked on the node. The network's top Miners missed exactly the two traps our pool batches are built on | Done | [22 Dec report](eval/reports/2026-12-22-telegraph-mcp-evidence.md), [19 Dec report](eval/reports/2026-12-19-telegraph-mcp-evidence.md), [client](tools/mcp/evidence.mjs) |
+| **Cascade app**: one page that asks our Miners about an affected organisation, your own shared providers, and CVEs | Live at [/cascade](https://adversarialeval.vercel.app/cascade) | [docs](docs/cascade/README.md) |
 | **GitHub Action:** any repo can check a CVE, a certificate, an email record or a commit's CI through our Miners, paid from the user's own Anjoman key | Live; the first run on GitHub's runners passed | below, [run report](eval/reports/2026-12-20-github-action.md) |
-| **Official Telegraph MCP:** paid asks through `@telegraphprotocol/telegraph-protocol-mcp`, signals checked on the node | Done | [report](eval/reports/2026-12-19-telegraph-mcp-evidence.md) |
-| **`CVE_LOOKUP_CVSS` grading:** found that since evaluator 1424 took over, 1 of 15 graded questions passed, though Miners give the correct NVD score. Reported to the Telegraph team | Waiting on Telegraph; 6493 adds this intent back once it's fixed | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
-| **Smart contract security review** of the Telegraph Diamond (Sepolia), for the Smart Contract Security track | In progress. Following Telegraph's rules, any finding is reported only through a private advisory, so no details are published here | n/a |
-| **Bounty missions** [#198](https://github.com/telegraphprotocol/bounties/issues/198) (Model Economy), [#195](https://github.com/telegraphprotocol/bounties/issues/195) (Consumer Platform), [#202](https://github.com/telegraphprotocol/bounties/issues/202) (Web3 and DeFi) | Claimed, progress posted | the issues |
+| **Uptime and correctness:** a scheduled workflow tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
+| **Outside audit:** 19 items reviewed; code items fixed and tested | Done | [report](eval/reports/2026-12-22-audit-fixes.md) |
+| **Smart contract security review** of the Telegraph Diamond (Sepolia) | In progress. Following Telegraph's rules, any finding is reported only through a private advisory, so no details are published here | n/a |
+| **Bounty missions** [#198](https://github.com/telegraphprotocol/bounties/issues/198), [#195](https://github.com/telegraphprotocol/bounties/issues/195), [#202](https://github.com/telegraphprotocol/bounties/issues/202) | Claimed, progress posted | the issues |
 
 Plan and decisions: [`docs/PART2_PLAN.md`](docs/PART2_PLAN.md).
 
