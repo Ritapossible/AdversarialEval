@@ -25,3 +25,22 @@ Measured on 2026-12-20 (`scripts/rehearse.sh`, 4 cores, current foundation `ec91
 
 The components were tested locally (`scripts/rehearse.sh`). These deploy files haven't run on
 a real VM yet, so the first run of `setup_vm.sh` is where to look if something breaks.
+
+## Switching the VM to a new package (one VM serves one package)
+
+One MiniCheck executor peaks at about 2.6 GB, so a 4 GB VM serves one package at a time. When a new
+adapter replaces an old one, the old registration must be retired in the same step, so no registered
+evaluator points at an endpoint that answers with another package's identity.
+
+1. On this repo: the new package is committed with its `HASHES.txt`, and `PACKAGE` in
+   `adapterexec.env.example` points at it.
+2. On the VM (owner, about 2 minutes):
+
+   ```bash
+   cd /opt/adversarialeval && sudo git pull
+   sudo EXEC_HOST=38-49-219-17.sslip.io bash deploy/setup_vm.sh   # re-installs the env, restarts the executor
+   bash deploy/healthcheck.sh https://38-49-219-17.sslip.io/       # identity must echo the new hash
+   ```
+
+3. In the wallet, on `site/register-evaluator.html`: register the new package (step 3), then remove
+   the old registration (step 4, `deregisterEntity(<old id>, 2)`, which also releases its bond).

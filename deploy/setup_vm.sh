@@ -43,6 +43,7 @@ install -m 0644 deploy/Caddyfile /etc/caddy/Caddyfile
 mkdir -p /etc/systemd/system/caddy.service.d
 printf '[Service]\nEnvironment=EXEC_HOST=%s\n' "$EXEC_HOST" > /etc/systemd/system/caddy.service.d/host.conf
 systemctl daemon-reload
-systemctl enable --now adapterexec
+systemctl enable adapterexec
+systemctl restart adapterexec   # a re-run after a package change must load the new package
 systemctl restart caddy
 echo "executor: https://$EXEC_HOST/  (check: bash deploy/healthcheck.sh https://$EXEC_HOST/)"

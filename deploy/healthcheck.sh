@@ -7,9 +7,11 @@
 set -euo pipefail
 URL=${1:?usage: healthcheck.sh <https-url> [pairs.jsonl]}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-DATA=${2:-$ROOT/runs/SECURITY_REVIEW-minicheck-ref/security_review.val.jsonl}
-[ -f "$DATA" ] || DATA=$ROOT/data/validation/security_review.val.jsonl
-PKG=${PACKAGE:-$ROOT/evaluator/minicheck-ref-r2/SECURITY_REVIEW.safetensors}
+# Default package: the one the VM is set to serve (PACKAGE in adapterexec.env.example), and pairs
+# of that package's intent (its file name is the intent, e.g. VULNERABILITY_TRIAGE.safetensors).
+PKG=${PACKAGE:-$(sed -n 's#^PACKAGE=/opt/adversarialeval/#'"$ROOT"'/#p' "$ROOT/deploy/adapterexec.env.example")}
+STEM=$(basename "$PKG" .safetensors | tr '[:upper:]' '[:lower:]')
+DATA=${2:-$ROOT/data/validation/$STEM.val.jsonl}
 OUT=$(mktemp -d)
 case "$URL" in https://*) ;; *) echo "validators need https://"; exit 2 ;; esac
 bash "$ROOT/scripts/setup_foundation_ref.sh" >/dev/null

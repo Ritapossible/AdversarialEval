@@ -7,7 +7,9 @@ register our evaluator adapter. Nothing is signed here; the page asks the wallet
 
 The fee address is the connected wallet. Steps on the page, each a wallet prompt:
   1. switch to Sepolia; 2. mint the $5 test-USDC bond if short; 3. approve it to the Diamond;
-  4. check registerWasm with eth_call (no prompt), then send it.
+  4. check registerWasm with eth_call (no prompt), then send it;
+  5. with --deregister ID: check deregisterEntity(ID, 2) with eth_call, then send it. Only the wallet
+     that registered ID can do this; it retires an evaluator this one replaces and releases its bond.
 """
 from __future__ import annotations
 
@@ -49,6 +51,7 @@ dt{color:var(--mut)}dd{margin:0}
 <button id="go">1. Connect wallet</button>
 <button id="bond" disabled>2. Get and approve the $5 bond</button>
 <button id="reg" disabled>3. Check, then register</button>
+__DEREG_BUTTON__
 <div id="log"></div>
 <script>
 const C=__CONF__; /* public-constant: adapter hash */
@@ -79,7 +82,7 @@ $('go').onclick=async()=>{try{
     await rpc('wallet_addEthereumChain',[{chainId:'0xaa36a7',chainName:'Sepolia',nativeCurrency:{name:'Sepolia ETH',symbol:'ETH',decimals:18},rpcUrls:['https://ethereum-sepolia-rpc.publicnode.com'],blockExplorerUrls:['https://sepolia.etherscan.io']}])}
   const bal=BigInt(await rpc('eth_getBalance',[me,'latest']));log('Sepolia ETH for gas: '+(Number(bal)/1e18).toFixed(5));
   if(bal===0n)log('You need a little Sepolia ETH for gas first.','bad');
-  $('bond').disabled=false;$('reg').disabled=false;
+  $('bond').disabled=false;$('reg').disabled=false;if($('dereg'))$('dereg').disabled=false;
 }catch(e){log(e.message||String(e),'bad')}};
 $('bond').onclick=async()=>{try{
   const bal=BigInt(await call(C.token,C.sel.bal+pad(me)));
@@ -97,6 +100,14 @@ $('reg').onclick=async()=>{try{
   const h=await send(C.diamond,data,'Register');
   log('Done. Send this transaction hash to Claude: '+h,'ok');
 }catch(e){log(e.message||String(e),'bad')}};
+if($('dereg'))$('dereg').onclick=async()=>{try{
+  const data=C.sel.dereg+pad(num(C.dereg))+pad(num(2));
+  log('Checking the removal of evaluator '+C.dereg+' first (no transaction)...');
+  try{await call(C.diamond,data);log('Check passed','ok')}
+  catch(e){log('Check failed, nothing sent: '+(e.data&&e.data.message||e.message||e),'bad');return}
+  const h=await send(C.diamond,data,'Remove evaluator '+C.dereg);
+  log('Done. Send this transaction hash to Claude: '+h,'ok');
+}catch(e){log(e.message||String(e),'bad')}};
 </script></main></body></html>
 """
 
@@ -107,6 +118,8 @@ def main() -> None:
     ap.add_argument("--url", required=True)
     ap.add_argument("--runnable", default="")
     ap.add_argument("--intent", default="SECURITY_REVIEW")
+    ap.add_argument("--deregister", type=int, default=0,
+                    help="registration id of an evaluator of ours that this one replaces (adds step 4)")
     a = ap.parse_args()
     from eth_utils import keccak
     sel = lambda s: "0x" + keccak(text=s)[:4].hex()
@@ -117,10 +130,16 @@ def main() -> None:
             "reg": sel("registerWasm(bytes32,string,string,address,string)"),
             "mint": sel("mint(address,uint256)"), "approve": sel("approve(address,uint256)"),
             "bal": sel("balanceOf(address)"), "allow": sel("allowance(address,address)"),
+            "dereg": sel("deregisterEntity(uint256,uint8)"),
         },
+        "dereg": a.deregister,
     }
+    button = (f'<button id="dereg" disabled>4. Remove the old evaluator {a.deregister} (after step 3 is '
+              f'confirmed)</button>' if a.deregister else "")
     html = (PAGE.replace("__CONF__", json.dumps(conf)).replace("__INTENT__", a.intent)
-            .replace("__HASH__", a.hash).replace("__URL__", a.url).replace("__RUNNABLE__", a.runnable))
+            .replace("__HASH__", a.hash).replace("__URL__", a.url).replace("__RUNNABLE__", a.runnable)
+            .replace("__DEREG_BUTTON__", button).replace("Register the SECURITY_REVIEW evaluator",
+                                                         f"Register the {a.intent} evaluator"))
     out = ROOT / "site" / "register-evaluator.html"
     out.write_text(html)
     print(f"wrote {out}")
