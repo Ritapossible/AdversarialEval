@@ -1,0 +1,10 @@
+{
+  "name": "adversarialeval-mcp-evidence",
+  "private": true,
+  "type": "module",
+  "description": "Records requests made through the official Telegraph MCP, with a hard spending limit.",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@telegraphprotocol/telegraph-protocol-mcp": "2.4.4"
+  }
+}
