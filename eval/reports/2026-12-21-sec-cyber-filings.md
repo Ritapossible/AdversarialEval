@@ -43,3 +43,14 @@ Owner registration tx 0x8bade9d7c71cac33…a2652921. `GET /api/miners/6758` at 1
 "supported_intents":["REGULATORY_FILING_MONITOR_GENERAL"],"rejection_reason":null,
 "validation":[{"intent_id":"REGULATORY_FILING_MONITOR_GENERAL","state":"queued","position":65,"routable":false}]
 ```
+
+## Approved: 6758, 3 of 3 (decided 2026-12-22 05:55:49 UTC)
+
+`GET /api/miners/6758/validation` at 07:06 UTC on 12-22:
+
+```
+{"registration_id":6758,"slug":"sec-cyber-filings","activation_status":"pending","mode":"enforce","intents":[{"intent_id":"REGULATORY_FILING_MONITOR_GENERAL","state":"approved","basis":"graded","asked":3,"answered":3,"graded":3,"passed":3,"reason":"passed 3 of 3 graded questions; needed 2","decided_at":"2026-12-22T05:55:49Z","attempts":1,"routable":false}]}
+```
+
+Approved on its first attempt. `activation_status` still reads `pending` and `routable` false at
+07:06; it is expected to turn active at the next epoch, as 6677 did. No YAML change since 71ba12f.
