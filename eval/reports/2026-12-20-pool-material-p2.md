@@ -121,9 +121,31 @@ ranks Miners in those intents, ours included. To keep the material from favourin
   questions of the same kinds: they missed exactly these two traps
   (`2026-12-22-telegraph-mcp-evidence.md`).
 
+## Upload (22 Dec)
+
+Uploaded by the owner from `0x31Cf…3095` through anjoman.ai (Evaluators, Contribute evaluation
+material), one intent per upload, 10:16 and 10:19 local. Dashboard: "Sent. 94 stored, 0 already
+there, 0 refused" (P2-3); P2-1 likewise stored all 160. All 254 rows are `attested`.
+
+Node API, `GET /api/evalpool/submissions/mine?submitter=0x31cf…3095&intent_id=…`, read 22 Dec about
+09:35 UTC (row hashes matched to our rows by recomputing the documented Keccak-256 of each stored
+form: 160/160 and 94/94):
+
+| Batch | Waiting for the material check | `needs_review` (held for a person) | `off_intent` (rejected) |
+|---|---|---|---|
+| P2-1 VULNERABILITY_TRIAGE_GENERAL, 160 | 140 | 8 | 12 |
+| P2-3 CODE_PATCH_VERIFY_GENERAL, 94 | 77 | 17 | 0 |
+
+The flagged rows spread over every mistake kind and every prompt style, in about the same shares as
+the batch, so no single template or flaw is the cause. Every P2-1 prompt asks for the NVD CVSS v3.1
+base score of a named CVE, which is the intent's own task, so we read the 12 `off_intent` verdicts
+as errors of the model-based check. The docs say borderline fits are not rejected and a person's
+verdict is never replaced; we will ask the node team to review them rather than re-upload
+(re-uploading the same questions would be a duplicate). `needs_review` rows wait for a person.
+
 ## Next
 
 1. Done 22 Dec: every row reviewed and approved by the owner.
-2. The owner signs and uploads each batch under its intent; check `/api/evalpool/submissions/mine`.
+2. Done 22 Dec (above). The owner signs and uploads each batch under its intent; check `/api/evalpool/submissions/mine`.
    Rows count from the next epoch.
 3. Then record the node's verdict per row (eligible, near_duplicate, duplicate_case) here.
