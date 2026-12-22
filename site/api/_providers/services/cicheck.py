@@ -62,6 +62,8 @@ FORMS = [
     ("ref", re.compile(rf"(?<![\w/.]){REPO}@(?P<ref>[\w./-]+)")),
     ("pr", re.compile(rf"(?:PR|pull request)\s*#?(?P<n>\d+)\s+(?:in|on|of)\s+{REPO}\b", re.I)),
     ("ref", re.compile(rf"(?<![\w/.]){REPO}(?:\s+|\s*:\s*|\s+(?:at|commit)\s+)(?P<ref>{SHA})\b", re.I)),
+    # "github.com/o/r commit <sha>": the host written without a /commit/ path, as people phrase it
+    ("ref", re.compile(rf"github\.com/{REPO}(?:@|\s*:\s*|\s+(?:(?:at\s+)?commit\s+|at\s+)?)(?P<ref>{SHA})\b", re.I)),
 ]
 REVIEW_MODELS = os.environ.get("CICHECK_REVIEW_MODELS",
                                "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3.5-bolt-e4b").split(",")
@@ -271,10 +273,19 @@ GL_STATE = {"success": "success", "failed": "failure", "canceled": "cancelled", 
             "scheduled": "pending", "waiting_for_callback": "pending"}
 
 
+# "gitlab.com/group/project commit <sha>": a project and commit written in words, not as a /-/commit/ URL.
+GL_TEXT = re.compile(rf"(?:https?://)?(?P<host>{_GL_HOST})/(?P<path>[\w.-]+(?:/[\w.-]+)+)"
+                     rf"(?:@|\s*:\s*|\s+(?:(?:at\s+)?commit\s+|at\s+)?)(?P<val>[0-9a-f]{{7,40}})\b", re.I)
+
+
 def parse_gitlab(text: str) -> dict | None:
     m = GL_URL.search(text.strip())
     if not m:
-        return None
+        t = GL_TEXT.search(text.strip())
+        if not t:
+            return None
+        return {"host": t.group("host").lower(), "path": t.group("path").removesuffix(".git"), "kind": "ref",
+                "val": t.group("val").lower()}
     kind = {"commit": "ref", "tree": "ref", "merge_requests": "mr", "pipelines": "pipeline"}[m.group("kind").lower()]
     val = m.group("val").rstrip(".,;:!?")
     if kind in ("mr", "pipeline") and not val.isdigit():

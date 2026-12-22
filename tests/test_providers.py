@@ -550,6 +550,8 @@ class CiCheck(unittest.TestCase):
             "Check o/r@abc1234.": ("ref", "abc1234"), "Did o/r#7, pass?": ("pr", "7"),
             "(see https://github.com/o/r/commit/abc1234)": ("ref", "abc1234"),
             "o/r@release/1.x!": ("ref", "release/1.x"),
+            "Did CI pass for github.com/o/r commit abc1234?": ("ref", "abc1234"),
+            "github.com/o/r at abc1234": ("ref", "abc1234"), "https://github.com/o/r@abc1234": ("ref", "abc1234"),
         }
         for text, (kind, val) in cases.items():
             p = parse_patch(text)
@@ -599,12 +601,18 @@ class CiCheck(unittest.TestCase):
         cases = {"https://gitlab.com/grp/sub/proj/-/merge_requests/12/diffs": ("mr", "12", "grp/sub/proj"),
                  "gitlab.com/grp/proj/-/commit/abc1234.": ("ref", "abc1234", "grp/proj"),
                  "Did https://gitlab.gnome.org/GNOME/glib/-/pipelines/99 pass?": ("pipeline", "99", "GNOME/glib"),
-                 "https://salsa.debian.org/a/b/-/tree/release/1.x": ("ref", "release/1.x", "a/b")}
+                 "https://salsa.debian.org/a/b/-/tree/release/1.x": ("ref", "release/1.x", "a/b"),
+                 # written in words, as pool questions phrase it
+                 "Did the checks pass for gitlab.com/veloren/veloren commit 1d23fc9e5aa7cf8a2a65e3693597299994bc741e?":
+                     ("ref", "1d23fc9e5aa7cf8a2a65e3693597299994bc741e", "veloren/veloren"),
+                 "Check gitlab.gnome.org/GNOME/gtk commit 23a678e: did it pass?": ("ref", "23a678e", "GNOME/gtk"),
+                 "gitlab.com/grp/sub/proj@abc1234": ("ref", "abc1234", "grp/sub/proj")}
         for text, (kind, val, path) in cases.items():
             g = parse_gitlab(text)
             self.assertEqual((g["kind"], g["val"], g["path"]), (kind, val, path), text)
         for text in ("https://gitlab.evil.example/a/b/-/commit/abc1234", "https://github.com/o/r/commit/abc1234",
-                     "https://gitlab.com/a/b/-/merge_requests/new"):
+                     "https://gitlab.com/a/b/-/merge_requests/new", "gitlab.evil.example/a/b commit abc1234",
+                     "gitlab.com/a/b commit is broken"):
             self.assertIsNone(parse_gitlab(text), text)
 
     def test_gitlab_pipeline_states(self):
