@@ -361,6 +361,21 @@ class CompactShape(unittest.TestCase):
         r[S.EU_CHECKED] = b"{}"                           # no usable record: the copy's own date counts
         self.assertIsNone(ask({"name": "Maria Lopez Fernandez"}, Lists(routes=r))["matched"])
 
+    def test_stalled_refresh_of_a_publisher_list_is_reported(self):
+        ask({"name": "Maria Lopez Fernandez"})                 # all lists read
+        snap = S._SNAPS[S.SDN]
+        with S._LOCK:                                          # a refresh that started and never finished
+            S._REFRESHING[S.SDN] = time.monotonic()
+        snap.read_wall = time.time() - 4 * 3600
+        a = ask({"name": "Maria Lopez Fernandez"}, detail=True)
+        self.assertEqual(a["matched"], False)
+        self.assertIn(S.SDN, a["stale_lists"])
+        self.assertTrue(any("OFAC SDN copy was last confirmed" in x and "4 hours ago" in x for x in a["limitations"]))
+        snap.read_wall = time.time() - 25 * 3600                # a day without a successful read
+        a = ask({"name": "Maria Lopez Fernandez"}, detail=True)
+        self.assertIsNone(a["matched"])                        # nobody is cleared on it
+        self.assertIn(S.SDN, a["lists_unavailable"])
+
     def test_abstention_still_says_unverified(self):
         a = ask({"name": "Vladimir Putin"}, Lists(fail={"https://"}), detail=False)
         self.assertIsNone(a["matched"])

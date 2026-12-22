@@ -101,6 +101,11 @@ LIST_PAGES = {
 }
 REFRESH = 3600.0       # seconds between re-reads of a list
 STALE_OK = 24 * 3600.0  # a list that cannot be re-read is still used for a day, and the answer says so
+# Every list, not only the EU copy, is judged by how long ago it was last read from its publisher.
+# A background refresh can stall without an error (a serverless instance may be paused once the
+# answer is sent), so the age itself is the check, not the error record.
+LIST_STALE_AFTER = 3 * REFRESH   # a publisher list not re-read for 3 hours: used, and answers say so
+LIST_UNUSABLE_AFTER = STALE_OK   # not re-read for a day: treated as unavailable, nobody is cleared on it
 RETRY_AFTER = 600.0     # after a failed read, the publisher is not asked again for 10 minutes
 REFRESH_TIMEOUT = 300.0  # a background refresh not finished by then may be started again
 MAX_QUERY_WORDS = 12    # longer than any listed name; bounds the cost of a query
@@ -423,12 +428,25 @@ class Snapshot:
     loaded: float  # time.monotonic()
     note: str = ""
     checked: float | None = None  # EU copy: when it was last confirmed against the publisher (epoch s)
+    read_wall: float = field(default_factory=time.time)  # when this copy was read (epoch s)
 
     def age(self, now: float | None = None) -> float:
-        """Seconds since the data was confirmed current; 0 for lists read from the publisher itself."""
-        if self.checked is None:
-            return 0.0
-        return max(0.0, (time.time() if now is None else now) - self.checked)
+        """Seconds since the data was confirmed current: for the EU copy, since the daily job last
+        compared it with the Commission's file; for the other lists, since they were read here."""
+        since = self.read_wall if self.checked is None else self.checked
+        return max(0.0, (time.time() if now is None else now) - since)
+
+
+def stale_after(name: str) -> float:
+    return EU_STALE_AFTER if name == EU else LIST_STALE_AFTER
+
+
+def unusable_after(name: str) -> float:
+    return EU_UNUSABLE_AFTER if name == EU else LIST_UNUSABLE_AFTER
+
+
+def _span(seconds: float) -> str:
+    return f"{int(seconds // 86400)} days" if seconds >= 2 * 86400 else f"{int(seconds // 3600)} hours"
 
 
 def fetch_list(name: str, f: Fetcher) -> Snapshot:
@@ -603,12 +621,12 @@ def load(f: Fetcher) -> tuple[Index | None, dict[str, str], list[str]]:
         t.start()
     with _LOCK:
         wall = time.time()
-        old = {n for n, s in _SNAPS.items() if s.age(wall) > EU_UNUSABLE_AFTER}
+        old = {n for n, s in _SNAPS.items() if s.age(wall) > unusable_after(n)}
         missing = {n: _ERRORS.get(n, "not loaded") for n in LIST_URLS if n not in _SNAPS}
         for n in old:
             missing[n] = (f"the copy was last confirmed against the publisher more than "
-                          f"{int(EU_UNUSABLE_AFTER // 86400)} days ago")
-        stale = sorted(n for n in _SNAPS if n not in old and (n in _ERRORS or _SNAPS[n].age(wall) > EU_STALE_AFTER))
+                          f"{_span(unusable_after(n))} ago")
+        stale = sorted(n for n in _SNAPS if n not in old and (n in _ERRORS or _SNAPS[n].age(wall) > stale_after(n)))
         index = _INDEX
     return index, missing, stale
 

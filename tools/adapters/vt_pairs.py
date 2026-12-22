@@ -249,12 +249,22 @@ def main() -> int:
     ap.add_argument("records")
     ap.add_argument("unscored", help="NVD records with only a CNA v3.1 score (status Deferred)")
     ap.add_argument("--seed", type=int, default=20261222)
+    ap.add_argument("--no-private-batches", action="store_true",
+                    help="build although data/private/ holds no pool batch (nothing is excluded)")
     a = ap.parse_args()
     rnd = random.Random(a.seed)
     recs = json.load(open(a.records))
     private = set()
     for p in (ROOT / "data" / "private").rglob("*.jsonl"):
         private |= set(re.findall(r"CVE-\d{4}-\d{4,}", p.read_text()))
+    # data/private/ is git-ignored, so a fresh clone has no batches and would exclude nothing,
+    # letting pool CVEs into public training data. Refuse that unless it is asked for explicitly.
+    if not private and not a.no_private_batches:
+        print("stop: no CVE found in data/private/ (a fresh clone?). Pool CVEs could not be excluded.\n"
+              "Put the private pool batches back, or pass --no-private-batches if there truly are none.",
+              file=sys.stderr)
+        return 2
+    print(f"excluding {len(private)} CVE(s) found in the private pool batches", file=sys.stderr)
     recs = [r for r in recs if r["id"] not in private]
     test_pool = [r for r in recs if r["id"].startswith(f"CVE-{TEST_YEAR}-")]
     rest = [r for r in recs if not r["id"].startswith(f"CVE-{TEST_YEAR}-")]
