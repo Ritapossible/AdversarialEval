@@ -1,0 +1,1062 @@
+{
+ "server": {
+  "name": "telegraph",
+  "title": "Telegraph Protocol",
+  "version": "2.4.4",
+  "websiteUrl": "https://anjoman.ai"
+ },
+ "server_package": "@telegraphprotocol/telegraph-protocol-mcp@2.4.4",
+ "started_at": "2026-12-23T07:37:00.723Z",
+ "billed": false,
+ "calls": [
+  {
+   "at": "2026-12-23T07:37:00.729Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+    "kind": "judgment",
+    "description": "Query names an issuer, ticker or regulator and asks whether a specific statutory filing has appeared, or for what it contains: 10-K, 10-Q, 8-K, exchange disclosures. Example: \"Has Tesla filed its latest 10-Q on SEC EDGAR, on what date was it accepted, and what did it disclose about margins?\" → REGULATORY_FILING_MONITOR_GENERAL. Not: \"What is Tesla's P/E ratio?\" (market data, not the filing) → FINANCIAL_DATA_GENERAL. Not: \"Is Tesla Inc registered and who are its directors?\" (a company register record) → CORPORATE_REGISTRY_LOOKUP_GENERAL.",
+    "miners": 36,
+    "params": [
+     {
+      "name": "entity",
+      "type": "string",
+      "required": true,
+      "description": "Company, product or concern"
+     },
+     {
+      "name": "period",
+      "type": "string",
+      "required": true,
+      "description": "Period to search, e.g. last 12 months"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "entity",
+      "type": "string",
+      "description": "The company, product or concern searched"
+     },
+     {
+      "name": "filing_count",
+      "type": "number",
+      "unit": "filings",
+      "description": "Number of matching filings found"
+     },
+     {
+      "name": "filings",
+      "type": "list",
+      "description": "Titles of the matching filings, newest first"
+     },
+     {
+      "name": "urls",
+      "type": "list",
+      "description": "URLs of the matching filings, in the same order"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "filing-watch",
+      "score": 0.9996,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "timidan-regulatory-filing-monitor",
+      "score": 0.5,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "livecert",
+      "score": 0.0001,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "reg-eurostat",
+      "score": 0,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "reg-bis",
+      "score": 0,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:02.255Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 255,
+    "next_ranking_in": "14m13s",
+    "intents": {
+     "REGULATORY_FILING_MONITOR_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "filing-watch",
+       "score": 0.9996,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "timidan-regulatory-filing-monitor",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "livecert",
+       "score": 0.0001,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "reg-eurostat",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "reg-bis",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "reg-fedreg-agencies",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "reg-fedreg",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "reg-imf",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "reg-sec-edgar",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "reg-worldbank",
+       "score": 0,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:02.489Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+    "count": 36,
+    "miners": [
+     {
+      "id": "6490",
+      "slug": "filing-watch",
+      "name": "Filing Watch: SEC EDGAR and Federal Register filings, counted from the records",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.9996,
+      "requests_served": 28,
+      "endpoints": [
+       "GET /v1/filings"
+      ],
+      "description": "Regulatory filings for a company, product or concern within a period, counted from the primary public records and never estimated by a model. A company is reso…"
+     },
+     {
+      "id": "6507",
+      "slug": "timidan-regulatory-filing-monitor",
+      "name": "SEC filing monitor",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.5,
+      "endpoints": [
+       "POST /regulatory-filing-monitor"
+      ],
+      "description": "Check SEC filings by company, CIK or ticker. Match form, exchange and filing date or a completed fiscal quarter against EDGAR."
+     },
+     {
+      "id": "6347",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.0001,
+      "requests_served": 2555,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 44 intents, each read live from a named primary source so the caller can check it. Every answer opens with a one-sen…"
+     },
+     {
+      "id": "5755",
+      "slug": "reg-eurostat",
+      "name": "Eurostat GDP Dataset",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Eurostat GDP dissemination dataset. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "5753",
+      "slug": "reg-bis",
+      "name": "BIS Policy Rates CSV",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "BIS central bank policy rates data. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "5757",
+      "slug": "reg-fedreg-agencies",
+      "name": "Federal Register Agencies",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0,
+      "requests_served": 44,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "US Federal Register agencies list. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "5756",
+      "slug": "reg-fedreg",
+      "name": "Federal Register Newest",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "US Federal Register newest documents. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "5758",
+      "slug": "reg-imf",
+      "name": "IMF Indicators Catalog",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0,
+      "requests_served": 9,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "IMF datamapper indicators catalog. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "5445",
+      "slug": "reg-sec-edgar",
+      "name": "SEC EDGAR Has Form",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "SEC EDGAR submissions JSON → has_form (1/0) for pinned cik + form (e.g. 10-K). Intent REGULATORY_FILING_MONITOR — Usman truth-spec miner."
+     },
+     {
+      "id": "5760",
+      "slug": "reg-worldbank",
+      "name": "World Bank Indicator",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "World Bank country indicator series. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "3740",
+      "slug": "reg-fedreg-pi",
+      "name": "Federal Register Public Inspection",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "US Federal Register public inspection docs. Intent REGULATORY_FILING_MONITOR."
+     },
+     {
+      "id": "6479",
+      "slug": "truvian-filings",
+      "name": "Truvian Filings (SEC EDGAR and UK Companies House filings, counted exactly for a period)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /monitor"
+      ],
+      "description": "An issuer's statutory filings over a period, read live from the regulator's own index: SEC EDGAR for US issuers and foreign issuers that file with the SEC (10-…"
+     },
+     {
+      "id": "6161",
+      "slug": "vulnrank-triage",
+      "name": "VulnRank - Security, Compliance and Verified Lookups",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "requests_served": 235,
+      "endpoints": [
+       "GET /vuln-triage",
+       "GET /launch-review",
+       "GET /crypto-price",
+       "GET /weather-temperature",
+       "GET /gas-price",
+       "GET /tx-lookup",
+       "GET /dns-lookup",
+       "GET /sanctions-screening"
+      ],
+      "description": "Thirty-one intents. Deterministic and sourced, no language model: a source that is unavailable is reported as unavailable, never as a negative result. Security…"
+     },
+     {
+      "id": "6623",
+      "slug": "bc-s2p2-sec-edgar",
+      "name": "US SEC EDGAR Regulatory Filings Monitor",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "endpoints": [
+       "GET /m/sec-edgar"
+      ],
+      "description": "Official SEC EDGAR 10-K, 10-Q, and 8-K corporate filings lookup via data.sec.gov public submissions API."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "requests_served": 7690,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "6392",
+      "slug": "plumbline-edgar",
+      "name": "Plumbline Edgar — verified SEC EDGAR filing monitor",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /v1/filings"
+      ],
+      "description": "Deterministic regulatory-filing intelligence read directly from SEC EDGAR ground truth with a SHA-256 evidence hash on every answer: entity-to-CIK resolution a…"
+     },
+     {
+      "id": "6121",
+      "slug": "txlens",
+      "name": "TxLens",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "requests_served": 6787,
+      "endpoints": [
+       "GET /check-tx",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /token-holders",
+       "GET /tvl",
+       "GET /crypto-price",
+       "GET /stock-price",
+       "GET /ssl-check"
+      ],
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather,…"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0,
+      "requests_served": 2063,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "6325",
+      "slug": "nightshift-filing",
+      "name": "Nightshift Filing Timeline (SEC EDGAR)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0,
+      "requests_served": 13,
+      "endpoints": [
+       "GET /api/miner/filing"
+      ],
+      "description": "The verified SEC filing record for an issuer, answered from EDGAR itself, keyless with the access-policy User-Agent: the entity resolves through EDGAR's compan…"
+     },
+     {
+      "id": "4867",
+      "slug": "zk-filing",
+      "name": "Filing Window",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 20,
+      "score": 0,
+      "requests_served": 843,
+      "endpoints": [
+       "GET /filings"
+      ],
+      "description": "Keyless SEC filing counts for named issuers and explicit filing-date windows. Returns all matching form titles and live filing-metadata links with acceptance t…"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:03.350Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "FINANCIAL_DATA_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "FINANCIAL_DATA_GENERAL",
+    "kind": "judgment",
+    "description": "Query asks for market data, company fundamentals, or financial statistics beyond a single quoted price. Example: \"Give the market cap and 24h trading volume for token X on base.\" or \"What is Apple's P/E ratio and revenue growth this quarter?\" → FINANCIAL_DATA_GENERAL. Not: \"What is the price of token X?\" or \"What is Apple's share price?\" alone (single quoted price) → CRYPTO_PRICE_USD or STOCK_PRICE_US_EQUITY.",
+    "miners": 27,
+    "params": [
+     {
+      "name": "asset",
+      "type": "string",
+      "required": true,
+      "description": "Company, token or market"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "asset",
+      "type": "string",
+      "description": "The company, token or market the figures are for"
+     },
+     {
+      "name": "market_cap_usd",
+      "type": "number",
+      "unit": "USD",
+      "description": "Market capitalisation in US dollars"
+     },
+     {
+      "name": "volume_24h_usd",
+      "type": "number",
+      "unit": "USD",
+      "description": "Trading volume over the last 24 hours in US dollars"
+     },
+     {
+      "name": "metrics",
+      "type": "string",
+      "description": "The other financial figures the answer reports (ratios, revenue, growth), as written"
+     },
+     {
+      "name": "as_of",
+      "type": "string",
+      "description": "Timestamp or date the figures are for"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "finwire-financial-data",
+      "score": 0.5,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "fin-stablecoins",
+      "score": 0.0104,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "fin-imf-indicators",
+      "score": 0.0017,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "agbe-treasury-rates",
+      "score": 0,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "livecert",
+      "score": 0,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:03.588Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "FINANCIAL_DATA_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 255,
+    "next_ranking_in": "14m12s",
+    "intents": {
+     "FINANCIAL_DATA_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "finwire-financial-data",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "fin-stablecoins",
+       "score": 0.0104,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "fin-imf-indicators",
+       "score": 0.0017,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "agbe-treasury-rates",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "livecert",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "fin-oecd-cli",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "fin-worldbank-unemp",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "fin-worldbank-inflation",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "fin-coingecko-global",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "fin-worldbank-gdp",
+       "score": 0,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:03.824Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "FINANCIAL_DATA_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "FINANCIAL_DATA_GENERAL",
+    "count": 27,
+    "miners": [
+     {
+      "id": "5408",
+      "slug": "finwire-financial-data",
+      "name": "AsuraMesh Finwire Financial Data Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.5,
+      "requests_served": 45,
+      "endpoints": [
+       "GET /m/finwire-financial-data"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/finwire-financial-data for Finwire Financial Data (FINANCIAL_DATA_GENERAL): Reports live market capitalization, 24h trading vol…"
+     },
+     {
+      "id": "3338",
+      "slug": "fin-stablecoins",
+      "name": "DefiLlama Stablecoins",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.0104,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "DefiLlama stablecoins market data. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3333",
+      "slug": "fin-imf-indicators",
+      "name": "IMF Indicators",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.0017,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "IMF DataMapper indicators catalog. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "6570",
+      "slug": "agbe-treasury-rates",
+      "name": "Agbe Financial Data (CoinGecko)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0,
+      "endpoints": [
+       "GET /api/v3/coins/markets"
+      ],
+      "description": "Crypto asset financial data from CoinGecko (no key): market capitalisation and 24h volume in USD, current price and rank."
+     },
+     {
+      "id": "6347",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0,
+      "requests_served": 2555,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 44 intents, each read live from a named primary source so the caller can check it. Every answer opens with a one-sen…"
+     },
+     {
+      "id": "3337",
+      "slug": "fin-oecd-cli",
+      "name": "OECD CLI USA",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "OECD composite leading indicator USA. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3341",
+      "slug": "fin-worldbank-unemp",
+      "name": "World Bank Unemployment",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "World Bank US unemployment. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3340",
+      "slug": "fin-worldbank-inflation",
+      "name": "World Bank Inflation",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "World Bank US inflation indicator. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3332",
+      "slug": "fin-coingecko-global",
+      "name": "CoinGecko Global",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CoinGecko global crypto market data. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3339",
+      "slug": "fin-worldbank-gdp",
+      "name": "World Bank US GDP",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "World Bank US GDP indicator. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "3334",
+      "slug": "fin-llama-chains",
+      "name": "DefiLlama Chains",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "DefiLlama chain TVL list. Intent FINANCIAL_DATA."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "requests_served": 7690,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "6121",
+      "slug": "txlens",
+      "name": "TxLens",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "requests_served": 6787,
+      "endpoints": [
+       "GET /check-tx",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /token-holders",
+       "GET /tvl",
+       "GET /crypto-price",
+       "GET /stock-price",
+       "GET /ssl-check"
+      ],
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather,…"
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "requests_served": 782,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "6301",
+      "slug": "paydate-solana-pool-depth",
+      "name": "Paydate Treasury Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "requests_served": 185,
+      "endpoints": [
+       "GET /liquidity",
+       "GET /balance",
+       "GET /tx",
+       "GET /supply",
+       "GET /market",
+       "GET /token-liquidity",
+       "GET /price",
+       "GET /gas"
+      ],
+      "description": "Ten answers a DAO treasury needs before it sells tokens or pays a team, each read from chain or from independent indexes, never guessed, each given as one plai…"
+     },
+     {
+      "id": "6220",
+      "slug": "verireceipt",
+      "name": "VeriReceipt Deterministic Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "requests_served": 1270,
+      "endpoints": [
+       "GET /v1/tx",
+       "GET /v1/filings",
+       "GET /v1/tvl",
+       "GET /v1/route",
+       "GET /v1/grid-price",
+       "GET /v1/validator",
+       "GET /v1/gas-price",
+       "GET /v1/balance"
+      ],
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence…"
+     },
+     {
+      "id": "5131",
+      "slug": "zk-finseries",
+      "name": "FinWire Official Financial Series",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /financial"
+      ],
+      "description": "Official BLS monthly CPI and unemployment, New York Fed overnight reference rates, World Bank annual indicators and SEC accounting. Figures identify units, obs…"
+     },
+     {
+      "id": "6008",
+      "slug": "agentfeed-crypto-markets-lab1",
+      "name": "AgentFeed Crypto Market Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "endpoints": [
+       "GET /tvl",
+       "GET /trade-context",
+       "GET /open-interest",
+       "GET /funding-cross",
+       "GET /volatility",
+       "GET /basis",
+       "GET /top-movers",
+       "GET /liquidation-leaders"
+      ],
+      "description": "Live crypto market data and risk signals: DeFi TVL, perp market structure (funding, open interest, positioning, basis, volatility), liquidation analytics from …"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0,
+      "requests_served": 2063,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "5329",
+      "slug": "agentfeed-crypto-markets",
+      "name": "AgentFeed Crypto Market Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /tvl",
+       "GET /trade-context",
+       "GET /open-interest",
+       "GET /funding-cross",
+       "GET /volatility",
+       "GET /basis",
+       "GET /top-movers",
+       "GET /liquidation-leaders"
+      ],
+      "description": "Live crypto market data and risk signals: DeFi TVL, perp market structure (funding, open interest, positioning, basis, volatility), liquidation analytics from …"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:04.300Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "STOCK_PRICE_ASX_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "intent": "STOCK_PRICE_ASX_EQUITY",
+    "kind": "deterministic",
+    "description": "Query names an ASX-listed equity or its ASX code and asks for the CURRENT share price in Australian dollars. A company mentioned in passing does not qualify. Example: \"What is the current share price of BHP (ASX:BHP)?\" -> STOCK_PRICE_ASX_EQUITY. Not: a US-listed share or a price in US dollars (-> STOCK_PRICE_US_EQUITY). Not: a historical price on a past date.",
+    "miners": 0,
+    "params": [
+     {
+      "name": "ticker",
+      "type": "string",
+      "required": true,
+      "description": "Stock ticker, e.g. AAPL"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "price_aud",
+      "type": "number",
+      "unit": "Australian dollars",
+      "description": "Current share price of {key} on the ASX, in Australian dollars"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:04.530Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "STOCK_PRICE_ASX_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 255,
+    "next_ranking_in": "14m11s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-23T07:37:04.760Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "STOCK_PRICE_ASX_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "intent": "STOCK_PRICE_ASX_EQUITY",
+    "count": 0,
+    "miners": []
+   }
+  }
+ ],
+ "finished_at": "2026-12-23T07:37:05.191Z"
+}

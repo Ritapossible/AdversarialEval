@@ -1,0 +1,74 @@
+version: "1"
+kind: "miner"
+slug: "asx-announcements"
+protocol: "generic"
+name: "ASX Company Announcements (continuous disclosure, from the ASX's own list) by AdversarialEval"
+description: "Counts and lists an ASX-listed company's market announcements in a period, read live from the ASX's own announcement list: date, headline, whether the ASX marked it price-sensitive, and a permanent link to the document on asx.com.au. Name the company by its ASX code or name; add 'price sensitive' to count only market-moving announcements, or a topic (dividend, quarterly, half year, annual report, director, trading halt, capital raising, takeover, AGM, buy-back) to narrow by headline. A name that is not ASX-listed gets no count rather than a guess. Sources: ASX company announcements (asx.com.au) (public market announcements; ASX data used with the Telegraph team's go-ahead (Discord, 22 Dec 2026)); ASX listed companies directory (public list of ASX-listed companies). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/announcements"
+    external_path: "/p/asx-announcements/announcements"
+    method: "POST"
+    content_type: "application/json"
+    description: "Number of an ASX-listed company's announcements in a period, newest first, with dated headlines and asx.com.au document links; price-sensitive or topic filters from the entity text."
+    intents:
+      - "REGULATORY_FILING_MONITOR_GENERAL"
+    params:
+      body:
+        required:
+          - name: "entity"
+            type: "string"
+            intents:
+              - "REGULATORY_FILING_MONITOR_GENERAL"
+            description: "ASX company and optional filter, e.g. 'BHP price sensitive' or 'Commonwealth Bank dividend'"
+          - name: "period"
+            type: "string"
+            intents:
+              - "REGULATORY_FILING_MONITOR_GENERAL"
+            description: "Period to search, e.g. last 12 months, 2025, Q3 2026, since 2026-07-01"
+input_schema:
+  type: "object"
+  required:
+    - "entity"
+    - "period"
+  properties:
+    entity:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    period:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: "/announcements"
+    input:
+      entity:
+        from: "entity"
+      period:
+        from: "period"
+    output:
+      filing_count:
+        path: "filing_count"
+semantics:
+  supported_intents:
+    - "REGULATORY_FILING_MONITOR_GENERAL"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"
