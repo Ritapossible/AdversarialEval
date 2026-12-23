@@ -13,6 +13,8 @@ const GRID='https://telegraph-provider.vercel.app/api/aemo-exposure';
 const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registered Miner yet, called directly';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const NIGHT='https://nightshift-telegraph.vercel.app/api/miner/';
+const FOURCAST='https://miner.sportwarren.com/event-outcome';
+const FOURCAST_BY='Fourcast (quincybob) \u00b7 /event-outcome \u00b7 Miner 6309 active on EVENT_OUTCOME_RESOLUTION_GENERAL, called directly';
 const NIGHT_FP_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/fingerprint · called directly';
 const NIGHT_CVE_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/cve · the node\'s "cve" miner on its fleet roster · called directly';
 const $=id=>document.getElementById(id);
@@ -382,6 +384,45 @@ async function runNightPkg(){
   $('go-night-pkg').disabled=false;
 }
 
+// Fourcast (quincybob): occurrence verification of incident claims, one GET, called directly.
+// The miner is fail-closed by construction — "unresolved" is an honest negative, not an error,
+// so an unresolved answer is a good answer and the chip says exactly what it means.
+async function verifyAsk(claim){
+  const url=FOURCAST+'?'+new URLSearchParams({event:claim}),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    if(!r.ok||j.error)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:{event:claim},url,facts:[]};
+    const yes=j.outcome==='yes';
+    const quote=(j.evidence&&j.evidence.quote)||'';
+    const evidence=(j.sources||[]).map(u=>({source:'Wikipedia: '+decodeURIComponent(String(u).split('/wiki/').pop()||u).replace(/_/g,' '),url:u,fetched_at:j.as_of,detail:j.evidence&&j.evidence.quote_verified?'quote verified verbatim in the source':''}));
+    const limitations=[
+      'The evidentiary source is Wikipedia, not ground truth: a verified quote proves the article contains the sentence, not that the sentence is true.',
+      'Unresolved is not a "no": absence of evidence is not evidence of absence.',
+      'Numeric claims are confirmed arithmetically, only against numbers stated explicitly in the record.'];
+    const facts=[];
+    if(yes&&quote)facts.push(`\u201c${esc(quote)}\u201d`);
+    if(yes&&j.evidence&&j.evidence.coverage)facts.push(`Coverage of the claim's content terms in the evidence: ${Math.round(j.evidence.coverage*100)}%`);
+    const answer=yes
+      ?'Yes — explicit public-record evidence confirms this claim.'
+      :'Unresolved — no explicit public-record evidence confirms this claim. That is not proof the claim is false: the miner confirms only what the record states verbatim, and declines everything else.';
+    return {ok:true,status:r.status,ms:ms(),chip:yes?['ok','confirmed by the record']:['warn','not confirmed'],
+      body:{answer,evidence,limitations,verified:yes},raw:j,request:{event:claim},url,facts,good:true};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:{event:claim},url,facts:[]}}
+}
+
+async function runVf(ev){
+  ev&&ev.preventDefault();
+  const claim=$('claim').value.trim();
+  if(!claim)return;
+  setHash({tab:'vf',claim});
+  const host=$('c-vf');host.innerHTML='';$('go-vf').disabled=true;
+  const c=card(host,'verify','Is this claim confirmed by the public record?',FOURCAST_BY);
+  const {facts,good,...r}=await verifyAsk(claim);
+  fill(c,r,facts,good);
+  $('go-vf').disabled=false;
+}
+
 async function runOrg(ev){
   ev&&ev.preventDefault();
   const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim();
@@ -462,10 +503,12 @@ async function runCve(ev){
   $('go-cve').disabled=false;
 }
 
-function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
-['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
+function show(tab){['org','fp','cve','vf'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
+['org','fp','cve','vf'].forEach(t=>$('t-'+t).onclick=()=>show(t));
 $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-grid').onclick=runGrid;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
+$('f-vf').onsubmit=runVf;
+document.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{$('claim').value=b.dataset.vf;runVf()});
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
@@ -479,4 +522,5 @@ const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';runOrg()}
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
+else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}
 })();

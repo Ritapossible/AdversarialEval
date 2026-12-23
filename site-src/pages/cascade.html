@@ -61,7 +61,7 @@
   <div class="page-hero">
     <span class="eyebrow">Telegraph Cascade · live Miners · public sources only</span>
     <h1>Cascade: what an incident touches, and what it shares with you</h1>
-    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending. The disruption-cost card works from three invented contracts, and says so. Two more cards, a live domain fingerprint and an npm package exposure scan, ask the NIGHTSHIFT node (dc, <a href="https://github.com/onchaindc">onchaindc</a>), also called directly.</p>
+    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending. The disruption-cost card works from three invented contracts, and says so. Two more cards, a live domain fingerprint and an npm package exposure scan, ask the NIGHTSHIFT node (dc, <a href="https://github.com/onchaindc">onchaindc</a>), also called directly. The verify tab asks <code>fourcast-event-resolution</code> (quincybob, <a href="https://github.com/thisyearnofear">thisyearnofear</a>) whether a claim about an incident is confirmed by explicit public-record evidence — the check that nothing on this page is asserted beyond what the record states.</p>
   </div>
 
   <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
@@ -70,6 +70,7 @@
     <button role="tab" id="t-org" aria-selected="true" aria-controls="p-org">1 · Affected organisation</button>
     <button role="tab" id="t-fp" aria-selected="false" aria-controls="p-fp">2 · My Footprint</button>
     <button role="tab" id="t-cve" aria-selected="false" aria-controls="p-cve">3 · Vulnerabilities</button>
+    <button role="tab" id="t-vf" aria-selected="false" aria-controls="p-vf">4 · Verify a claim</button>
   </div>
 
   <section id="p-org" role="tabpanel" aria-labelledby="t-org">
@@ -137,6 +138,18 @@
     <div class="cards" id="c-cve"></div>
   </section>
 
+  <section id="p-vf" role="tabpanel" aria-labelledby="t-vf" hidden>
+    <form id="f-vf">
+      <label>A claim about an incident, phrased as a yes/no question<span>Fourcast resolves it against explicit public-record evidence — it confirms only what the record states, and says "unresolved" rather than guessing at the rest</span><input id="claim" required maxlength="300" placeholder="Did a faulty CrowdStrike update cause the July 2024 outages?"></label>
+      <div class="row"><button class="go" id="go-vf">Verify against the public record</button>
+        <button type="button" class="ex" data-vf="Did a faulty CrowdStrike update cause the July 2024 outages?">Example: CrowdStrike cause</button>
+        <button type="button" class="ex" data-vf="Did the 2023 MOVEit data breach compromise more than 2,000 organizations?">Example: MOVEit scale</button>
+        <button type="button" class="ex" data-vf="Was the 2024 CrowdStrike outage caused by a ransomware attack?">Example: a claim the record does not support</button></div>
+    </form>
+    <div class="cards" id="c-vf"></div>
+    <p class="meta privacy">Privacy: the claim you type here is sent to Fourcast (miner.sportwarren.com) to be answered — nothing else about you or your visit is sent, and no payment or sign-in is involved. If the miner is down, the card reads "no answer" and the other cards are unaffected.</p>
+  </section>
+
   <div class="bar"><button type="button" class="ex" id="dl">Download every answer on this page (JSON)</button><button type="button" class="ex" id="share">Copy a link to these checks</button></div>
 
   <h2>Where the answers come from</h2>
@@ -156,6 +169,7 @@
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
       <tr><td data-label="Check">Domain fingerprint</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/fingerprint</code></td><td data-label="Telegraph intent, node status">Not a registered Miner: the NIGHTSHIFT node's composite fingerprint read (its dns, tls and ipgeo miners in one call), called directly</td><td data-label="Sources">Public DNS via system resolvers and Cloudflare 1.1.1.1 DoH; live TLS handshake on 443; ipwho.is → geojs.io → ip-api.com for the answering IP</td></tr>
       <tr><td data-label="Check">npm exposure</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/cve</code></td><td data-label="Telegraph intent, node status">CVE_LOOKUP_CVSS, Miner 6227 (<code>nightshift-cve</code>), the same endpoint given a package@version, called directly</td><td data-label="Sources">OSV.dev, deps.dev dependency graph, FIRST EPSS, CISA KEV</td></tr>
+      <tr><td data-label="Check">Verify a claim about an incident</td><td data-label="Miner"><code>fourcast-event-resolution</code> · /event-outcome</td><td data-label="Telegraph intent, node status">EVENT_OUTCOME_RESOLUTION_GENERAL, Miner 6309 active, called directly</td><td data-label="Sources">Wikipedia public-record extracts; a claim is confirmed only when the proposition itself is evidenced, numeric claims are checked arithmetically against stated numbers</td></tr>
     </tbody>
   </table>
   <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code> or <code>sensei-disruption-cost</code>: their validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. The two <code>osuwon-footing</code> cards were contributed by ace (<a href="https://github.com/ace-coderr">ace-coderr</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>. The disruption-cost card was contributed by Go Hard Sensei (<a href="https://github.com/defisensei-maxxing">defisensei-maxxing</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/3">pull request #3</a>. US SEC filings cover only companies that file with the SEC. The Australian power price card was contributed by Chrysolite494 (<a href="https://github.com/investor567768">investor567768</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/4">pull request #4</a>. The domain fingerprint and npm exposure cards were contributed by dc (<a href="https://github.com/onchaindc">onchaindc</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/5">pull request #5</a>; the node's CVE miner is <code>cve</code> on its fleet roster (<code>/api/fleet-status</code>, intent CVE_LOOKUP_CVSS).</p>
