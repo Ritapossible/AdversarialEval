@@ -1,0 +1,942 @@
+{
+ "server": {
+  "name": "telegraph",
+  "title": "Telegraph Protocol",
+  "version": "2.4.4",
+  "websiteUrl": "https://anjoman.ai"
+ },
+ "server_package": "@telegraphprotocol/telegraph-protocol-mcp@2.4.4",
+ "started_at": "2026-12-23T10:21:41.501Z",
+ "billed": false,
+ "calls": [
+  {
+   "at": "2026-12-23T10:21:41.505Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "LIVE_PORT_CONGESTION_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "LIVE_PORT_CONGESTION_GENERAL",
+    "kind": "judgment",
+    "description": "Query names a seaport or terminal and asks how congested it is: vessels waiting at anchor, berth occupancy, average dwell time. Example: \"How many container vessels are at anchor off Long Beach, and what is average berth dwell time this week?\" → LIVE_PORT_CONGESTION_GENERAL. Not: \"Where is vessel IMO 9321483 right now?\" (one ship's position) → VESSEL_TELEMETRY_VERIFY_GENERAL.",
+    "miners": 19,
+    "params": [
+     {
+      "name": "port",
+      "type": "string",
+      "required": true,
+      "description": "Port name or code"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "port",
+      "type": "string",
+      "description": "The port"
+     },
+     {
+      "name": "vessels_waiting",
+      "type": "integer",
+      "description": "Number of vessels waiting at anchor"
+     },
+     {
+      "name": "wait_hours",
+      "type": "number",
+      "unit": "hours",
+      "description": "Average waiting time, hours"
+     },
+     {
+      "name": "congestion_level",
+      "type": "enum",
+      "description": "Congestion level"
+     },
+     {
+      "name": "as_of",
+      "type": "datetime",
+      "description": "Time of the reading"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "port-tie-weather",
+      "score": 0.0569,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "port-tie-tms",
+      "score": 0.0273,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "zkasuran-s2-baltic-port-anchorage",
+      "score": 0,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "port-adsb-hel",
+      "score": 0,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "countersign-maritime",
+      "score": 0,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T10:21:43.067Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "LIVE_PORT_CONGESTION_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 256,
+    "next_ranking_in": "29m32s",
+    "intents": {
+     "LIVE_PORT_CONGESTION_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "port-tie-weather",
+       "score": 0.0569,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "port-tie-tms",
+       "score": 0.0273,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "zkasuran-s2-baltic-port-anchorage",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "port-adsb-hel",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "countersign-maritime",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "txlens",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "a1-preflight",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "sentinel-risk-oracle",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "port-digit-ves",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "port-digit-fihel",
+       "score": 0,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-23T10:21:43.309Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "LIVE_PORT_CONGESTION_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "LIVE_PORT_CONGESTION_GENERAL",
+    "count": 19,
+    "miners": [
+     {
+      "id": "3708",
+      "slug": "port-tie-weather",
+      "name": "Digitraffic Road Weather",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.0569,
+      "requests_served": 8,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Finnish road weather stations near ports. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "3707",
+      "slug": "port-tie-tms",
+      "name": "Digitraffic Traffic TMS",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.0273,
+      "requests_served": 9,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Finnish TMS traffic station data near ports. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "6189",
+      "slug": "zkasuran-s2-baltic-port-anchorage",
+      "name": "Baltic Port Anchorage Watch",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /port-congestion"
+      ],
+      "description": "Live congestion for 25 Finnish and Estonian ports, listed at /port-congestion/ports: vessels whose AIS status is at anchor within a fixed radius of the port, t…"
+     },
+     {
+      "id": "3699",
+      "slug": "port-adsb-hel",
+      "name": "ADSB.lol Helsinki Port",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "adsb.lol traffic over Helsinki port approaches. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "6596",
+      "slug": "countersign-maritime",
+      "name": "Countersign Maritime AIS, Port Conditions & Delay Risk Provider",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /vessel",
+       "GET /port",
+       "POST /delay-risk"
+      ],
+      "description": "Live maritime telemetry and port disruption intelligence backed by Fintraffic Digitraffic open AIS & Portnet feeds (Nordic/Baltic vessels and port calls) and O…"
+     },
+     {
+      "id": "6121",
+      "slug": "txlens",
+      "name": "TxLens",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0,
+      "requests_served": 6793,
+      "endpoints": [
+       "GET /check-tx",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /token-holders",
+       "GET /tvl",
+       "GET /crypto-price",
+       "GET /stock-price",
+       "GET /ssl-check"
+      ],
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather,…"
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0,
+      "requests_served": 7699,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0,
+      "requests_served": 786,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "3705",
+      "slug": "port-digit-ves",
+      "name": "Digitraffic AIS Vessels",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0,
+      "requests_served": 9,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Digitraffic AIS vessel metadata list. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "3700",
+      "slug": "port-digit-fihel",
+      "name": "Digitraffic Port Calls HEL",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Helsinki port calls congestion signal. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "3701",
+      "slug": "port-digit-fiktk",
+      "name": "Digitraffic Port Calls KTK",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Kotka port calls congestion signal. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "6202",
+      "slug": "wharfinger-port-queue",
+      "name": "Wharfinger Port Queue",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.0466,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /port-congestion"
+      ],
+      "description": "Ships waiting at anchor outside Kotka-Hamina, Helsinki and Turku, with their mean wait since planned arrival and a congestion level. Built from Fintraffic Digi…"
+     },
+     {
+      "id": "3702",
+      "slug": "port-digit-fitku",
+      "name": "Digitraffic Port Calls TKU",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Turku port calls congestion signal. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "3704",
+      "slug": "port-digit-loc-hel",
+      "name": "Digitraffic AIS Helsinki Radius",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AIS locations near Helsinki port. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "6230",
+      "slug": "quay-ais",
+      "name": "Quay",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "requests_served": 1555,
+      "endpoints": [
+       "GET /vessel",
+       "GET /port"
+      ],
+      "description": "Live vessel positions and port congestion from real-time AIS broadcasts, heard by terrestrial receivers worldwide and kept current second by second. Answers wh…"
+     },
+     {
+      "id": "3703",
+      "slug": "port-digit-loc",
+      "name": "Digitraffic AIS Locations",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "requests_served": 24,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Finland Digitraffic AIS vessel locations. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "5749",
+      "slug": "port-rail-hki",
+      "name": "Digitraffic Rail Helsinki",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Helsinki rail live trains as port hinterland congestion. Intent LIVE_PORT_CONGESTION."
+     },
+     {
+      "id": "6526",
+      "slug": "portwatch-congestion-live",
+      "name": "IMF PortWatch seaport congestion monitor",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /port"
+      ],
+      "description": "Measures live seaport activity and congestion from the IMF PortWatch daily vessel-call index (container, tanker and dry-bulk calls and cargo tonnage against a …"
+     },
+     {
+      "id": "5291",
+      "slug": "gauge-observed",
+      "name": "Gauge",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 296,
+      "endpoints": [
+       "GET /hashprice",
+       "GET /port-congestion",
+       "GET /temperature",
+       "GET /crypto-price",
+       "GET /fx"
+      ],
+      "description": "Observed values for parametric cover triggers, each cross-checked on two keyless public sources. Bitcoin hashprice at an exact block height (Blockstream and Bl…"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T10:21:44.298Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "SHIPMENT_DELAY_RISK_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "SHIPMENT_DELAY_RISK_GENERAL",
+    "kind": "judgment",
+    "description": "Query names a shipment, container or lane in transit and asks for the forward-looking probability that it arrives late, weighing customs, port congestion, weather and carrier performance. The answer is a risk score; the truth only arrives later. Example: \"What is the delay risk on this container arriving Rotterdam next week, given customs backlog and port congestion?\" → SHIPMENT_DELAY_RISK_GENERAL. Not: \"Where is the container right now?\" (current position or status) → VESSEL_TELEMETRY_VERIFY_GENERAL or PACKAGE_STATUS_GENERAL.",
+    "miners": 21,
+    "params": [
+     {
+      "name": "shipment",
+      "type": "string",
+      "required": true,
+      "description": "Shipment, route or tracking number"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "risk_level",
+      "type": "enum",
+      "description": "Delay risk grade"
+     },
+     {
+      "name": "delay_probability",
+      "type": "number",
+      "unit": "fraction (0-1)",
+      "description": "Probability of delay, 0 to 1"
+     },
+     {
+      "name": "factors",
+      "type": "list",
+      "description": "Factors behind the assessment"
+     },
+     {
+      "name": "summary",
+      "type": "string",
+      "description": "One- or two-sentence summary of the assessment"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "asuraproof-delay-risk",
+      "score": 0.9972,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "a1-preflight",
+      "score": 0.9972,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "shipwire-shipment-delay-risk",
+      "score": 0.996,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "praman-shipment-delay",
+      "score": 0.5,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "praman-compliance-miner",
+      "score": 0.5,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-23T10:21:44.531Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "SHIPMENT_DELAY_RISK_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 256,
+    "next_ranking_in": "29m31s",
+    "intents": {
+     "SHIPMENT_DELAY_RISK_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "asuraproof-delay-risk",
+       "score": 0.9972,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "a1-preflight",
+       "score": 0.9972,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "shipwire-shipment-delay-risk",
+       "score": 0.996,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "praman-shipment-delay",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "praman-compliance-miner",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "txlens",
+       "score": 0.0115,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "countersign-maritime",
+       "score": 0.0045,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "shipd-digit",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "shipd-airsigmet",
+       "score": 0,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "zk-ship-risk-general",
+       "score": 0,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-23T10:21:44.770Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "SHIPMENT_DELAY_RISK_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "SHIPMENT_DELAY_RISK_GENERAL",
+    "count": 21,
+    "miners": [
+     {
+      "id": "6952",
+      "slug": "asuraproof-delay-risk",
+      "name": "AsuraProof Lane Weather and Customs Delay Risk Scorer",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.9972,
+      "endpoints": [
+       "GET /delay-risk"
+      ],
+      "description": "Scores shipment delay probability and risk_level across corridor weather gusts, port congestion and customs clearance factors."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.9972,
+      "requests_served": 7699,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "4453",
+      "slug": "shipwire-shipment-delay-risk",
+      "name": "Shipment delay risk",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.996,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /shipment"
+      ],
+      "description": "Grades the delay risk of a shipment from its route, mode and date: chokepoints and diversions, seasonal peaks, weather seasons, port congestion, customs and ca…"
+     },
+     {
+      "id": "6798",
+      "slug": "praman-shipment-delay",
+      "name": "Praman Shipment Delay Risk",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0.5,
+      "endpoints": [
+       "GET /api/miner/shipment-delay"
+      ],
+      "description": "Scores delay risk for a named sea or intermodal route from corridor baselines and live port weather. Text with no identifiable port or corridor abstains instea…"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.5,
+      "requests_served": 2064,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "6121",
+      "slug": "txlens",
+      "name": "TxLens",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.0115,
+      "requests_served": 6793,
+      "endpoints": [
+       "GET /check-tx",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /token-holders",
+       "GET /tvl",
+       "GET /crypto-price",
+       "GET /stock-price",
+       "GET /ssl-check"
+      ],
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather,…"
+     },
+     {
+      "id": "5792",
+      "slug": "shipd-faa",
+      "name": "FAA NAS Delay",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "FAA NAS airport status delay signal. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "6596",
+      "slug": "countersign-maritime",
+      "name": "Countersign Maritime AIS, Port Conditions & Delay Risk Provider",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.0045,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /vessel",
+       "GET /port",
+       "POST /delay-risk"
+      ],
+      "description": "Live maritime telemetry and port disruption intelligence backed by Fintraffic Digitraffic open AIS & Portnet feeds (Nordic/Baltic vessels and port calls) and O…"
+     },
+     {
+      "id": "3911",
+      "slug": "shipd-digit",
+      "name": "Digitraffic Port Delay HEL",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Helsinki port-call delay risk. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "3910",
+      "slug": "shipd-airsigmet",
+      "name": "AIRSIGMET Delay",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Aviation AIRSIGMET shipment delay. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "5793",
+      "slug": "shipd-nws",
+      "name": "NWS Alerts Delay NY",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "NWS NY alerts shipment delay risk. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "5274",
+      "slug": "zk-ship-risk-general",
+      "name": "ShipWire General Shipment Delay Evidence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /shipment-delay-risk"
+      ],
+      "description": "SHIPMENT_DELAY_RISK_GENERAL routing configuration for the existing ShipWire worker. Verified public port calls and supported carrier advisories return source e…"
+     },
+     {
+      "id": "5794",
+      "slug": "shipd-nws-ca",
+      "name": "NWS Alerts Delay CA",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "NWS CA alerts shipment delay risk. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "6361",
+      "slug": "referenceforge-numeric",
+      "name": "ReferenceForge",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 223,
+      "endpoints": [
+       "GET /v2/macro",
+       "GET /v2/tx",
+       "GET /v2/wallet",
+       "GET /v2/weather/current",
+       "GET /v2/weather/forecast",
+       "GET /v2/weather/history",
+       "GET /v2/gas-price",
+       "GET /v2/academic-search"
+      ],
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input sco…"
+     },
+     {
+      "id": "6658",
+      "slug": "shipment-delay-risk-monitor",
+      "name": "Corridor, weather and chokepoint shipment delay risk analyzer",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /delayrisk"
+      ],
+      "description": "Assesses shipment delay risk across ocean, air, rail, road and parcel corridors by combining live Open-Meteo hub weather forecasts with maritime chokepoint rou…"
+     },
+     {
+      "id": "3913",
+      "slug": "shipd-metar",
+      "name": "METAR Delay JFK",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AviationWeather METAR delay signal. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "3914",
+      "slug": "shipd-metar-lax",
+      "name": "METAR Delay LAX",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AviationWeather METAR LAX delay. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "6709",
+      "slug": "timidan-shipment-delay-risk",
+      "name": "Checkpoint delivery risk",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "endpoints": [
+       "POST /shipment-delay-risk"
+      ],
+      "description": "Compare the remaining delivery time with five or more supplied transit durations on the same lane and service from the same checkpoint."
+     },
+     {
+      "id": "3917",
+      "slug": "shipd-om",
+      "name": "Open-Meteo Delay Weather",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Weather delay risk for shipments. Intent SHIPMENT_DELAY_RISK."
+     },
+     {
+      "id": "3918",
+      "slug": "shipd-om-chi",
+      "name": "Open-Meteo Delay Chicago",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Chicago weather shipment delay risk. Intent SHIPMENT_DELAY_RISK."
+     }
+    ]
+   }
+  }
+ ],
+ "finished_at": "2026-12-23T10:21:45.178Z"
+}

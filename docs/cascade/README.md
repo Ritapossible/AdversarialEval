@@ -125,6 +125,25 @@ of 21 confirmed shops were found and 9 were missed.
 - The browser sends the organisation name typed in the form straight to Footing's host, not through
   this site's `/p/` Miners.
 
+## Australian port conditions: `countersign-maritime` (Miner 6596)
+
+Another builder's Miner (Anthony's Countersign), active for LIVE_PORT_CONGESTION_GENERAL and called
+directly from the browser for now. Under My Footprint, pick one of 9 Australian ports (Melbourne,
+Sydney / Port Botany, Brisbane, Fremantle, Adelaide, Port Hedland, Newcastle, Gladstone, Darwin).
+
+```sh
+curl -s 'https://countersign.ink/api/miners/countersign-maritime/port?port=AUMEL'
+```
+
+What the card shows, and how it reads the answer:
+
+- Congestion level and wait hours. Outside the Baltic the Miner estimates both from live sea state
+  and wind (Open-Meteo), as its own caveat says, so the card marks them **estimate**.
+- Ships waiting at anchor: counted only for Baltic ports. For Australian ports the answer's 0 is
+  not a count, so the card shows "not measured" instead.
+- Terminals, the SOCI Act critical-infrastructure flag and the industries the Miner lists as
+  exposed, labelled as the Miner's own list.
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.

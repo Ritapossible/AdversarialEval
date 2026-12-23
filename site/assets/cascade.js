@@ -3,6 +3,8 @@
 (()=>{
 const BASE='/p/';
 const FOOTING='https://osuwon-footing.ace-won.workers.dev/footing';
+const PORT='https://countersign.ink/api/miners/countersign-maritime/port';
+const PORT_BY='countersign-maritime · /port · Miner 6596 (Anthony), called directly';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const $=id=>document.getElementById(id);
 const RUN={};               // every raw answer shown on the page, for the download
@@ -33,6 +35,37 @@ async function footing(params,read){
   }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:params,url,facts:[]}}
 }
 
+// Countersign port conditions (Miner 6596). Outside the Baltic its congestion and wait are estimated
+// from sea state and wind, and its vessels_waiting is not a count, so the card says so.
+async function portAsk(code){
+  const url=PORT+'?'+new URLSearchParams({port:code}),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    if(!r.ok||j.error||!j.congestion_level)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:{port:code},url,facts:[]};
+    const measured=j.active_port_calls_24h!=null,m=j.marine_conditions||{};
+    const host=s=>(String(s).match(/\(([a-z0-9.-]+\.[a-z]{2,})\)/)||[])[1];
+    const evidence=(j.sources||[]).map(s=>({source:String(s).replace(/\s*\(.*\)$/,''),url:host(s)?'https://'+host(s)+'/':'',fetched_at:j.as_of}));
+    const facts=[
+      `Congestion: <strong>${esc(String(j.congestion_level).toUpperCase())}</strong>, wait about ${esc(j.wait_hours)} h`+(measured?'':' <em>(estimated from sea state and wind, not from ships counted at anchor)</em>'),
+      `Sea and wind: waves ${esc(m.wave_height_m)} m, wind ${esc(m.wind_speed_kmh)} km/h, gusts ${esc(m.wind_gusts_kmh)} km/h`,
+      measured?`Ships waiting at anchor: ${esc(j.vessels_waiting)}`:'Ships waiting at anchor: <strong>not measured</strong> for this port (the answer\'s 0 is not a count)',
+      `Terminals: ${list(j.stevedores||[])}`,
+      `Critical infrastructure (SOCI Act): ${j.soci_critical_infrastructure===true?'yes':j.soci_critical_infrastructure===false?'no':'not stated'}`,
+      `Industries exposed, as the Miner lists them: ${list(j.exposed_industries||[])}`];
+    return {ok:true,status:r.status,ms:ms(),chip:measured?null:['warn','estimate'],
+      body:{answer:j.answer,evidence,limitations:j.caveats,verified:true},raw:j,request:{port:code},url,facts};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:{port:code},url,facts:[]}}
+}
+
+async function runPort(){
+  const host=$('c-port');host.innerHTML='';$('go-port').disabled=true;
+  const code=$('port').value,c=card(host,'port','Port conditions: '+code,PORT_BY);
+  const {facts,...r}=await portAsk(code);
+  fill(c,r,facts);
+  $('go-port').disabled=false;
+}
+
 function card(host,key,title,miner){
   const d=document.createElement('article');d.className='card';d.id='card-'+key;
   d.innerHTML=`<h3>${esc(title)}<span class="chip wait">asking…</span></h3><div class="meta">${esc(miner)}</div>`;
@@ -42,6 +75,7 @@ function card(host,key,title,miner){
 // Status from the Miner's own fields: verified true = checked against the source; anything else is shown as not settled.
 function chip(res,good){
   if(!res.ok)return ['bad','no answer'];
+  if(res.chip)return res.chip;
   if(res.body.verified!==true)return ['warn','not settled by the source'];
   return good===false?['warn','verified · needs attention']:['ok','verified'];
 }
@@ -170,7 +204,7 @@ async function runCve(ev){
 
 function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
-$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;
+$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});

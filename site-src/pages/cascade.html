@@ -82,6 +82,14 @@
     <div class="cards" id="c-fp"></div>
     <div class="bar"><button type="button" class="ex" id="go-past">Past incident: Yotpo, December 2026 (not a check of your domain)</button></div>
     <div class="cards" id="c-past"></div>
+    <div class="bar"><label>Australian port <select id="port">
+      <option value="AUMEL">Melbourne (AUMEL)</option><option value="AUSYD">Sydney / Port Botany (AUSYD)</option>
+      <option value="AUBNE">Brisbane (AUBNE)</option><option value="AUFRE">Fremantle (AUFRE)</option>
+      <option value="AUADL">Adelaide (AUADL)</option><option value="AUPHE">Port Hedland (AUPHE)</option>
+      <option value="AUNTL">Newcastle (AUNTL)</option><option value="AUGLT">Gladstone (AUGLT)</option>
+      <option value="AUDRW">Darwin (AUDRW)</option></select></label>
+      <button type="button" class="ex" id="go-port">Port conditions now</button></div>
+    <div class="cards" id="c-port"></div>
   </section>
 
   <section id="p-cve" role="tabpanel" aria-labelledby="t-cve" hidden>
@@ -105,6 +113,7 @@
       <tr><td data-label="Check">Infrastructure, My Footprint</td><td data-label="Miner"><code>infra-footprint</code></td><td data-label="Telegraph intent, node status">Proposed intents; called directly</td><td data-label="Sources">Public DNS via two resolvers, Team Cymru ASN</td></tr>
       <tr><td data-label="Check">Email security</td><td data-label="Miner"><code>dns-tls-facts</code></td><td data-label="Telegraph intent, node status">EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td data-label="Sources">Public DNS via two resolvers</td></tr>
       <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="Telegraph intent, node status">VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
+      <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="Telegraph intent, node status">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
     </tbody>
   </table>
