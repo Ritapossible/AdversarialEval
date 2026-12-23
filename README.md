@@ -342,6 +342,7 @@ a short description. The recordings are real; the narration is a synthetic voice
 
 | Video | Length | Also on |
 |---|---|---|
+| [Cascade: what an incident touches, and what it shares with you](https://adversarialeval.vercel.app/videos#cascade) (23 Dec): the Cascade app with tools from six other Telegraph builders | 1:15 | |
 | [Real data, paid answers, checked before anyone acts](https://adversarialeval.vercel.app/videos#real-data-use-cases) (4 Dec): NVIDIA #26, #27 and Tencent #31, #33 | 1:24 | [X](https://x.com/RitaCryptoTips/status/2129097931122725113) |
 | **[Apps & Agents submission demo](https://adversarialeval.vercel.app/videos#apps-agents-demo)** (30 Nov) | 4:00 | |
 | **[Evaluators submission demo](https://adversarialeval.vercel.app/videos#evaluators-demo)** (30 Nov) | 2:19 | |
