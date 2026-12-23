@@ -14,7 +14,7 @@ const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registe
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const NIGHT='https://nightshift-telegraph.vercel.app/api/miner/';
 const FOURCAST='https://miner.sportwarren.com/event-outcome';
-const FOURCAST_BY='Fourcast (quincybob) \u00b7 /event-outcome \u00b7 Miner 6309 active on EVENT_OUTCOME_RESOLUTION_GENERAL, called directly';
+const FOURCAST_BY='fourcast-sports-intelligence (quincybob) \u00b7 /event-outcome \u00b7 Miner 6309, EVENT_OUTCOME_RESOLUTION_GENERAL, called directly, validation pending';
 const NIGHT_FP_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/fingerprint · called directly';
 const NIGHT_CVE_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/cve · the node\'s "cve" miner on its fleet roster · called directly';
 const $=id=>document.getElementById(id);

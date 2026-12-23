@@ -290,6 +290,31 @@ What the card shows, and how it reads the answer:
 Contributed by Go Hard Sensei ([defisensei-maxxing](https://github.com/defisensei-maxxing)) in
 [pull request #3](https://github.com/Ritapossible/AdversarialEval/pull/3). Thank you!
 
+## Verify a claim: `fourcast-sports-intelligence` (Miner 6309)
+
+Another builder's Miner (quincybob's Fourcast), registered for EVENT_OUTCOME_RESOLUTION_GENERAL. Its
+validation read as queued on 23 December 2026, so the page calls it directly (GET, no key, 30 second
+timeout). Tab 4 sends the claim the visitor types, phrased as a yes/no question.
+
+```sh
+curl -s -G https://miner.sportwarren.com/event-outcome \
+  --data-urlencode 'event=Was the 2024 CrowdStrike outage caused by a ransomware attack?'
+```
+
+That example returns `outcome: "unresolved"` with no sources. The MOVEit example ("more than 2,000
+organizations") returns `outcome: "yes"` with a `quote_verified` sentence from Wikipedia stating over 2,700.
+
+How the card reads the answer:
+
+- **Confirmed** only when the Miner returns `yes` with a quote; the quote is shown word for word.
+- **Not confirmed** for anything else. That is not proof the claim is false.
+- The source is Wikipedia. A verified quote proves the article says it, not that it is true.
+- The typed claim is sent to `miner.sportwarren.com`. The card checks only that claim, not the other
+  cards on the page.
+
+Contributed by quincybob ([thisyearnofear](https://github.com/thisyearnofear)) in
+[pull request #6](https://github.com/Ritapossible/AdversarialEval/pull/6). Thank you!
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.
