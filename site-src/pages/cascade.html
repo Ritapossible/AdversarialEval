@@ -48,7 +48,7 @@
   <div class="page-hero">
     <span class="eyebrow">Telegraph Cascade · live Miners · public sources only</span>
     <h1>Cascade: what an incident touches, and what it shares with you</h1>
-    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending.</p>
+    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending. The disruption-cost card works from three invented contracts, and says so.</p>
   </div>
 
   <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
@@ -96,6 +96,8 @@
       <label>For <select id="wi-dur"><option>24h</option><option selected>7d</option><option>30d</option></select></label>
       <button type="button" class="ex" id="go-wi">Run the what-if (a scenario, not a live alert)</button></div>
     <div class="cards" id="c-wi"></div>
+    <div class="bar"><button type="button" class="ex" id="go-cost">What suppliers owe after 24 hours, 7 days and 30 days (example contracts)</button></div>
+    <div class="cards" id="c-cost"></div>
   </section>
 
   <section id="p-cve" role="tabpanel" aria-labelledby="t-cve" hidden>
@@ -121,8 +123,9 @@
       <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="Telegraph intent, node status">VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
       <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="Telegraph intent, node status">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
       <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="Telegraph intent, node status">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
+      <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="Telegraph intent, node status">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
     </tbody>
   </table>
-  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code>: its validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. The two <code>osuwon-footing</code> cards were contributed by ace (<a href="https://github.com/ace-coderr">ace-coderr</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>. US SEC filings cover only companies that file with the SEC.</p>
+  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code> or <code>sensei-disruption-cost</code>: their validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. The two <code>osuwon-footing</code> cards were contributed by ace (<a href="https://github.com/ace-coderr">ace-coderr</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>. US SEC filings cover only companies that file with the SEC.</p>
 </div>

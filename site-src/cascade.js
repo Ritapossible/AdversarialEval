@@ -7,6 +7,8 @@ const PORT='https://countersign.ink/api/miners/countersign-maritime/port';
 const PORT_BY='countersign-maritime · /port · Miner 6596 (Anthony), called directly';
 const WHATIF='https://countersign.ink/api/miners/countersign-supply-chain/propagate';
 const WHATIF_BY='countersign-supply-chain · /propagate (Anthony) · combines Miners 6596, 6515 and 7039 · called directly';
+const COST='https://34-153-169-35.sslip.io/disruption-cost';
+const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (DEFI SENSEI), called directly, validation pending';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const $=id=>document.getElementById(id);
 const RUN={};               // every raw answer shown on the page, for the download
@@ -114,6 +116,50 @@ async function runWhatIf(){
   const {facts,...r}=await whatIfAsk(t,d);
   fill(c,r,facts);
   $('go-wi').disabled=false;
+}
+
+// Disruption cost (Miner 7040). The Miner's host logs request text, so this card only ever sends the
+// three invented contracts below. There is no box for a visitor's own terms.
+const COST_EXAMPLES=[
+  {id:'hosting',supplier:'Example cloud host',terms:'Monthly fee AUD 120,000. Service credit of 10% of the monthly fee if availability falls below 99.9%, and 25% if it falls below 99.0%. The customer may terminate if an outage lasts more than 72 hours.'},
+  {id:'carrier',supplier:'Example freight carrier',terms:'Delay damages of AUD 2,000 per day of delay, capped at AUD 30,000.'},
+  {id:'payments',supplier:'Example payments provider',terms:'Monthly fee AUD 40,000. Service credit of 5% of the monthly fee for each full 24 hours of outage, capped at 50% of the monthly fee. No credit is due if the outage is caused by a third-party network failure.'}];
+
+function costTable(j){
+  const money=(cur,n)=>n==null?'cannot be worked out':`${esc(cur||'')}&nbsp;${esc(Number(n).toLocaleString('en-AU',{maximumFractionDigits:2}))}`.trim();
+  const lengths=j.totals.map(t=>t.length);
+  const cell=x=>x?`<strong>${money(x.currency,x.amount_owed)}</strong>${x.cap_reached?'<br>at the cap':''}${x.can_terminate===true?'<br>can terminate':''}`:'no answer';
+  const row=(name,cells)=>`<tr><td data-label="Supplier">${name}</td>${cells.map((c,i)=>`<td data-label="${esc(lengths[i])}">${c}</td>`).join('')}</tr>`;
+  return `<table><thead><tr><th>Supplier</th>${lengths.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>`+
+    j.providers.map(p=>row(esc(p.provider),lengths.map(l=>cell(p.by_length.find(x=>x.length===l))))).join('')+
+    row('<strong>All three</strong>',j.totals.map(t=>`<strong>${t.owed.map(o=>money(o.currency,o.amount)).join(' + ')||'cannot be worked out'}</strong>`))+'</tbody></table>';
+}
+
+async function costAsk(){
+  const req={contracts:COST_EXAMPLES,lasts_hours:[24,168,720]},t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(COST,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req),signal:AbortSignal.timeout(10000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    if(!r.ok||j.error||!j.providers||!j.totals)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url:COST,facts:[]};
+    const unsure=j.providers.flatMap(p=>(p.exclusions||[]).filter(e=>e.status!=='applied').map(e=>`${esc(p.provider)}: exclusion for ${esc(e.cause)}, ${esc(e.status)}`));
+    const facts=[
+      '<strong>Invented contracts, not real companies\'.</strong> Nothing you typed on this page is sent.',
+      `Owed to the customer if all three were disrupted for each length:${costTable(j)}`,
+      unsure.length?`Check before relying on it: ${unsure.join('; ')}`:'',
+      (j.missing||[]).length?`Missing from the terms: ${list(j.missing)}`:'',
+      `<details><summary>The three example contracts</summary><ul>${COST_EXAMPLES.map(c=>`<li><strong>${esc(c.supplier)}</strong>: ${esc(c.terms)}</li>`).join('')}</ul></details>`,
+      `<details><summary>The working (${(j.obligations||[]).length} lines)</summary><ul>${(j.obligations||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ul></details>`].filter(Boolean);
+    return {ok:true,status:r.status,ms:ms(),chip:['warn','example contracts'],
+      body:{answer:j.summary,limitations:j.assumptions,verified:true},raw:j,request:req,url:COST,facts};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:req,url:COST,facts:[]}}
+}
+
+async function runCost(){
+  const host=$('c-cost');host.innerHTML='';$('go-cost').disabled=true;
+  const c=card(host,'cost','What suppliers owe when a disruption lasts',COST_BY);
+  const {facts,...r}=await costAsk();
+  fill(c,r,facts);
+  $('go-cost').disabled=false;
 }
 
 function card(host,key,title,miner){
@@ -254,7 +300,7 @@ async function runCve(ev){
 
 function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
-$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-wi').onclick=runWhatIf;
+$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
