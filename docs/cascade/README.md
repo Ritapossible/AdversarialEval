@@ -238,6 +238,30 @@ How the card reads the answer:
 Contributed by Chrysolite494 ([investor567768](https://github.com/investor567768)) in
 [pull request #4](https://github.com/Ritapossible/AdversarialEval/pull/4). Thank you!
 
+## Storms, bushfires and the power network: `chrysolite-storm-fire-grid` (Miner 7066)
+
+Another builder's Miner ([docs](https://github.com/investor567768/telegraph-provider/blob/main/docs/cascade-grid.md)),
+STORM_ALERT_GENERAL, called directly from the browser. Registered on 23 December 2026; its validation is
+pending, so Telegraph does not route to it yet. Under My Footprint, type a town, or a New South Wales
+power station, and pick 24 hours, 3 days or 7 days.
+
+```sh
+curl -s 'https://telegraph-provider.vercel.app/api/storm-grid?location=Gilgandra%20NSW&window_hours=24'
+```
+
+How the card reads the answer:
+
+- **Separate labelled blocks.** The forecast, the Rural Fire Service's list and the network map are
+  different kinds of fact. The storm score is the Miner's own 0 to 1 scale; fires do not change it.
+- `verified` is true only when every source for that place was read and the gust is a forecast, not an
+  estimate. A source that was not read shows as unknown, never as "none".
+- Distances run from the fire's mapped edge when the feed has one, otherwise from one map marker, and
+  the card says so. Close does not mean damaged, and the card does not check whether power was cut.
+- Fires and the power network cover New South Wales and the ACT only. Storm risk works for any place.
+- The place typed is sent to `telegraph-provider.vercel.app`.
+
+Contributed by Chrysolite494 ([investor567768](https://github.com/investor567768)).
+
 ## What if an organisation is disrupted: Countersign propagation (Anthony)
 
 Anthony's `countersign-supply-chain` API combines ace's Footing (#7039), his port Miner (#6596),
