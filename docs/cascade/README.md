@@ -170,6 +170,30 @@ How the card reads the answer:
   Post".
 - The model's assumptions, "wrong if" conditions and unknowns are shown with it.
 
+## What suppliers owe when a disruption lasts: `sensei-disruption-cost` (Miner 7040)
+
+Another builder's Miner ([DEFI SENSEI](https://github.com/defisensei-maxxing/telegraph-contract-triggers)),
+registered for CONTRACT_OBLIGATION_AUDIT_GENERAL. Its validation read as pending on 23 December 2026, so the
+page calls it directly (POST, no key, 10 second timeout). Under My Footprint, one button sends three
+contracts and asks about 24 hours, 7 days and 30 days.
+
+```sh
+curl -s https://34-153-169-35.sslip.io/disruption-cost -H 'content-type: application/json' \
+  -d '{"contracts":[{"id":"carrier","supplier":"Example freight carrier","terms":"Delay damages of AUD 2,000 per day of delay, capped at AUD 30,000."}],"lasts_hours":[24,168,720]}'
+```
+
+`providers[0].by_length` gives AUD 2,000 at 24 hours, AUD 14,000 at 7 days and AUD 30,000 at 30 days, with
+`cap_reached: true` on the last.
+
+What the card shows, and how it reads the answer:
+
+- **Example contracts only.** The Miner's host logs request text, so the card always sends the same three
+  invented contracts and has no box for a visitor's own terms. The answer is marked **example contracts**.
+- The amount owed at each length, from `providers[].by_length`, whether a cap was reached and whether the
+  customer can terminate. An `amount_owed` of `null` reads "cannot be worked out", never 0.
+- Exclusions the Miner assumed not to apply, its assumptions and its working, line by line.
+- It covers what the contract says is owed. It does not estimate lost sales or any other loss.
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.
