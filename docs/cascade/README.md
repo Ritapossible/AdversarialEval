@@ -6,7 +6,7 @@ Miner that the network validates and ranks. Every answer carries `verified`, `ev
 and fetch time) and `limitations`. When a source cannot settle a question the scored field is `null`
 and `verified` is `false`: nothing is guessed, and nothing is mock data.
 
-**The app:** https://adversarialeval.vercel.app/cascade puts these Miners together: an affected organisation's legal entity, sanctions status, SEC cyber disclosures, infrastructure footprint and DMARC policy; My Footprint (which of its providers you share); and CVE severity and exploitation. It is a wrapper over the Miners below, with each answer's source, limits and raw JSON shown, and a JSON download of everything on the page.
+**The app:** https://adversarialeval.vercel.app/cascade puts these Miners together: an affected organisation's legal entity, sanctions status, SEC cyber disclosures, infrastructure footprint and DMARC policy; My Footprint (which of its providers you share); and CVE severity and exploitation. It is a wrapper over the Miners below, plus [two cards from another builder's Miner](#two-cards-from-another-builders-miner-osuwon-footing), with each answer's source, limits and raw JSON shown, and a JSON download of everything on the page.
 
 Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `providers/services/`.
 
@@ -77,6 +77,50 @@ answer carries `possible_match_review: true` when a listed name scored just unde
 - **Your own deployment:** each Miner is one file in `providers/services/` on a shared kit
   (`providers/kit/`). `python3 -m providers.kit.selftest <slug> --url <your base>` runs its public
   truth cases against any deployment.
+
+## Two cards from another builder's Miner: `osuwon-footing`
+
+[Footing](https://github.com/ace-coderr/osuwon/tree/main/miners/osuwon-footing) is not one of the Miners
+above. The page calls it directly (GET, no key, 10 second timeout) at
+`https://osuwon-footing.ace-won.workers.dev/footing`. It is Miner 7039 for DNS_RECORD_LOOKUP_GENERAL,
+and its validation read as pending on 23 December 2026, so Telegraph does not route to it yet.
+
+| Card | Tab | Call |
+|---|---|---|
+| Who relies on it, and who sells to it? | Affected organisation | `?organisation=<name>&depth=2` |
+| Which add-ons did shops use before a breach? (a past incident) | My Footprint, own button | `?incident=yotpo-2026-12` |
+
+A card says `verified` only when Footing knew the name or incident and returned recorded links or
+confirmed shops. An unknown name reads "not settled by the source"; a timeout or error reads
+"no answer" and leaves the other cards alone.
+
+### Real response (trimmed, read 2026-12-23)
+
+```bash
+curl -s 'https://osuwon-footing.ace-won.workers.dev/footing?organisation=Woolworths&depth=2'
+```
+
+`recognised: true`, `name: Woolworths Group`. Relies on it: Endeavour Group (technology systems and
+other key services; annual report dated 2026-08-24). Sells to it: RELEX Solutions, Pine Labs, KNAPP,
+Inghams. Every `effect` is `unknown`. `?organisation=Clorox` answers `recognised: false`: "\"Clorox\"
+is not in the dataset, so nothing can be said about who depends on it."
+
+`?incident=yotpo-2026-12` returns a saved run over what was published before 10 December 2026: 2 of 2
+confirmed shops on the blind list were found, which is too few to judge (102 of its 150 shops had a
+page to read, and Yotpo was seen at 6). On a separate trial list, not blind and not in the score, 12
+of 21 confirmed shops were found and 9 were missed.
+
+### Limits
+
+- The list holds 36 links between 38 organisations, read on 22 December 2026 (31 current, 4 unclear,
+  1 historical). A missing link does not mean there is no dependency.
+- A link is not proof of harm: a dependency is possible exposure, not evidence of an attack, outage
+  or loss.
+- The past incident covers one supplier and one run. It is not a lookup of the visitor's domain. A
+  shop that loads the supplier without naming it in the page is missed, and a widget on a page does
+  not show the shop was breached.
+- The browser sends the organisation name typed in the form straight to Footing's host, not through
+  this site's `/p/` Miners.
 
 ## Limits that apply to every Miner here
 
