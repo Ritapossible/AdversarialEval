@@ -80,6 +80,9 @@ answer carries `possible_match_review: true` when a listed name scored just unde
 
 ## Two cards from another builder's Miner: `osuwon-footing`
 
+Contributed by ace ([ace-coderr](https://github.com/ace-coderr)) in
+[pull request #1](https://github.com/Ritapossible/AdversarialEval/pull/1). Thank you!
+
 [Footing](https://github.com/ace-coderr/osuwon/tree/main/miners/osuwon-footing) is not one of the Miners
 above. The page calls it directly (GET, no key, 10 second timeout) at
 `https://osuwon-footing.ace-won.workers.dev/footing`. It is Miner 7039 for DNS_RECORD_LOOKUP_GENERAL,
@@ -125,7 +128,9 @@ of 21 confirmed shops were found and 9 were missed.
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.
-  ASX announcements are not used: ASX's terms forbid automated and commercial use without consent.
+  ASX data is used only by our separate ASX Miners (`asx-share-price`, `asx-announcements`,
+  `asx-company-facts`), read from the ASX's public delayed pages with the Telegraph team's go-ahead
+  (Discord, 22 Dec 2026). Cascade's cards do not call them yet.
 - A shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never
   of causation. Cascade's "do not infer causation" rule is stated in the answers themselves.
 - Answers reflect the source at fetch time (`evidence[].fetched_at`); lists and filings change.
