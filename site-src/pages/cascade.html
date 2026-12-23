@@ -90,6 +90,12 @@
       <option value="AUDRW">Darwin (AUDRW)</option></select></label>
       <button type="button" class="ex" id="go-port">Port conditions now</button></div>
     <div class="cards" id="c-port"></div>
+    <div class="bar"><label>Power grid region <select id="grid-region">
+      <option value="NSW1">New South Wales</option><option value="VIC1">Victoria</option>
+      <option value="QLD1">Queensland</option><option value="SA1">South Australia</option>
+      <option value="TAS1">Tasmania</option></select></label>
+      <button type="button" class="ex" id="go-grid">Power prices, latest 3 hours</button></div>
+    <div class="cards" id="c-grid"></div>
     <div class="bar"><label>What if this is disrupted? <select id="wi-target">
       <option>Woolworths Group</option><option value="DP World Australia">DP World / AU ports</option>
       <option>Australia Post</option><option>Bunnings Group</option><option>National Australia Bank</option></select></label>
@@ -122,6 +128,7 @@
       <tr><td data-label="Check">Email security</td><td data-label="Miner"><code>dns-tls-facts</code></td><td data-label="Telegraph intent, node status">EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td data-label="Sources">Public DNS via two resolvers</td></tr>
       <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="Telegraph intent, node status">VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
       <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="Telegraph intent, node status">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
+      <tr><td data-label="Check">Australian power price shock</td><td data-label="Miner"><code>aemo-exposure</code></td><td data-label="Telegraph intent, node status">Not a registered Miner yet: Chrysolite's API, called directly</td><td data-label="Sources">AEMO five-minute prices; Australian Energy Statistics 2026, Table F; sector figures are estimates</td></tr>
       <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="Telegraph intent, node status">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
       <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="Telegraph intent, node status">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
