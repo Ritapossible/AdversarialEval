@@ -189,7 +189,11 @@ inferred).
 - "exposed" means CISA KEV lists the CVE as exploited in the wild; "confirmed" means FIRST EPSS scored
   it; "unknown" means the read failed. EPSS is a probability estimate of exploitation activity, not a
   measurement of your exposure.
-- The node's CVE miner is `cve` on its fleet roster (`/api/fleet-status`, intent CVE_LOOKUP_CVSS).
+- The node's CVE miner is `cve` on its fleet roster (`/api/fleet-status`, intent CVE_LOOKUP_CVSS), registered on
+  Telegraph as Miner 6227 (`nightshift-cve`). The npm card calls its endpoint directly.
+
+Contributed by dc ([onchaindc](https://github.com/onchaindc)) in
+[pull request #5](https://github.com/Ritapossible/AdversarialEval/pull/5). Thank you!
 
 ## Australian port conditions: `countersign-maritime` (Miner 6596)
 
@@ -230,6 +234,9 @@ How the card reads the answer:
 - It is a price shock, not anyone's bill, and a price spike is not a blackout. The card says it does not
   check whether power was cut.
 - WA and NT are not offered: they are outside AEMO's National Electricity Market.
+
+Contributed by Chrysolite494 ([investor567768](https://github.com/investor567768)) in
+[pull request #4](https://github.com/Ritapossible/AdversarialEval/pull/4). Thank you!
 
 ## What if an organisation is disrupted: Countersign propagation (Anthony)
 
