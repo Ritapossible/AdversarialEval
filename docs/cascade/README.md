@@ -194,6 +194,9 @@ What the card shows, and how it reads the answer:
 - Exclusions the Miner assumed not to apply, its assumptions and its working, line by line.
 - It covers what the contract says is owed. It does not estimate lost sales or any other loss.
 
+Contributed by Go Hard Sensei ([defisensei-maxxing](https://github.com/defisensei-maxxing)) in
+[pull request #3](https://github.com/Ritapossible/AdversarialEval/pull/3). Thank you!
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.
