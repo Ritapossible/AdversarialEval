@@ -139,8 +139,9 @@ What the card shows, and how it reads the answer:
 
 - Congestion level and wait hours. Outside the Baltic the Miner estimates both from live sea state
   and wind (Open-Meteo), as its own caveat says, so the card marks them **estimate**.
-- Ships waiting at anchor: counted only for Baltic ports. For Australian ports the answer's 0 is
-  not a count, so the card shows "not measured" instead.
+- Ships waiting at anchor: counted only for Baltic ports. The card reads the Miner's
+  `vessels_waiting_measured` and `wait_hours_basis` flags, which Anthony added on 23 Dec after we
+  asked (Australian ports now return `vessels_waiting: null`), and shows "not measured" there.
 - Terminals, the SOCI Act critical-infrastructure flag and the industries the Miner lists as
   exposed, labelled as the Miner's own list.
 

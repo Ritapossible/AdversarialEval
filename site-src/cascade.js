@@ -36,24 +36,24 @@ async function footing(params,read){
 }
 
 // Countersign port conditions (Miner 6596). Outside the Baltic its congestion and wait are estimated
-// from sea state and wind, and its vessels_waiting is not a count, so the card says so.
+// from sea state and wind; the card reads its vessels_waiting_measured and wait_hours_basis flags.
 async function portAsk(code){
   const url=PORT+'?'+new URLSearchParams({port:code}),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
   try{
     const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
     const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
     if(!r.ok||j.error||!j.congestion_level)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:{port:code},url,facts:[]};
-    const measured=j.active_port_calls_24h!=null,m=j.marine_conditions||{};
+    const measured=j.vessels_waiting_measured===true&&j.vessels_waiting!=null,estimated=j.wait_hours_basis?j.wait_hours_basis==='marine_weather_estimate':!measured,m=j.marine_conditions||{};
     const host=s=>(String(s).match(/\(([a-z0-9.-]+\.[a-z]{2,})\)/)||[])[1];
     const evidence=(j.sources||[]).map(s=>({source:String(s).replace(/\s*\(.*\)$/,''),url:host(s)?'https://'+host(s)+'/':'',fetched_at:j.as_of}));
     const facts=[
-      `Congestion: <strong>${esc(String(j.congestion_level).toUpperCase())}</strong>, wait about ${esc(j.wait_hours)} h`+(measured?'':' <em>(estimated from sea state and wind, not from ships counted at anchor)</em>'),
+      `Congestion: <strong>${esc(String(j.congestion_level).toUpperCase())}</strong>, wait about ${esc(j.wait_hours)} h`+(estimated?' <em>(estimated from sea state and wind, not from ships counted at anchor)</em>':''),
       `Sea and wind: waves ${esc(m.wave_height_m)} m, wind ${esc(m.wind_speed_kmh)} km/h, gusts ${esc(m.wind_gusts_kmh)} km/h`,
-      measured?`Ships waiting at anchor: ${esc(j.vessels_waiting)}`:'Ships waiting at anchor: <strong>not measured</strong> for this port (the answer\'s 0 is not a count)',
+      measured?`Ships waiting at anchor: ${esc(j.vessels_waiting)}`:'Ships waiting at anchor: <strong>not measured</strong> for this port',
       `Terminals: ${list(j.stevedores||[])}`,
       `Critical infrastructure (SOCI Act): ${j.soci_critical_infrastructure===true?'yes':j.soci_critical_infrastructure===false?'no':'not stated'}`,
       `Industries exposed, as the Miner lists them: ${list(j.exposed_industries||[])}`];
-    return {ok:true,status:r.status,ms:ms(),chip:measured?null:['warn','estimate'],
+    return {ok:true,status:r.status,ms:ms(),chip:estimated?['warn','estimate']:null,
       body:{answer:j.answer,evidence,limitations:j.caveats,verified:true},raw:j,request:{port:code},url,facts};
   }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:{port:code},url,facts:[]}}
 }
