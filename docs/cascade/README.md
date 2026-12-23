@@ -145,6 +145,26 @@ What the card shows, and how it reads the answer:
 - Terminals, the SOCI Act critical-infrastructure flag and the industries the Miner lists as
   exposed, labelled as the Miner's own list.
 
+## Australian power price shock: `aemo-exposure` (Chrysolite)
+
+Another builder's API ([docs](https://github.com/investor567768/telegraph-provider/blob/main/docs/cascade-grid.md)),
+called directly from the browser. It is not a registered Telegraph Miner yet. Under My Footprint, pick
+a grid region (NSW, Victoria, Queensland, South Australia, Tasmania).
+
+```sh
+curl -s 'https://telegraph-provider.vercel.app/api/aemo-exposure?node_or_zone=VIC1&interval_start=latest'
+```
+
+How the card reads the answer:
+
+- **Two labelled blocks.** "Published by AEMO" holds the average, peak and normal price. "Estimated"
+  holds the cost change for the state and its largest sectors, worked out from those prices and yearly
+  electricity use. The two are never mixed in one line.
+- `verified` is true only when every five-minute price in the window was found (`coverage_pct` 100).
+- It is a price shock, not anyone's bill, and a price spike is not a blackout. The card says it does not
+  check whether power was cut.
+- WA and NT are not offered: they are outside AEMO's National Electricity Market.
+
 ## What if an organisation is disrupted: Countersign propagation (Anthony)
 
 Anthony's `countersign-supply-chain` API combines ace's Footing (#7039), his port Miner (#6596),

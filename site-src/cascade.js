@@ -9,6 +9,8 @@ const WHATIF='https://countersign.ink/api/miners/countersign-supply-chain/propag
 const WHATIF_BY='countersign-supply-chain · /propagate (Anthony) · combines Miners 6596, 6515 and 7039 · called directly';
 const COST='https://34-153-169-35.sslip.io/disruption-cost';
 const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (DEFI SENSEI), called directly, validation pending';
+const GRID='https://telegraph-provider.vercel.app/api/aemo-exposure';
+const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registered Miner yet, called directly';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const $=id=>document.getElementById(id);
 const RUN={};               // every raw answer shown on the page, for the download
@@ -162,6 +164,43 @@ async function runCost(){
   $('go-cost').disabled=false;
 }
 
+// Australian grid price shock (Chrysolite). AEMO's published prices and the sector figures worked out
+// from them are different kinds of fact, so the card keeps them in two labelled blocks.
+async function gridAsk(region){
+  const req={node_or_zone:region,interval_start:'latest'},url=GRID+'?'+new URLSearchParams(req),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    const p=j.price_aud_per_mwh,x=j.exposure,w=j.window;
+    if(!r.ok||j.error||!p||!x||!w)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url,facts:[]};
+    const aud=(n,d=0)=>(n<0?'-':'')+'A$'+Math.abs(n).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const up=p.change_vs_normal>=0,at=t=>String(t).slice(0,16).replace('T',' '),whole=w.coverage_pct===100;
+    const cost=n=>`${aud(Math.abs(n))} ${n>=0?'more':'less'}`;
+    const facts=[
+      `<strong>Published by AEMO</strong><ul>
+        <li>Average price: <strong>${esc(aud(p.window_average,2))}</strong> per MWh, peak ${esc(aud(p.window_peak,2))}</li>
+        <li>Normal at these times of day, average of the last ${esc(p.baseline_days)} days: ${esc(aud(p.normal_same_times_of_day,2))} per MWh</li>
+        <li>Five-minute prices found: ${esc(w.intervals_found)} of ${esc(w.intervals_expected)}</li></ul>`,
+      `<strong>Estimated from those prices and yearly electricity use (${esc(x.year)})</strong><ul>
+        <li>All electricity used in ${esc(x.state)}: about ${esc(cost(x.total_spot_cost_change_aud))} than normal at spot prices</li>
+        ${(x.sectors||[]).filter(s=>s.spot_cost_change_aud!=null).slice(0,5).map(s=>`<li>${esc(String(s.sector).split(' (')[0])}: about ${esc(cost(s.spot_cost_change_aud))}</li>`).join('')}</ul>`,
+      'Whether power was cut: <strong>not checked by this card</strong>'];
+    const evidence=((j.sources||{}).prices||[]).map(s=>{const [u,...d]=String(s).split(' ');return {source:'AEMO prices, '+(u.split('/').filter(Boolean).pop()||'NEMweb'),url:u,fetched_at:j.checked_at,detail:d.join(' ').replace(/[()]/g,'')}});
+    evidence.splice(1,0,{source:'Australian Energy Statistics 2026, Table F (DCCEEW)',url:(j.sources||{}).industry_use,detail:'yearly electricity use by industry'});
+    return {ok:true,status:r.status,ms:ms(),chip:whole?['ok','prices verified']:['warn',`${w.coverage_pct}% of prices found`],
+      body:{answer:`From ${at(w.start)} to ${at(w.end)} UTC, wholesale power in ${x.state} averaged ${aud(p.window_average,2)} per MWh, ${aud(Math.abs(p.change_vs_normal),2)} ${up?'above':'below'} normal.`,
+        evidence,limitations:["A price shock, not anyone's bill.",'A price spike is not a blackout.',...(j.unknowns||[])],verified:whole},raw:j,request:req,url,facts};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:req,url,facts:[]}}
+}
+
+async function runGrid(){
+  const host=$('c-grid');host.innerHTML='';$('go-grid').disabled=true;
+  const s=$('grid-region'),c=card(host,'grid','Power prices: '+s.options[s.selectedIndex].text,GRID_BY);
+  const {facts,...r}=await gridAsk(s.value);
+  fill(c,r,facts);
+  $('go-grid').disabled=false;
+}
+
 function card(host,key,title,miner){
   const d=document.createElement('article');d.className='card';d.id='card-'+key;
   d.innerHTML=`<h3>${esc(title)}<span class="chip wait">asking…</span></h3><div class="meta">${esc(miner)}</div>`;
@@ -300,7 +339,7 @@ async function runCve(ev){
 
 function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
-$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
+$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-grid').onclick=runGrid;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
