@@ -54,6 +54,62 @@ input_schema:
       type: "string"
       minLength: 1
       maxLength: 2048
+output_schema:
+  type: "object"
+  required:
+    - "filing_count"
+    - "verified"
+  properties:
+    answer:
+      type: "string"
+      description: "One sentence with the count and the latest announcement"
+    entity:
+      type:
+        - "string"
+        - "null"
+    filing_count:
+      type:
+        - "integer"
+        - "null"
+      minimum: 0
+      description: "Announcements in the period; null when the company is not ASX-listed or the source is down"
+    filings:
+      type: "array"
+      items:
+        type: "string"
+      description: "Dated headlines, newest first"
+    urls:
+      type: "array"
+      items:
+        type: "string"
+      description: "asx.com.au document links, same order"
+    verified:
+      type: "boolean"
+    label:
+      type: "string"
+    confidence:
+      type: "number"
+      minimum: 0
+      maximum: 1
+    reason:
+      type: "string"
+    evidence:
+      type: "array"
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      items:
+        type: "string"
+    asx_code:
+      type: "string"
+    company:
+      type: "string"
+    price_sensitive_count:
+      type: "integer"
+      minimum: 0
+    period:
+      type: "object"
 intent_mapping:
   REGULATORY_FILING_MONITOR_GENERAL:
     endpoint: "/announcements"

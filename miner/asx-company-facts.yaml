@@ -44,6 +44,63 @@ input_schema:
       type: "string"
       minLength: 1
       maxLength: 2048
+output_schema:
+  type: "object"
+  required:
+    - "market_cap_usd"
+    - "verified"
+  properties:
+    answer:
+      type: "string"
+      description: "One sentence with the market cap, traded value and the asked figure"
+    asset:
+      type:
+        - "string"
+        - "null"
+    market_cap_usd:
+      type:
+        - "number"
+        - "null"
+      minimum: 0
+      description: "Market capitalisation in US dollars; null when unknown"
+    volume_24h_usd:
+      type:
+        - "number"
+        - "null"
+      minimum: 0
+      description: "The day's traded value in US dollars"
+    metrics:
+      type:
+        - "string"
+        - "null"
+    as_of:
+      type:
+        - "string"
+        - "null"
+    verified:
+      type: "boolean"
+    label:
+      type: "string"
+    confidence:
+      type: "number"
+      minimum: 0
+      maximum: 1
+    reason:
+      type: "string"
+    evidence:
+      type: "array"
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      items:
+        type: "string"
+    asx_code:
+      type: "string"
+    industry:
+      type:
+        - "string"
+        - "null"
 intent_mapping:
   FINANCIAL_DATA_GENERAL:
     endpoint: "/facts"
