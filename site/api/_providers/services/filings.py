@@ -312,6 +312,49 @@ def title(row: dict) -> str:
     return t
 
 
+# Plain names for the forms people ask about, so a title reads "8-K: Current report (other events)".
+FORM_NAMES = {
+    "10-K": "Annual report", "10-K/A": "Annual report (amended)", "10-Q": "Quarterly report", "10-Q/A": "Quarterly report (amended)",
+    "8-K": "Current report", "8-K/A": "Current report (amended)", "20-F": "Annual report (foreign issuer)", "40-F": "Annual report (Canadian issuer)",
+    "6-K": "Report of a foreign issuer", "DEF 14A": "Proxy statement", "DEFA14A": "Additional proxy material", "PRE 14A": "Preliminary proxy statement",
+    "ARS": "Annual report to shareholders", "S-1": "Registration statement", "S-3": "Registration statement (shelf)", "S-8": "Registration statement (employee plans)",
+    "S-4": "Registration statement (business combination)", "424B2": "Prospectus", "424B3": "Prospectus", "424B5": "Prospectus", "SD": "Specialized disclosure (conflict minerals)",
+    "11-K": "Annual report of an employee plan", "3": "Insider ownership, initial", "4": "Insider ownership change", "5": "Insider ownership, annual", "144": "Notice of proposed insider sale",
+    "SC 13G": "Beneficial ownership (passive)", "SC 13G/A": "Beneficial ownership (passive, amended)", "SCHEDULE 13G": "Beneficial ownership (passive)",
+    "SCHEDULE 13G/A": "Beneficial ownership (passive, amended)", "SC 13D": "Beneficial ownership (active)", "SC 13D/A": "Beneficial ownership (active, amended)",
+}
+ITEM_NAMES = {
+    "1.01": "material agreement", "1.02": "agreement ended", "1.05": "material cybersecurity incident", "2.01": "acquisition or disposal",
+    "2.02": "results of operations", "2.03": "new obligation", "2.05": "exit or disposal costs", "2.06": "impairment", "3.01": "listing notice",
+    "3.02": "unregistered sale of shares", "3.03": "change in holders' rights", "4.01": "auditor change", "4.02": "restatement",
+    "5.01": "change in control", "5.02": "officer or director change", "5.03": "bylaws or fiscal year change", "5.07": "shareholder vote results",
+    "7.01": "Regulation FD disclosure", "8.01": "other events", "9.01": "financial statements and exhibits",
+}
+INSIDER_FORMS = {"3", "4", "5", "144", "3/A", "4/A", "5/A"}
+
+
+def plain_title(row: dict) -> str:
+    """'8-K: Current report (other events; financial statements and exhibits), filed 2026-12-07'."""
+    form = row.get("form", "")
+    name = FORM_NAMES.get(form.upper(), "")
+    items = [ITEM_NAMES[i.strip()] for i in (row.get("items") or "").split(",") if i.strip() in ITEM_NAMES]
+    desc = (row.get("primaryDocDescription") or "").strip()
+    t = form + (f": {name}" if name else "")
+    if items:
+        t += f" ({'; '.join(items)})"
+    elif not name and desc and desc.upper() not in (form.upper(), "PRIMARY DOCUMENT", "DOCUMENT", "FORM " + form.upper()):
+        t += f": {desc}"
+    return t + f", filed {row.get('filingDate', '')}"
+
+
+def form_summary(rows: list[dict]) -> str:
+    """'4 17, DEFA14A 16, 8-K 11, ...' in descending order."""
+    counts: dict[str, int] = {}
+    for x in rows:
+        counts[x.get("form", "?")] = counts.get(x.get("form", "?"), 0) + 1
+    return ", ".join(f"{f} {n}" for f, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def form_match(row_form: str, want: str) -> bool:
     rf, w = row_form.upper(), want.upper()
     return rf == w or (not w.endswith("/A") and rf == w + "/A") or (w == "424B" and rf.startswith("424B"))
@@ -500,9 +543,22 @@ def handle(body: dict, f: Fetcher) -> Answer:
                          reason=reason, evidence=ev + ev2, limitations=lim)
         else:
             sel = [x for x in inwin if not form or form_match(x.get("form", ""), form)]
-            out = [(x["filingDate"], title(x), filing_url(cik, x)) for x in sel]
+            # The company's own filings first (newest first), then insider ownership forms, so the listed
+            # titles are the ones a reader asks about; filing_count counts them all.
+            ordered = ([x for x in sel if x.get("form", "").upper() not in INSIDER_FORMS]
+                       + [x for x in sel if x.get("form", "").upper() in INSIDER_FORMS])
+            out = [(x["filingDate"], plain_title(x), filing_url(cik, x)) for x in ordered]
             kind = f"{form} filing(s)" if form else "filing(s)"
-            reason = f"{who} made {len(out)} {kind} with the SEC in {pdesc}."
+            reason = f"{who} made {len(out)} {kind} with the SEC in {pdesc}"
+            if sel and not form:
+                company = [x for x in sel if x.get("form", "").upper() not in INSIDER_FORMS]
+                reason += f": {form_summary(sel)}; {len(company)} excluding insider ownership forms 3/4/5 and 144."
+                if company:
+                    reason += " Newest company filings: " + "; ".join(plain_title(x) for x in company[:3]) + "."
+            else:
+                reason += "." + (" Newest: " + "; ".join(r[1] for r in out[:3]) + "." if out else "")
+            if len(ordered) != len([x for x in ordered if x.get("form", "").upper() not in INSIDER_FORMS]):
+                lim.append("Titles list the company's own filings first, newest first, then insider ownership forms (3, 4, 5, 144).")
             if form:
                 lim.append(f"Counted form {form} and its amendments ({form}/A)." if not form.endswith("/A") else f"Counted form {form} only.")
             ans = Answer(fields=_fields(entity, len(out), out), verified=True, label="sec-filings", reason=reason,

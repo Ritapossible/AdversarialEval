@@ -176,5 +176,21 @@ class Filings(unittest.TestCase):
         self.assertIsNone(c.find("Woolworths"))
 
 
+
+class PlainAnswer(unittest.TestCase):
+    def test_breakdown_insider_split_and_plain_titles(self):
+        rows = [{"accessionNumber": "0001-26-000001", "filingDate": "2026-12-07", "form": "8-K", "items": "8.01,9.01", "primaryDocument": "a.htm", "primaryDocDescription": "8-K"},
+                {"accessionNumber": "0001-26-000002", "filingDate": "2026-12-05", "form": "4", "items": "", "primaryDocument": "b.xml", "primaryDocDescription": "OWNERSHIP DOCUMENT"},
+                {"accessionNumber": "0001-26-000003", "filingDate": "2026-11-01", "form": "10-Q", "items": "", "primaryDocument": "c.htm", "primaryDocDescription": "10-Q"},
+                {"accessionNumber": "0001-26-000004", "filingDate": "2026-10-01", "form": "4", "items": "", "primaryDocument": "d.xml", "primaryDocDescription": "OWNERSHIP DOCUMENT"}]
+        r = routes()
+        r["https://data.sec.gov/submissions/CIK0000320193.json"] = (200, sub(rows))
+        _, out = SVC.handle("/filings", {"entity": "Apple", "period": "2026"}, Fake(r))
+        self.assertEqual(out["filing_count"], 4)
+        self.assertIn(": 4 2, 10-Q 1, 8-K 1; 2 excluding insider ownership forms 3/4/5 and 144.", out["answer"])
+        self.assertIn("Newest company filings: 8-K: Current report (other events; financial statements and exhibits), filed 2026-12-07", out["answer"])
+        self.assertEqual(out["filings"][:3], ["8-K: Current report (other events; financial statements and exhibits), filed 2026-12-07",
+                                              "10-Q: Quarterly report, filed 2026-11-01", "4: Insider ownership change, filed 2026-12-05"])
+
 if __name__ == "__main__":
     unittest.main()
