@@ -125,6 +125,72 @@ of 21 confirmed shops were found and 9 were missed.
 - The browser sends the organisation name typed in the form straight to Footing's host, not through
   this site's `/p/` Miners.
 
+## Two cards from the NIGHTSHIFT node: `onchaindc`
+
+Contributed by dc ([onchaindc](https://github.com/onchaindc)). [NIGHTSHIFT](https://github.com/onchaindc/NIGHTSHIFT)
+is not one of the Miners above. The page calls it directly (GET, no key) at
+`https://nightshift-telegraph.vercel.app/api/miner/`. Its miner endpoints answer keyless and read live;
+on 23 December 2026 they needed one CORS allowance (`Access-Control-Allow-Origin` on `/api/miner/*`,
+NIGHTSHIFT commit `73fb3b1`) so a browser on this site could read the answers it was already serving —
+that deploy landed before these cards shipped.
+
+| Card | Tab | Call |
+|---|---|---|
+| What does the world see for your domain? (hostname, records, source, read time) | My Footprint, own button | `/api/miner/fingerprint?query=<domain>` |
+| npm exposure for one package version (OSV, EPSS, KEV) | My Footprint, own button | `/api/miner/cve?query=<package>@<version>` |
+
+Each card loads only from its own button and shows the typed value's answer with the node's own source
+and read time. A card says `verified` only when the node answered completely: for the fingerprint, both
+the apex and the `www.` sibling confirmed all three reads (DNS, TLS, geo) with no deadline cut; for the
+npm scan, a completed package scan with no advisory left unread. An honest refusal from the node (for
+example a bare package name — a version is required, because a wrong-version scan would fabricate an
+answer) is shown as the node worded it, "not settled by the source". A timeout or a down node reads
+"no answer" and leaves the other cards alone.
+
+### Privacy note
+
+The domain or package name typed into these two forms is sent straight to
+`nightshift-telegraph.vercel.app` — the NIGHTSHIFT node — to be answered, and to nowhere else. Nothing
+else about the visitor is sent, and no payment or sign-in is involved. The note is printed on the page
+next to the cards and repeated in each card's limits.
+
+### Real responses (trimmed, read 2026-12-23)
+
+```sh
+curl -s 'https://nightshift-telegraph.vercel.app/api/miner/fingerprint?query=woolworths.com.au'
+```
+
+`available: true`, two results (apex and `www.`). Apex: A 23.49.176.74, 5 MX (Google), NS a1–a10.akam.net,
+24 TXT records; TLS valid via DigiCert, 32 days left; the geo read answers from Washington, United States,
+AS16625 Akamai with `geo_basis: "cdn_edge"` — the card labels that read "edge": the location is the CDN
+edge's, not the origin server's.
+
+```sh
+curl -s 'https://nightshift-telegraph.vercel.app/api/miner/cve?query=lodash@4.17.15'
+```
+
+`verdict: package_scan`: 5 known vulnerabilities (5 direct, 0 transitive) across 2 resolved dependencies.
+Highest: CVE-2026-4800, CVSS 8.1 (HIGH), fixed in 4.18.0. 0 of 5 CVEs CISA KEV-listed; 5 of 5
+EPSS-scored. Per-vulnerability labels on the card follow the node's own order: `exposed` (KEV-listed,
+exploited in the wild) > `confirmed` (EPSS-scored) > `unknown` (the enrichment read failed; never
+inferred).
+
+### Limits
+
+- The fingerprint reads public DNS, the live certificate on port 443 and the geolocation of the
+  answering IP. It does not scan ports, read page content or test for vulnerabilities.
+- Most large sites answer from a CDN edge, so the geo read shows the edge's location, labelled "edge",
+  not the origin server's.
+- `www.<domain>` is read beside the apex; a variant that does not resolve is not an outage, and the card
+  still shows the read that worked.
+- The npm scan resolves the dependency chain two levels deep from deps.dev (capped at 40 nodes) and
+  reads up to 12 advisories under an 8-second deadline. When the deadline cuts reads short the node
+  answers `partial: true` and the card says so plainly, listing what was left unread instead of guessing.
+- "exposed" means CISA KEV lists the CVE as exploited in the wild; "confirmed" means FIRST EPSS scored
+  it; "unknown" means the read failed. EPSS is a probability estimate of exploitation activity, not a
+  measurement of your exposure.
+- The node's CVE miner is `cve` on its fleet roster (`/api/fleet-status`, intent CVE_LOOKUP_CVSS).
+
 ## Australian port conditions: `countersign-maritime` (Miner 6596)
 
 Another builder's Miner (Anthony's Countersign), active for LIVE_PORT_CONGESTION_GENERAL and called

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=f82f32a577">
+<link rel="stylesheet" href="/assets/site.css?v=8dd5ba09f4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -82,12 +82,31 @@
  .cx .row .go,.cx .bar .ex{flex:1 1 100%}
  .cx pre{font-size:.7rem}
 }
+/* NIGHTSHIFT cards (dc): the two bars with text inputs, and readable colour pairs
+   under a dark system theme. Scoped to .nrow/.night so the existing cards are untouched.
+   The two card hosts sit side by side on desktop (one per button), stacked on phones. */
+.cx .bar.nrow{align-items:flex-end}
+.cx .bar.nrow label{flex:1 1 280px}
+.cx .night-cards{display:grid;gap:12px}
+.cx .cards.ncol{grid-template-columns:1fr}
+@media (min-width:861px){.cx .night-cards{grid-template-columns:repeat(2,1fr);align-items:start}}
+.cx .privacy{font-size:.85rem}
+@media (prefers-color-scheme: dark){
+ .cx .bar.nrow input{background:#191917;border-color:#454440;color:#f0eee8}
+ .cx .card.night{background:#191917;border-color:#454440;color:#f0eee8}
+ .cx .card.night .meta{color:#b3b0a8}
+ .cx .card.night summary{color:#b3b0a8}
+ .cx .card.night a{color:#9cc3ff}
+ .cx .card.night pre{background:rgba(255,255,255,.07)}
+ .cx .card.night .chip.ok{color:#6cc692}.cx .card.night .chip.warn{color:#e2b55e}.cx .card.night .chip.bad{color:#f28f7f}.cx .card.night .chip.wait{color:#b3b0a8}
+ .cx .privacy{color:#b3b0a8}
+}
 </style>
 <div class="cx">
   <div class="page-hero">
     <span class="eyebrow">Telegraph Cascade · live Miners · public sources only</span>
     <h1>Cascade: what an incident touches, and what it shares with you</h1>
-    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending. The disruption-cost card works from three invented contracts, and says so.</p>
+    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value on this page is copied from a Miner's answer, with that answer's source and its fetch time or document date. Nothing is generated, estimated or mocked. Two cards, on recorded supplier links and on a past incident, ask <code>osuwon-footing</code>, another builder's Miner, called directly while its validation is pending. The disruption-cost card works from three invented contracts, and says so. Two more cards, a live domain fingerprint and an npm package exposure scan, ask the NIGHTSHIFT node (dc, <a href="https://github.com/onchaindc">onchaindc</a>), also called directly.</p>
   </div>
 
   <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
@@ -137,6 +156,15 @@
     <div class="cards" id="c-wi"></div>
     <div class="bar"><button type="button" class="ex" id="go-cost">What suppliers owe after 24 hours, 7 days and 30 days (example contracts)</button></div>
     <div class="cards" id="c-cost"></div>
+    <div class="bar nrow"><label>Domain fingerprint — what does the world see for your domain?<span>Hostname, records, source and read time, read live on the NIGHTSHIFT node; a CDN edge is labelled "edge"</span><input id="nfp" maxlength="120" placeholder="yourcompany.com.au"></label>
+      <button type="button" class="ex" id="go-night-fp">Fingerprint this domain</button></div>
+    <div class="bar nrow"><label>npm exposure — is this package version known-vulnerable?<span>package@version — a version is required, a bare name is refused rather than guessed at</span><input id="npkg" maxlength="120" placeholder="lodash@4.17.15"></label>
+      <button type="button" class="ex" id="go-night-pkg">Scan npm exposure</button></div>
+    <div class="night-cards">
+      <div class="cards ncol" id="c-night-fp"></div>
+      <div class="cards ncol" id="c-night-pkg"></div>
+    </div>
+    <p class="meta privacy">Privacy: the domain or package name you type here is sent to the NIGHTSHIFT node (nightshift-telegraph.vercel.app) to be answered — nothing else about you or your visit is sent, and no payment or sign-in is involved. If the node is down, these two cards read "no answer" and the other cards are unaffected.</p>
   </section>
 
   <section id="p-cve" role="tabpanel" aria-labelledby="t-cve" hidden>
@@ -164,9 +192,11 @@
       <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="Telegraph intent, node status">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
       <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="Telegraph intent, node status">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
+      <tr><td data-label="Check">Domain fingerprint</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/fingerprint</code></td><td data-label="Telegraph intent, node status">Not a registered Miner: the NIGHTSHIFT node's composite fingerprint read (its dns, tls and ipgeo miners in one call), called directly</td><td data-label="Sources">Public DNS via system resolvers and Cloudflare 1.1.1.1 DoH; live TLS handshake on 443; ipwho.is → geojs.io → ip-api.com for the answering IP</td></tr>
+      <tr><td data-label="Check">npm exposure</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/cve</code></td><td data-label="Telegraph intent, node status">Not a registered Miner: the NIGHTSHIFT node's CVE miner (CVE_LOOKUP_CVSS, "cve" on its fleet roster), called directly</td><td data-label="Sources">OSV.dev, deps.dev dependency graph, FIRST EPSS, CISA KEV</td></tr>
     </tbody>
   </table>
-  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code> or <code>sensei-disruption-cost</code>: their validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. The two <code>osuwon-footing</code> cards were contributed by ace (<a href="https://github.com/ace-coderr">ace-coderr</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>. The disruption-cost card was contributed by Go Hard Sensei (<a href="https://github.com/defisensei-maxxing">defisensei-maxxing</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/3">pull request #3</a>. US SEC filings cover only companies that file with the SEC.</p>
+  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code> or <code>sensei-disruption-cost</code>: their validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. The two <code>osuwon-footing</code> cards were contributed by ace (<a href="https://github.com/ace-coderr">ace-coderr</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>. The disruption-cost card was contributed by Go Hard Sensei (<a href="https://github.com/defisensei-maxxing">defisensei-maxxing</a>) in <a href="https://github.com/Ritapossible/AdversarialEval/pull/3">pull request #3</a>. US SEC filings cover only companies that file with the SEC. The domain fingerprint and npm exposure cards were contributed by dc (<a href="https://github.com/onchaindc">onchaindc</a>); the node's CVE miner is <code>cve</code> on its fleet roster (<code>/api/fleet-status</code>, intent CVE_LOOKUP_CVSS).</p>
 </div>
 </main>
 
@@ -201,7 +231,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=f82f32a577" defer></script>
-<script src="/assets/cascade.js?v=f82f32a577" defer></script>
+<script src="/assets/nav.js?v=8dd5ba09f4" defer></script>
+<script src="/assets/cascade.js?v=8dd5ba09f4" defer></script>
 </body>
 </html>

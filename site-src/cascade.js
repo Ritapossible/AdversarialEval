@@ -10,6 +10,9 @@ const WHATIF_BY='countersign-supply-chain · /propagate (Anthony) · combines Mi
 const COST='https://34-153-169-35.sslip.io/disruption-cost';
 const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (DEFI SENSEI), called directly, validation pending';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
+const NIGHT='https://nightshift-telegraph.vercel.app/api/miner/';
+const NIGHT_FP_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/fingerprint · called directly';
+const NIGHT_CVE_BY='NIGHTSHIFT (dc, onchaindc) · /api/miner/cve · the node\'s "cve" miner on its fleet roster · called directly';
 const $=id=>document.getElementById(id);
 const RUN={};               // every raw answer shown on the page, for the download
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,6 +221,128 @@ function rewind(x){
     'A widget on a page shows the shop used the supplier then. It does not show the shop was breached.']};
 }
 
+// NIGHTSHIFT node (dc): two GET miners called directly, same shape as footing(). A timeout,
+// an HTTP error or a non-JSON reply is "no answer"; an honest refusal from the node itself
+// (available:false with a reason) is shown as-is with "not settled by the source". The node's
+// scans hold an 8-second deadline, so 15s covers the longest scan plus CDN latency.
+async function nightAsk(path,params,read){
+  const url=NIGHT+path+'?'+new URLSearchParams(params),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    if(!r.ok||j.error)return {ok:false,status:r.status,ms:ms(),body:{error:String((j.error&&j.error.message)||j.error||'HTTP '+r.status)},raw:j,request:params,url,facts:[]};
+    const {verified,facts,limitations,chipOverride,good}=read(j);
+    const evidence=j.source?[{source:j.source,fetched_at:j.retrieved_at}]:[];
+    return {ok:true,status:r.status,ms:ms(),chip:chipOverride||null,
+      body:{answer:j.answer||j.reason,evidence,limitations:limitations||[],verified},raw:j,request:params,url,facts,good};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:params,url,facts:[]}}
+}
+
+// Fingerprint read: what the world sees for a domain, read live on the node — DNS records,
+// the live TLS certificate, and where the answering IP sits. geo_basis "cdn_edge" is labelled
+// "edge": the location is the CDN edge's, not the origin server's.
+function nightFpRead(j){
+  const recs=r=>{const d=(r.dns&&r.dns.data)||{},parts=[];
+    if((d.a||[]).length)parts.push(`A ${list(d.a,3)}`);
+    if((d.aaaa||[]).length)parts.push(`AAAA ${list(d.aaaa,2)}`);
+    // cname is a single string, cname_chain the hops it points at — show the chain when the node resolved one.
+    const cn=(Array.isArray(d.cname_chain)&&d.cname_chain.length)?d.cname_chain:(d.cname?[].concat(d.cname):[]);
+    if(cn.length)parts.push(`CNAME ${list(cn,2)}`);
+    if((d.mx||[]).length)parts.push(`MX ${d.mx.length} (${list(d.mx.map(x=>x.exchange),2)})`);
+    if((d.ns||[]).length)parts.push(`NS ${list(d.ns,3)}`);
+    if((d.txt||[]).length)parts.push(`TXT ${d.txt.length}${d.txt.length>3?` (first: ${list(d.txt.slice(0,3),3)})`:''}`);
+    return parts.join(' · ')||'none readable';
+  };
+  const where=r=>{const g=(r.geo&&r.geo.data)||{};
+    if(!g.ip)return '';
+    const edge=g.geo_basis==='cdn_edge';
+    return `Answers from ${esc(g.ip)} — ${esc(g.city||'unknown place')}, ${esc(g.country||'')} (AS${esc(g.asn)} ${esc(g.org||'')})`+
+      (edge?` — <strong>edge</strong> (CDN edge of ${esc(g.provider||'the CDN')}): the location is the edge's, not the origin server's`
+        :' — origin server, not a CDN edge');
+  };
+  const tls=r=>{const t=(r.tls&&r.tls.data)||{};
+    if(t.valid===true)return `TLS valid: issued by ${esc(t.issuer)}, ${esc(t.days_remaining)} day(s) left`;
+    if(t.valid===false)return `<strong>TLS not valid</strong>${t.chain_error?`: ${esc(t.chain_error)}`:''}`;
+    return '';
+  };
+  const results=j.results||[];
+  const per=r=>{
+    const at=(r.dns&&r.dns.retrieved_at)||j.retrieved_at;
+    return `<strong>${esc(r.hostname)}</strong>: ${esc(r.verdict)}${r.components_confirmed!=null?`, ${esc(r.components_confirmed)}/3 of the node's reads confirmed (DNS, TLS, geo)`:''}`+
+      `<br>Records (read ${esc(at)} in ${esc(r.elapsed_ms)} ms): ${recs(r)}`+
+      (r.dns&&r.dns.source?`<br>DNS source: ${esc(r.dns.source)}`:'')+
+      [tls(r),where(r)].filter(Boolean).map(s=>`<br>${s}`).join('');
+  };
+  const verified=j.available===true&&j.partial!==true&&results.length>0&&results.every(r=>r.available!==false&&(r.components_confirmed??0)===3);
+  const facts=[
+    ...results.map(per),
+    results.some(r=>((r.geo||{}).data||{}).geo_basis==='cdn_edge')?'<strong>An "edge" location is the CDN edge that answered, not where the website\'s own servers sit.</strong>':''].filter(Boolean);
+  const limitations=[
+    'The typed domain is sent to nightshift-telegraph.vercel.app (the NIGHTSHIFT node) to be answered; nothing else about you is sent.',
+    'This reads public DNS, the live certificate on port 443 and the answering IP\'s geolocation. It does not scan ports, read page content or test for vulnerabilities.',
+    'An "edge" location is the CDN edge that answered, not the origin server\'s. www.<domain> is read beside the apex; a variant that does not resolve is not an outage.'];
+  return {verified,facts,limitations,chipOverride:j.partial===true?['warn','partial read']:null};
+}
+
+// npm exposure read: one package@version scanned live on the node against OSV, the deps.dev
+// chain, FIRST EPSS and CISA KEV. Per-vulnerability labels, as the node defines them:
+// exposed (KEV-listed, exploited in the wild) > confirmed (EPSS-scored) > unknown (the
+// enrichment read failed; never inferred). partial:true = the 8s scan deadline cut reads.
+function nightPkgRead(j){
+  const scan=j.verdict==='package_scan',all=j.vulns||[];
+  if(!scan)return {verified:false,facts:[],limitations:[
+    'The typed package name is sent to nightshift-telegraph.vercel.app (the NIGHTSHIFT node) to be answered.',
+    'The node refuses a bare package name: a version is required, because a wrong-version scan would fabricate an answer.']};
+  const shown=all.slice(0,6).map(v=>{
+    const id=(v.cve_ids&&v.cve_ids[0])||v.osv_id;
+    const head=`<strong>${esc(id)}</strong> in ${esc(v.package)} ${esc(v.version)}${v.is_transitive?' (transitive)':''}: ${esc(v.severity_label||'severity n/a')}${v.cvss_score!=null?`, CVSS ${esc(v.cvss_score)}`:''}${v.fixed_in?`, fixed in ${esc(v.fixed_in)}`:''}`;
+    const sum=v.summary?`<br>${esc(v.summary)}`:'';
+    let exp;
+    if(v.label==='exposed'||v.kev_listed===true)exp=`<br><strong>exposed — CISA KEV-listed, exploited in the wild</strong>${v.kev_date_added?` (added ${esc(v.kev_date_added)})`:''}`;
+    else if(v.label==='confirmed')exp=v.epss_score!=null?`<br>confirmed — EPSS ${esc((v.epss_score*100).toFixed(1))}% chance of exploitation activity in the next 30 days (FIRST's estimate)`:'<br>confirmed — EPSS-scored';
+    else exp='<br><strong>unknown</strong> — the EPSS/KEV read failed for this CVE; the node does not guess';
+    return head+sum+exp;
+  });
+  const mode=j.scan_mode==='chain'?`across ${esc(j.dependencies_scanned)} resolved dependencies`:'(dependency graph unavailable — direct scan of the named version only)';
+  const facts=[
+    `<strong>${esc(j.package)} ${esc(j.version)} (${esc(j.ecosystem||'npm')})</strong>: ${all.length} known vulnerabilit${all.length===1?'y':'ies'} (${esc(j.direct_vuln_count)} direct, ${esc(j.transitive_vuln_count)} transitive) ${mode}.`,
+    ...shown,
+    all.length>6?`and ${all.length-6} more (see the raw answer)`:'',
+    (j.kev_count!=null||j.epss_scored_count!=null)?`Exploitation signals the node read: ${j.kev_count!=null?`${esc(j.kev_count)} CISA KEV-listed`:'KEV status unknown'}; ${j.epss_scored_count!=null?`${esc(j.epss_scored_count)} EPSS-scored`:'EPSS unknown'}.`:'',
+    (j.chains||[]).length?`Reaches ${esc(j.package)} ${esc(j.version)} via: ${esc(j.chains[0])}`:'',
+    j.partial===true?`<strong>Partial scan — the node's 8-second deadline cut reads short; what was cut is not guessed.</strong>${(j.unresolved_hits||[]).length?` ${esc(j.unresolved_hits.length)} advisory detail(s) are listed as unknown in the raw answer.`:''}`:'',
+    j.partial!==true&&(j.unresolved_hits||[]).length?`${esc(j.unresolved_hits.length)} advisory detail(s) did not read — listed as unknown in the raw answer.`:''].filter(Boolean);
+  const limitations=[
+    'The typed package name is sent to nightshift-telegraph.vercel.app (the NIGHTSHIFT node) to be answered.',
+    'The dependency chain resolves two levels deep from deps.dev (capped at 40 nodes); up to 12 advisories are read under an 8-second deadline. When the deadline cuts reads the node answers partial:true and the card says so.',
+    '"exposed" means CISA KEV says the CVE is exploited in the wild; "confirmed" means FIRST EPSS scored it; "unknown" means the read failed. EPSS is an estimate of exploitation activity, not a measurement of your exposure.'];
+  const exposed=all.some(v=>v.label==='exposed'||v.kev_listed===true);
+  const verified=j.available===true&&j.partial!==true&&(j.unresolved_hits||[]).length===0;
+  return {verified,facts,limitations,chipOverride:j.partial===true?['warn','partial scan']:null,good:!exposed};
+}
+
+async function runNightFp(){
+  const raw=$('nfp').value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
+  if(!raw)return;
+  const host=$('c-night-fp');host.innerHTML='';$('go-night-fp').disabled=true;
+  const c=card(host,'night-fp','What does the world see for '+raw+'?',NIGHT_FP_BY);
+  c.classList.add('night');
+  const {facts,good,...r}=await nightAsk('fingerprint',{query:raw},nightFpRead);
+  fill(c,r,facts,good);
+  $('go-night-fp').disabled=false;
+}
+
+async function runNightPkg(){
+  const pkg=$('npkg').value.trim();
+  if(!pkg)return;
+  const host=$('c-night-pkg');host.innerHTML='';$('go-night-pkg').disabled=true;
+  const c=card(host,'night-pkg','npm exposure for '+pkg,NIGHT_CVE_BY);
+  c.classList.add('night');
+  const {facts,good,...r}=await nightAsk('cve',{query:pkg},nightPkgRead);
+  fill(c,r,facts,good);
+  $('go-night-pkg').disabled=false;
+}
+
 async function runOrg(ev){
   ev&&ev.preventDefault();
   const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim();
@@ -301,6 +426,7 @@ async function runCve(ev){
 function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
 $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
+$('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
@@ -312,6 +438,6 @@ $('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cas
 
 const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';runOrg()}
-else if(h.get('tab')==='fp'&&h.get('mine')){show('fp');$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}
+else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 })();
