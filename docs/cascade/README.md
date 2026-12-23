@@ -12,8 +12,8 @@ Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `pro
 
 | Cascade need | Miner (slug) | Endpoint | Telegraph intent | Node status (22 Dec) |
 |---|---|---|---|---|
-| What infrastructure do affected organisations share? My Footprint | `infra-footprint` | `/footprint`, `/shared` | proposed: INFRASTRUCTURE_FOOTPRINT, INFRASTRUCTURE_SHARED_PROVIDERS | live, not registrable until an intent exists ([doc](infra-footprint.md)) |
-| What happened and what is confirmed (SEC disclosures, 8-K Item 1.05) | `sec-cyber-filings` | `/filings` | REGULATORY_FILING_MONITOR_GENERAL | registered 6758, in validation ([doc](sec-cyber-filings.md)) |
+| What infrastructure do affected organisations share? My Footprint | `infra-footprint` | `/footprint`, `/shared` | proposed: INFRASTRUCTURE_FOOTPRINT, INFRASTRUCTURE_SHARED_PROVIDERS | live, not registrable until an intent exists ([doc](infra-footprint.md), [proposed intents with examples](proposed-intents.md)) |
+| What happened and what is confirmed (SEC disclosures, 8-K Item 1.05) | `sec-cyber-filings` | `/filings` | REGULATORY_FILING_MONITOR_GENERAL | registered 6758, approved 3/3 ([doc](sec-cyber-filings.md)) |
 | Follow the Money: is a counterparty sanctioned? | `sanctions-list-screen` | `/screen` | SANCTIONS_SCREENING_MATCH_GENERAL | 6677 active, approved 5/5, rank 4 |
 | Which vulnerability, how severe, exploited? | `cve-facts-nvd` | `/triage` | VULNERABILITY_TRIAGE_GENERAL | 6493 active |
 | Who is the legal entity behind a name? | `company-register-check` | `/company` | CORPORATE_REGISTRY_LOOKUP_GENERAL | 6678 active |
