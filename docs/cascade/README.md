@@ -145,6 +145,31 @@ What the card shows, and how it reads the answer:
 - Terminals, the SOCI Act critical-infrastructure flag and the industries the Miner lists as
   exposed, labelled as the Miner's own list.
 
+## What if an organisation is disrupted: Countersign propagation (Anthony)
+
+Anthony's `countersign-supply-chain` API combines ace's Footing (#7039), his port Miner (#6596),
+his GLEIF registry Miner (#6515) and his own scenario model. It is not a registered Telegraph Miner,
+so the card names it as an API and calls it directly. Under My Footprint, pick one of 5 organisations
+and a window (24h, 7d, 30d).
+
+```sh
+curl -s -X POST https://countersign.ink/api/miners/countersign-supply-chain/propagate \
+  -H 'content-type: application/json' -d '{"shipment":"Woolworths Group","duration":"7d","mode":"live"}'
+```
+
+How the card reads the answer:
+
+- **A what-if, not an alert.** `risk_level` and `delay_probability` come from Countersign's scenario
+  model: what would follow *if* the organisation were disrupted. On 23 Dec it gave National Australia
+  Bank 95% and Woolworths 82% with no incident at either, so the card leads with "nothing here says
+  it is disrupted now" and marks the answer **scenario**.
+- **Footing's links stay ace's.** Confirmed public links are shown with their source and date and
+  `effect: unknown`, as Footing gives them, apart from the model.
+- **Second-hop links are split out.** The API labels links one step further (Telstra → Australia Post
+  when asking about NAB) the same as direct links. The card lists them separately, as "via Australia
+  Post".
+- The model's assumptions, "wrong if" conditions and unknowns are shown with it.
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.

@@ -5,6 +5,8 @@ const BASE='/p/';
 const FOOTING='https://osuwon-footing.ace-won.workers.dev/footing';
 const PORT='https://countersign.ink/api/miners/countersign-maritime/port';
 const PORT_BY='countersign-maritime · /port · Miner 6596 (Anthony), called directly';
+const WHATIF='https://countersign.ink/api/miners/countersign-supply-chain/propagate';
+const WHATIF_BY='countersign-supply-chain · /propagate (Anthony) · combines Miners 6596, 6515 and 7039 · called directly';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const $=id=>document.getElementById(id);
 const RUN={};               // every raw answer shown on the page, for the download
@@ -64,6 +66,54 @@ async function runPort(){
   const {facts,...r}=await portAsk(code);
   fill(c,r,facts);
   $('go-port').disabled=false;
+}
+
+// Countersign propagation (Anthony). Its risk level and probability come from Countersign's own
+// scenario model: what would happen IF the target were disrupted. It is not a report that anything
+// is disrupted now, so the card says that first and keeps Footing's links (ace) apart from the model.
+async function whatIfAsk(target,duration){
+  const req={shipment:target,duration,mode:'live'},t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(WHATIF,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req),signal:AbortSignal.timeout(30000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    if(!r.ok||j.error||!j.risk_level)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url:WHATIF,facts:[]};
+    const h=(j.horizons||{})[j.duration||duration]||{},po=j.propagation_orders||{};
+    const links=(po.order_2_dependent_organisations||[]).filter(l=>l&&l.evidence_class==='confirmed_public_link');
+    const pct=typeof j.delay_probability==='number'?Math.round(j.delay_probability*100)+'%':'not given';
+    // The far party of a link is l.organisation; the near party is the other side. If the near party is
+    // itself one of the target's counterparties, the link is a second hop (the API labels both alike).
+    const near=l=>l.organisation===l.supplier?l.customer:l.supplier,orgs=new Set(links.map(l=>l.organisation));
+    const direct=links.filter(l=>!orgs.has(near(l))),hop2=links.filter(l=>orgs.has(near(l)));
+    const li=l=>{const u=safeUrl(l.source_url);
+      return `<li>${esc(l.relation||l.organisation)}${l.supplies?` (${esc(l.supplies)})`:''}, effect ${esc(l.effect||'unknown')}${l.source_date?`, ${esc(l.source_date)}`:''}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.source_type||'source')}</a>`:''}</li>`};
+    const shown=(xs,n)=>xs.slice(0,n).map(li).join('')+(xs.length>n?`<li>and ${xs.length-n} more (see the raw answer)</li>`:'');
+    const vias=[...new Set(hop2.map(near))].map(esc).join(', ');
+    const ports=(j.ports_assessed||[]).slice(0,4).map(p=>`${esc(p.locode)} ${esc(String(p.congestion_level||'').toUpperCase())}`);
+    const prec=j.historical_precedent,pu=prec&&safeUrl(prec.source_url);
+    const facts=[
+      `<strong>What-if, not a live alert.</strong> Nothing here says ${esc(j.target||target)} is disrupted now.`,
+      `Countersign's scenario model, if disrupted for ${esc(j.duration||duration)}: <strong>${esc(String(j.risk_level).toUpperCase())}</strong>, ${esc(pct)} delay or knock-on risk. This is the model's estimate, not a measurement.`,
+      h.operational_impact?`Likely effect (model): ${esc(h.operational_impact)}`:'',
+      (h.affected_industries||[]).length?`Industries the model expects to feel it: ${list(h.affected_industries)}`:'',
+      direct.length?`Confirmed public links, from ace's Footing (#7039): ${direct.length}<ul>${shown(direct,6)}</ul>`:'Confirmed public links from Footing: none found for this name.',
+      hop2.length?`One step further, via ${vias} (not links to ${esc(j.target||target)} itself): ${hop2.length}<ul>${shown(hop2,3)}</ul>`:'',
+      ports.length?`Live port weather (#6596, estimates): ${ports.join('; ')}`:'',
+      prec&&prec.event?`Past event the model compares with: ${esc(prec.event)}${prec.date?`, ${esc(prec.date)}`:''}${pu?` · <a href="${esc(pu)}" target="_blank" rel="noopener">source</a>`:''}`:'',
+      (h.assumptions||[]).length?`Assumes: ${list(h.assumptions,3)}`:'',
+      (h.invalidation_conditions||[]).length?`Wrong if: ${list(h.invalidation_conditions,3)}`:''].filter(Boolean);
+    const named=(j.sources||[]).map(x=>({source:String(x)}));
+    const answer=`If ${j.target||target} were disrupted for ${j.duration||duration}, Countersign's scenario model rates the knock-on risk ${String(j.risk_level).toUpperCase()} (${pct}). This is a what-if projection, not a report of a current disruption.`;
+    return {ok:true,status:r.status,ms:ms(),chip:['warn','scenario'],
+      body:{answer,evidence:named,limitations:j.unknowns||[],verified:true},raw:j,request:req,url:WHATIF,facts};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:req,url:WHATIF,facts:[]}}
+}
+
+async function runWhatIf(){
+  const host=$('c-wi');host.innerHTML='';$('go-wi').disabled=true;
+  const t=$('wi-target').value,d=$('wi-dur').value,c=card(host,'wi','What if '+t+' is disrupted ('+d+')?',WHATIF_BY);
+  const {facts,...r}=await whatIfAsk(t,d);
+  fill(c,r,facts);
+  $('go-wi').disabled=false;
 }
 
 function card(host,key,title,miner){
@@ -204,7 +254,7 @@ async function runCve(ev){
 
 function show(tab){['org','fp','cve'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve'].forEach(t=>$('t-'+t).onclick=()=>show(t));
-$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;
+$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-wi').onclick=runWhatIf;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
