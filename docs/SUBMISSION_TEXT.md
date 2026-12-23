@@ -278,3 +278,14 @@ verifiable way, so a scorer can't win by rewarding length or keywords.
 
 **Known limits:** the validation pairs share an author with the training pairs, and failure types
 absent from training are not learned (37 to 39% when held out).
+
+## Smart Contract Security track (Season II Part 2)
+
+Private report filed through the repository's GitHub security advisory flow, as the rules require:
+
+- **Advisory:** GHSA-vf23-qwh5-gvcr (telegraphprotocol/telegraph-contracts), filed 23 Dec 2026, about 15:23 UTC
+- **Reporter:** Ritapossible (credited on the advisory)
+- **Scope:** `contracts/evm/**` at release tag `season2-part2` (commit `908b030`)
+
+For the form, write only: "Private report GHSA-vf23-qwh5-gvcr submitted on 23 Dec 2026." The details stay in the
+private advisory until Telegraph publishes it.
