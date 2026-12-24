@@ -232,7 +232,7 @@ inferred).
   it; "unknown" means the read failed. EPSS is a probability estimate of exploitation activity, not a
   measurement of your exposure.
 - The node's CVE miner is `cve` on its fleet roster (`/api/fleet-status`, intent CVE_LOOKUP_CVSS), registered on
-  Telegraph as Miner 6227 (`nightshift-cve`). The npm card calls its endpoint directly.
+  Telegraph as Miner 6227 (`nightshift-cve`). The npm card calls its endpoint directly for the scan. The top 3 CVEs the scan finds (by CVSS) are then looked up through Telegraph on Miner 6227, at its builder's request: `POST backend.telegraphprotocol.com/engine/ask/6227` with `{"query": "What is the CVSS v3 base score of CVE-…?", "intent": "CVE_LOOKUP_CVSS"}` (the named-Miner route takes the question as `query`, refuses `question`, `maxBudgetUsd` and `idempotencyKey`), $0.01 each, receipt shown per CVE. No automatic retry, since a retry on this route could pay twice.
 
 Contributed by dc ([onchaindc](https://github.com/onchaindc)) in
 [pull request #5](https://github.com/Ritapossible/AdversarialEval/pull/5). Thank you!

@@ -424,7 +424,26 @@ async function runNightPkg(){
   c.classList.add('night');
   const {facts,good,...r}=await nightAsk('cve',{query:pkg},nightPkgRead);
   fill(c,r,facts,good);
+  if(r.ok)await nightCvss(c,r.raw);
   $('go-night-pkg').disabled=false;
+}
+
+// The CVEs the scan found, looked up through Telegraph on NIGHTSHIFT's own CVE Miner (6227,
+// CVE_LOOKUP_CVSS), as its builder asked: the top 3 by CVSS, so a scan costs at most $0.03.
+async function nightCvss(c,j){
+  const seen=new Set(),ids=[];
+  [...((j&&j.vulns)||[])].sort((x,y)=>(y.cvss_score??-1)-(x.cvss_score??-1)).forEach(v=>{
+    const id=((v.cve_ids||[])[0]||'').toUpperCase();if(/^CVE-\d{4}-\d{4,}$/.test(id)&&!seen.has(id)&&ids.length<3){seen.add(id);ids.push(id)}});
+  if(!ids.length)return;
+  const box=document.createElement('div');box.className='tgcves';
+  box.innerHTML=`<h4>Checked through Telegraph: CVSS from Miner 6227 (nightshift-cve)</h4><ul>${ids.map(id=>`<li data-cve="${esc(id)}">${esc(id)}: asking…</li>`).join('')}</ul>`;
+  const at=c.querySelector('details');at?c.insertBefore(box,at):c.appendChild(box);
+  await Promise.all(ids.map(async id=>{
+    const res=await tg('CVE_LOOKUP_CVSS',{cve_id:id}),li=box.querySelector(`[data-cve="${id}"]`);
+    if(res.ok&&res.tg){const a=res.tg.answer||{},rc=res.tg.receipt||{};
+      li.innerHTML=`<strong>${esc(id)}</strong>: CVSS v3 base score <strong>${a.cvss_score!=null?esc(a.cvss_score):'not given'}</strong>`+
+        ` · receipt <code title="${esc(rc.hash)}">${esc(short(rc.hash))}</code>${rc.amount_usd!=null?` · $${esc(rc.amount_usd)} test USDC`:''}${res.tg.cached?' · reused, not paid again':''}`}
+    else li.innerHTML=`<strong>${esc(id)}</strong>: Telegraph did not answer (${esc(String((res.body&&res.body.error)||'no answer').slice(0,140))}). Nothing is guessed.`}));
 }
 
 // Fourcast (quincybob): occurrence verification of incident claims, one GET, called directly.

@@ -38,7 +38,12 @@ INTENTS = {
     "REGULATORY_FILING_MONITOR_GENERAL": ("entity", "period"),
     "EMAIL_SECURITY_GENERAL": ("domain", "record_type"),
     "VULNERABILITY_TRIAGE_GENERAL": ("cve_id",),
+    # No request fields in its contract: the ask is a question in plain text, built here from a checked CVE id.
+    "CVE_LOOKUP_CVSS": ("cve_id",),
 }
+# Intents asked of one named Miner, never routed: the Miners a caller may name for each.
+PINNED = {"CVE_LOOKUP_CVSS": ("6227",)}  # nightshift-cve (NIGHTSHIFT, dc / onchaindc), at its builder's request
+CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055"})
 # Our Miner on each intent, whose rank is checked before paying for a routed question.
 OWN_BY_INTENT = {"CORPORATE_REGISTRY_LOOKUP_GENERAL": ("6678",), "SANCTIONS_SCREENING_MATCH_GENERAL": ("6677",),
@@ -123,6 +128,10 @@ def check(req: object) -> tuple[str | None, dict, str | None, str | None]:
         if len(v) > MAX_PARAM:
             return intent, {}, None, f"{k} is longer than {MAX_PARAM} characters"
         params[k] = v.strip()
+    if "cve_id" in params:
+        if not CVE_RE.fullmatch(params["cve_id"]):
+            return intent, {}, None, "cve_id must look like CVE-2021-44228"
+        params["cve_id"] = params["cve_id"].upper()
     miner = req.get("miner")
     if miner is not None:
         miner = str(miner)
@@ -130,7 +139,24 @@ def check(req: object) -> tuple[str | None, dict, str | None, str | None]:
             return intent, {}, None, "miner must be a Miner id"
         if miner in OWN_MINERS:
             miner = None  # never pinned to our own Miners: Telegraph's ranking picks instead
+    if intent in PINNED:
+        miner = miner or PINNED[intent][0]
+        if miner not in PINNED[intent]:
+            return intent, {}, None, f"{intent} is asked only of Miner {', '.join(PINNED[intent])}"
     return intent, params, miner, None
+
+
+def ask_body(intent: str, params: dict, miner: str | None) -> dict:
+    """What Telegraph is sent. A routed ask carries the spend cap and retry key the official MCP sends; the
+    named-Miner route refuses both (MCP 2.4.4, askMiner), so a pinned ask is the plain query or params. A
+    plain-text question goes in "query" (MCP askBody); the route refuses a "question" field."""
+    if intent == "CVE_LOOKUP_CVSS":
+        body = {"query": f"What is the CVSS v3 base score of {params['cve_id']}?", "intent": intent}
+    else:
+        body = {"intent": intent, "params": params}
+    if miner is None:
+        body.update(maxBudgetUsd=MAX_ASK_USD, idempotencyKey=str(uuid.uuid4()))
+    return body
 
 
 def shape(intent: str, body: dict, pinned: str | None) -> dict:
@@ -174,8 +200,7 @@ def upstream(intent: str, params: dict, miner: str | None, timeout: float = 25) 
     if os.environ.get("ANJOMAN_API_KEY"):
         headers["Authorization"] = f"Bearer {os.environ['ANJOMAN_API_KEY']}"
     req = urllib.request.Request(UPSTREAM + (f"/{miner}" if miner else ""), method="POST", headers=headers,
-                                 data=json.dumps({"intent": intent, "params": params, "maxBudgetUsd": MAX_ASK_USD,
-                                                  "idempotencyKey": str(uuid.uuid4())}).encode())
+                                 data=json.dumps(ask_body(intent, params, miner)).encode())
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read() or b"{}")

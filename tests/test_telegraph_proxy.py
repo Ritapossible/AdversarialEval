@@ -169,5 +169,24 @@ class OwnMiners(unittest.TestCase):
         self.assertEqual(len(sent["idempotencyKey"]), 36)
 
 
+class CveLookup(unittest.TestCase):
+    def test_pinned_to_nightshift_cve_with_a_plain_question(self):
+        fake = Fake()
+        st, _ = ask({"intent": "CVE_LOOKUP_CVSS", "params": {"cve_id": "cve-2021-44228"}}, call=fake,
+                    rank=lambda m, i: 1)  # the own-rank guard applies only to routed asks
+        self.assertEqual(st, 200)
+        self.assertEqual(fake.calls, [("CVE_LOOKUP_CVSS", {"cve_id": "CVE-2021-44228"}, "6227")])
+        body = T.ask_body("CVE_LOOKUP_CVSS", {"cve_id": "CVE-2021-44228"}, "6227")
+        self.assertEqual(body, {"query": "What is the CVSS v3 base score of CVE-2021-44228?", "intent": "CVE_LOOKUP_CVSS"})
+
+    def test_other_miners_and_bad_ids_refused(self):
+        self.assertEqual(ask({"intent": "CVE_LOOKUP_CVSS", "params": {"cve_id": "CVE-2021-44228"}, "miner": "6255"})[0], 400)
+        self.assertEqual(ask({"intent": "CVE_LOOKUP_CVSS", "params": {"cve_id": "log4shell"}})[0], 400)
+
+    def test_named_miner_route_gets_no_budget_fields(self):
+        self.assertNotIn("maxBudgetUsd", T.ask_body("SANCTIONS_SCREENING_MATCH_GENERAL", {"name": "X"}, "6255"))
+        self.assertIn("idempotencyKey", T.ask_body("SANCTIONS_SCREENING_MATCH_GENERAL", {"name": "X"}, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
