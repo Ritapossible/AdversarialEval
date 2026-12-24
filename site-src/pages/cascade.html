@@ -124,6 +124,7 @@
 .cx .gall{margin:18px 0 0;border:1px solid var(--rule);border-radius:12px;padding:0 16px}.cx .gall>summary{cursor:pointer;padding:14px 0;font-weight:600}.cx .gall[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:14px}
 .cx .muted{color:var(--muted)}.cx .gnote{font-size:14px;margin:12px 0 0;max-width:110ch}
 .cx .tgline{margin:8px 0 0;padding:7px 10px;border-left:3px solid #4f7cff;background:rgba(79,124,255,.07);font-size:.82rem;line-height:1.45;border-radius:0 6px 6px 0}.cx .tgline code{font-size:.78rem}.cx .tgline.warn{border-color:#d4a017;background:rgba(212,160,23,.09)}.cx .tgline.dim{border-color:#8a94a6;background:rgba(138,148,166,.08)}.cx .tile.t-tg b{color:#4f7cff}
+.cx .howask{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:16px 18px;margin:0 0 18px}.cx .howask h3{margin:0 0 10px;font-size:1.05rem}.cx .steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:12px}@media(min-width:861px){.cx .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}}.cx .steps li{counter-increment:st;position:relative;padding-left:34px;line-height:1.5;font-size:.95rem}.cx .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 13px/24px var(--mono);text-align:center}.cx .steps b{display:block;margin-bottom:2px}@media(max-width:700px){.cx .gsum{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:4px}.cx .gsum .tile{flex:0 0 auto;min-width:104px;max-width:150px;scroll-snap-align:start}.cx .gscroll{max-height:none;min-height:0;overflow-x:hidden}}.cx #g-svg.outline .lbl{font-size:13px}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -177,7 +178,7 @@
           <ol id="g-log" class="glog"></ol>
         </aside>
       </div>
-      <p class="muted gnote">Read left to right: arrows point the way a disruption would travel. A link is evidence of exposure, never of cause. Each organisation found is asked the same question in turn, up to four links out and 24 questions per run. Select any node to see its source, or to investigate it further.</p>
+      <p class="muted gnote">Arrows point the way a disruption would travel. A link is evidence of exposure, never of cause. Each organisation found is asked the same question in turn, up to four links out and 24 questions per run. Select any node to see its source, or to investigate it further.</p>
     </div>
     <details class="gall"><summary>Every Miner answer behind the graph</summary>
     <div class="cards" id="c-org"></div>
@@ -278,6 +279,15 @@
   <div class="tools-bar"><button type="button" class="ex" id="dl">Download every answer on this page (JSON)</button><button type="button" class="ex" id="share">Copy a link to these checks</button></div>
 
   <h2>Where the answers come from</h2>
+  <div class="howask">
+    <h3>How a question reaches a Miner</h3>
+    <ol class="steps">
+      <li><b>Through Telegraph.</b> A question with a registered intent goes to Telegraph, and Telegraph's ranking picks the Miner. The card names that Miner, its rank, and the payment receipt.</li>
+      <li><b>One cent, paid once.</b> Each question carries a $0.01 spend cap and a retry key, as Telegraph's own MCP sends them. Asking the same question again within 15 minutes reuses the first answer.</li>
+      <li><b>Never our own Miners.</b> Cascade never names one of our Miners. If one of ours ranks first on an intent, it asks that Miner's endpoint directly, unpaid.</li>
+      <li><b>Said plainly when it can't.</b> If Telegraph doesn't answer, the card says so and shows the Miner's own answer. Questions with no Telegraph intent yet (supplier links, shared providers, ownership) are asked directly and labelled that way.</li>
+    </ol>
+  </div>
   <table>
     <thead><tr><th>Check</th><th>Miner</th><th>How it is asked</th><th>Sources</th></tr></thead>
     <tbody>
@@ -297,7 +307,7 @@
       <tr><td data-label="Check">Verify a claim about an incident</td><td data-label="Miner"><code>fourcast-sports-intelligence</code> · /event-outcome</td><td data-label="How it is asked">EVENT_OUTCOME_RESOLUTION_GENERAL, Miner 6309, called directly, validation pending</td><td data-label="Sources">Wikipedia public-record extracts; a claim is confirmed only when the proposition itself is evidenced, numeric claims are checked arithmetically against stated numbers</td></tr>
     </tbody>
   </table>
-  <p class="meta"><strong>How a question reaches a Miner.</strong> A question with a registered intent is sent to Telegraph (<code>POST /api/telegraph</code>, which forwards <code>{intent, params}</code> to Telegraph's ask endpoint). Telegraph's ranking picks the Miner, and every card shows which Miner answered, its rank and the payment receipt. Each question carries a $0.01 spend cap and a retry key, as Telegraph's own MCP sends them, so one Miner is billed and a retry is never paid twice. Cascade never pays its own Miners: it never names one of ours, and if one of ours ranks first on an intent it asks that Miner's endpoint directly, unpaid. The same question asked again within 15 minutes reuses the first answer and is not paid twice. If Telegraph does not answer, the card says so and shows the Miner's own endpoint's answer instead. A question with no matching intent yet (supplier links, infrastructure footprint, ownership) is asked from the Miner's endpoint directly, and its card says that too. Read from devnode.telegraphprotocol.com on 24 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. US SEC filings cover only companies that file with the SEC.</p>
+  <p class="meta">Node status read from devnode.telegraphprotocol.com on 24 Dec 2026. The ASX data in our separate ASX Miners (share price, announcements, company facts) is read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. US SEC filings cover only companies that file with the SEC.</p>
 
   <h2 id="credits">Built with other Telegraph builders</h2>
   <ul class="credits">

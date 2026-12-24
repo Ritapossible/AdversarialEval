@@ -504,7 +504,7 @@ function drawNode(n){
   let g=n.el;
   if(!g){g=document.createElementNS(NS,'g');g.setAttribute('tabindex','0');g.setAttribute('role','button');
     g.innerHTML='<circle class="halo" r="0"/><circle class="dot"/><text class="lbl"/>';
-    g.onclick=()=>select(n.id);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(n.id)}};
+    g.onclick=()=>{G.userSel=true;select(n.id)};g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();G.userSel=true;select(n.id)}};
     n.el=g;$('g-nodes').appendChild(g);}
   const r={origin:15,hub:6,you:13,group:10}[n.kind]||8;
   g.setAttribute('class','n n-'+n.kind+' s-'+n.status+(G.sel===n.id?' sel':''));
@@ -517,10 +517,16 @@ function drawNode(n){
 // then the next link out. Leaves get one row each, a parent sits between its children, and a node
 // drawn beside others (You, beside the providers you share) sits level with them in the last column.
 const LANES=['links','infra','own','checks'],ROW=28,GAP=18;
+// Narrow screens (phones) get an outline: one node per row, indented by depth, so the whole graph
+// fits the width and reads top to bottom. Wider screens get the left-to-right tree.
+const OUT_W=640,IND=18,OROW=30;
 function relayout(){
   const kids={},root=G.nodes.get('origin');if(!root)return;
   G.nodes.forEach(n=>{if(n.parent&&!n.hidden&&!n.anchors)(kids[n.parent]=kids[n.parent]||[]).push(n)});
   (kids.origin||[]).sort((x,y)=>LANES.indexOf(x.id.slice(4))-LANES.indexOf(y.id.slice(4)));
+  const avail=($('g-scroll').clientWidth||900)-10;
+  G.outline=avail<OUT_W;$('g-svg').classList.toggle('outline',G.outline);
+  if(G.outline)return outlineLayout(root,kids,avail);
   const vis=[...G.nodes.values()].filter(n=>!n.hidden);
   const maxD=Math.max(1,...vis.filter(n=>!n.anchors).map(n=>n.depth));
   // Each column starts after the widest label of the column before it, so links never cross text.
@@ -535,6 +541,17 @@ function relayout(){
   const you=vis.find(n=>n.anchors);G.h=Math.max(y,ROW);G.w=you?X[maxD+1]+20+you.r+12+textW(you):X[maxD]+(wid[maxD]||0);
   if(!G.anim)G.anim=requestAnimationFrame(tick);
 }
+function outlineLayout(root,kids,avail){
+  let y=0;const vis=[...G.nodes.values()].filter(n=>!n.hidden);
+  const place=(n,d)=>{n.tx=d*IND;n.ty=y;y+=OROW;(kids[n.id]||[]).forEach(k=>place(k,d+1))};
+  root.tx=0;root.ty=0;y=OROW+4;
+  (kids.origin||[]).forEach((h,i)=>{if(i)y+=8;const y0=y;place(h,1);h.band=[y0-OROW/2,y-OROW/2]});
+  const you=vis.find(n=>n.anchors&&n.anchors.some(i=>{const m=G.nodes.get(i);return m&&!m.hidden}));
+  if(you){y+=10;you.tx=IND;you.ty=y;y+=OROW}
+  G.h=Math.max(y-OROW/2,OROW);G.w=Math.max(avail-30,240);
+  if(!G.anim)G.anim=requestAnimationFrame(tick);
+}
+function isTree(e,b){return b.parent===e.from&&!b.anchors}
 function textW(n){const t=n.el.querySelector('.lbl');if(n.tw==null||n.twFor!==t.textContent){n.twFor=t.textContent;n.tw=t.getComputedTextLength()||t.textContent.length*7}return n.tw}
 function labelEnd(n){return n.x+n.r+6+textW(n)+6}
 function tick(){
@@ -542,19 +559,27 @@ function tick(){
   G.nodes.forEach(n=>{if(n.hidden)return;const dx=n.tx-n.x,dy=n.ty-n.y;if(Math.abs(dx)+Math.abs(dy)>0.4)moving=true;n.x+=dx*0.18;n.y+=dy*0.18;
     n.el.setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
     const t=n.el.querySelector('.lbl');
-    if(n.kind==='origin'){t.setAttribute('x',0);t.setAttribute('y',-n.r-9);t.setAttribute('text-anchor','start')}
+    if(n.kind==='origin'&&!G.outline){t.setAttribute('x',0);t.setAttribute('y',-n.r-9);t.setAttribute('text-anchor','start')}
     else{t.setAttribute('x',n.r+6);t.setAttribute('y',4);t.setAttribute('text-anchor','start')}});
   // Bands behind each kind of link, drawn under everything.
   const bands=$('g-bands');bands.innerHTML='';
   LANES.forEach((k,i)=>{const h=G.nodes.get('hub:'+k);if(!h||!h.band)return;
-    const r=document.createElementNS(NS,'rect');r.setAttribute('x',h.x-16);r.setAttribute('y',h.band[0]+4);r.setAttribute('width',Math.max(0,G.w-h.x+16));
+    const r=document.createElementNS(NS,'rect');if(G.outline){r.setAttribute('x',h.x-10);r.setAttribute('y',h.band[0]+2);r.setAttribute('width',Math.max(0,G.w-h.x+10));
+      r.setAttribute('height',Math.max(0,h.band[1]-h.band[0]-2));r.setAttribute('rx',8);r.setAttribute('class','band');bands.appendChild(r);return}
+    r.setAttribute('x',h.x-16);r.setAttribute('y',h.band[0]+4);r.setAttribute('width',Math.max(0,G.w-h.x+16));
     r.setAttribute('height',Math.max(0,h.band[1]-h.band[0]-8));r.setAttribute('rx',8);r.setAttribute('class','band');bands.appendChild(r)});
   G.edges.forEach(e=>{const a=G.nodes.get(e.from),b=G.nodes.get(e.to);if(!a||!b)return;e.el.style.display=a.hidden||b.hidden?'none':'';if(a.hidden||b.hidden)return;
+    if(G.outline){
+      if(isTree(e,b)){const x1=a.kind==='origin'?a.x:a.x,y1=a.y+a.r+1,x2=b.x-b.r-4;
+        e.el.setAttribute('d',`M${x1.toFixed(1)},${y1.toFixed(1)}V${(b.y-4).toFixed(1)}Q${x1.toFixed(1)},${b.y.toFixed(1)} ${(x1+4).toFixed(1)},${b.y.toFixed(1)}H${x2.toFixed(1)}`);return}
+      // Cross-links run down the right edge, so they never cross a label.
+      const xr=G.w-2,xa=Math.min(labelEnd(a),xr-14),xb=Math.min(labelEnd(b),xr-14);
+      e.el.setAttribute('d',`M${xa.toFixed(1)},${a.y.toFixed(1)}H${(xr-10).toFixed(1)}Q${xr},${a.y.toFixed(1)} ${xr},${(a.y+(b.y>a.y?10:-10)).toFixed(1)}V${(b.y+(b.y>a.y?-10:10)).toFixed(1)}Q${xr},${b.y.toFixed(1)} ${(xr-10).toFixed(1)},${b.y.toFixed(1)}H${(xb+4).toFixed(1)}`);return}
     const back=b.x<a.x+4,x1=back?a.x-a.r-2:(a.kind==='origin'?a.x+a.r+2:labelEnd(a)),y1=a.y,x2=back?b.x+b.r+4:b.x-b.r-5,y2=b.y,m=(x1+x2)/2;
     e.el.setAttribute('d',back?`M${x1.toFixed(1)},${y1.toFixed(1)}C${(x1-40).toFixed(1)},${y1.toFixed(1)} ${(x2+40).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`
       :`M${x1.toFixed(1)},${y1.toFixed(1)}C${m.toFixed(1)},${y1.toFixed(1)} ${m.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`)});
-  const pad=22,x0=-24,y0=-40,w=G.w+pad-x0,h=G.h+pad-y0;
-  const svg=$('g-svg'),fit=Math.min(1,Math.max(0.72,(($('g-scroll').clientWidth||w)-10)/w));svg.setAttribute('viewBox',`${x0} ${y0} ${w.toFixed(0)} ${h.toFixed(0)}`);svg.setAttribute('width',(w*fit).toFixed(0));svg.setAttribute('height',(h*fit).toFixed(0));
+  const pad=G.outline?8:22,x0=G.outline?-18:-24,y0=G.outline?-18:-40,w=G.w+pad-x0,h=G.h+pad-y0;
+  const svg=$('g-svg'),fit=G.outline?1:Math.min(1,Math.max(0.72,(($('g-scroll').clientWidth||w)-10)/w));svg.setAttribute('viewBox',`${x0} ${y0} ${w.toFixed(0)} ${h.toFixed(0)}`);svg.setAttribute('width',(w*fit).toFixed(0));svg.setAttribute('height',(h*fit).toFixed(0));
   G.anim=moving?requestAnimationFrame(tick):null;
 }
 addEventListener('resize',()=>{clearTimeout(G.rz);G.rz=setTimeout(relayout,150)});
@@ -580,10 +605,13 @@ function select(id){
     (n.facts.length?`<h4>What the Miners said</h4><ul>${n.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`:'')+
     (n.by?`<p class="muted">Asked: ${esc(n.by)}</p>`:'')+
     (n.kind==='org'&&!n.expanded?`<button type="button" class="ex" id="g-more">Investigate ${esc(n.label)} further</button>`:'')+
-    (n.card?`<p><a href="#${esc(n.card)}">Full Miner answer</a></p>`:'');
+    (n.card?`<p><a href="#${esc(n.card)}">Full Miner answer</a></p>`:'')+
+    (G.outline?`<p><a href="#g-wrap" class="muted">Back to the graph</a></p>`:'');
   const b=$('g-more');if(b)b.onclick=()=>{G.budget+=6;investigate(n);b.disabled=true;b.textContent='Asking…'};
   $('g-sel').querySelectorAll('a[href^="#card-"]').forEach(a=>a.onclick=()=>{document.querySelector('.gall').open=true});
   $('g-tab-sel').click();
+  if(G.outline&&G.userSel)$('g-wrap').querySelector('.gside').scrollIntoView({behavior:'smooth',block:'start'});
+  G.userSel=false;
 }
 
 function summary(){
