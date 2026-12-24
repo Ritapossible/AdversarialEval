@@ -3,7 +3,7 @@ kind: "miner"
 slug: "asx-company-facts"
 protocol: "generic"
 name: "ASX Company Facts (market cap, volume, P/E, dividends, from the ASX) by AdversarialEval"
-description: "Market data and fundamentals of an ASX-listed company, read live from the ASX's own research service: market capitalisation and today's traded value in US dollars (converted at the ECB's daily reference rate, stated in the answer), plus P/E, EPS, dividend yield, the last dividend with franking and dates, 52-week range, shares on issue, ISIN and sector. The figure the question asks for comes first. Name the company by ASX code or name; anything not ASX-listed gets null figures, never a guess. Sources: ASX company quote and key statistics (asx.com.au) (public delayed market data; ASX data used with the Telegraph team's go-ahead (Discord, 22 Dec 2026)); ASX listed companies directory (public list of ASX-listed companies); ECB euro foreign exchange reference rates (public; ECB reference rates, for information). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+description: "Market data and fundamentals of an ASX-listed company, read live from the ASX's own research service: market capitalisation and today's traded value in US dollars (converted at the ECB's daily reference rate, stated in the answer), plus P/E, EPS, dividend yield, the last dividend with franking and dates, 52-week range, shares on issue, ISIN and sector. The figure the question asks for comes first. Name the company by ASX code or name. Crypto assets in CoinGecko's top 300 (named exactly, by name or ticker) get market cap and 24-hour volume in USD from CoinGecko. Anything else gets null figures, never a guess. Sources: ASX company quote and key statistics (asx.com.au) (public delayed market data; ASX data used with the Telegraph team's go-ahead (Discord, 22 Dec 2026)); ASX listed companies directory (public list of ASX-listed companies); ECB euro foreign exchange reference rates (public; ECB reference rates, for information); CoinGecko public API (crypto market data) (public API, data provided by CoinGecko, attribution given in every crypto answer). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 300
@@ -101,6 +101,10 @@ output_schema:
       type:
         - "string"
         - "null"
+    coingecko_id:
+      type: "string"
+    matched_by:
+      type: "string"
 intent_mapping:
   FINANCIAL_DATA_GENERAL:
     endpoint: "/facts"

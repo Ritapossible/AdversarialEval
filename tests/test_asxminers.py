@@ -172,6 +172,33 @@ class Facts(unittest.TestCase):
         _, out = ask(FACTS, "/facts", {"asset": "BHP"}, r)
         self.assertFalse(out["verified"])
 
+    def test_crypto_by_name_and_ticker(self):
+        from providers.services import cryptofacts as C
+        btc = {"id": "bitcoin", "name": "Bitcoin", "symbol": "BTC", "market_cap_rank": 1}
+        junk = {"id": "apple-token", "name": "Apple", "symbol": "APPLE", "market_cap_rank": 2400}
+        mk = [{"id": "bitcoin", "name": "Bitcoin", "symbol": "btc", "market_cap": 1.9e12, "total_volume": 3.2e10,
+               "current_price": 95000, "market_cap_rank": 1, "last_updated": "2026-12-24T18:00:00Z"}]
+        r = facts_routes()
+        for q in ("Bitcoin", "BTC", "bitcoin"):
+            r[C.SEARCH.format(q=q)] = (200, {"coins": [btc]})
+        r[C.SEARCH.format(q="Apple")] = (200, {"coins": [junk]})
+        r[C.MARKETS.format(ids="bitcoin")] = (200, mk)
+        for q in ("Bitcoin", "What is the market cap of bitcoin?"):
+            _, out = ask(FACTS, "/facts", {"asset": q}, r)
+            self.assertEqual((out["market_cap_usd"], out["volume_24h_usd"], out["verified"]), (1_900_000_000_000, 32_000_000_000, True), q)
+            self.assertIn("CoinGecko", out["answer"])
+        _, out = ask(FACTS, "/facts", {"asset": "Apple"}, r)      # a small look-alike token is never used
+        self.assertIsNone(out["market_cap_usd"])
+        _, out = ask(FACTS, "/facts", {"asset": "BHP"}, r)        # ASX companies are unchanged
+        self.assertEqual(out["asx_code"], "BHP")
+
+    def test_coingecko_outage_falls_back_to_the_asx(self):
+        _, out = ask(FACTS, "/facts", {"asset": "BHP"}, facts_routes(), fail={"coingecko"})
+        self.assertTrue(out["verified"])
+        _, out = ask(FACTS, "/facts", {"asset": "Bitcoin"}, facts_routes(), fail={"coingecko"})
+        self.assertIsNone(out["market_cap_usd"])
+        self.assertIn("CoinGecko could not be read", json.dumps(out["evidence"]))
+
     def test_yaml_maps_intent_fields(self):
         from providers.kit.yamlgen import render
         y = render(FACTS, "https://adversarialeval.vercel.app")

@@ -24,6 +24,7 @@ from ..kit.answer import Answer, Evidence, unverified
 from ..kit.http import Fetcher, SourceError
 from ..kit.service import Endpoint, MissingParam, Param, Service, Source
 from . import asxdata as A
+from . import cryptofacts as C
 
 # The metric each question word asks for, in the order metrics are listed when none is asked.
 ASKED = [
@@ -91,11 +92,31 @@ def handle(body: dict, f: Fetcher) -> Answer:
     whole = " ".join(str(v) for v in flat.values() if isinstance(v, str))
     asked = [k for k, rx in ASKED if re.search(rx, whole, re.I)]
     empty = {"asset": text, "market_cap_usd": None, "volume_24h_usd": None, "metrics": None, "as_of": None}
-    comp, how = A.resolve(text, f)
+    # Which register answers: a crypto asset named exactly beats the ASX; a bare ticker that is both a
+    # top-100 coin's symbol and an ASX code ("BTC", "SOL") is the coin, unless the question says ASX.
+    says_asx = bool(re.search(r"\bASX\b", whole))
+    hit, why = None, ""
+    if not says_asx:
+        try:
+            hit, why = C.find(text, f)
+        except (SourceError, ValueError) as e:
+            why = f"CoinGecko could not be read ({e})"
+    comp, how = (None, "the question names a crypto asset") if hit and why == "exact name" else A.resolve(text, f)
+    if hit and comp is not None and why == "ticker symbol" and (not how.startswith("code") or hit["market_cap_rank"] > 100
+                                                               or C.wants_crypto(whole) is False and len(text) > 6):
+        hit = None  # the ASX company was named, or the coin is too small to outrank a listed code
+    if hit and (comp is None or why in ("exact name", "ticker symbol")):
+        try:
+            ans = C.answer(hit, why, f, asked)
+            if ans:
+                return ans
+        except (SourceError, ValueError) as e:
+            why = f"CoinGecko could not be read ({e})"
     if comp is None:
-        return unverified(empty, f"{text!r} is not an ASX-listed company in the ASX's company directory; this "
-                          "Miner covers ASX companies only. Nothing was guessed.",
-                          evidence=[Evidence("ASX listed companies directory", A.DIRECTORY, f"no match ({how})")])
+        return unverified(empty, f"{text!r} is neither an ASX-listed company nor a crypto asset in CoinGecko's "
+                          f"top {C.MAX_RANK}; this Miner covers those only. Nothing was guessed.",
+                          evidence=[Evidence("ASX listed companies directory", A.DIRECTORY, f"no match ({how})"),
+                                    Evidence("CoinGecko coin list", "https://www.coingecko.com", why or "no match")])
     head = A.company(comp.code, "header", f)
     if not head:
         return unverified(empty, f"The ASX has no quote for {comp.code} just now (suspended or delisted?). Nothing was guessed.")
@@ -157,13 +178,14 @@ def handle(body: dict, f: Fetcher) -> Answer:
 SERVICE = Service(
     slug="asx-company-facts",
     name="ASX Company Facts (market cap, volume, P/E, dividends, from the ASX) by AdversarialEval",
-    version="1.0.0",
+    version="1.1.0",
     description=("Market data and fundamentals of an ASX-listed company, read live from the ASX's own research "
                  "service: market capitalisation and today's traded value in US dollars (converted at the ECB's "
                  "daily reference rate, stated in the answer), plus P/E, EPS, dividend yield, the last dividend "
                  "with franking and dates, 52-week range, shares on issue, ISIN and sector. The figure the "
-                 "question asks for comes first. Name the company by ASX code or name; anything not ASX-listed "
-                 "gets null figures, never a guess."),
+                 "question asks for comes first. Name the company by ASX code or name. Crypto assets in "
+                 "CoinGecko's top 300 (named exactly, by name or ticker) get market cap and 24-hour volume in USD "
+                 "from CoinGecko. Anything else gets null figures, never a guess."),
     endpoints=[
         Endpoint(path="/facts", intent="FINANCIAL_DATA_GENERAL",
                  description=("Market cap and daily traded value in USD, with P/E, EPS, dividend, 52-week range "
@@ -179,6 +201,8 @@ SERVICE = Service(
         Source("ASX listed companies directory", "https://www.asx.com.au/markets/trade-our-cash-market/directory",
                "public list of ASX-listed companies"),
         Source("ECB euro foreign exchange reference rates", A.ECB_PAGE, "public; ECB reference rates, for information"),
+        Source("CoinGecko public API (crypto market data)", "https://www.coingecko.com",
+               "public API, data provided by CoinGecko, attribution given in every crypto answer"),
     ],
     output_schema={
         "type": "object",
@@ -198,9 +222,11 @@ SERVICE = Service(
             "limitations": {"type": "array", "items": {"type": "string"}},
             "asx_code": {"type": "string"},
             "industry": {"type": ["string", "null"]},
+            "coingecko_id": {"type": "string"},
+            "matched_by": {"type": "string"},
         },
     },
-    limitations=["ASX-listed companies only; prices delayed about 20 minutes.",
+    limitations=["ASX-listed companies and CoinGecko's top 300 crypto assets only; ASX prices delayed about 20 minutes.",
                  "USD figures use the ECB's daily reference rate, not a live rate.",
                  "Fundamentals are as the ASX publishes them; financials may be in the company's reporting currency (stated)."],
 )
