@@ -423,45 +423,280 @@ async function runVf(ev){
   $('go-vf').disabled=false;
 }
 
+// ---------------------------------------------------------------- exposure graph
+// Every node and link comes from a Miner answer. A link is drawn confirmed (a sourced answer),
+// modelled (a stated rule, never a sourced fact) or unknown (asked, not settled). Answers raise
+// follow-up questions (who relies on a newly found organisation, who owns it) within a budget.
+const NS='http://www.w3.org/2000/svg';
+const STATUS={confirmed:'Confirmed: a Miner answered with a source.',modelled:'Modelled: follows a stated rule, not a sourced fact.',
+  unknown:'Unknown: the question was asked and not settled.',attention:'Confirmed, and needs attention.'};
+const norm=s=>String(s||'').toLowerCase().replace(/\b(limited|ltd|inc|incorporated|plc|group|corp|corporation|pty|llc|ag|sa|the)\b|[^a-z0-9]/g,'');
+const ALIAS=new Map(),nid=name=>{const id='o:'+norm(name);return ALIAS.get(id)||id};
+const G={nodes:new Map(),edges:[],log:[],events:[],t0:0,seq:0,sel:null,budget:0,used:0,active:0,done:null};
+
+function gReset(){G.nodes.clear();G.edges=[];G.log=[];G.events=[];G.t0=performance.now();G.sel=null;G.used=0;G.active=0;
+  $('g-edges').innerHTML='';$('g-nodes').innerHTML='';$('g-bands').innerHTML='';G.anim&&cancelAnimationFrame(G.anim);G.anim=null;$('g-log').innerHTML='';$('g-sel').innerHTML='<p class="muted">Select a node on the graph to see why it is there and where that comes from.</p>';}
+function rec(type,data){G.events.push({t:Math.round(performance.now()-G.t0),type,data})}
+
+function addNode(n){
+  const old=G.nodes.get(n.id);
+  if(old){if(n.facts)old.facts=[...(old.facts||[]),...n.facts];if(n.status==='attention')old.status='attention';drawNode(old);return old}
+  const parent=n.parent?G.nodes.get(n.parent):null;
+  n.depth=parent?parent.depth+1:0;n.x=parent?parent.x:0;n.y=parent?parent.y:0;n.facts=n.facts||[];
+  G.nodes.set(n.id,n);rec('node',n.id);drawNode(n);
+  if(parent&&!n.noEdge)addEdge({from:parent.id,to:n.id,label:n.via||'',status:n.status==='attention'?'confirmed':n.status,ev:n.ev,tree:true});
+  if(n.hidden)n.el.style.display='none';
+  relayout();summary();return n;
+}
+function linked(a,b){const A=G.nodes.get(a),B=G.nodes.get(b),viaHub=(x,y)=>x&&y&&y.parent&&G.nodes.get(y.parent)&&G.nodes.get(y.parent).kind==='hub'&&G.nodes.get(y.parent).parent===x.id;
+  return G.edges.some(x=>(x.from===a&&x.to===b)||(x.from===b&&x.to===a))||viaHub(A,B)||viaHub(B,A)}
+function addEdge(e){
+  if(linked(e.from,e.to))return;
+  G.edges.push(e);rec('edge',e.from+'>'+e.to);
+  const el=document.createElementNS(NS,'path');el.setAttribute('class','e e-'+e.status+(e.tree?'':' e-cross'));
+  el.setAttribute('marker-end','url(#g-arrow)');const t=document.createElementNS(NS,'title');t.textContent=e.label;el.appendChild(t);
+  e.el=el;$('g-edges').appendChild(el);relayout();
+}
+function drawNode(n){
+  let g=n.el;
+  if(!g){g=document.createElementNS(NS,'g');g.setAttribute('tabindex','0');g.setAttribute('role','button');
+    g.innerHTML='<circle class="halo" r="0"/><circle class="dot"/><text class="lbl"/>';
+    g.onclick=()=>select(n.id);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(n.id)}};
+    n.el=g;$('g-nodes').appendChild(g);}
+  const r={origin:15,hub:6,you:13,group:10}[n.kind]||8;
+  g.setAttribute('class','n n-'+n.kind+' s-'+n.status+(G.sel===n.id?' sel':''));
+  g.querySelector('.dot').setAttribute('r',r);g.querySelector('.halo').setAttribute('r',r+7);
+  g.setAttribute('aria-label',`${n.label}. ${STATUS[n.status]||''}`);
+  const t=g.querySelector('.lbl');t.textContent=n.label.length>26?n.label.slice(0,25)+'…':n.label;n.r=r;
+}
+
+// Left-to-right tree: the incident, then one band per kind of link, then what each answer found,
+// then the next link out. Leaves get one row each, a parent sits between its children, and a node
+// drawn beside others (You, beside the providers you share) sits level with them in the last column.
+const LANES=['links','infra','own','checks'],ROW=28,GAP=18;
+function relayout(){
+  const kids={},root=G.nodes.get('origin');if(!root)return;
+  G.nodes.forEach(n=>{if(n.parent&&!n.hidden&&!n.anchors)(kids[n.parent]=kids[n.parent]||[]).push(n)});
+  (kids.origin||[]).sort((x,y)=>LANES.indexOf(x.id.slice(4))-LANES.indexOf(y.id.slice(4)));
+  const vis=[...G.nodes.values()].filter(n=>!n.hidden);
+  const maxD=Math.max(1,...vis.filter(n=>!n.anchors).map(n=>n.depth));
+  // Each column starts after the widest label of the column before it, so links never cross text.
+  const wid=[],X=[0],GX=48;vis.forEach(n=>{if(n.anchors)return;const w=n.kind==='origin'?n.r*2:n.r+12+textW(n);wid[n.depth]=Math.max(wid[n.depth]||0,w)});
+  for(let d=1;d<=maxD+1;d++)X[d]=X[d-1]+(wid[d-1]||0)+GX;
+  let y=0;const place=n=>{const k=kids[n.id]||[];n.tx=X[n.depth];
+    if(!k.length){n.ty=y;y+=ROW}else{k.forEach(place);n.ty=(k[0].ty+k[k.length-1].ty)/2}};
+  (kids.origin||[]).forEach((h,i)=>{if(i)y+=GAP;const y0=y;place(h);h.band=[y0-ROW/2,y-ROW/2]});
+  root.tx=0;root.ty=(kids.origin||[]).length?((kids.origin[0].ty+kids.origin[kids.origin.length-1].ty)/2):0;
+  vis.forEach(n=>{if(!n.anchors)return;const as=n.anchors.map(i=>G.nodes.get(i)).filter(m=>m&&!m.hidden);if(!as.length)return;
+    n.tx=X[maxD+1]+20;n.ty=as.reduce((t,m)=>t+m.ty,0)/as.length});
+  const you=vis.find(n=>n.anchors);G.h=Math.max(y,ROW);G.w=you?X[maxD+1]+20+you.r+12+textW(you):X[maxD]+(wid[maxD]||0);
+  if(!G.anim)G.anim=requestAnimationFrame(tick);
+}
+function textW(n){const t=n.el.querySelector('.lbl');if(n.tw==null||n.twFor!==t.textContent){n.twFor=t.textContent;n.tw=t.getComputedTextLength()||t.textContent.length*7}return n.tw}
+function labelEnd(n){return n.x+n.r+6+textW(n)+6}
+function tick(){
+  let moving=false;
+  G.nodes.forEach(n=>{if(n.hidden)return;const dx=n.tx-n.x,dy=n.ty-n.y;if(Math.abs(dx)+Math.abs(dy)>0.4)moving=true;n.x+=dx*0.18;n.y+=dy*0.18;
+    n.el.setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
+    const t=n.el.querySelector('.lbl');
+    if(n.kind==='origin'){t.setAttribute('x',0);t.setAttribute('y',-n.r-9);t.setAttribute('text-anchor','start')}
+    else{t.setAttribute('x',n.r+6);t.setAttribute('y',4);t.setAttribute('text-anchor','start')}});
+  // Bands behind each kind of link, drawn under everything.
+  const bands=$('g-bands');bands.innerHTML='';
+  LANES.forEach((k,i)=>{const h=G.nodes.get('hub:'+k);if(!h||!h.band)return;
+    const r=document.createElementNS(NS,'rect');r.setAttribute('x',h.x-16);r.setAttribute('y',h.band[0]+4);r.setAttribute('width',Math.max(0,G.w-h.x+16));
+    r.setAttribute('height',Math.max(0,h.band[1]-h.band[0]-8));r.setAttribute('rx',8);r.setAttribute('class','band');bands.appendChild(r)});
+  G.edges.forEach(e=>{const a=G.nodes.get(e.from),b=G.nodes.get(e.to);if(!a||!b)return;e.el.style.display=a.hidden||b.hidden?'none':'';if(a.hidden||b.hidden)return;
+    const back=b.x<a.x+4,x1=back?a.x-a.r-2:(a.kind==='origin'?a.x+a.r+2:labelEnd(a)),y1=a.y,x2=back?b.x+b.r+4:b.x-b.r-5,y2=b.y,m=(x1+x2)/2;
+    e.el.setAttribute('d',back?`M${x1.toFixed(1)},${y1.toFixed(1)}C${(x1-40).toFixed(1)},${y1.toFixed(1)} ${(x2+40).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`
+      :`M${x1.toFixed(1)},${y1.toFixed(1)}C${m.toFixed(1)},${y1.toFixed(1)} ${m.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`)});
+  const pad=22,x0=-24,y0=-40,w=G.w+pad-x0,h=G.h+pad-y0;
+  const svg=$('g-svg'),fit=Math.min(1,Math.max(0.72,(($('g-scroll').clientWidth||w)-10)/w));svg.setAttribute('viewBox',`${x0} ${y0} ${w.toFixed(0)} ${h.toFixed(0)}`);svg.setAttribute('width',(w*fit).toFixed(0));svg.setAttribute('height',(h*fit).toFixed(0));
+  G.anim=moving?requestAnimationFrame(tick):null;
+}
+addEventListener('resize',()=>{clearTimeout(G.rz);G.rz=setTimeout(relayout,150)});
+
+function pathTo(id){const ids=[];let n=G.nodes.get(id);while(n){ids.push(n.id);n=n.parent&&G.nodes.get(n.parent)}return ids}
+function highlight(ids,cls){const set=new Set(ids);
+  G.nodes.forEach(n=>n.el.classList.toggle(cls,set.has(n.id)));
+  G.edges.forEach(e=>e.el.classList.toggle(cls,set.has(e.from)&&set.has(e.to)));
+  $('g-svg').classList.toggle('has-'+cls,ids.length>0)}
+
+function toggleGroup(g){g.open=!g.open;G.nodes.forEach(m=>{if(m.parent===g.id&&!m.pinned){m.hidden=!g.open;m.el.style.display=g.open?'':'none';if(g.open){m.x=g.x;m.y=g.y}}});
+  g.label=`${g.open?'Hide':'Show'} ${g.base}`;drawNode(g);relayout()}
+function select(id){
+  const n=G.nodes.get(id);if(!n)return;if(n.kind==='group'){toggleGroup(n)}G.sel=id;G.nodes.forEach(drawNode);highlight(pathTo(id),'on');
+  const into=G.edges.filter(e=>e.to===id).map(e=>{const a=G.nodes.get(e.from),ev=e.ev||{};
+    return `<li><strong>${esc(a.label)}</strong> → ${esc(n.label)}${e.label?`: ${esc(e.label)}`:''}`+
+      (ev.quote?`<br>“${esc(ev.quote)}”`:'')+(ev.url||ev.source?`<br>${link(ev.url,ev.source||'source')}${ev.date?`, ${esc(ev.date)}`:''}`:'')+
+      `<br><span class="muted">${esc(STATUS[e.status]||'')}</span></li>`}).join('');
+  const chain=pathTo(id).reverse().map(i=>esc(G.nodes.get(i).label)).join(' → ');
+  $('g-sel').innerHTML=`<h3>${esc(n.label)}</h3><p class="st s-${n.status}">${esc(STATUS[n.status]||'')}</p>`+
+    (n.depth>1?`<p class="muted">Chain: ${chain}</p>`:'')+
+    (into?`<h4>How it connects</h4><ul>${into}</ul>`:'')+
+    (n.facts.length?`<h4>What the Miners said</h4><ul>${n.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`:'')+
+    (n.by?`<p class="muted">Asked: ${esc(n.by)}</p>`:'')+
+    (n.kind==='org'&&!n.expanded?`<button type="button" class="ex" id="g-more">Investigate ${esc(n.label)} further</button>`:'')+
+    (n.card?`<p><a href="#${esc(n.card)}">Full Miner answer</a></p>`:'');
+  const b=$('g-more');if(b)b.onclick=()=>{G.budget+=6;investigate(n);b.disabled=true;b.textContent='Asking…'};
+  $('g-sel').querySelectorAll('a[href^="#card-"]').forEach(a=>a.onclick=()=>{document.querySelector('.gall').open=true});
+  $('g-tab-sel').click();
+}
+
+function summary(){
+  const ns=[...G.nodes.values()].filter(n=>n.kind!=='hub'&&n.kind!=='origin'&&n.kind!=='group'),c=st=>ns.filter(n=>n.status===st).length;
+  const orgs=ns.filter(n=>n.kind==='org'),deep=Math.max(0,...orgs.map(n=>n.depth-1));
+  const you=G.nodes.get('you'),viaYou=G.edges.filter(e=>e.to==='you'&&e.from!=='origin').length;
+  const tile=(v,l,cls='')=>`<div class="tile ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  $('g-sum').innerHTML=tile(orgs.length,'linked organisations')+tile(deep,`link${deep===1?'':'s'} deep`)+
+    tile(c('confirmed')+c('attention'),'confirmed findings','t-ok')+tile(c('attention'),'need attention','t-attn')+tile(c('unknown'),'unknown','t-unk')+
+    (you?tile(viaYou||'none',viaYou?'shared providers reach you':'shared provider seen',viaYou?'t-you':''):'')+
+    tile(G.used+(G.active?` <small>(${G.active} running)</small>`:''),'questions asked');
+}
+
+// The question queue: each task is logged, deduplicated and run within the budget.
+const ASKED=new Set();
+function askQ(key,question,by,run){
+  if(ASKED.has(key))return Promise.resolve();
+  if(G.used>=G.budget){logQ(question,by,'skip','budget reached');return Promise.resolve()}
+  ASKED.add(key);G.used++;G.active++;const li=logQ(question,by,'wait','asking…'),t0=performance.now();
+  return run().then(r=>{setLog(li,r&&r.ok===false?'bad':'ok',`${Math.round(performance.now()-t0)} ms${r&&r.note?' · '+r.note:''}`)},
+    e=>setLog(li,'bad',String(e))).finally(()=>{G.active--;summary();if(!G.active&&G.done)G.done()});
+}
+function logQ(q,by,cls,txt){const li=document.createElement('li');li.innerHTML=`<span class="chip ${cls}">${esc(txt)}</span> ${esc(q)}<br><span class="muted">${esc(by)}</span>`;
+  $('g-log').appendChild(li);G.log.push({q,by,status:txt});return li}
+function setLog(li,cls,txt){const c=li.querySelector('.chip');c.className='chip '+cls;c.textContent=txt;}
+
+const HUBS={own:'Ownership',links:'Suppliers & customers',infra:'Shared providers',checks:'Checks & disclosures'};
+function hub(k){return addNode({id:'hub:'+k,label:HUBS[k],kind:'hub',status:'confirmed',parent:'origin'}).id}
+
+function qRegistry(n){return askQ('reg:'+n.id,`Who is ${n.label}? (company register)`,'company-register-check · /company · Miner 6678',async()=>{
+  const c=card($('c-org'),'reg-'+norm(n.label),`Who is ${n.label}? Legal entity`,'company-register-check · /company');
+  const r=await ask('company-register-check','/company',{name:n.label}),b=r.body;
+  fill(c,r,b.legal_name?[`Legal name: <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}`,
+    b.registration_id?`Registration: ${esc(b.registration_id)}${b.lei?` · LEI ${esc(b.lei)}`:''}`:'',
+    `Status: ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'unknown'}`].filter(Boolean):[],b.active!==false);
+  if(n.kind==='origin')n.card=c.id;
+  if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}`],status:b.active===false?'attention':n.status});
+  if(b.lei)qOwnership(n,b.lei);
+  return r})}
+
+function qOwnership(n,lei){return askQ('own:'+lei,`Who owns ${n.label}, and whom does it own? (GLEIF)`,'company-register-check · /ownership (GLEIF Level 2)',async()=>{
+  const c=card($('c-org'),'own-'+lei,`Who owns ${n.label}, and whom does it own?`,'company-register-check · /ownership');
+  const r=await ask('company-register-check','/ownership',{lei}),b=r.body;
+  const ent=x=>`${esc(x.name)}${x.jurisdiction?` (${esc(x.jurisdiction)})`:''}`;
+  fill(c,r,[b.direct_parent?`Direct parent: <strong>${ent(b.direct_parent)}</strong>`:'',b.ultimate_parent?`Ultimate parent: ${ent(b.ultimate_parent)}`:'',
+    (b.children||[]).length?`Direct subsidiaries (${esc(b.children_total)}): ${list((b.children||[]).map(x=>x.name),10)}`:''].filter(Boolean));
+  if(!r.ok||!b.verified)return r;
+  const h=n.kind==='origin'?hub('own'):n.id,ev=x=>({source:'GLEIF record',url:x.url});
+  const par=[b.direct_parent,b.ultimate_parent].filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.lei===x.lei)===i);
+  par.forEach(x=>addNode({id:nid(x.name),label:x.name,kind:'org',status:'confirmed',parent:h,via:'parent company (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Parent of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
+  (b.children||[]).slice(0,8).forEach(x=>addNode({id:nid(x.name),label:x.name,kind:'org',status:'confirmed',parent:h,via:'subsidiary (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Subsidiary of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
+  if((b.children_total||0)>8)addNode({id:'own-more:'+lei,label:`${b.children_total-8} more subsidiaries`,kind:'fact',status:'confirmed',parent:h,via:'listed in GLEIF, not drawn'});
+  return {ok:true,note:`${par.length} parent(s), ${b.children_total||0} subsidiar${b.children_total===1?'y':'ies'}`}})}
+
+function qSanctions(n){return askQ('san:'+n.id,`Is ${n.label} on a sanctions list?`,'sanctions-list-screen · /screen · Miner 6677',async()=>{
+  const c=card($('c-org'),'san-'+norm(n.label),`Is ${n.label} sanctioned?`,'sanctions-list-screen · /screen');
+  const r=await ask('sanctions-list-screen','/screen',{name:n.label,detail:true}),b=r.body;
+  const f=[`Lists read: ${list(b.lists||[])}`];
+  if(b.matched)f.unshift(`<strong>Listed.</strong> ${list((b.matches||[]).map(m=>typeof m==='string'?m:(m.name||JSON.stringify(m))),3)}`);
+  if(b.possible_match_review)f.push('<strong>A listed name scored just under the match rule: a person should look.</strong>');
+  fill(c,r,f,!(b.matched||b.possible_match_review));
+  if(b.matched||b.possible_match_review)addNode({id:'san:'+n.id,label:b.matched?'On a sanctions list':'Possible sanctions match',kind:'fact',status:'attention',parent:n.kind==='origin'?hub('checks'):n.id,via:'sanctions screening',by:'sanctions-list-screen',facts:f,card:c.id});
+  else if(r.ok&&n.kind==='origin')addNode({id:'san:'+n.id,label:`No sanctions match (${(b.lists||[]).length} lists)`,kind:'fact',status:'confirmed',parent:hub('checks'),via:'sanctions screening',by:'sanctions-list-screen',facts:f,card:c.id});
+  else if(r.ok)addNode({id:n.id,facts:[`Not on ${(b.lists||[]).length} sanctions lists`]});
+  return r})}
+
+function qFilings(n,per){return askQ('sec:'+n.id,`What has ${n.label} disclosed to the SEC about cyber incidents?`,'sec-cyber-filings · /filings · Miner 6758',async()=>{
+  const c=card($('c-org'),'sec-'+norm(n.label),`What has ${n.label} disclosed? SEC cyber-incident filings`,'sec-cyber-filings · /filings');
+  const r=await ask('sec-cyber-filings','/filings',{entity:n.label+' cybersecurity incident',period:per||'last 24 months'}),b=r.body,fs=b.filings||[];
+  fill(c,r,fs.length?[`${esc(b.filing_count)} filing(s):`,...fs.slice(0,8).map(esc)]:[]);
+  addNode({id:'sec:'+n.id,label:r.ok&&b.verified?(fs.length?`${b.filing_count} SEC cyber filing${b.filing_count==1?'':'s'}`:'No SEC cyber filing'):'SEC filings: not settled',
+    kind:'fact',status:r.ok&&b.verified?(fs.length?'attention':'confirmed'):'unknown',parent:hub('checks'),via:'SEC EDGAR',by:'sec-cyber-filings',facts:[esc(b.answer||b.error||'')],card:c.id});
+  return r})}
+
+function qFootprint(n,dom,mine){return askQ('fp:'+dom,`Which outside providers does ${dom} depend on?`,'infra-footprint · /footprint',async()=>{
+  const c=card($('c-org'),'fp-'+norm(dom),`What does ${dom} depend on? Infrastructure footprint`,'infra-footprint · /footprint');
+  const r=await ask('infra-footprint','/footprint',{domain:dom}),b=r.body,by={};
+  (b.providers||[]).forEach(p=>{(by[p.provider]=by[p.provider]||[]).push(p)});
+  fill(c,r,Object.entries(by).map(([k,v])=>`${esc(k)}: ${list(v.map(p=>p.layer),4)}`));
+  const h=hub('infra'),saas=Object.entries(by).filter(([,ps])=>ps.every(p=>p.layer==='saas-verified')).length;
+  const grp=saas?addNode({id:'grp:saas',label:`Show ${saas} SaaS accounts`,base:`${saas} SaaS accounts`,kind:'group',status:'confirmed',parent:h,via:'domain-verification records in public DNS',by:'infra-footprint',
+    facts:['Services the domain has verified ownership with (TXT records). Select to show or hide them.']}).id:null;
+  Object.entries(by).forEach(([prov,ps])=>{const isSaas=ps.every(p=>p.layer==='saas-verified');addNode({id:'p:'+norm(prov),label:prov,kind:'provider',status:'confirmed',parent:isSaas?grp:h,hidden:isSaas,
+    via:ps.map(p=>p.layer).join(', '),ev:{source:'public DNS: '+ps.map(p=>p.record).slice(0,2).join('; ')},by:'infra-footprint',facts:ps.map(p=>`${esc(p.layer)}: <code>${esc(p.record)}</code>`),card:c.id})});
+  if(!r.ok||!b.verified)addNode({id:'fp-unk',label:'Providers: not settled',kind:'fact',status:'unknown',parent:h,via:'infra-footprint'});
+  if(mine)qShared(dom,mine);
+  return {...r,note:`${Object.keys(by).length} providers`}})}
+
+function qDmarc(dom){return askQ('dmarc:'+dom,`Can mail from ${dom} be spoofed? (DMARC)`,'dns-tls-facts · /email · Miner 6494',async()=>{
+  const c=card($('c-org'),'dmarc-'+norm(dom),`Can ${dom}'s email be spoofed? DMARC policy`,'dns-tls-facts · /email');
+  const r=await ask('dns-tls-facts','/email',{domain:dom,record_type:'DMARC'}),b=r.body;
+  const rec=((b.resolvers||[])[0]||{}).records||[],txt=String(rec[0]||'').replace(/^"|"$/g,''),p=(txt.match(/\bp=(\w+)/i)||[])[1];
+  const strong=!!p&&/^(reject|quarantine)$/i.test(p);
+  fill(c,r,[txt?`Record: <code>${esc(txt)}</code>`:'No DMARC record published.',p?`Policy: <strong>${esc(p)}</strong>`:''].filter(Boolean),strong);
+  addNode({id:'dmarc:'+dom,label:r.ok?(p?`Email DMARC p=${p}`:'No DMARC policy'):'DMARC: not settled',kind:'fact',status:r.ok?(strong?'confirmed':'attention'):'unknown',
+    parent:hub('checks'),via:'DNS, two resolvers',by:'dns-tls-facts',facts:[txt?`<code>${esc(txt)}</code>`:'No DMARC record published.'],card:c.id});
+  return r})}
+
+function qShared(dom,mine){return askQ('sh:'+mine,`Which of ${dom}'s providers does ${mine} use too?`,'infra-footprint · /shared',async()=>{
+  const c=card($('c-org'),'shared-'+norm(mine),`Which providers do ${mine} and ${dom} share?`,'infra-footprint · /shared');
+  const r=await ask('infra-footprint','/shared',{domains:[mine,dom]}),b=r.body,both=(b.shared||[]).filter(s=>(s.domains||[]).includes(mine)&&(s.domains||[]).includes(dom));
+  fill(c,r,both.length?both.map(s=>`<strong>${esc(s.provider)}</strong> (${esc(s.layer)})`):[`No provider visible in public DNS is shared by ${esc(mine)} and ${esc(dom)}.`],both.length===0);
+  both.forEach(s=>{const m=G.nodes.get('p:'+norm(s.provider));if(m&&m.hidden){m.hidden=false;m.pinned=true;m.el.style.display=''}});
+  const first=both.find(s=>G.nodes.has('p:'+norm(s.provider)));
+  addNode({id:'you',label:'You: '+mine,kind:'you',status:both.length?'attention':'unknown',parent:first?'hub:infra':'origin',ring:first?4:null,noEdge:!!first,anchors:first?both.map(s=>'p:'+norm(s.provider)).filter(i=>G.nodes.has(i)):null,
+    via:first?`you also use ${first.provider}`:'no shared provider seen in public DNS',by:'infra-footprint /shared',card:c.id,
+    facts:both.length?both.map(s=>`You and ${esc(dom)} both use <strong>${esc(s.provider)}</strong> (${esc(s.layer)})`):[`None of ${esc(mine)}'s providers visible in public DNS is shared with ${esc(dom)}. Not visible is not the same as none.`]});
+  both.forEach(s=>{const pid='p:'+norm(s.provider);if(G.nodes.has(pid))addEdge({from:pid,to:'you',label:`you also use ${s.provider} (${s.layer})`,status:'confirmed'})});
+  if(both.length)highlight(['you',...both.map(s=>'p:'+norm(s.provider)),...both.map(s=>(G.nodes.get('p:'+norm(s.provider))||{}).parent),'hub:infra','origin'],'path');
+  return {...r,note:`${both.length} shared`}})}
+
+// Footing (ace, Miner 7039): published supplier and customer links, each with a quote and its source.
+function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY,async()=>{
+  const c=card($('c-org'),'links-'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY);
+  const {facts,...r}=await footing({organisation:n.label,depth:2},impact);fill(c,r,facts);
+  const x=r.raw&&r.raw.result;if(!r.ok||!x||x.recognised!==true)return {ok:r.ok,note:'not in its list'};
+  const h=n.kind==='origin'?hub('links'):n.id,found=[];
+  const put=(o,side)=>{let par=h;
+    o.path.forEach((p,i)=>{const other=side==='relies'?p.customer:p.supplier,last=i===o.path.length-1;
+      const id=nid(other);
+      if(id===(n.kind==='origin'?'origin':n.id)||norm(other)===norm(n.label)){par=n.kind==='origin'?h:n.id;return}
+      const via=side==='relies'?`relies on ${p.supplier}: ${p.supplies}`:`supplies ${p.customer}: ${p.supplies}`;
+      const ev={quote:p.quote,url:p.source_url,source:p.source_type||'source',date:p.document_date};
+      if(G.nodes.has(id)){if(par!==id&&!(id==='origin'&&par===h))addEdge({from:par,to:id,label:via,status:'confirmed',ev});}
+      else{addNode({id,label:other,kind:'org',status:'confirmed',parent:par,via,ev,by:'osuwon-footing (ace)',
+        facts:[`${side==='relies'?'Relies on':'Sells to'} ${esc(side==='relies'?p.supplier:p.customer)}: ${esc(p.supplies)}`].concat(last&&o.effect&&o.effect!=='unknown'?[`Effect stated by the source: ${esc(o.effect)}`]:[]),card:c.id});
+        found.push({id,depth:depth+i+1});}
+      par=id})};
+  (x.relies_on_it||[]).forEach(o=>put(o,'relies'));(x.sells_to_it||[]).forEach(o=>put(o,'sells'));
+  // Follow-up: the same question about each newly found organisation, to the depth limit.
+  found.filter(f=>f.depth<G.maxDepth).forEach(f=>{const m=G.nodes.get(f.id);if(m&&!m.expanded){m.expanded=true;qLinks(m,f.depth)}});
+  return {ok:true,note:`${found.length} new organisation${found.length===1?'':'s'}`}})}
+
+function investigate(n){n.expanded=true;qRegistry(n);qSanctions(n);qLinks(n,n.depth)}
+
 async function runOrg(ev){
   ev&&ev.preventDefault();
-  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim();
+  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase();
   if(!org)return;
-  setHash({tab:'org',org,dom,per});
-  const host=$('c-org');host.innerHTML='';$('go-org').disabled=true;
-  const jobs=[];
-  const c1=card(host,'company','Who is it? Legal entity','company-register-check · /company');
-  jobs.push(ask('company-register-check','/company',{name:org}).then(r=>{const b=r.body;fill(c1,r,b.legal_name?[
-    `Legal name: <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}`,
-    b.registration_id?`Registration: ${esc(b.registration_id)}${b.lei?` · LEI ${esc(b.lei)}`:''}`:'',
-    b.registered_address?`Registered address: ${esc(b.registered_address)}`:'',
-    `Status: ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'unknown'}`].filter(Boolean):[],b.active!==false)}));
-  const c2=card(host,'sanctions','Is it sanctioned?','sanctions-list-screen · /screen');
-  jobs.push(ask('sanctions-list-screen','/screen',{name:org,detail:true}).then(r=>{const b=r.body;
-    const f=[`Lists read: ${list(b.lists||[])}`];
-    if(b.matched)f.unshift(`<strong>Listed.</strong> ${list((b.matches||[]).map(m=>typeof m==='string'?m:(m.name||JSON.stringify(m))),3)}`);
-    if(b.possible_match_review)f.push('<strong>A listed name scored just under the match rule: a person should look.</strong>');
-    if((b.stale_lists||[]).length)f.push(`Answered from an older copy of: ${list(b.stale_lists)}`);
-    fill(c2,r,f,!(b.matched||b.possible_match_review))}));
-  const c3=card(host,'sec','What has it disclosed? SEC cyber-incident filings','sec-cyber-filings · /filings');
-  jobs.push(ask('sec-cyber-filings','/filings',{entity:org+' cybersecurity incident',period:per||'last 24 months'}).then(r=>{const b=r.body;
-    fill(c3,r,(b.filings||[]).length?[`${esc(b.filing_count)} filing(s):`,...(b.filings||[]).slice(0,8).map(esc)]:[])}));
-  if(dom){
-    const c4=card(host,'footprint','What does it depend on? Infrastructure footprint','infra-footprint · /footprint');
-    jobs.push(ask('infra-footprint','/footprint',{domain:dom}).then(r=>{const b=r.body,by={};
-      (b.providers||[]).forEach(p=>{(by[p.layer]=by[p.layer]||[]).push(p.provider)});
-      fill(c4,r,Object.entries(by).map(([k,v])=>`${esc(k)}: ${list(v,6)}`))}));
-    const c5=card(host,'dmarc','Can its email be spoofed? DMARC policy','dns-tls-facts · /email');
-    jobs.push(ask('dns-tls-facts','/email',{domain:dom,record_type:'DMARC'}).then(r=>{const b=r.body;
-      const rec=((b.resolvers||[])[0]||{}).records||[];const txt=String(rec[0]||'').replace(/^"|"$/g,'');
-      const p=(txt.match(/\bp=(\w+)/i)||[])[1];
-      fill(c5,r,[txt?`Record: <code>${esc(txt)}</code>`:'No DMARC record published.',
-        p?`Policy: <strong>${esc(p)}</strong>${/^(reject|quarantine)$/i.test(p)?' (spoofed mail is blocked or quarantined)':' (spoofed mail is only reported, not blocked)'}`:''].filter(Boolean),
-        !!p&&/^(reject|quarantine)$/i.test(p))}));
-  }
-  const c6=card(host,'links','Who relies on it, and who sells to it?',FOOTING_BY);
-  jobs.push(footing({organisation:org,depth:2},impact).then(({facts,...r})=>fill(c6,r,facts)));
-  await Promise.all(jobs);$('go-org').disabled=false;
+  setHash({tab:'org',org,dom,per,...(mine?{me:mine}:{})});
+  $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
+  ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=24;G.maxDepth=4;
+  const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
+  G.done=()=>{$('go-org').disabled=false;$('g-replay').disabled=false;summary()};
+  qRegistry(root);qSanctions(root);qFilings(root,per);qLinks(root,1);
+  if(dom){qFootprint(root,dom,mine&&mine!==dom?mine:'');qDmarc(dom)}
+}
+
+// Replay: the graph rebuilt in the order and rhythm the answers arrived, four times faster.
+function replay(){
+  const evs=G.events.slice(),saved=[...G.nodes.values()],edges=G.edges.slice();if(!evs.length)return;
+  saved.forEach(n=>n.el.style.display='none');edges.forEach(e=>e.el.style.display='none');$('g-replay').disabled=true;
+  const byId=new Map(saved.map(n=>[n.id,n]));
+  evs.forEach(e=>setTimeout(()=>{if(e.type==='node'){const n=byId.get(e.data);n.el.style.display='';n.el.classList.remove('pop');void n.el.getBBox();n.el.classList.add('pop')}
+    else{const ed=edges.find(x=>x.from+'>'+x.to===e.data);if(ed)ed.el.style.display=''}},e.t/4));
+  setTimeout(()=>{$('g-replay').disabled=false},evs[evs.length-1].t/4+300);
 }
 
 // Loaded only from its own button; it takes nothing the visitor typed.
@@ -509,17 +744,20 @@ $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 $('f-vf').onsubmit=runVf;
 document.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{$('claim').value=b.dataset.vf;runVf()});
-document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;runOrg()});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;$('me').value=x.me||'';runOrg()});
+$('g-replay').onclick=replay;
+$('g-tab-log').onclick=()=>gTab('log');$('g-tab-sel').onclick=()=>gTab('sel');
+function gTab(t){['log','sel'].forEach(k=>{$('g-tab-'+k).setAttribute('aria-selected',k===t);$('g-'+k).hidden=k!==t})}
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.fx);$('mine').value=x.mine;$('theirs').value=x.theirs;runFp()});
 document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value=b.dataset.cx;runCve()});
 
 function setHash(o){history.replaceState(null,'','#'+new URLSearchParams(o).toString())}
 $('share').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{$('share').textContent='Link copied'});
-$('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cascade (AdversarialEval)',page:location.href,saved_at:new Date().toISOString(),answers:RUN},null,1)],{type:'application/json'});
+$('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cascade (AdversarialEval)',page:location.href,saved_at:new Date().toISOString(),answers:RUN,graph:{nodes:[...G.nodes.values()].map(({el,...n})=>n),edges:G.edges.map(({el,...e})=>e),questions:G.log}},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cascade-answers.json';a.click()};
 
 const h=new URLSearchParams(location.hash.slice(1));
-if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';runOrg()}
+if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';$('me').value=h.get('me')||'';runOrg()}
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}

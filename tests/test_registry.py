@@ -216,5 +216,61 @@ class Honesty(unittest.TestCase):
         ask({"jurisdiction": "Norway"}, Registers(), status=400)
 
 
+class Owned(Registers):
+    """GLEIF Level 2: relationship links by LEI; anything not given is a 404."""
+
+    def __init__(self, rows, links, exceptions=None):
+        super().__init__(rows)
+        self.links, self.exc = links, exceptions or {}
+
+    def get(self, url, **kw):
+        if url.startswith(R.GLEIF + "/") and url.count("/") > R.GLEIF.count("/") + 1:
+            self.asked.append(url)
+            lei, rel = url[len(R.GLEIF) + 1:].split("?")[0].split("/")[:2]
+            if rel.endswith("-reporting-exception"):
+                why = self.exc.get((lei, rel[:-len("-reporting-exception")]))
+                return self.j(200, {"data": {"attributes": {"reason": why}}}) if why else self.j(404, {})
+            rows = self.links.get((lei, rel))
+            if rows is None:
+                return self.j(404, {"errors": []})
+            data = rows if rel.endswith("children") else rows[0]
+            return self.j(200, {"data": data, "meta": {"pagination": {"total": len(rows)}}})
+        return super().get(url, **kw)
+
+
+class Ownership(unittest.TestCase):
+    PARENT = gleif("529900PARENT000000001", "Parent Holdings AG")
+    KID = gleif("529900KID00000000000A", "Kid GmbH")
+
+    def own(self, body, regs):
+        st, a = R.SERVICE.handle("/ownership", json.dumps(body).encode(), regs)
+        self.assertEqual(st, 200, a)
+        return a
+
+    def test_parent_and_children(self):
+        regs = Owned([SIEMENS, self.PARENT, self.KID], {
+            (SIEMENS["id"], "direct-parent"): [self.PARENT], (SIEMENS["id"], "ultimate-parent"): [self.PARENT],
+            (SIEMENS["id"], "direct-children"): [self.KID, ENERGY]})
+        a = self.own({"lei": SIEMENS["id"]}, regs)
+        self.assertEqual(a["direct_parent"]["name"], "Parent Holdings AG")
+        self.assertEqual([c["name"] for c in a["children"]], ["Kid GmbH", "Siemens Energy AG"])
+        self.assertEqual((a["children_total"], a["verified"]), (2, True))
+        self.assertNotIn("ultimate parent", a["answer"])  # same as the direct parent: said once
+
+    def test_no_parent_gives_the_reported_reason(self):
+        regs = Owned([SIEMENS], {}, {(SIEMENS["id"], "direct-parent"): "NATURAL_PERSONS"})
+        a = self.own({"company": "Siemens AG"}, regs)
+        self.assertIsNone(a["direct_parent"])
+        self.assertIn("controlled by natural persons", a["answer"])
+        self.assertEqual(a["parent_exception"], "NATURAL_PERSONS")
+
+    def test_unknown_company_is_not_guessed(self):
+        a = self.own({"company": "Nobody Ltd"}, Owned([], {}))
+        self.assertEqual((a["verified"], a["direct_parent"], a["children"]), (False, None, []))
+
+    def test_ownership_is_not_registered(self):
+        self.assertEqual([e.path for e in R.SERVICE.registered()], ["/company"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

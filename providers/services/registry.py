@@ -499,6 +499,81 @@ def handle(body: dict, f: Fetcher) -> Answer:
     return ans
 
 
+# ---------------------------------------------------------------- ownership (GLEIF Level 2)
+
+OWNERSHIP_EMPTY = {"lei": None, "legal_name": None, "direct_parent": None, "ultimate_parent": None,
+                   "children": [], "children_total": 0}
+EXCEPTIONS = {"NATURAL_PERSONS": "it is controlled by natural persons",
+              "NON_CONSOLIDATING": "its parent does not prepare consolidated accounts",
+              "NO_KNOWN_PERSON": "there is no known controlling person",
+              "NON_PUBLIC": "the parent's identity is not public",
+              "BINDING_LEGAL_COMMITMENTS": "legal commitments prevent disclosure",
+              "LEGAL_OBSTACLES": "legal obstacles prevent disclosure",
+              "DISCLOSURE_DETRIMENTAL": "disclosure would be detrimental",
+              "DETRIMENT_NOT_EXCLUDED": "detriment is not excluded",
+              "CONSENT_NOT_OBTAINED": "consent was not obtained"}
+
+
+def _entity(r: dict) -> dict:
+    e = r["attributes"]["entity"]
+    return {"lei": r["id"], "name": e["legalName"]["name"], "jurisdiction": e.get("jurisdiction"),
+            "status": e.get("status"), "url": f"https://search.gleif.org/#/record/{r['id']}"}
+
+
+def _related(f: Fetcher, lei: str, rel: str) -> tuple[list[dict], int, str | None]:
+    """Related records, their total, and the reporting-exception reason when no parent is reported."""
+    st, d = _json(f, f"{GLEIF}/{lei}/{rel}?page%5Bsize%5D=25", "GLEIF", ok=(200, 404))
+    data = (d or {}).get("data") if st == 200 else None
+    rows = data if isinstance(data, list) else [data] if data else []
+    total = ((d or {}).get("meta") or {}).get("pagination", {}).get("total", len(rows)) if st == 200 else 0
+    why = None
+    if not rows and rel.endswith("parent"):
+        st2, x = _json(f, f"{GLEIF}/{lei}/{rel}-reporting-exception", "GLEIF", ok=(200, 404))
+        if st2 == 200 and x and x.get("data"):
+            why = (x["data"].get("attributes") or {}).get("reason")
+    return [_entity(r) for r in rows], total, why
+
+
+def handle_ownership(body: dict, f: Fetcher) -> Answer:
+    """Who owns an entity and whom it owns, as reported to GLEIF (accounting consolidation)."""
+    lei = find_lei(str(body.get("lei") or "")) or find_lei(str(body.get("company") or body.get("name") or ""))
+    if not lei:
+        company, juris_text = split_request(body)
+        if not company:
+            raise MissingParam("no LEI or company name in `lei` or `company`")
+        found, _, _ = lookup(company, parse_jurisdiction(juris_text), f)
+        rec = settle(found, parse_jurisdiction(juris_text))[0] if found else None
+        lei = rec.lei if rec else None
+        if not lei:
+            return unverified(dict(OWNERSHIP_EMPTY), f"No single LEI holder named {company} was found, so its "
+                              "ownership cannot be read from GLEIF. Give the LEI to decide.")
+    self_rec = gleif_lei(f, lei)
+    if self_rec is None:
+        return unverified(dict(OWNERSHIP_EMPTY), f"GLEIF holds no record for LEI {lei}.")
+    direct, _, why_d = _related(f, lei, "direct-parent")
+    ultimate, _, why_u = _related(f, lei, "ultimate-parent")
+    kids, total, _ = _related(f, lei, "direct-children")
+    fields = {"lei": lei, "legal_name": self_rec.legal_name, "direct_parent": direct[0] if direct else None,
+              "ultimate_parent": ultimate[0] if ultimate else None, "children": kids, "children_total": total}
+    parts = [f"{self_rec.legal_name} (LEI {lei})"]
+    parts.append(f"direct parent {direct[0]['name']}" if direct else
+                 f"no direct parent reported ({EXCEPTIONS.get(why_d or '', why_d or 'no reason given')})")
+    if ultimate and (not direct or ultimate[0]["lei"] != direct[0]["lei"]):
+        parts.append(f"ultimate parent {ultimate[0]['name']}")
+    parts.append(f"{total} direct subsidiar{'y' if total == 1 else 'ies'} reported")
+    lim = ["Only relationships reported to GLEIF are listed: accounting consolidation, not every shareholding.",
+           "Subsidiaries without an LEI do not appear."]
+    if total > len(kids):
+        lim.append(f"The first {len(kids)} of {total} direct subsidiaries are listed.")
+    ev = [Evidence("GLEIF Global LEI Index (Level 2 relationships)", self_rec.url, "relationship records")]
+    ev += [Evidence("GLEIF", x["url"], f"{k}: {x['name']}") for k, x in (("direct parent", fields["direct_parent"]),
+                                                                       ("ultimate parent", fields["ultimate_parent"])) if x]
+    ans = Answer(fields=fields, verified=True, label="reported", confidence=0.95,
+                 reason="; ".join(parts) + ".", evidence=ev, limitations=lim)
+    ans.extra = {"parent_exception": why_d} if why_d else {}
+    return ans
+
+
 SERVICE = Service(
     slug="company-register-check",
     name="Company Register Check (Brønnøysund, Sirene, GLEIF) by AdversarialEval",
@@ -525,7 +600,17 @@ SERVICE = Service(
                          "jurisdiction": "jurisdiction", "registered_address": "registered_address",
                          "incorporated": "incorporated"},
                  empty=dict(EMPTY)),
+        Endpoint(path="/ownership", intent="CORPORATE_OWNERSHIP",
+                 description=("Who owns a company and whom it owns, as reported to GLEIF (accounting consolidation): "
+                              "direct parent, ultimate parent and direct subsidiaries with their LEIs, or the "
+                              "reported reason when no parent is disclosed. Not part of the registered Miner."),
+                 params=[Param("lei", "string", "LEI of the company", required=False),
+                         Param("company", "string", "Company name, when the LEI is not known", required=False)],
+                 handler=handle_ownership,
+                 output={"direct_parent": "direct_parent", "ultimate_parent": "ultimate_parent", "children": "children"},
+                 empty=dict(OWNERSHIP_EMPTY)),
     ],
+    register=("CORPORATE_REGISTRY_LOOKUP_GENERAL",),
     sources=[Source("Brønnøysund Register Centre, Enhetsregisteret API", "https://data.brreg.no/enhetsregisteret/api/docs/index.html",
                     "Norwegian Licence for Open Government Data (NLOD)"),
              Source("Recherche d'entreprises API (INSEE Sirene)", "https://recherche-entreprises.api.gouv.fr/docs/",

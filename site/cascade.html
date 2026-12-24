@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=f4e03b332c">
+<link rel="stylesheet" href="/assets/site.css?v=79d6d7f138">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,6 +47,7 @@
 .cx label span{color:var(--mut);font-size:.82rem}
 .cx input,.cx textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;width:100%;box-sizing:border-box}
 .cx .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(min-width:861px){.cx #f-org{grid-template-columns:2fr 1.4fr 1fr 1.4fr;gap:12px 14px;align-items:end}.cx #f-org .row{grid-column:1/-1}.cx #f-org label{align-content:end}}
 .cx .go{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
 .cx .go:disabled{opacity:.5}
 .cx .ex{border:1px dashed var(--line);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer}
@@ -110,12 +111,63 @@
 .cx .credits{margin:8px 0 0;padding-left:18px;font-size:.92rem}
 .cx .credits li{margin:4px 0}
 @media (max-width:700px){.cx .ctl .run{flex:1 1 100%}.cx .ctl label.narrow{flex:1 1 90px}.cx .tools-bar .ex{flex:1 1 100%}}
+.cx .gwrap{margin:22px 0 8px}
+@media(min-width:1180px){.cx .gwrap{width:min(1440px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}}
+.cx .gbar{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin:0 0 12px}
+.cx .gsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;flex:1 1 640px}
+.cx .tile{border:1px solid var(--rule);border-radius:10px;padding:9px 12px;background:var(--paper);display:flex;flex-direction:column;gap:2px}
+.cx .tile b{font:600 22px/1.1 var(--mono);color:var(--ink)}.cx .tile b small{font-size:12px;font-weight:400;color:var(--muted)}.cx .tile span{font:400 12.5px/1.3 var(--mono);color:var(--muted)}
+.cx .tile.t-attn b,.cx .tile.t-you b{color:var(--accent)}.cx .tile.t-you{border-color:var(--accent);background:var(--accent-soft)}.cx .tile.t-unk b{color:var(--muted)}
+.cx .gbar>.ex{align-self:center}
+@media(max-width:700px){.cx .gsum{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cx .tile{padding:7px 9px}.cx .tile b{font-size:18px}.cx .tile span{font-size:11px}.cx .gbar>.ex{width:100%}}
+.cx .ggrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:1000px){.cx .ggrid{grid-template-columns:minmax(0,1fr) 340px;height:min(74vh,700px)}.cx .gfig,.cx .gside{min-height:0}}
+.cx .gfig{margin:0;border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+.cx .gscroll{overflow:auto;flex:1;min-height:320px;max-height:70vh;-webkit-overflow-scrolling:touch}
+@media(min-width:1000px){.cx .gscroll{max-height:none}}
+.cx #g-svg{display:block;font:500 12.5px var(--sans,system-ui);color:var(--muted);margin:6px 4px}
+.cx #g-svg .band{fill:var(--soft);stroke:none}
+.cx #g-svg .e{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.7;animation:gfade .5s ease}
+.cx #g-svg .e-confirmed{stroke:#8d8b86}.cx #g-svg .e-modelled{stroke-dasharray:6 4}.cx #g-svg .e-unknown{stroke-dasharray:1.5 4;stroke:var(--muted)}
+.cx #g-svg .e-cross{stroke-dasharray:4 3;opacity:.55}
+.cx #g-svg .n{cursor:pointer;outline:none}
+.cx #g-svg .n .dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.8;transform-box:fill-box;transform-origin:center;animation:gpop .45s cubic-bezier(.3,1.6,.5,1)}
+.cx #g-svg .n.pop .dot{animation:gpop .45s cubic-bezier(.3,1.6,.5,1)}
+.cx #g-svg .n .halo{fill:none;stroke:var(--accent);stroke-width:2;opacity:0}
+.cx #g-svg .n .lbl{fill:var(--ink)}.cx #g-svg .n:hover .lbl{text-decoration:underline}
+.cx #g-svg .n-origin .dot{fill:var(--accent);stroke:var(--accent)}.cx #g-svg .n-origin .lbl{font-weight:700;font-size:15px}
+.cx #g-svg .n-hub .dot{fill:var(--ink);stroke:var(--ink)}.cx #g-svg .n-hub .lbl{font:600 11px var(--mono);fill:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.cx #g-svg .n-provider .dot{fill:var(--soft)}.cx #g-svg .n-group .dot{fill:var(--soft);stroke-dasharray:3 2}.cx #g-svg .n-group .lbl{font-style:italic;fill:var(--ink-2)}
+.cx #g-svg .n-you .dot{fill:var(--ink);stroke:var(--ink)}.cx #g-svg .n-you .lbl{font-weight:700}
+.cx #g-svg .s-attention:not(.n-origin):not(.n-you) .dot{stroke:var(--accent);fill:var(--accent-soft)}
+.cx #g-svg .s-unknown .dot{stroke:var(--muted);stroke-dasharray:2 3}.cx #g-svg .s-unknown .lbl{fill:var(--muted)}
+.cx #g-svg .n.sel .halo,.cx #g-svg .n:focus-visible .halo{opacity:1}
+.cx #g-svg.has-on .n:not(.on),.cx #g-svg.has-on .e:not(.on){opacity:.25}
+.cx #g-svg .e.on{stroke:var(--accent);stroke-width:2.2;opacity:1}
+.cx #g-svg .e.path{stroke:var(--accent);stroke-width:1.8;opacity:.9}.cx #g-svg .n.path:not(.n-origin) .dot{stroke:var(--accent)}
+@keyframes gpop{from{transform:scale(0)}to{transform:scale(1)}}@keyframes gfade{from{opacity:0}}
+.cx .glegend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule);font:400 12.5px/1.4 var(--mono);color:var(--muted);background:var(--paper)}
+.cx .glegend .sep{width:1px;height:14px;background:var(--rule)}
+.cx .lg{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px;background:var(--paper)}
+.cx .lg.origin{background:var(--accent);border-color:var(--accent)}.cx .lg.prov{background:var(--soft)}.cx .lg.you{background:var(--ink)}.cx .lg.attn{border-color:var(--accent);background:var(--accent-soft)}
+.cx .ln{display:inline-block;width:22px;border-top:2px solid #8d8b86;margin-right:6px;vertical-align:3px}.cx .ln.modelled{border-top-style:dashed}.cx .ln.unknown{border-top:2px dotted var(--muted)}
+.cx .gside{border:1px solid var(--rule);border-radius:12px;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.cx .gtabs{display:flex;border-bottom:1px solid var(--rule);flex:none}.cx .gtabs button{flex:1;padding:11px 8px;border:0;background:none;font:500 13.5px var(--mono);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.cx .gtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.cx .glog,.cx .gsel{margin:0;padding:12px 16px;overflow:auto;font-size:14px;line-height:1.5;max-height:460px}
+@media(min-width:1000px){.cx .glog,.cx .gsel{max-height:none;flex:1;min-height:0}}
+.cx .glog{list-style:none}.cx .glog li{padding:9px 0;border-bottom:1px solid var(--rule)}.cx .glog li:last-child{border-bottom:0}.cx .glog .chip{float:right;margin:0 0 4px 8px}
+.cx .gsel h3{margin:0 0 6px;font-size:19px;line-height:1.25}.cx .gsel h4{margin:16px 0 6px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.cx .gsel ul{padding-left:18px;margin:0}.cx .gsel li{margin:0 0 10px}.cx .gsel .ex{margin-top:14px;width:100%}
+.cx .gsel .st{margin:0 0 8px;font:400 13px var(--mono);display:inline-block;padding:3px 9px;border-radius:999px;background:var(--soft)}.cx .gsel .st.s-attention{color:var(--accent);background:var(--accent-soft)}
+.cx .gall{margin:18px 0 0;border:1px solid var(--rule);border-radius:12px;padding:0 16px}.cx .gall>summary{cursor:pointer;padding:14px 0;font-weight:600}.cx .gall[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:14px}
+.cx .muted{color:var(--muted)}.cx .gnote{font-size:14px;margin:12px 0 0;max-width:110ch}
 </style>
 <div class="cx">
   <div class="page-hero">
     <span class="eyebrow">Telegraph Cascade · live Miners · public sources only</span>
     <h1>Cascade: what an incident touches, and what it shares with you</h1>
-    <p>Name an affected organisation and Cascade asks live Telegraph Miners who it is, what it has disclosed, whether it is sanctioned, which outside providers it depends on, and which of those you depend on too. Every value is copied from a Miner's answer, with its source and fetch time; nothing is generated or mocked. Tools marked with a builder's name come from other Telegraph builders, called directly (see <a href="#credits">credits</a>).</p>
+    <p>Name an affected organisation and Cascade investigates it with live Telegraph Miners, then follows what it finds: suppliers and customers, owners, shared providers, and the organisations linked to those. The cascade is drawn as it is discovered, left to right, and ends at you if you share a provider. Every link comes from a Miner's answer, with its source; nothing is generated or mocked. Several Miners come from other Telegraph builders (see <a href="#credits">credits</a>).</p>
   </div>
 
   <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
@@ -132,12 +184,41 @@
       <label>Organisation's legal name<span>Used for the company register, the sanctions lists and SEC filings</span><input id="org" required maxlength="120" placeholder="Woolworths Group Limited"></label>
       <label>Its main web domain<span>Used for the infrastructure footprint and email security</span><input id="dom" maxlength="120" placeholder="woolworths.com.au"></label>
       <label>Disclosure window<span>For SEC cyber-incident filings, e.g. "2023" or "last 12 months"</span><input id="per" maxlength="40" value="last 24 months"></label>
-      <div class="row"><button class="go" id="go-org">Run the checks</button>
-        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months"}'>Example: Woolworths</button>
+      <label>Your domain (optional)<span>Draws the path from the incident to you, if you share a provider</span><input id="me" maxlength="120" placeholder="yourcompany.com"></label>
+      <div class="row"><button class="go" id="go-org">Investigate</button>
+        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","me":"coles.com.au"}'>Example: Woolworths, seen from Coles</button>
         <button type="button" class="ex" data-ex='{"org":"Clorox","dom":"thecloroxcompany.com","per":"2023"}'>Example: Clorox 2023</button>
         <button type="button" class="ex" data-ex='{"org":"Rosneft","dom":"rosneft.com","per":"last 12 months"}'>Example: Rosneft</button></div>
     </form>
+    <div id="g-wrap" class="gwrap" hidden>
+      <div class="gbar">
+        <div class="gsum" id="g-sum" aria-live="polite"></div>
+        <button type="button" class="ex" id="g-replay" disabled>Replay how it grew</button>
+      </div>
+      <div class="ggrid">
+        <figure class="gfig">
+          <div class="gscroll" id="g-scroll">
+            <svg id="g-svg" role="group" aria-label="Exposure graph, read left to right: the affected organisation, the kinds of link, what Miners found, and the next link out">
+              <defs><marker id="g-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1L9,5L0,9z" fill="currentColor"/></marker></defs>
+              <g id="g-bands"></g><g id="g-edges"></g><g id="g-nodes"></g>
+            </svg>
+          </div>
+          <figcaption class="glegend">
+            <span><i class="lg origin"></i>Affected</span><span><i class="lg org"></i>Organisation</span><span><i class="lg prov"></i>Provider</span><span><i class="lg you"></i>You</span><span><i class="lg attn"></i>Needs attention</span>
+            <span class="sep"></span><span><i class="ln confirmed"></i>Confirmed</span><span><i class="ln modelled"></i>Modelled</span><span><i class="ln unknown"></i>Unknown</span>
+          </figcaption>
+        </figure>
+        <aside class="gside">
+          <div class="gtabs" role="tablist"><button role="tab" id="g-tab-sel" aria-selected="false">Selected</button><button role="tab" id="g-tab-log" aria-selected="true">Questions asked</button></div>
+          <div id="g-sel" class="gsel" hidden></div>
+          <ol id="g-log" class="glog"></ol>
+        </aside>
+      </div>
+      <p class="muted gnote">Read left to right: arrows point the way a disruption would travel. A link is evidence of exposure, never of cause. Each organisation found is asked the same question in turn, up to four links out and 24 questions per run. Select any node to see its source, or to investigate it further.</p>
+    </div>
+    <details class="gall"><summary>Every Miner answer behind the graph</summary>
     <div class="cards" id="c-org"></div>
+    </details>
   </section>
 
   <section id="p-fp" role="tabpanel" aria-labelledby="t-fp" hidden>
@@ -298,7 +379,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=f4e03b332c" defer></script>
-<script src="/assets/cascade.js?v=f4e03b332c" defer></script>
+<script src="/assets/nav.js?v=79d6d7f138" defer></script>
+<script src="/assets/cascade.js?v=79d6d7f138" defer></script>
 </body>
 </html>
