@@ -842,8 +842,9 @@ function replay(){
   const evs=G.events.slice(),saved=[...G.nodes.values()],edges=G.edges.slice();if(!evs.length)return;
   saved.forEach(n=>n.el.style.display='none');edges.forEach(e=>e.el.style.display='none');$('g-replay').disabled=true;
   const byId=new Map(saved.map(n=>[n.id,n]));
-  evs.forEach(e=>setTimeout(()=>{if(e.type==='node'){const n=byId.get(e.data);n.el.style.display='';n.el.classList.remove('pop');void n.el.getBBox();n.el.classList.add('pop')}
-    else{const ed=edges.find(x=>x.from+'>'+x.to===e.data);if(ed)ed.el.style.display=''}},e.t/4));
+  // Only what is on show now comes back: a node folded into a closed group has no place in the layout.
+  evs.forEach(e=>setTimeout(()=>{if(e.type==='node'){const n=byId.get(e.data);if(!n||n.hidden)return;n.el.style.display='';n.el.classList.remove('pop');void n.el.getBBox();n.el.classList.add('pop')}
+    else{const ed=edges.find(x=>x.from+'>'+x.to===e.data),a=ed&&byId.get(ed.from),z=ed&&byId.get(ed.to);if(ed&&a&&z&&!a.hidden&&!z.hidden)ed.el.style.display=''}},e.t/4));
   setTimeout(()=>{$('g-replay').disabled=false},evs[evs.length-1].t/4+300);
 }
 
