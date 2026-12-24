@@ -7,20 +7,26 @@
     GET  /api/telegraph  -> {"ok": true, "intents": [...], "paid_by": "anjoman key" | "telegraph default payer"}
 
 Every question goes to Telegraph's ask endpoint as {intent, params} and Telegraph's ranking picks the
-Miner (routed). A Miner can be named for intents where Cascade needs one builder's Miner, but never one
-of ours: Cascade does not buy calls to its own Miners. Params are checked against the intent's request
+Miner (routed), with the same two fields the official Telegraph MCP sends: maxBudgetUsd (MAX_ASK_USD,
+so one Miner is billed and the escrow hold is that cap, not Telegraph's default $10) and an
+idempotencyKey (a retry is refused instead of paid twice). Cascade never pays its own Miners: a Miner
+id of ours is never pinned, and when one of ours ranks first on the intent the question is not sent at
+all (the page asks that Miner's own endpoint, unpaid). An answer that still comes from one of ours is
+marked own_miner. Params are checked against the intent's request
 fields before anything is sent. The same question within CACHE_SECONDS is answered from the first
 reply (same receipt, no second payment). Calls per client per minute and paid calls per instance per
 day are capped; Telegraph's own rate limit and the payer's balance are the hard caps. With
 ANJOMAN_API_KEY set, calls are charged to that Anjoman account; without it, to Telegraph's default payer.
 """
 import hashlib
+import uuid
 import json
 import os
 import re
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
@@ -34,6 +40,13 @@ INTENTS = {
     "VULNERABILITY_TRIAGE_GENERAL": ("cve_id",),
 }
 OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055"})
+# Our Miner on each intent, whose rank is checked before paying for a routed question.
+OWN_BY_INTENT = {"CORPORATE_REGISTRY_LOOKUP_GENERAL": ("6678",), "SANCTIONS_SCREENING_MATCH_GENERAL": ("6677",),
+                 "REGULATORY_FILING_MONITOR_GENERAL": ("6758",), "EMAIL_SECURITY_GENERAL": ("6494",),
+                 "VULNERABILITY_TRIAGE_GENERAL": ("6493",)}
+NODE = os.environ.get("TELEGRAPH_NODE_URL", "https://devnode.telegraphprotocol.com")
+MAX_ASK_USD = float(os.environ.get("CASCADE_MAX_ASK_USD", "0.01"))
+RANK_SECONDS = 600
 MAX_PARAM = 200
 MAX_BODY = 4096
 CACHE_SECONDS = int(os.environ.get("CASCADE_CACHE_SECONDS", "900"))
@@ -49,6 +62,18 @@ class State:
         self.cache: dict[str, tuple[float, dict]] = {}
         self.hits: dict[str, list[float]] = {}
         self.day, self.paid = "", 0
+        self.ranks: dict[str, tuple[float, bool]] = {}
+
+    def own_leads(self, intent: str, fetch) -> bool:
+        """True when one of our Miners ranks first on the intent (cached RANK_SECONDS). Unknown counts as not."""
+        with self.lock:
+            hit = self.ranks.get(intent)
+            if hit and self.now() - hit[0] < RANK_SECONDS:
+                return hit[1]
+        lead = any(fetch(m, intent) == 1 for m in OWN_BY_INTENT.get(intent, ()))
+        with self.lock:
+            self.ranks[intent] = (self.now(), lead)
+        return lead
 
     def cached(self, key: str) -> dict | None:
         with self.lock:
@@ -127,12 +152,30 @@ def shape(intent: str, body: dict, pinned: str | None) -> dict:
             "asked_at": r.get("timestamp"), "cached": False}
 
 
+def own_rank(miner: str, intent: str, timeout: float = 10) -> int | None:
+    """Our Miner's latest rank on the intent, from the node's public per-intent miner list (GET /api/miners/<id>
+    carries no scores). None when it cannot be read or the Miner is not ranked."""
+    url = f"{NODE}/api/miners?intent={urllib.parse.quote(intent)}&limit=200"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "telegraph-cascade/1.0"}),
+                                    timeout=timeout) as r:
+            rec = json.loads(r.read() or b"[]")
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return None
+    rows = rec if isinstance(rec, list) else (rec.get("miners") or []) if isinstance(rec, dict) else []
+    mine = next((x for x in rows if isinstance(x, dict) and str(x.get("id")) == miner), {})
+    sc = [x for x in (mine.get("scores") or []) if isinstance(x, dict) and x.get("intent_id") == intent]
+    sc.sort(key=lambda x: x.get("epoch_id") or 0)
+    return sc[-1].get("rank") if sc else None
+
+
 def upstream(intent: str, params: dict, miner: str | None, timeout: float = 25) -> tuple[int, dict]:
     headers = {"Content-Type": "application/json", "User-Agent": "telegraph-cascade/1.0"}
     if os.environ.get("ANJOMAN_API_KEY"):
         headers["Authorization"] = f"Bearer {os.environ['ANJOMAN_API_KEY']}"
     req = urllib.request.Request(UPSTREAM + (f"/{miner}" if miner else ""), method="POST", headers=headers,
-                                 data=json.dumps({"intent": intent, "params": params}).encode())
+                                 data=json.dumps({"intent": intent, "params": params, "maxBudgetUsd": MAX_ASK_USD,
+                                                  "idempotencyKey": str(uuid.uuid4())}).encode())
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read() or b"{}")
@@ -145,7 +188,7 @@ def upstream(intent: str, params: dict, miner: str | None, timeout: float = 25) 
         return 0, {"error": f"Telegraph unreachable: {str(e)[:120]}"}
 
 
-def ask(body: bytes, client: str, state: State, call=upstream) -> tuple[int, dict]:
+def ask(body: bytes, client: str, state: State, call=upstream, rank=own_rank) -> tuple[int, dict]:
     if not state.allow(client):
         return 429, {"ok": False, "error": "too many questions from this client; try again in a minute"}
     try:
@@ -159,6 +202,9 @@ def ask(body: bytes, client: str, state: State, call=upstream) -> tuple[int, dic
     hit = state.cached(key)
     if hit:
         return 200, {**hit, "cached": True}
+    if miner is None and state.own_leads(intent, rank):
+        return 409, {"ok": False, "intent": intent, "own_leads": True,
+                     "error": "one of our own Miners ranks first on this intent, so Cascade does not pay Telegraph for it"}
     if not state.spend():
         return 429, {"ok": False, "intent": intent, "error": "Cascade's daily question budget is used up"}
     status, up = call(intent, params, miner)
@@ -171,6 +217,7 @@ def ask(body: bytes, client: str, state: State, call=upstream) -> tuple[int, dic
         return (502 if status in (0, 200) else status), {
             "ok": False, "intent": intent, "upstream_status": status, "error": msg}
     out = shape(intent, up, miner)
+    out["own_miner"] = out["miner"]["id"] in OWN_MINERS
     state.store(key, out)
     return 200, out
 

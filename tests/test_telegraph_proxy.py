@@ -31,8 +31,8 @@ class Fake:
         return self.status, self.body
 
 
-def ask(body, state=None, call=None, client="c"):
-    return T.ask(json.dumps(body).encode(), client, state or T.State(), call or Fake())
+def ask(body, state=None, call=None, client="c", rank=lambda m, i: 5):
+    return T.ask(json.dumps(body).encode(), client, state or T.State(), call or Fake(), rank)
 
 
 class Proxy(unittest.TestCase):
@@ -92,6 +92,81 @@ class Proxy(unittest.TestCase):
         self.assertEqual(st, 502)
         st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}}, call=Fake(200, {"weird": 1}))
         self.assertEqual(st, 502)
+
+
+class OwnMiners(unittest.TestCase):
+    def test_not_sent_when_our_miner_ranks_first(self):
+        fake, seen = Fake(), []
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}}, call=fake,
+                      rank=lambda m, i: (seen.append((m, i)), 1)[1])
+        self.assertEqual((st, out["own_leads"], fake.calls), (409, True, []))
+        self.assertEqual(seen, [("6677", "SANCTIONS_SCREENING_MATCH_GENERAL")])
+
+    def test_rank_is_cached_and_unknown_counts_as_not_leading(self):
+        state, n = T.State(), []
+        for name in ("A", "B"):
+            st, _ = ask({"intent": "EMAIL_SECURITY_GENERAL", "params": {"domain": name, "record_type": "TXT"}}, state,
+                        rank=lambda m, i: (n.append(m), None)[1])
+            self.assertEqual(st, 200)
+        self.assertEqual(n, ["6494"])
+
+    def test_own_rank_reads_our_row_of_the_intent_list(self):
+        rec = [{"id": "9999", "scores": [{"intent_id": "EMAIL_SECURITY_GENERAL", "epoch_id": 263, "rank": 1}]},
+               {"id": "6494", "scores": [{"intent_id": "EMAIL_SECURITY_GENERAL", "epoch_id": 262, "rank": 1},
+                                    {"intent_id": "EMAIL_SECURITY_GENERAL", "epoch_id": 263, "rank": 28},
+                                    {"intent_id": "DNS_RECORD_LOOKUP_GENERAL", "epoch_id": 263, "rank": 1}]}]
+
+        class Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps(rec).encode()
+
+        real, T.urllib.request.urlopen = T.urllib.request.urlopen, lambda req, timeout=0: Resp()
+        try:
+            self.assertEqual(T.own_rank("6494", "EMAIL_SECURITY_GENERAL"), 28)
+            self.assertEqual(T.own_rank("6494", "DNS_RECORD_LOOKUP_GENERAL"), 1)
+            self.assertIsNone(T.own_rank("6494", "VULNERABILITY_TRIAGE_GENERAL"))
+        finally:
+            T.urllib.request.urlopen = real
+
+    def test_answer_from_our_miner_is_marked(self):
+        body = json.loads(json.dumps(REPLY))
+        body["result"]["miner_id"] = 6677
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}}, call=Fake(200, body))
+        self.assertTrue(out["own_miner"])
+        self.assertFalse(ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "Y"}})[1]["own_miner"])
+
+    def test_request_carries_budget_cap_and_retry_key(self):
+        sent = {}
+
+        class Resp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps(REPLY).encode()
+
+        def fake_open(req, timeout=0):
+            sent.update(json.loads(req.data))
+            return Resp()
+
+        real, T.urllib.request.urlopen = T.urllib.request.urlopen, fake_open
+        try:
+            T.upstream("VULNERABILITY_TRIAGE_GENERAL", {"cve_id": "CVE-2021-44228"}, None)
+        finally:
+            T.urllib.request.urlopen = real
+        self.assertEqual(sent["maxBudgetUsd"], 0.01)
+        self.assertEqual(len(sent["idempotencyKey"]), 36)
 
 
 if __name__ == "__main__":

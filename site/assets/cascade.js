@@ -233,7 +233,7 @@ async function tg(intent,params,fallback){
     return res;
   }
   TG.direct++;
-  const why={error:(j&&j.error)||'no answer',pay:!!r&&r.status===402};
+  const why={intent,error:(j&&j.error)||'no answer',pay:!!r&&r.status===402,own:!!(j&&j.own_leads)};
   if(why.pay)TG.down=why;
   if(fallback){const d=await fallback();d.tgFail=why;return d}
   return {ok:false,status:r?r.status:0,ms,body:{error:why.error},request:{intent,params},url:'Telegraph ask · '+intent};
@@ -241,8 +241,9 @@ async function tg(intent,params,fallback){
 function tgLine(res){
   if(res.tg){const m=res.tg.miner||{},rc=res.tg.receipt||{};
     return `<p class="tgline"><b>Asked through Telegraph</b> · ${esc(res.tg.intent)} · answered by Miner ${esc(m.id)} ${esc(m.name||m.slug||'')}${m.rank?` (rank ${esc(m.rank)})`:''}`+
-      `<br>Receipt <code title="${esc(rc.hash)}">${esc(short(rc.hash))}</code>${rc.amount_usd!=null?` · $${esc(rc.amount_usd)} test USDC`:''}${rc.epoch!=null?` · epoch ${esc(rc.epoch)}`:''}${rc.signal_hash?` · signal <code title="${esc(rc.signal_hash)}">${esc(short(rc.signal_hash))}</code>`:''}${res.tg.cached?' · reused from the same question asked minutes ago, not paid again':''}</p>`}
+      `<br>Receipt <code title="${esc(rc.hash)}">${esc(short(rc.hash))}</code>${rc.amount_usd!=null?` · $${esc(rc.amount_usd)} test USDC`:''}${rc.epoch!=null?` · epoch ${esc(rc.epoch)}`:''}${rc.signal_hash?` · signal <code title="${esc(rc.signal_hash)}">${esc(short(rc.signal_hash))}</code>`:''}${res.tg.cached?' · reused from the same question asked minutes ago, not paid again':''}${res.tg.own_miner?' · <strong>routed to one of our own Miners</strong>':''}</p>`}
   if(res.tgFail){const f=res.tgFail;
+    if(f.own)return `<p class="tgline dim">Not sent to Telegraph: our own Miner ranks first on ${esc(f.intent)}, and Cascade does not pay itself. Its own endpoint was asked directly; nothing was paid.</p>`;
     return `<p class="tgline warn" title="${esc(f.error)}">${f.pay?(res.tgSkip?'Telegraph is not taking payment for this run':'Telegraph could not take payment for this question')+': the paying account has too little free test USDC for the hold Telegraph places on a routed question.':`Telegraph did not answer (${esc(f.error.slice(0,120))}).`} So the Miner's own endpoint was asked directly; nothing here was paid.</p>`}
   if(res.direct)return `<p class="tgline dim">${esc(res.direct)}</p>`;
   return '';
