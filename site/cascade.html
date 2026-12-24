@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=79d6d7f138">
+<link rel="stylesheet" href="/assets/site.css?v=cf926fd7a6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,7 +47,7 @@
 .cx label span{color:var(--mut);font-size:.82rem}
 .cx input,.cx textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;width:100%;box-sizing:border-box}
 .cx .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-@media(min-width:861px){.cx #f-org{grid-template-columns:2fr 1.4fr 1fr 1.4fr;gap:12px 14px;align-items:end}.cx #f-org .row{grid-column:1/-1}.cx #f-org label{align-content:end}}
+@media(min-width:861px){.cx #f-org{grid-template-columns:2fr 1.4fr 1fr 1fr 1.4fr;gap:12px 14px;align-items:end}.cx #f-org .row{grid-column:1/-1}.cx #f-org label{align-content:end}}
 .cx .go{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
 .cx .go:disabled{opacity:.5}
 .cx .ex{border:1px dashed var(--line);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer}
@@ -162,6 +162,7 @@
 .cx .gsel .st{margin:0 0 8px;font:400 13px var(--mono);display:inline-block;padding:3px 9px;border-radius:999px;background:var(--soft)}.cx .gsel .st.s-attention{color:var(--accent);background:var(--accent-soft)}
 .cx .gall{margin:18px 0 0;border:1px solid var(--rule);border-radius:12px;padding:0 16px}.cx .gall>summary{cursor:pointer;padding:14px 0;font-weight:600}.cx .gall[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:14px}
 .cx .muted{color:var(--muted)}.cx .gnote{font-size:14px;margin:12px 0 0;max-width:110ch}
+.cx .tgline{margin:8px 0 0;padding:7px 10px;border-left:3px solid #4f7cff;background:rgba(79,124,255,.07);font-size:.82rem;line-height:1.45;border-radius:0 6px 6px 0}.cx .tgline code{font-size:.78rem}.cx .tgline.warn{border-color:#d4a017;background:rgba(212,160,23,.09)}.cx .tgline.dim{border-color:#8a94a6;background:rgba(138,148,166,.08)}.cx .tile.t-tg b{color:#4f7cff}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -181,14 +182,15 @@
 
   <section id="p-org" role="tabpanel" aria-labelledby="t-org">
     <form id="f-org">
-      <label>Organisation's legal name<span>Used for the company register, the sanctions lists and SEC filings</span><input id="org" required maxlength="120" placeholder="Woolworths Group Limited"></label>
+      <label>Organisation's legal name<span>Asked through Telegraph: company register, sanctions lists, regulatory filings</span><input id="org" required maxlength="120" placeholder="Woolworths Group Limited"></label>
       <label>Its main web domain<span>Used for the infrastructure footprint and email security</span><input id="dom" maxlength="120" placeholder="woolworths.com.au"></label>
       <label>Disclosure window<span>For SEC cyber-incident filings, e.g. "2023" or "last 12 months"</span><input id="per" maxlength="40" value="last 24 months"></label>
+      <label>Country<span>Where it is registered; the company-register question needs it</span><input id="cty" maxlength="60" placeholder="Australia"></label>
       <label>Your domain (optional)<span>Draws the path from the incident to you, if you share a provider</span><input id="me" maxlength="120" placeholder="yourcompany.com"></label>
       <div class="row"><button class="go" id="go-org">Investigate</button>
-        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","me":"coles.com.au"}'>Example: Woolworths, seen from Coles</button>
-        <button type="button" class="ex" data-ex='{"org":"Clorox","dom":"thecloroxcompany.com","per":"2023"}'>Example: Clorox 2023</button>
-        <button type="button" class="ex" data-ex='{"org":"Rosneft","dom":"rosneft.com","per":"last 12 months"}'>Example: Rosneft</button></div>
+        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","cty":"Australia","me":"coles.com.au"}'>Example: Woolworths, seen from Coles</button>
+        <button type="button" class="ex" data-ex='{"org":"Clorox","dom":"thecloroxcompany.com","per":"2023","cty":"United States"}'>Example: Clorox 2023</button>
+        <button type="button" class="ex" data-ex='{"org":"Rosneft","dom":"rosneft.com","per":"last 12 months","cty":"Russia"}'>Example: Rosneft</button></div>
     </form>
     <div id="g-wrap" class="gwrap" hidden>
       <div class="gbar">
@@ -316,25 +318,25 @@
 
   <h2>Where the answers come from</h2>
   <table>
-    <thead><tr><th>Check</th><th>Miner</th><th>Telegraph intent, node status</th><th>Sources</th></tr></thead>
+    <thead><tr><th>Check</th><th>Miner</th><th>How it is asked</th><th>Sources</th></tr></thead>
     <tbody>
-      <tr><td data-label="Check">Legal entity</td><td data-label="Miner"><code>company-register-check</code></td><td data-label="Telegraph intent, node status">CORPORATE_REGISTRY_LOOKUP_GENERAL, Miner 6678 active</td><td data-label="Sources">GLEIF, Brønnøysund, INSEE Sirene</td></tr>
-      <tr><td data-label="Check">Sanctions</td><td data-label="Miner"><code>sanctions-list-screen</code></td><td data-label="Telegraph intent, node status">SANCTIONS_SCREENING_MATCH_GENERAL, Miner 6677 active</td><td data-label="Sources">OFAC SDN and non-SDN, UN, UK, Canada, EU lists</td></tr>
-      <tr><td data-label="Check">Cyber disclosures</td><td data-label="Miner"><code>sec-cyber-filings</code></td><td data-label="Telegraph intent, node status">REGULATORY_FILING_MONITOR_GENERAL, Miner 6758 approved 3/3</td><td data-label="Sources">SEC EDGAR (8-K Item 1.05 and event filings)</td></tr>
-      <tr><td data-label="Check">Infrastructure, My Footprint</td><td data-label="Miner"><code>infra-footprint</code></td><td data-label="Telegraph intent, node status">Proposed intents; called directly</td><td data-label="Sources">Public DNS via two resolvers, Team Cymru ASN</td></tr>
-      <tr><td data-label="Check">Email security</td><td data-label="Miner"><code>dns-tls-facts</code></td><td data-label="Telegraph intent, node status">EMAIL_SECURITY_GENERAL, Miner 6494 active</td><td data-label="Sources">Public DNS via two resolvers</td></tr>
-      <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="Telegraph intent, node status">VULNERABILITY_TRIAGE_GENERAL, Miner 6493 active</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
-      <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="Telegraph intent, node status">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
-      <tr><td data-label="Check">Australian power price shock</td><td data-label="Miner"><code>aemo-exposure</code></td><td data-label="Telegraph intent, node status">Not a registered Miner yet: Chrysolite's API, called directly</td><td data-label="Sources">AEMO five-minute prices; Australian Energy Statistics 2026, Table F; sector figures are estimates</td></tr>
-      <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="Telegraph intent, node status">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
-      <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="Telegraph intent, node status">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
-      <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="Telegraph intent, node status">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
-      <tr><td data-label="Check">Domain fingerprint</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/fingerprint</code></td><td data-label="Telegraph intent, node status">Not a registered Miner: the NIGHTSHIFT node's composite fingerprint read (its dns, tls and ipgeo miners in one call), called directly</td><td data-label="Sources">Public DNS via system resolvers and Cloudflare 1.1.1.1 DoH; live TLS handshake on 443; ipwho.is → geojs.io → ip-api.com for the answering IP</td></tr>
-      <tr><td data-label="Check">npm exposure</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/cve</code></td><td data-label="Telegraph intent, node status">CVE_LOOKUP_CVSS, Miner 6227 (<code>nightshift-cve</code>), the same endpoint given a package@version, called directly</td><td data-label="Sources">OSV.dev, deps.dev dependency graph, FIRST EPSS, CISA KEV</td></tr>
-      <tr><td data-label="Check">Verify a claim about an incident</td><td data-label="Miner"><code>fourcast-sports-intelligence</code> · /event-outcome</td><td data-label="Telegraph intent, node status">EVENT_OUTCOME_RESOLUTION_GENERAL, Miner 6309, called directly, validation pending</td><td data-label="Sources">Wikipedia public-record extracts; a claim is confirmed only when the proposition itself is evidenced, numeric claims are checked arithmetically against stated numbers</td></tr>
+      <tr><td data-label="Check">Legal entity</td><td data-label="Miner"><code>company-register-check</code></td><td data-label="How it is asked">CORPORATE_REGISTRY_LOOKUP_GENERAL. Routed through Telegraph by ranking; Miner 6678 is one of the Miners it can pick. Ownership (GLEIF Level 2) is asked from 6678 directly</td><td data-label="Sources">GLEIF, Brønnøysund, INSEE Sirene</td></tr>
+      <tr><td data-label="Check">Sanctions</td><td data-label="Miner"><code>sanctions-list-screen</code></td><td data-label="How it is asked">SANCTIONS_SCREENING_MATCH_GENERAL. Routed through Telegraph by ranking; Miner 6677 is one of the Miners it can pick</td><td data-label="Sources">OFAC SDN and non-SDN, UN, UK, Canada, EU lists</td></tr>
+      <tr><td data-label="Check">Cyber disclosures</td><td data-label="Miner"><code>sec-cyber-filings</code></td><td data-label="How it is asked">REGULATORY_FILING_MONITOR_GENERAL. Routed through Telegraph by ranking; Miner 6758 is one of the Miners it can pick</td><td data-label="Sources">SEC EDGAR (8-K Item 1.05 and event filings)</td></tr>
+      <tr><td data-label="Check">Infrastructure, My Footprint</td><td data-label="Miner"><code>infra-footprint</code></td><td data-label="How it is asked">Proposed intents; called directly</td><td data-label="Sources">Public DNS via two resolvers, Team Cymru ASN</td></tr>
+      <tr><td data-label="Check">Email security</td><td data-label="Miner"><code>dns-tls-facts</code></td><td data-label="How it is asked">EMAIL_SECURITY_GENERAL. Routed through Telegraph by ranking; Miner 6494 is one of the Miners it can pick</td><td data-label="Sources">Public DNS via two resolvers</td></tr>
+      <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="How it is asked">VULNERABILITY_TRIAGE_GENERAL. Routed through Telegraph by ranking; Miner 6493 is one of the Miners it can pick</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
+      <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="How it is asked">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
+      <tr><td data-label="Check">Australian power price shock</td><td data-label="Miner"><code>aemo-exposure</code></td><td data-label="How it is asked">Not a registered Miner yet: Chrysolite's API, called directly</td><td data-label="Sources">AEMO five-minute prices; Australian Energy Statistics 2026, Table F; sector figures are estimates</td></tr>
+      <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="How it is asked">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
+      <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="How it is asked">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
+      <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="How it is asked">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
+      <tr><td data-label="Check">Domain fingerprint</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/fingerprint</code></td><td data-label="How it is asked">Not a registered Miner: the NIGHTSHIFT node's composite fingerprint read (its dns, tls and ipgeo miners in one call), called directly</td><td data-label="Sources">Public DNS via system resolvers and Cloudflare 1.1.1.1 DoH; live TLS handshake on 443; ipwho.is → geojs.io → ip-api.com for the answering IP</td></tr>
+      <tr><td data-label="Check">npm exposure</td><td data-label="Miner"><code>nightshift-telegraph.vercel.app · /api/miner/cve</code></td><td data-label="How it is asked">CVE_LOOKUP_CVSS, Miner 6227 (<code>nightshift-cve</code>), the same endpoint given a package@version, called directly</td><td data-label="Sources">OSV.dev, deps.dev dependency graph, FIRST EPSS, CISA KEV</td></tr>
+      <tr><td data-label="Check">Verify a claim about an incident</td><td data-label="Miner"><code>fourcast-sports-intelligence</code> · /event-outcome</td><td data-label="How it is asked">EVENT_OUTCOME_RESOLUTION_GENERAL, Miner 6309, called directly, validation pending</td><td data-label="Sources">Wikipedia public-record extracts; a claim is confirmed only when the proposition itself is evidenced, numeric claims are checked arithmetically against stated numbers</td></tr>
     </tbody>
   </table>
-  <p class="meta">Node status as read from devnode.telegraphprotocol.com on 22 Dec 2026. Each Miner is also reachable through Telegraph by its intent. That does not yet include <code>osuwon-footing</code>, <code>sensei-disruption-cost</code> or <code>fourcast-sports-intelligence</code>: their validation read as pending on 23 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. US SEC filings cover only companies that file with the SEC.</p>
+  <p class="meta"><strong>How a question reaches a Miner.</strong> A question with a registered intent is sent to Telegraph (<code>POST /api/telegraph</code>, which forwards <code>{intent, params}</code> to Telegraph's ask endpoint). Telegraph's ranking picks the Miner, and every card shows which Miner answered, its rank and the payment receipt. Cascade never asks Telegraph for one of our own Miners by id: it would be paying itself. The same question asked again within 15 minutes reuses the first answer and is not paid twice. If Telegraph does not answer, the card says so and shows the Miner's own endpoint's answer instead. A question with no matching intent yet (supplier links, infrastructure footprint, ownership) is asked from the Miner's endpoint directly, and its card says that too. Read from devnode.telegraphprotocol.com on 24 Dec 2026. ASX data is used by our separate ASX Miners (share price, announcements, company facts), read from the ASX's public delayed pages with the Telegraph team's go-ahead (Discord, 22 Dec 2026); these cards do not call them yet. US SEC filings cover only companies that file with the SEC.</p>
 
   <h2 id="credits">Built with other Telegraph builders</h2>
   <ul class="credits">
@@ -379,7 +381,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=79d6d7f138" defer></script>
-<script src="/assets/cascade.js?v=79d6d7f138" defer></script>
+<script src="/assets/nav.js?v=cf926fd7a6" defer></script>
+<script src="/assets/cascade.js?v=cf926fd7a6" defer></script>
 </body>
 </html>

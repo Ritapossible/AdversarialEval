@@ -14,6 +14,9 @@
     },
     "api/providers.py": {
       "maxDuration": 30
+    },
+    "api/telegraph.py": {
+      "maxDuration": 30
     }
   },
   "cleanUrls": true,

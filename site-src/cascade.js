@@ -206,6 +206,48 @@ async function runGrid(){
   $('go-grid').disabled=false;
 }
 
+// ---------------------------------------------------------------- Telegraph
+// A question with a registered intent goes through Telegraph (/api/telegraph -> Telegraph's ask
+// endpoint): Telegraph's ranking picks the Miner and the reply carries the Miner, its rank and the
+// payment receipt. The page reads the intent's standard fields first and a Miner's extra fields
+// (evidence, LEI, DMARC text) only when that Miner gives them. If Telegraph does not answer, the
+// question goes to a Miner's own endpoint instead and the card says so.
+const TG={asked:0,reused:0,usd:0,direct:0,receipts:[],down:null};
+const short=h=>h?String(h).slice(0,10)+'…'+String(h).slice(-6):'';
+async function tg(intent,params,fallback){
+  const t0=performance.now();let r=null,j=null;
+  // Once Telegraph refuses payment in a run, the rest of the run goes direct instead of waiting on each question.
+  if(TG.down){TG.direct++;if(fallback){const d=await fallback();d.tgFail=TG.down;d.tgSkip=true;return d}return {ok:false,status:402,ms:0,body:{error:TG.down.error},request:{intent,params},url:'Telegraph ask · '+intent}}
+  try{r=await fetch('/api/telegraph',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({intent,params}),signal:AbortSignal.timeout(30000)});j=await r.json()}
+  catch(e){j={ok:false,error:String(e)}}
+  const ms=Math.round(performance.now()-t0);
+  if(j&&j.ok){
+    TG.asked++;if(j.cached)TG.reused++;else TG.usd+=j.receipt.amount_usd||0;
+    TG.receipts.push({intent,miner:j.miner,receipt:j.receipt,cached:j.cached});
+    const raw=j.raw||{},ans=j.answer||{};
+    const said=raw.answer||raw.reason||Object.entries(ans).filter(([,v])=>v!==null&&v!==''&&!(Array.isArray(v)&&!v.length)).slice(0,5)
+      .map(([k,v])=>`${k.replace(/_/g,' ')}: ${Array.isArray(v)?v.slice(0,3).map(x=>typeof x==='object'?(x.name||x.title||JSON.stringify(x)):x).join('; '):v}`).join(' · ');
+    const body={...raw,...ans,answer:said,evidence:raw.evidence||[],limitations:raw.limitations||[]};
+    const res={ok:true,status:200,ms,body,request:{intent,params},url:'Telegraph ask · '+intent,raw:j,tg:j};
+    if(raw.verified===undefined)res.chip=['ok','answered'];
+    return res;
+  }
+  TG.direct++;
+  const why={error:(j&&j.error)||'no answer',pay:!!r&&r.status===402};
+  if(why.pay)TG.down=why;
+  if(fallback){const d=await fallback();d.tgFail=why;return d}
+  return {ok:false,status:r?r.status:0,ms,body:{error:why.error},request:{intent,params},url:'Telegraph ask · '+intent};
+}
+function tgLine(res){
+  if(res.tg){const m=res.tg.miner||{},rc=res.tg.receipt||{};
+    return `<p class="tgline"><b>Asked through Telegraph</b> · ${esc(res.tg.intent)} · answered by Miner ${esc(m.id)} ${esc(m.name||m.slug||'')}${m.rank?` (rank ${esc(m.rank)})`:''}`+
+      `<br>Receipt <code title="${esc(rc.hash)}">${esc(short(rc.hash))}</code>${rc.amount_usd!=null?` · $${esc(rc.amount_usd)} test USDC`:''}${rc.epoch!=null?` · epoch ${esc(rc.epoch)}`:''}${rc.signal_hash?` · signal <code title="${esc(rc.signal_hash)}">${esc(short(rc.signal_hash))}</code>`:''}${res.tg.cached?' · reused from the same question asked minutes ago, not paid again':''}</p>`}
+  if(res.tgFail){const f=res.tgFail;
+    return `<p class="tgline warn" title="${esc(f.error)}">${f.pay?(res.tgSkip?'Telegraph is not taking payment for this run':'Telegraph could not take payment for this question')+': the paying account has too little free test USDC for the hold Telegraph places on a routed question.':`Telegraph did not answer (${esc(f.error.slice(0,120))}).`} So the Miner's own endpoint was asked directly; nothing here was paid.</p>`}
+  if(res.direct)return `<p class="tgline dim">${esc(res.direct)}</p>`;
+  return '';
+}
+
 function card(host,key,title,miner){
   const d=document.createElement('article');d.className='card';d.id='card-'+key;
   d.innerHTML=`<h3>${esc(title)}<span class="chip wait">asking…</span></h3><div class="meta">${esc(miner)}</div>`;
@@ -227,7 +269,7 @@ function fill(el,res,facts,good){
   const lim=(b.limitations||[]).map(l=>`<li>${esc(l)}</li>`).join('');
   el.querySelector('.chip').className='chip '+cls;el.querySelector('.chip').textContent=txt;
   el.insertAdjacentHTML('beforeend',
-    `<p class="ans">${esc(b.answer||b.reason||b.error||'')}</p>`+
+    `<p class="ans">${esc(b.answer||b.reason||b.error||'')}</p>`+tgLine(res)+
     (facts&&facts.length?`<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join('')}</ul>`:'')+
     (ev?`<details><summary>Sources (${(b.evidence||[]).length})</summary><ul class="ev">${ev}</ul></details>`:'')+
     (lim?`<details><summary>Limits of this answer (${(b.limitations||[]).length})</summary><ul class="lim">${lim}</ul></details>`:'')+
@@ -551,7 +593,9 @@ function summary(){
   $('g-sum').innerHTML=tile(orgs.length,'linked organisations')+tile(deep,`link${deep===1?'':'s'} deep`)+
     tile(c('confirmed')+c('attention'),'confirmed findings','t-ok')+tile(c('attention'),'need attention','t-attn')+tile(c('unknown'),'unknown','t-unk')+
     (you?tile(viaYou||'none',viaYou?'shared providers reach you':'shared provider seen',viaYou?'t-you':''):'')+
-    tile(G.used+(G.active?` <small>(${G.active} running)</small>`:''),'questions asked');
+    tile(G.used+(G.active?` <small>(${G.active} running)</small>`:''),'questions asked')+
+    (TG.asked?tile(TG.asked,`answered through Telegraph${TG.usd?`, $${TG.usd.toFixed(2)} test USDC`:''}${TG.reused?`, ${TG.reused} reused`:''}`,'t-tg'):'')+
+    (TG.down?tile('paused','Telegraph not taking payment: asked Miners directly','t-unk'):'');
 }
 
 // The question queue: each task is logged, deduplicated and run within the budget.
@@ -570,34 +614,38 @@ function setLog(li,cls,txt){const c=li.querySelector('.chip');c.className='chip 
 const HUBS={own:'Ownership',links:'Suppliers & customers',infra:'Shared providers',checks:'Checks & disclosures'};
 function hub(k){return addNode({id:'hub:'+k,label:HUBS[k],kind:'hub',status:'confirmed',parent:'origin'}).id}
 
-function qRegistry(n){return askQ('reg:'+n.id,`Who is ${n.label}? (company register)`,'company-register-check · /company · Miner 6678',async()=>{
-  const c=card($('c-org'),'reg-'+norm(n.label),`Who is ${n.label}? Legal entity`,'company-register-check · /company');
-  const r=await ask('company-register-check','/company',{name:n.label}),b=r.body;
+function qRegistry(n,juris){
+  juris=juris||n.country||'';
+  if(!juris){logQ(`Who is ${n.label}? (company register)`,'skipped: its country is not known, and Telegraph needs one','skip','skipped');return Promise.resolve()}
+  return askQ('reg:'+n.id,`Who is ${n.label}? (company register, ${juris})`,'Telegraph · CORPORATE_REGISTRY_LOOKUP_GENERAL · routed by ranking',async()=>{
+  const c=card($('c-org'),'reg-'+norm(n.label),`Who is ${n.label}? Legal entity`,'Telegraph · CORPORATE_REGISTRY_LOOKUP_GENERAL');
+  const r=await tg('CORPORATE_REGISTRY_LOOKUP_GENERAL',{company:n.label,jurisdiction:juris},()=>ask('company-register-check','/company',{company:n.label,jurisdiction:juris})),b=r.body;
   fill(c,r,b.legal_name?[`Legal name: <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}`,
     b.registration_id?`Registration: ${esc(b.registration_id)}${b.lei?` · LEI ${esc(b.lei)}`:''}`:'',
     `Status: ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'unknown'}`].filter(Boolean):[],b.active!==false);
   if(n.kind==='origin')n.card=c.id;
-  if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}`],status:b.active===false?'attention':n.status});
-  if(b.lei)qOwnership(n,b.lei);
+  const who=r.tg?` (Telegraph, Miner ${r.tg.miner.id})`:'';
+  if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}${who}`],status:b.active===false?'attention':n.status});
+  if(r.ok&&b.legal_name)qOwnership(n,b.lei,b.legal_name,juris);
   return r})}
 
-function qOwnership(n,lei){return askQ('own:'+lei,`Who owns ${n.label}, and whom does it own? (GLEIF)`,'company-register-check · /ownership (GLEIF Level 2)',async()=>{
-  const c=card($('c-org'),'own-'+lei,`Who owns ${n.label}, and whom does it own?`,'company-register-check · /ownership');
-  const r=await ask('company-register-check','/ownership',{lei}),b=r.body;
+function qOwnership(n,lei,legal,juris){const key=lei||norm(legal);return askQ('own:'+key,`Who owns ${n.label}, and whom does it own? (GLEIF)`,'company-register-check · /ownership (GLEIF Level 2)',async()=>{
+  const c=card($('c-org'),'own-'+norm(key),`Who owns ${n.label}, and whom does it own?`,'company-register-check · /ownership (GLEIF)');
+  const r=await ask('company-register-check','/ownership',lei?{lei}:{company:legal,jurisdiction:juris}),b=r.body;r.direct='Not a Telegraph intent yet: asked from AdversarialEval\'s GLEIF ownership endpoint directly.';
   const ent=x=>`${esc(x.name)}${x.jurisdiction?` (${esc(x.jurisdiction)})`:''}`;
   fill(c,r,[b.direct_parent?`Direct parent: <strong>${ent(b.direct_parent)}</strong>`:'',b.ultimate_parent?`Ultimate parent: ${ent(b.ultimate_parent)}`:'',
     (b.children||[]).length?`Direct subsidiaries (${esc(b.children_total)}): ${list((b.children||[]).map(x=>x.name),10)}`:''].filter(Boolean));
   if(!r.ok||!b.verified)return r;
   const h=n.kind==='origin'?hub('own'):n.id,ev=x=>({source:'GLEIF record',url:x.url});
   const par=[b.direct_parent,b.ultimate_parent].filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.lei===x.lei)===i);
-  par.forEach(x=>addNode({id:nid(x.name),label:x.name,kind:'org',status:'confirmed',parent:h,via:'parent company (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Parent of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
-  (b.children||[]).slice(0,8).forEach(x=>addNode({id:nid(x.name),label:x.name,kind:'org',status:'confirmed',parent:h,via:'subsidiary (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Subsidiary of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
-  if((b.children_total||0)>8)addNode({id:'own-more:'+lei,label:`${b.children_total-8} more subsidiaries`,kind:'fact',status:'confirmed',parent:h,via:'listed in GLEIF, not drawn'});
+  par.forEach(x=>addNode({id:nid(x.name),label:x.name,country:x.jurisdiction,kind:'org',status:'confirmed',parent:h,via:'parent company (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Parent of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
+  (b.children||[]).slice(0,8).forEach(x=>addNode({id:nid(x.name),label:x.name,country:x.jurisdiction,kind:'org',status:'confirmed',parent:h,via:'subsidiary (consolidated accounts)',ev:ev(x),by:'GLEIF via company-register-check',facts:[`Subsidiary of ${esc(n.label)} in GLEIF, LEI ${esc(x.lei)}`]}));
+  if((b.children_total||0)>8)addNode({id:'own-more:'+key,label:`${b.children_total-8} more subsidiaries`,kind:'fact',status:'confirmed',parent:h,via:'listed in GLEIF, not drawn'});
   return {ok:true,note:`${par.length} parent(s), ${b.children_total||0} subsidiar${b.children_total===1?'y':'ies'}`}})}
 
-function qSanctions(n){return askQ('san:'+n.id,`Is ${n.label} on a sanctions list?`,'sanctions-list-screen · /screen · Miner 6677',async()=>{
-  const c=card($('c-org'),'san-'+norm(n.label),`Is ${n.label} sanctioned?`,'sanctions-list-screen · /screen');
-  const r=await ask('sanctions-list-screen','/screen',{name:n.label,detail:true}),b=r.body;
+function qSanctions(n){return askQ('san:'+n.id,`Is ${n.label} on a sanctions list?`,'Telegraph · SANCTIONS_SCREENING_MATCH_GENERAL · routed by ranking',async()=>{
+  const c=card($('c-org'),'san-'+norm(n.label),`Is ${n.label} sanctioned?`,'Telegraph · SANCTIONS_SCREENING_MATCH_GENERAL');
+  const r=await tg('SANCTIONS_SCREENING_MATCH_GENERAL',{name:n.label},()=>ask('sanctions-list-screen','/screen',{name:n.label,detail:true})),b=r.body;
   const f=[`Lists read: ${list(b.lists||[])}`];
   if(b.matched)f.unshift(`<strong>Listed.</strong> ${list((b.matches||[]).map(m=>typeof m==='string'?m:(m.name||JSON.stringify(m))),3)}`);
   if(b.possible_match_review)f.push('<strong>A listed name scored just under the match rule: a person should look.</strong>');
@@ -607,17 +655,18 @@ function qSanctions(n){return askQ('san:'+n.id,`Is ${n.label} on a sanctions lis
   else if(r.ok)addNode({id:n.id,facts:[`Not on ${(b.lists||[]).length} sanctions lists`]});
   return r})}
 
-function qFilings(n,per){return askQ('sec:'+n.id,`What has ${n.label} disclosed to the SEC about cyber incidents?`,'sec-cyber-filings · /filings · Miner 6758',async()=>{
-  const c=card($('c-org'),'sec-'+norm(n.label),`What has ${n.label} disclosed? SEC cyber-incident filings`,'sec-cyber-filings · /filings');
-  const r=await ask('sec-cyber-filings','/filings',{entity:n.label+' cybersecurity incident',period:per||'last 24 months'}),b=r.body,fs=b.filings||[];
+function qFilings(n,per){return askQ('sec:'+n.id,`What has ${n.label} filed with regulators (${per||'last 24 months'})?`,'Telegraph · REGULATORY_FILING_MONITOR_GENERAL · routed by ranking',async()=>{
+  const c=card($('c-org'),'sec-'+norm(n.label),`What has ${n.label} filed with regulators?`,'Telegraph · REGULATORY_FILING_MONITOR_GENERAL');
+  const r=await tg('REGULATORY_FILING_MONITOR_GENERAL',{entity:n.label,period:per||'last 24 months'},()=>ask('sec-cyber-filings','/filings',{entity:n.label,period:per||'last 24 months'})),b=r.body,fs=(b.filings||[]).map(f=>typeof f==='object'?(f.title||f.form||JSON.stringify(f)):f);
   fill(c,r,fs.length?[`${esc(b.filing_count)} filing(s):`,...fs.slice(0,8).map(esc)]:[]);
-  addNode({id:'sec:'+n.id,label:r.ok&&b.verified?(fs.length?`${b.filing_count} SEC cyber filing${b.filing_count==1?'':'s'}`:'No SEC cyber filing'):'SEC filings: not settled',
-    kind:'fact',status:r.ok&&b.verified?(fs.length?'attention':'confirmed'):'unknown',parent:hub('checks'),via:'SEC EDGAR',by:'sec-cyber-filings',facts:[esc(b.answer||b.error||'')],card:c.id});
+  const cnt=b.filing_count!=null?Number(b.filing_count):fs.length,settled=r.ok&&b.verified!==false&&b.filing_count!=null;
+  addNode({id:'sec:'+n.id,label:settled?(cnt?`${cnt} regulatory filing${cnt===1?'':'s'}`:'No regulatory filing'):'Filings: not settled',
+    kind:'fact',status:settled?'confirmed':'unknown',parent:hub('checks'),via:'regulatory filings',by:r.tg?`Telegraph, Miner ${r.tg.miner.id}`:'sec-cyber-filings',facts:[esc(b.answer||b.error||'')],card:c.id});
   return r})}
 
 function qFootprint(n,dom,mine){return askQ('fp:'+dom,`Which outside providers does ${dom} depend on?`,'infra-footprint · /footprint',async()=>{
   const c=card($('c-org'),'fp-'+norm(dom),`What does ${dom} depend on? Infrastructure footprint`,'infra-footprint · /footprint');
-  const r=await ask('infra-footprint','/footprint',{domain:dom}),b=r.body,by={};
+  const r=await ask('infra-footprint','/footprint',{domain:dom}),b=r.body,by={};r.direct='Not a Telegraph intent yet: asked from AdversarialEval\'s infrastructure-footprint endpoint directly.';
   (b.providers||[]).forEach(p=>{(by[p.provider]=by[p.provider]||[]).push(p)});
   fill(c,r,Object.entries(by).map(([k,v])=>`${esc(k)}: ${list(v.map(p=>p.layer),4)}`));
   const h=hub('infra'),saas=Object.entries(by).filter(([,ps])=>ps.every(p=>p.layer==='saas-verified')).length;
@@ -629,19 +678,22 @@ function qFootprint(n,dom,mine){return askQ('fp:'+dom,`Which outside providers d
   if(mine)qShared(dom,mine);
   return {...r,note:`${Object.keys(by).length} providers`}})}
 
-function qDmarc(dom){return askQ('dmarc:'+dom,`Can mail from ${dom} be spoofed? (DMARC)`,'dns-tls-facts · /email · Miner 6494',async()=>{
-  const c=card($('c-org'),'dmarc-'+norm(dom),`Can ${dom}'s email be spoofed? DMARC policy`,'dns-tls-facts · /email');
-  const r=await ask('dns-tls-facts','/email',{domain:dom,record_type:'DMARC'}),b=r.body;
-  const rec=((b.resolvers||[])[0]||{}).records||[],txt=String(rec[0]||'').replace(/^"|"$/g,''),p=(txt.match(/\bp=(\w+)/i)||[])[1];
-  const strong=!!p&&/^(reject|quarantine)$/i.test(p);
-  fill(c,r,[txt?`Record: <code>${esc(txt)}</code>`:'No DMARC record published.',p?`Policy: <strong>${esc(p)}</strong>`:''].filter(Boolean),strong);
-  addNode({id:'dmarc:'+dom,label:r.ok?(p?`Email DMARC p=${p}`:'No DMARC policy'):'DMARC: not settled',kind:'fact',status:r.ok?(strong?'confirmed':'attention'):'unknown',
-    parent:hub('checks'),via:'DNS, two resolvers',by:'dns-tls-facts',facts:[txt?`<code>${esc(txt)}</code>`:'No DMARC record published.'],card:c.id});
+function qDmarc(dom){return askQ('dmarc:'+dom,`Does ${dom} publish a DMARC policy? (_dmarc.${dom} TXT)`,'Telegraph · EMAIL_SECURITY_GENERAL · routed by ranking',async()=>{
+  const c=card($('c-org'),'dmarc-'+norm(dom),`Can ${dom}'s email be spoofed? DMARC policy`,'Telegraph · EMAIL_SECURITY_GENERAL');
+  const r=await tg('EMAIL_SECURITY_GENERAL',{domain:'_dmarc.'+dom,record_type:'TXT'},()=>ask('dns-tls-facts','/email',{domain:'_dmarc.'+dom,record_type:'TXT'})),b=r.body;
+  // The intent's field says whether the lookup succeeded; the policy itself is in the record text,
+  // which only some Miners return (ours returns both resolvers' records).
+  const rec=(((b.resolvers||[])[0]||{}).records||b.records||[]).map(x=>String(x).replace(/^"|"$/g,'')),txt=rec.find(x=>/v=DMARC1/i.test(x))||'';
+  const p=(txt.match(/\bp=(\w+)/i)||[])[1],strong=!!p&&/^(reject|quarantine)$/i.test(p),told=rec.length>0||b.record_count!=null;
+  fill(c,r,[txt?`Record: <code>${esc(txt)}</code>`:told?'No DMARC record published.':'The Miner that answered reports whether the lookup succeeded, not the record text.',p?`Policy: <strong>${esc(p)}</strong>`:''].filter(Boolean),strong);
+  const label=!r.ok?'DMARC: not settled':p?`Email DMARC p=${p}`:told?'No DMARC policy':b.lookup_ok===false?'No DMARC record':'DMARC: policy not reported';
+  addNode({id:'dmarc:'+dom,label,kind:'fact',status:!r.ok||(!p&&!told&&b.lookup_ok!==false)?'unknown':strong?'confirmed':'attention',
+    parent:hub('checks'),via:'DNS',by:r.tg?`Telegraph, Miner ${r.tg.miner.id}`:'dns-tls-facts',facts:[txt?`<code>${esc(txt)}</code>`:esc(b.answer||'')],card:c.id});
   return r})}
 
 function qShared(dom,mine){return askQ('sh:'+mine,`Which of ${dom}'s providers does ${mine} use too?`,'infra-footprint · /shared',async()=>{
   const c=card($('c-org'),'shared-'+norm(mine),`Which providers do ${mine} and ${dom} share?`,'infra-footprint · /shared');
-  const r=await ask('infra-footprint','/shared',{domains:[mine,dom]}),b=r.body,both=(b.shared||[]).filter(s=>(s.domains||[]).includes(mine)&&(s.domains||[]).includes(dom));
+  const r=await ask('infra-footprint','/shared',{domains:[mine,dom]});r.direct='Not a Telegraph intent yet: asked from AdversarialEval\'s infrastructure-footprint endpoint directly.';const b=r.body,both=(b.shared||[]).filter(s=>(s.domains||[]).includes(mine)&&(s.domains||[]).includes(dom));
   fill(c,r,both.length?both.map(s=>`<strong>${esc(s.provider)}</strong> (${esc(s.layer)})`):[`No provider visible in public DNS is shared by ${esc(mine)} and ${esc(dom)}.`],both.length===0);
   both.forEach(s=>{const m=G.nodes.get('p:'+norm(s.provider));if(m&&m.hidden){m.hidden=false;m.pinned=true;m.el.style.display=''}});
   const first=both.find(s=>G.nodes.has('p:'+norm(s.provider)));
@@ -655,7 +707,7 @@ function qShared(dom,mine){return askQ('sh:'+mine,`Which of ${dom}'s providers d
 // Footing (ace, Miner 7039): published supplier and customer links, each with a quote and its source.
 function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY,async()=>{
   const c=card($('c-org'),'links-'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY);
-  const {facts,...r}=await footing({organisation:n.label,depth:2},impact);fill(c,r,facts);
+  const {facts,...r}=await footing({organisation:n.label,depth:2},impact);r.direct='Footing (Miner 7039) is registered for DNS_RECORD_LOOKUP_GENERAL, so Telegraph cannot ask it for supplier links yet: called directly.';fill(c,r,facts);
   const x=r.raw&&r.raw.result;if(!r.ok||!x||x.recognised!==true)return {ok:r.ok,note:'not in its list'};
   const h=n.kind==='origin'?hub('links'):n.id,found=[];
   const put=(o,side)=>{let par=h;
@@ -674,18 +726,18 @@ function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.labe
   found.filter(f=>f.depth<G.maxDepth).forEach(f=>{const m=G.nodes.get(f.id);if(m&&!m.expanded){m.expanded=true;qLinks(m,f.depth)}});
   return {ok:true,note:`${found.length} new organisation${found.length===1?'':'s'}`}})}
 
-function investigate(n){n.expanded=true;qRegistry(n);qSanctions(n);qLinks(n,n.depth)}
+function investigate(n){n.expanded=true;qRegistry(n,n.country);qSanctions(n);qLinks(n,n.depth)}
 
 async function runOrg(ev){
   ev&&ev.preventDefault();
-  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase();
+  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim();
   if(!org)return;
-  setHash({tab:'org',org,dom,per,...(mine?{me:mine}:{})});
+  setHash({tab:'org',org,dom,per,...(cty?{cty}:{}),...(mine?{me:mine}:{})});
   $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
   ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=24;G.maxDepth=4;
   const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
   G.done=()=>{$('go-org').disabled=false;$('g-replay').disabled=false;summary()};
-  qRegistry(root);qSanctions(root);qFilings(root,per);qLinks(root,1);
+  Object.assign(TG,{asked:0,reused:0,usd:0,direct:0,receipts:[],down:null});qRegistry(root,cty);qSanctions(root);qFilings(root,per);qLinks(root,1);
   if(dom){qFootprint(root,dom,mine&&mine!==dom?mine:'');qDmarc(dom)}
 }
 
@@ -730,9 +782,9 @@ async function runCve(ev){
   if(!ids.length)return;
   setHash({tab:'cve',cves:ids.join(',')});
   const host=$('c-cve');host.innerHTML='';$('go-cve').disabled=true;
-  await Promise.all(ids.map(id=>{const c=card(host,'cve-'+id,id,'cve-facts-nvd · /triage');
-    return ask('cve-facts-nvd','/triage',{cve_id:id}).then(r=>{const b=r.body;
-      fill(c,r,[b.cvss_base_score!=null?`CVSS ${esc(b.cvss_version||'')} base score: <strong>${esc(b.cvss_base_score)}</strong> (${esc(b.label)}), scored by ${esc(b.score_source||'')}`:'',
+  await Promise.all(ids.map(id=>{const c=card(host,'cve-'+id,id,'Telegraph · VULNERABILITY_TRIAGE_GENERAL');
+    return tg('VULNERABILITY_TRIAGE_GENERAL',{cve_id:id},()=>ask('cve-facts-nvd','/triage',{cve_id:id})).then(r=>{const b=r.body;
+      fill(c,r,[b.cvss_base_score!=null?`CVSS ${b.cvss_version?esc(b.cvss_version)+' ':''}base score: <strong>${esc(b.cvss_base_score)}</strong>${b.label?` (${esc(b.label)})`:''}${b.score_source?`, scored by ${esc(b.score_source)}`:''}`:'',
         b.in_kev?`<strong>In CISA KEV</strong>: exploited in the wild, added ${esc(b.kev&&b.kev.date_added)}${b.kev&&b.kev.ransomware==='Known'?', known ransomware use':''}`:(b.in_kev===false?'Not in CISA KEV':''),
         b.epss!=null?`EPSS (FIRST's estimate): ${b.epss>=0.999?'over 99.9':esc((b.epss*100).toFixed(1))}% chance of exploitation activity in the next 30 days`:''].filter(Boolean),!b.in_kev)})}));
   $('go-cve').disabled=false;
@@ -744,7 +796,7 @@ $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 $('f-vf').onsubmit=runVf;
 document.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{$('claim').value=b.dataset.vf;runVf()});
-document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;$('me').value=x.me||'';runOrg()});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;$('cty').value=x.cty||'';$('me').value=x.me||'';runOrg()});
 $('g-replay').onclick=replay;
 $('g-tab-log').onclick=()=>gTab('log');$('g-tab-sel').onclick=()=>gTab('sel');
 function gTab(t){['log','sel'].forEach(k=>{$('g-tab-'+k).setAttribute('aria-selected',k===t);$('g-'+k).hidden=k!==t})}
@@ -753,11 +805,11 @@ document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{$('cves').value
 
 function setHash(o){history.replaceState(null,'','#'+new URLSearchParams(o).toString())}
 $('share').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{$('share').textContent='Link copied'});
-$('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cascade (AdversarialEval)',page:location.href,saved_at:new Date().toISOString(),answers:RUN,graph:{nodes:[...G.nodes.values()].map(({el,...n})=>n),edges:G.edges.map(({el,...e})=>e),questions:G.log}},null,1)],{type:'application/json'});
+$('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cascade (AdversarialEval)',page:location.href,saved_at:new Date().toISOString(),answers:RUN,graph:{nodes:[...G.nodes.values()].map(({el,...n})=>n),edges:G.edges.map(({el,...e})=>e),questions:G.log},telegraph:{asked:TG.asked,reused:TG.reused,usd:TG.usd,direct:TG.direct,receipts:TG.receipts}},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cascade-answers.json';a.click()};
 
 const h=new URLSearchParams(location.hash.slice(1));
-if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';$('me').value=h.get('me')||'';runOrg()}
+if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';$('me').value=h.get('me')||'';$('cty').value=h.get('cty')||'';runOrg()}
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}

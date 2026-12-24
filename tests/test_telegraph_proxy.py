@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Offline tests for site/api/telegraph.py (Cascade's Telegraph proxy). Telegraph is faked: no calls.
+
+    python tests/test_telegraph_proxy.py
+"""
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("tgproxy", ROOT / "site" / "api" / "telegraph.py")
+T = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(T)
+
+REPLY = {"result": {"miner_id": 6255, "miner_name": "PREFLIGHT", "endpoint": "/sanctions", "served_rank": 1,
+                    "result": {"name": "Rosneft", "matched": True, "lists": ["OFAC SDN"]},
+                    "field_status": {"matched": "ok"}, "signal_hash": "0xsig", "cost_usd_total": 0.01,
+                    "payments": [{"miner": "a1-preflight", "amount_uusdc": "10000", "receipt_hash": "0xrc",
+                                  "raw_result": {"matched": True, "reason": "listed"}}]},
+         "receipt": {"receipt_hash": "0xrc", "rail": "escrow", "payer": "0xpay", "miner": "6255",
+                     "amount_uusdc": "10000", "epoch_id": 263, "settlement": "epoch"}}
+
+
+class Fake:
+    def __init__(self, status=200, body=REPLY):
+        self.status, self.body, self.calls = status, body, []
+
+    def __call__(self, intent, params, miner):
+        self.calls.append((intent, params, miner))
+        return self.status, self.body
+
+
+def ask(body, state=None, call=None, client="c"):
+    return T.ask(json.dumps(body).encode(), client, state or T.State(), call or Fake())
+
+
+class Proxy(unittest.TestCase):
+    def test_routed_answer_is_shaped_with_its_receipt(self):
+        fake = Fake()
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": " Rosneft ", "x": "dropped"}}, call=fake)
+        self.assertEqual(st, 200)
+        self.assertEqual(fake.calls, [("SANCTIONS_SCREENING_MATCH_GENERAL", {"name": "Rosneft"}, None)])
+        self.assertEqual((out["routed"], out["miner"]["id"], out["miner"]["rank"]), (True, "6255", 1))
+        self.assertEqual(out["answer"]["matched"], True)
+        self.assertEqual(out["raw"]["reason"], "listed")
+        self.assertEqual((out["receipt"]["hash"], out["receipt"]["amount_usd"], out["receipt"]["signal_hash"]), ("0xrc", 0.01, "0xsig"))
+
+    def test_params_are_checked_before_anything_is_sent(self):
+        fake = Fake()
+        for body, word in [({"intent": "NOPE", "params": {}}, "intent must be"),
+                           ({"intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL", "params": {"company": "X"}}, "jurisdiction is required"),
+                           ({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "x" * 201}}, "longer than"),
+                           ({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}, "miner": "abc"}, "Miner id")]:
+            st, out = ask(body, call=fake)
+            self.assertEqual(st, 400, body)
+            self.assertIn(word, out["error"])
+        self.assertEqual(fake.calls, [])
+
+    def test_never_pinned_to_our_own_miners(self):
+        fake = Fake()
+        ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}, "miner": "6677"}, call=fake)
+        ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "Y"}, "miner": "6255"}, call=fake)
+        self.assertEqual([c[2] for c in fake.calls], [None, "6255"])
+
+    def test_same_question_is_paid_once(self):
+        state, fake = T.State(), Fake()
+        q = {"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "Rosneft"}}
+        a, b = ask(q, state, fake)[1], ask(q, state, fake)[1]
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual((a["cached"], b["cached"], b["receipt"]["hash"]), (False, True, "0xrc"))
+
+    def test_rate_limit_and_daily_budget(self):
+        state, now = T.State(now=lambda: 1_000_000.0), None
+        for i in range(T.PER_MINUTE):
+            self.assertEqual(ask({"intent": "VULNERABILITY_TRIAGE_GENERAL", "params": {"cve_id": f"CVE-2021-{i:05d}"}}, state)[0], 200)
+        self.assertEqual(ask({"intent": "VULNERABILITY_TRIAGE_GENERAL", "params": {"cve_id": "CVE-2022-0001"}}, state)[0], 429)
+        state.day, state.paid = "1970-01-12", T.PER_DAY  # the day of now=1e6
+        st, out = ask({"intent": "VULNERABILITY_TRIAGE_GENERAL", "params": {"cve_id": "CVE-2022-0002"}}, state, client="other")
+        self.assertEqual((st, "budget" in out["error"]), (429, True))
+        del now
+
+    def test_upstream_failures_are_reported_not_hidden(self):
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}},
+                      call=Fake(503, {"error": "no_compatible_miner"}))
+        self.assertEqual((st, out["ok"], out["upstream_status"]), (503, False, 503))
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}},
+                      call=Fake(400, {"message": "Payment was rejected: insufficient escrow"}))
+        self.assertEqual(st, 402)
+        self.assertIn("would not take payment", out["error"])
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}}, call=Fake(0, {"error": "down"}))
+        self.assertEqual(st, 502)
+        st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}}, call=Fake(200, {"weird": 1}))
+        self.assertEqual(st, 502)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
