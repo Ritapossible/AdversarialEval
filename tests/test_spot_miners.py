@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Offline tests for the CVE CVSS, crypto spot and FX now Miners: no network."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+from providers.kit import schema  # noqa: E402
+from providers.services import REGISTRY  # noqa: E402
+from providers.services import cryptoprice as CP  # noqa: E402
+from providers.services import fxnow as FX  # noqa: E402
+from test_providers import FakeFetcher  # noqa: E402
+
+CRYPTO, FXS, CVSS = REGISTRY["crypto-spot-usd"], REGISTRY["fx-now-usd"], REGISTRY["cve-cvss-nvd"]
+
+
+def ask(svc, path, body, routes, fail=frozenset(), intent=None):
+    st, out = svc.handle(path, json.dumps(body).encode(), FakeFetcher(routes, fail))
+    if st == 200 and intent:
+        problems = schema.check(intent, out)
+        assert problems == [], problems
+    return st, out
+
+
+def books(cb=(100.0, 100.2), kr=("100.05", "100.15"), bs=("100.1", "100.2")):
+    r = {}
+    if cb:
+        r[CP.COINBASE.format(s="SOL")] = (200, {"bid": str(cb[0]), "ask": str(cb[1]), "price": "100.1", "time": "t"})
+    if kr:
+        r[CP.KRAKEN.format(s="SOL")] = (200, {"error": [], "result": {"SOLUSD": {"b": [kr[0]], "a": [kr[1]], "c": ["100.1"]}}})
+    if bs:
+        r[CP.BITSTAMP.format(s="sol")] = (200, {"bid": bs[0], "ask": bs[1], "last": "100.1", "timestamp": "1"})
+    return r
+
+
+class Crypto(unittest.TestCase):
+    def test_median_of_three_mids(self):
+        st, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, books(), intent="CRYPTO_PRICE_USD")
+        self.assertEqual((st, out["price_usd"], out["confidence"]), (200, 100.1, 1.0))
+        self.assertEqual(len(out["exchange_mids"]), 3)
+
+    def test_outlier_left_out_and_named(self):
+        _, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, books(bs=("110", "110.2")))
+        self.assertAlmostEqual(out["price_usd"], 100.1, places=2)
+        self.assertTrue(any("bitstamp" in x for x in out["limitations"]))
+
+    def test_question_and_names(self):
+        for body in ({"query": "What is the current price of SOL in US dollars?"}, {"asset": "Solana"}, {"symbol": "sol-usd"}):
+            self.assertEqual(CP.symbol(body), "SOL", body)
+        self.assertEqual(CP.symbol({"query": "price of bitcoin"}), "BTC")
+
+    def test_gecko_fallback_and_unknown(self):
+        r = {CP.GECKO.format(id="solana"): (200, {"solana": {"usd": 99.5, "last_updated_at": 1}})}
+        _, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, r)
+        self.assertEqual((out["price_usd"], out["confidence"]), (99.5, 0.7))
+        _, out = ask(CRYPTO, "/price", {"symbol": "ZZZQ"}, {})
+        self.assertIsNone(out["price_usd"])
+        self.assertFalse(out["verified"])
+
+
+def fx_routes(cb="0.9300", kr=("1.0750", "1.0752"), ea=0.95):
+    r = {}
+    if cb:
+        r[FX.COINBASE] = (200, {"data": {"currency": "USD", "rates": {"EUR": cb, "SEK": "10.5", "CAD": "1.43"}}})
+    if kr:
+        r[FX.KRAKEN.format(pair="EURUSD")] = (200, {"error": [], "result": {"ZEURZUSD": {"b": [kr[0]], "a": [kr[1]]}}})
+    if ea:
+        r[FX.ERAPI] = (200, {"rates": {"EUR": ea, "SEK": 10.4, "CAD": 1.44}, "time_last_update_utc": "Thu, 24 Dec 2026"})
+    return r
+
+
+class Fx(unittest.TestCase):
+    def test_live_sources_averaged(self):
+        st, out = ask(FXS, "/eur", {"currency": "EUR"}, fx_routes(), intent="FX_NOW_EUR")
+        self.assertEqual(st, 200)
+        self.assertAlmostEqual(out["rate"], (0.93 + 1 / 1.0751) / 2, places=5)
+        self.assertEqual(out["confidence"], 1.0)
+        self.assertTrue(any("daily reference" in x for x in out["limitations"]))   # 0.95 is >1% away
+
+    def test_disagreement_answers_the_order_book(self):
+        _, out = ask(FXS, "/eur", {}, fx_routes(cb="0.9500"))
+        self.assertAlmostEqual(out["rate"], 1 / 1.0751, places=5)
+        self.assertEqual(out["confidence"], 0.8)
+
+    def test_daily_rate_only_as_last_resort(self):
+        _, out = ask(FXS, "/eur", {}, fx_routes(cb=None, kr=None))
+        self.assertEqual((out["rate"], out["confidence"]), (0.95, 0.6))
+        _, out = ask(FXS, "/eur", {}, {})
+        self.assertIsNone(out["rate"])
+
+    def test_sek_from_coinbase(self):
+        _, out = ask(FXS, "/sek", {}, fx_routes(), intent="FX_NOW_SEK")
+        self.assertEqual((out["rate"], out["confidence"]), (10.5, 0.9))
+
+
+class Cvss(unittest.TestCase):
+    def test_same_handler_as_cve_facts_and_reads_a_question(self):
+        from test_providers import nvd_routes
+        st, out = ask(CVSS, "/cvss", {"query": "What is the CVSS v3 base score of CVE-2020-1472?"},
+                      nvd_routes("CVE-2020-1472"), intent="CVE_LOOKUP_CVSS")
+        self.assertEqual((st, out["cvss_score"]), (200, 10.0))   # NVD's own 10.0, not the CNA's 5.5
+
+
+class Yaml(unittest.TestCase):
+    def test_intents_in_yaml(self):
+        from providers.kit.yamlgen import render
+        for svc, intents in ((CRYPTO, ["CRYPTO_PRICE_USD"]), (FXS, ["FX_NOW_EUR", "FX_NOW_SEK", "FX_NOW_CAD"]),
+                             (CVSS, ["CVE_LOOKUP_CVSS"])):
+            y = render(svc, "https://adversarialeval.vercel.app")
+            for i in intents:
+                self.assertIn(i, y)
+
+
+if __name__ == "__main__":
+    unittest.main()

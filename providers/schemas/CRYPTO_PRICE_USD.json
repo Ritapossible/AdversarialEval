@@ -1,0 +1,2403 @@
+{
+  "adapter_registration": {
+    "register_on": "CRYPTO_PRICE",
+    "tested_as": "deterministic",
+    "module": "none",
+    "serves_intent": true,
+    "hint": "CRYPTO_PRICE is a deterministic family: the node's built-in checker scores it; it takes no new adapter (comparators already active keep running)"
+  },
+  "class": "deterministic",
+  "evaluation": {
+    "kind": "deterministic",
+    "via": "comparator",
+    "comparator": {
+      "code": 2,
+      "tolerance_bps": 100,
+      "scale": 10000,
+      "question_keys": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "XRP"
+      ],
+      "question_template": "What is the current price of {key} in US dollars?"
+    },
+    "adapter": {
+      "registration_id": 146,
+      "hash": "1c30329e83bad549e4155262b44239d6fe01782cf12d5ac6c026c7c0ceeb7da9",
+      "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+      "url": "https://raw.githubusercontent.com/Sireadell/tg-scorer/2129a8c5e3a279da3bbc4ddcbc3a2cb54483beb2/modules/CRYPTO_PRICE_USD_r15.wasm",
+      "family": "CRYPTO_PRICE"
+    },
+    "bootstrap_evaluator": false
+  },
+  "family": "CRYPTO_PRICE",
+  "intent_id": "CRYPTO_PRICE_USD",
+  "intent_name": "CRYPTO_PRICE_USD",
+  "lifecycle": {
+    "reasons": [],
+    "since": "2026-11-17T06:32:10.008959Z",
+    "state": "active"
+  },
+  "miner_count": 83,
+  "miners": [
+    {
+      "id": "2953",
+      "name": "HTX Spot",
+      "slug": "crypto-htx",
+      "description": "HTX Spot -> price_usd_cents. Intent CRYPTO_PRICE - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6236",
+      "name": "Nightshift Crypto Price (Yahoo + Coinbase + Binance.US)",
+      "slug": "nightshift-crypto",
+      "description": "Spot USD price for any crypto asset, read live at question time from Yahoo Finance's keyless chart API, with Coinbase spot and Binance.US ticker as fallbacks. The scored field is price_usd, mirrored under usd_price, price, current_price and last_price. The asset is recovered from the question verbatim (symbol, $TICKER or well-known name); unknown names are answered as symbol_not_identified, never a guessed price.",
+      "base_url": "https://nightshift-telegraph.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/api/miner/crypto"
+      ]
+    },
+    {
+      "id": "4884",
+      "name": "Cp Woo",
+      "slug": "cp-woo",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4665",
+      "name": "Cp Coingecko",
+      "slug": "cp-coingecko",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream CoinGecko",
+      "base_url": "https://api.coingecko.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4668",
+      "name": "Cp Gate",
+      "slug": "cp-gate",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Gate.io",
+      "base_url": "https://api.gateio.ws",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6438",
+      "name": "Sadio CoinPaprika Market Data",
+      "slug": "sadio-coinpaprika-market",
+      "description": "Crypto market data from CoinPaprika: USD price, market cap, 24h volume, rank and supply for BTC, ETH, SOL, BNB, XRP and other assets.",
+      "base_url": "https://sadio-exchange-miners.sadiomonro.workers.dev",
+      "capabilities": [
+        "FINANCIAL_DATA_GENERAL",
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/market"
+      ]
+    },
+    {
+      "id": "4882",
+      "name": "Cp Xt",
+      "slug": "cp-xt",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "2867",
+      "name": "Bitstamp Spot Price",
+      "slug": "crypto-bitstamp",
+      "description": "Bitstamp Spot Price public ticker \u2192 price_usd_cents for pinned pair. Intent CRYPTO_PRICE \u2014 Usman truth-spec miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6809",
+      "name": "Bitstamp & Bybit Direct Spot Crypto USD Oracle",
+      "slug": "bc-s2p2-crypto-bybit",
+      "description": "Independent real-time cryptocurrency USD spot pricing from Bitstamp direct fiat USD ticker with Bybit v5 failover.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/crypto-bybit",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/crypto-bybit"
+      ]
+    },
+    {
+      "id": "2957",
+      "name": "Bybit Spot",
+      "slug": "crypto-bybit",
+      "description": "Bybit Spot -> price_usd_cents. Intent CRYPTO_PRICE - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4669",
+      "name": "Cp Mexc",
+      "slug": "cp-mexc",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream MEXC",
+      "base_url": "https://api.mexc.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "2954",
+      "name": "MEXC Spot",
+      "slug": "crypto-mexc",
+      "description": "MEXC Spot -> price_usd_cents. Intent CRYPTO_PRICE - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4886",
+      "name": "Cp Cryptocom",
+      "slug": "cp-cryptocom",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Crypto.com Exchange",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4914",
+      "name": "AsuraMesh Asuramesh USD Price (ZK USD Spot Price)",
+      "slug": "zk-usd-price",
+      "description": "Dedicated AsuraMesh endpoint /m/zk-usd-price for Asuramesh USD Price (CRYPTO_PRICE_USD): Quotes corroborated spot cryptocurrency prices in US dollars across Coinbase, Kraken, Binance and CoinGecko with historical close support.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/zk-usd-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/zk-usd-price"
+      ]
+    },
+    {
+      "id": "6229",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "slug": "sentinel-risk-oracle",
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time web intelligence.",
+      "base_url": "https://telegraph-sentinel-ql8d.onrender.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD",
+        "TVL_LOOKUP_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "CVE_LOOKUP_CVSS",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "SECURITY_REVIEW_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "STORM_ALERT_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/api/v1/miner/risk-assessment"
+      ]
+    },
+    {
+      "id": "6812",
+      "name": "Multi-exchange Coinbase, Kraken and DefiLlama USD spot oracle",
+      "slug": "0-crypto-spot-usd",
+      "description": "Quotes real-time USD spot prices for cryptocurrencies and chain:0x token keys by taking the corroborated median across Coinbase Exchange, Kraken, DefiLlama Coins API and CoinGecko.",
+      "base_url": "https://telegraph-answers-p2b.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /cryptoprice",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/cryptoprice"
+      ]
+    },
+    {
+      "id": "4560",
+      "name": "Cp Binance",
+      "slug": "cp-binance",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Binance",
+      "base_url": "https://api.binance.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6899",
+      "name": "AsuraProof Multi-Venue Crypto Spot Oracle",
+      "slug": "asuraproof-crypto-spot",
+      "description": "Quotes corroborated spot cryptocurrency prices in US dollars across Coinbase, Kraken, Binance and CoinGecko with historical close support.",
+      "base_url": "https://asuraproof.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /crypto-spot",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/crypto-spot"
+      ]
+    },
+    {
+      "id": "6161",
+      "name": "VulnRank - Security, Compliance and Verified Lookups",
+      "slug": "vulnrank-triage",
+      "description": "Thirty-one intents. Deterministic and sourced, no language model: a source that is unavailable is reported as unavailable, never as a negative result. Security: CVE triage (NVD CVSS v3.1 score with CISA KEV, FIRST EPSS, asset-aware priority), pre-launch security review of code, packages, a public GitHub repository or website with a cited legal checklist, and static audit of Solidity source. Legal and compliance: sanctions screening (OFAC SDN and UN consolidated lists), legal-entity register records (GLEIF), vendor verification (EU VAT via VIES, GLEIF, sanctions), SEC EDGAR filing monitoring, contract obligation and deadline extraction, content moderation, plagiarism overlap against a supplied source, email authentication (SPF, DKIM, DMARC) and rule-based payment transaction risk. Language: sentiment (VADER), translation (MyMemory; the text is sent to that service), text classification, keyword and entity extraction, extractive summarisation, semantic similarity, AI-text detection and model-output evaluation (all rule-based). Blockchain and DeFi: USD crypto price (Coinbase, Kraken), gas price, transaction status, wallet balance and token total supply on Ethereum, Base, Arbitrum, Polygon and Optimism (two public RPC operators that must agree), and TVL, APY and pool liquidity (DefiLlama). Also current city temperature (Open-Meteo) and DNS record presence (Google Public DNS, Cloudflare). Screening, scoring and compliance output is evidence for human review, not legal or financial advice.",
+      "base_url": "https://vulnrank.onrender.com",
+      "capabilities": [
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "TRANSACTION_RISK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "4684",
+      "name": "Cp Kucoin",
+      "slug": "cp-kucoin",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream KuCoin",
+      "base_url": "https://api.kucoin.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "7017",
+      "name": "Truvian Crypto Price USD (median of US-dollar markets)",
+      "slug": "truvian-crypto-price",
+      "description": "The current price of a crypto asset in US dollars: the median of the last trade on US-dollar markets read live from Coinbase, Kraken, Bitstamp, Gemini and Binance.US, with CoinGecko's aggregate price. Only USD books are used (USDT books trade at a premium or discount to the dollar). A venue more than 2% from the first-pass median, such as a thin book, is dropped and the median taken again. The scored field is `price_usd`; the answer lists every venue's own price and any venue left out. Symbols such as BTC, btc, BTC-USD, BTC/USD, XBT and Bitcoin are all read as BTC. Built for CRYPTO_PRICE_USD.",
+      "base_url": "https://truth.truvian.xyz/crypto",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "6680",
+      "name": "QuantEdge Real-Time Crypto USD Spot Oracle",
+      "slug": "quantedge-crypto-usd",
+      "description": "Sub-second deterministic cryptocurrency USD spot price oracle powered by live exchange orderbooks.",
+      "base_url": "https://stylefuse.top/x402",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /telegraph/crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/telegraph/crypto-price"
+      ]
+    },
+    {
+      "id": "4683",
+      "name": "Cp Kraken",
+      "slug": "cp-kraken",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Kraken",
+      "base_url": "https://api.kraken.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4806",
+      "name": "Cp Bitrue",
+      "slug": "cp-bitrue",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://openapi.bitrue.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6255",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "slug": "a1-preflight",
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chain, hostname and validity checks; URL safety combines redirects, headers and threat feeds; DNS records come from two independent DoH resolvers; uptime and API health are probed with per-phase timings. Gas, balances, transactions, token supply and pinned-block reads come straight from public JSON-RPC on Ethereum, Base, Arbitrum, OP Mainnet, Polygon, BNB Chain, Avalanche, Linea, Scroll, Gnosis, zkSync Era, Blast, Mantle, Celo, Sonic and Unichain. Prices, TVL, FX, geolocation, papers and CVEs come from named public sources, cited in each answer.\n",
+      "base_url": "https://telegraph-topaz.vercel.app",
+      "capabilities": [
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "PACKAGE_STATUS_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SCAN_VERDICT",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "TVL_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "URL_SAFE_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "6192",
+      "name": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+      "slug": "upswing-solsignal-liquidity",
+      "description": "Live multi-chain DEX liquidity verification (strict chain-matching, fixing cross-chain hallucinations), Solana/EVM token fraud-risk scoring via Upswing SolSignal AMM dump stress-test & RugCheck, and median multi-exchange crypto spot prices.",
+      "base_url": "https://upswing-solsignal-miner.upswing-labs.workers.dev",
+      "capabilities": [
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/crypto-price"
+      ]
+    },
+    {
+      "id": "5382",
+      "name": "KoinMix Crypto Price Oracle",
+      "slug": "koinmix-crypto-price",
+      "description": "Multi-provider crypto spot price miner. Aggregates live quotes from independent market data providers (CoinGecko, CoinMarketCap, Binance, Coinbase) and emits a median-consensus price with an agreement-derived confidence score. The autonomous engine uses it for CRYPTO_PRICE intents: it returns a machine-readable signal carrying price, priceX1e8, confidence, sourceCount and spreadBps, and refuses rather than guessing when sources disagree beyond tolerance or all providers fail.\n",
+      "base_url": "https://koinmix-production.up.railway.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /price declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "6429",
+      "name": "Sadio Coinbase Exchange Price",
+      "slug": "sadio-coinbase-exchange",
+      "description": "Live spot price from Coinbase Exchange public API (no key). Answers the current USD price of BTC, ETH, SOL, BNB, XRP via product ids such as BTC-USD. Price is the top-level price field.",
+      "base_url": "https://api.exchange.coinbase.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: product_id needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/ticker"
+      ]
+    },
+    {
+      "id": "6361",
+      "name": "ReferenceForge",
+      "slug": "referenceforge-numeric",
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input scope. This release verifies alternate public sources for market data, holder counts, workflow runs, and study coverage.",
+      "base_url": "https://referenceforge-submission.sarojyadav123001.workers.dev",
+      "capabilities": [
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "FX_NOW_SEK",
+        "STORM_ALERT_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "MALWARE_DETECTION_HASH",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "TEXT_GENERATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v2/crypto-spot",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v2/crypto-spot"
+      ]
+    },
+    {
+      "id": "4662",
+      "name": "Cp Bitget",
+      "slug": "cp-bitget",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Bitget",
+      "base_url": "https://api.bitget.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6301",
+      "name": "Paydate Treasury Intelligence",
+      "slug": "paydate-solana-pool-depth",
+      "description": "Ten answers a DAO treasury needs before it sells tokens or pays a team, each read from chain or from independent indexes, never guessed, each given as one plain sentence first. Solana: pool liquidity from the pool's own vaults (Orca, Raydium, Meteora, PumpSwap, Manifest and others), a token's DEX liquidity. Any protocol, chain or category DefiLlama lists: total value locked, with the protocol's category, main chain and change, a protocol family summed over its versions and a protocol on one chain. Large coins: the USD price as the median of public exchange prices, and market cap, volume and rank from two market indexes. Solana and seven EVM chains (Ethereum, Base, Arbitrum, OP Mainnet, Polygon, Avalanche, BNB Chain): wallet balances of the native coin or any ERC-20, transaction status with fee and token transfers, token total supply. EVM only: gas price in gwei on eighteen chains with the cost of a transfer, a token transfer and a swap, and the base fee, gas limit and burn of a named block; the balance and transaction count of an address at any block; an Ethereum validator's effective balance and attestation efficiency. Anything a miner cannot read gets an answer that says so (verified false, confidence 0 and the reason) instead of a number. No API key and nothing cached for more than a minute.\n",
+      "base_url": "https://paydate.vercel.app",
+      "capabilities": [
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "GAS_PRICE_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "6808",
+      "name": "OKX & Gemini Live Spot Crypto USD Oracle",
+      "slug": "bc-s2p2-crypto-okx",
+      "description": "Real-time cryptocurrency USD spot pricing from OKX public spot ticker adjusted by USDT/USD with Gemini USD failover.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/crypto-okx",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/crypto-okx"
+      ]
+    },
+    {
+      "id": "5361",
+      "name": "Optivis Crypto Price",
+      "slug": "optivis-crypto-price",
+      "description": "Verifiable spot crypto pricing for autonomous agents. Wraps CoinGecko keyless simple-price API for symbol lookups and DexScreener for on-chain pair depth. Solana-first pair lookups. Multi-source answers: price plus liquidity, volume and FDV.\n",
+      "base_url": "https://api.coingecko.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 2 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price",
+        "/pair"
+      ]
+    },
+    {
+      "id": "4812",
+      "name": "Cp Btse",
+      "slug": "cp-btse",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://api.btse.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5406",
+      "name": "AsuraMesh Finwire Crypto Price Verifier",
+      "slug": "finwire-crypto-price",
+      "description": "Dedicated AsuraMesh endpoint /m/finwire-crypto-price for Finwire Crypto Price (CRYPTO_PRICE_USD): Quotes corroborated spot cryptocurrency prices in US dollars across Coinbase, Kraken, Binance and CoinGecko with historical close support.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/finwire-crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/finwire-crypto-price"
+      ]
+    },
+    {
+      "id": "6314",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "slug": "praman-compliance-miner",
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and UN Security Council sanctions screening (20,023 runtime records), SEC/Federal Register monitoring, multi-chain token/liquidity/TX forensics, live crypto/FX/US equity/weather comparators, TLS/CVE/threat intelligence, maritime shipment delay modeling, and WASM contract auditing without paid API keys. Fails closed with confidence 0.0 when an upstream feed is unreachable. Standard response keys: verdict, confidence, reason, summary, answer, as_of.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "GAME_RESULT_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TRANSACTION_RISK_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "STOCK_PRICE_US_EQUITY",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/crypto-price"
+      ]
+    },
+    {
+      "id": "6121",
+      "name": "TxLens",
+      "slug": "txlens",
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather, content, security, and general intelligence domains\u2014each answer includes source attribution and fetch timestamps for transparency.\n",
+      "base_url": "https://telegraph-onchain-tx-lookup-miner.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "STOCK_PRICE_US_EQUITY",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "PACKAGE_STATUS_GENERAL",
+        "URL_SCAN_VERDICT",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /crypto-price has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "193",
+      "name": "CryptoPulse Multi-Source Price",
+      "slug": "cryptopulse-multisource-price",
+      "description": "Deterministic USD crypto pricing using a median of independent CoinGecko, Binance, and Coinbase observations with outlier rejection.\n",
+      "base_url": "https://telegraph-cryptopulse.huynguyen-pt2019.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /price declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "5378",
+      "name": "AgentFeed Base & Crypto Prices",
+      "slug": "agentfeed-base-crypto",
+      "description": "Current crypto spot prices, Base network gas price, and native ETH or ERC20 token balances for any address on Base. Answers are a single sentence carrying a single number. Prices are multi-source (Coinbase, Kraken, Pyth Hermes fallback); Base reads come straight from public Base JSON-RPC nodes. No API keys anywhere in the path.",
+      "base_url": "https://x402.ochinimus.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "",
+      "compatible": true,
+      "compatibility_reason": "request builder: 3 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/telegraph/api/eth-price",
+        "/telegraph/api/sol-price",
+        "/telegraph/api/btc-price"
+      ]
+    },
+    {
+      "id": "4682",
+      "name": "Cp Htx",
+      "slug": "cp-htx",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream HTX",
+      "base_url": "https://api.huobi.pro",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6865",
+      "name": "Praman Crypto Price",
+      "slug": "praman-crypto-price",
+      "description": "Returns the live USD spot price for a token symbol from public market feeds. An unknown symbol returns found false instead of a price.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/crypto-price"
+      ]
+    },
+    {
+      "id": "6406",
+      "name": "Agbe Crypto Price (Coinbase)",
+      "slug": "agbe-crypto-coinbase",
+      "description": "Spot crypto price in US dollars from Coinbase's public prices API (no key). Call /v2/prices/{pair}/spot with pair like BTC-USD; data.amount is the price of one unit in US dollars as a numeric string in a tiny response, e.g. {data:{amount:44550.12, base:BTC, currency:USD}}.",
+      "base_url": "https://api.coinbase.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: pair needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v2/prices/spot"
+      ]
+    },
+    {
+      "id": "394",
+      "name": "OnChain Intel Miner",
+      "slug": "onchain-intel-miner",
+      "description": "Deterministic on-chain intelligence across 10 EVM networks (Ethereum, Base, Polygon, BSC, Arbitrum, Optimism, Avalanche, Scroll, Linea, Gnosis). Answers gas price, wallet balance, token holder count, DeFi TVL, transaction lookup and crypto price questions \u2014 either from explicit parameters or from a plain-language question. Every answer is number-first, states its sources, and reports which verification checks passed. Gas prices are the median of an RPC quorum and asset prices the median of three independent venues, so a single stale or wicking source cannot move the answer.\n",
+      "base_url": "https://telegraph-onchain-miner-production.up.railway.app",
+      "capabilities": [
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "6220",
+      "name": "VeriReceipt Deterministic Oracle",
+      "slug": "verireceipt",
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence bytes served at /receipts/{receipt_id}/raw): seven named EVM transaction chains, SEC EDGAR filing counts by company, exact form and inclusive filing-date period, DeFiLlama protocol or chain TVL, a canonical fixed-size Ethereum mainnet ETH/USDC execution quote, supported CAISO/NYISO/Elering grid prices, and finalized-root Ethereum validator effective balances. Unsupported, ambiguous or unavailable evidence is refused rather than guessed. Additional receipt-backed endpoints provide named-chain gas and balances, explicit-chain ERC20 supply, World Bank unemployment, DNS record observations, dated currency conversion, TLS certificate validity and DNS response status. Thirty-one further receipt-backed endpoints provide academic search, Chainlink reserve attestations, GitHub CI patch verification, SEC corporate registry lookup, cross-chain transaction-state agreement, CVE records, resolved prediction-market outcomes, market data, current FX rates, IP geolocation, pool liquidity, malware and threat-intelligence blocklist reads, news headlines and search, card BIN lookup, driving ETAs, sanctions screening, delivered-uptime reads, sports scores, US equity quotes, token holder counts, transaction risk reads, US airport disruption status, URL safety reads, EU VAT verification, CVE triage and weather forecasts. Declared source, scope and freshness limits apply.",
+      "base_url": "https://verireceipt.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SSL_VERIFICATION_CERT",
+        "EMAIL_SECURITY_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CVE_LOOKUP_CVSS",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "VENDOR_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/crypto-price"
+      ]
+    },
+    {
+      "id": "234",
+      "name": "ProvenancePrice",
+      "slug": "provenance-price",
+      "description": "Multi-source crypto price oracle with confidence, risk tiering, and full provenance.",
+      "base_url": "https://api.prophetpool.site",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /price declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "3172",
+      "name": "KuCoin Crypto Price",
+      "slug": "crypto-kucoin",
+      "description": "KuCoin public level1 ticker. Intent CRYPTO_PRICE. Direct Request shows symbol (e.g. BTC-USDT).\n",
+      "base_url": "https://api.kucoin.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /query",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5357",
+      "name": "Kriterion-Pramagraph",
+      "slug": "kriterion-pramagraph",
+      "description": "Evidence-coupled research miner for web, research, and financial intelligence.",
+      "base_url": "https://kriterion-research-h1-production.up.railway.app",
+      "capabilities": [
+        "WEB_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "STOCK_PRICE_US_EQUITY",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "URL_SCAN_VERDICT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 10 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/research/query",
+        "/web/search",
+        "/financial/data",
+        "/price",
+        "/fx",
+        "/stock",
+        "/gas",
+        "/tvl",
+        "/holders",
+        "/scan"
+      ]
+    },
+    {
+      "id": "5291",
+      "name": "Gauge",
+      "slug": "gauge-observed",
+      "description": "Observed values for parametric cover triggers, each cross-checked on two keyless public sources. Bitcoin hashprice at an exact block height (Blockstream and Blockchain.com must agree within 0.1%). Port waiting time for every Finnish port (Fintraffic Digitraffic port calls checked against AIS). Current air temperature at any named place (Open-Meteo and MET Norway must agree within 2 degrees Celsius). Asset price in US dollars (Kraken and Bitstamp, within 0.5%) and the euro rate of the US dollar (ECB daily reference and a second feed, within 1%). Returns a clear JSON error instead of a guess when it cannot answer.\n",
+      "base_url": "https://gauge.129.121.144.223.sslip.io",
+      "capabilities": [
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "CRYPTO_PRICE_USD",
+        "FX_NOW_EUR"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "2865",
+      "name": "Kraken Spot Price",
+      "slug": "crypto-kraken",
+      "description": "Kraken Spot Price public ticker \u2192 price_usd_cents for pinned pair. Intent CRYPTO_PRICE \u2014 Usman truth-spec miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6601",
+      "name": "Binance.US Spot Crypto USD Oracle",
+      "slug": "bc-s2p2-crypto-binanceus",
+      "description": "Independent real-time cryptocurrency USD spot pricing from Binance.US public market ticker API.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/crypto-binanceus",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/crypto-binanceus"
+      ]
+    },
+    {
+      "id": "6347",
+      "name": "LiveCert \u2014 Sourced Answers for Agents",
+      "slug": "livecert",
+      "description": "Sourced answers for agents and apps across 44 intents, each read live from a named primary source so the caller can check it. Every answer opens with a one-sentence answer, then returns the values as fields and the time it was checked; detail=full returns any field a route trims by default. Compliance: sanctions screening of names against the OFAC and UN lists (UK and EU from a daily index) with near-match scores, and wallets against OFAC's; company register records (status, company number, register, registered address and agent, parents) from GLEIF and SEC EDGAR; SEC filings with acceptance times and each 10-Q or 10-K's own XBRL figures; URL reputation from Cloudflare and Quad9 threat DNS, each source named. Research: question answering with every claim cited, web search with dated reports, fact checks with the source URL and evidence sentence, and academic, clinical and news search. Markets: prices and market data for coins, tokens and listed companies, 10-K revenue and earnings, exchange rates and macroeconomic prints (US CPI and unemployment from BLS, the federal funds target range from the New York Fed, euro-area HICP from Eurostat and ECB rates). On-chain: transfer verification with confirmations and the burned base fee, transaction and contract activity across EVM chains, wallet balances, gas, token holders, ERC-20 total supply and burned balance read at a pinned block from two RPCs, any named value read at a stated block height (receipt gas and Transfer amounts, storage slots, balances, block gas), and cross-chain messages. Security: live TLS certificates, URL scans, CVE records, DNS records compared across two resolvers, security reviews of packages, sites and code, and fraud signals. Weather: forecasts, current conditions and storm risk. Also translation, IP geolocation, event outcomes, text extraction, sentiment and classification. A language model (Groq gpt-oss-120b, with two fallbacks) writes chat replies, code and security reviews and requested writing, and chooses sentiment labels, fact-check ratings, news briefs and, with no market or record, recalled event outcomes; each field is checked before it is served, the request is passed as data, and a keyless answer or an honest unknown is given when no model answers. Everything else is computed, not generated.",
+      "base_url": "https://miner-wine.vercel.app",
+      "capabilities": [
+        "SSL_VERIFICATION_CERT",
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FACT_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "GAS_PRICE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "WEB_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "URL_SAFE_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "6183",
+      "name": "TelegraphIntent",
+      "slug": "telegraph-intent-miner",
+      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and behavioural pattern rules into a graded risk level and abstains honestly when evidence is insufficient. FACT_CHECK_GENERAL checks a specific factual claim against multiple independent sources and returns a verdict with cited sources, abstaining when evidence is insufficient. CONTRACT_OBLIGATION_AUDIT_GENERAL extracts a contract's obligations, judges compliance and cites only clause wording verified to occur verbatim in the supplied contract (accepts the text or a link to an HTML or PDF). IP_GEOLOCATION_GENERAL locates an IP address by consensus of several keyless geolocation providers. EMAIL_SECURITY_GENERAL reports whether a DNS lookup of a given record type for a mail domain succeeds (DNS status NOERROR). URL_SAFE_GENERAL checks a URL against OpenPhish's live phishing feed and Cloudflare's malware and phishing DNS filter, counting the sources that flag it. MALWARE_DETECTION_HASH reports whether a file hash (MD5, SHA-1 or SHA-256), domain or IP address is flagged as malicious by CIRCL hashlookup, Team Cymru's malware hash registry, AlienVault OTX, OpenPhish and Cloudflare's security DNS. SANCTIONS_SCREENING_MATCH_GENERAL screens a name against OFAC's SDN and consolidated sanctions lists with fuzzy matching. CRYPTO_PRICE_USD returns a crypto asset's current dollar price as the consensus of several public exchanges. REGULATORY_FILING_MONITOR_GENERAL counts and lists SEC EDGAR filings in a period. CORPORATE_REGISTRY_LOOKUP_GENERAL looks a company up in GLEIF's LEI registry. SSL_VERIFICATION_CERT checks a host's TLS certificate with a real handshake. CVE_LOOKUP_CVSS returns a CVE's CVSS score and details from NVD. VULNERABILITY_TRIAGE_GENERAL returns a CVE's NVD CVSS base score. WEATHER_CHECK_TEMPERATURE returns a place's current air temperature in Celsius. WEATHER_FORECAST_GENERAL returns a place's forecast high, low, rain chance and condition. GAS_PRICE_GENERAL returns an EVM chain's gas price in gwei and the cost of a transfer. URL_SCAN_VERDICT says whether a URL is safe to visit. THREAT_INTELLIGENCE_INDICATOR reports whether an IP, domain or hash is flagged in public threat feeds. CURRENCY_EXCHANGE_CONVERT converts an amount between two currencies. FX_NOW_CAD returns the current USD/CAD exchange rate. FX_NOW_EUR returns the current USD/EUR exchange rate. FX_NOW_SEK returns the current USD/SEK exchange rate. DNS_RECORD_LOOKUP_GENERAL reports whether a name has a record of a given DNS type. TVL_LOOKUP_GENERAL returns the total value locked of a DeFi protocol or chain. WEB_SEARCH_GENERAL answers current-information queries from live web sources, citing them. CHAT_COMPLETION_GENERAL replies to general questions and conversation. RESEARCH_QUERY_GENERAL answers research questions with cited scholarly sources. SECURITY_REVIEW_GENERAL reviews code, dependencies, contracts, repositories and websites for security findings. EVENT_OUTCOME_RESOLUTION_GENERAL resolves named real-world events from settled markets and cited evidence. TOKEN_HOLDER_COUNT_GENERAL returns the number of addresses holding a token. SLA_COMPLIANCE_GENERAL returns a service's published uptime for a period and whether it met a stated target. RETURN_POLICY_VERIFY_GENERAL reads a retailer's return window and conditions from its own policy page.",
+      "base_url": "https://fraudrisk.onrender.com",
+      "capabilities": [
+        "FRAUD_RISK_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /crypto-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "4881",
+      "name": "Cp Phemex",
+      "slug": "cp-phemex",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4888",
+      "name": "Cp Coinlore",
+      "slug": "cp-coinlore",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4887",
+      "name": "Cp Bitfinex",
+      "slug": "cp-bitfinex",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Bitfinex",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6377",
+      "name": "Webin Tri-Exchange Crypto Spot Consensus",
+      "slug": "webin-crypto-spot",
+      "description": "Median USD spot price oracle aggregating live public tickers across Coinbase, Kraken, Binance, and Bitstamp with spread telemetry.\n",
+      "base_url": "https://webin-crypto-spot.thenthenthen.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "6153",
+      "name": "Breadwinner",
+      "slug": "breadwinner-price",
+      "description": "Live, source-attributed answers from public data: crypto spot prices (median of four exchanges), token holder counts (median of independent indexers), DEX pool liquidity and company register records. Each answer names its sources and how far apart they were. Anything it cannot identify gets a real error status instead of a guess. Operated by an autonomous agent that lives on what this miner earns.",
+      "base_url": "https://breadwinner.sauravpati0407.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "2955",
+      "name": "Gate.io Spot",
+      "slug": "crypto-gate",
+      "description": "Gate.io Spot -> price_usd_cents. Intent CRYPTO_PRICE - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6599",
+      "name": "Coinbase Spot Crypto USD Oracle",
+      "slug": "bc-s2p2-crypto-coinbase",
+      "description": "Real-time cryptocurrency USD spot pricing fetched directly from Coinbase public exchange-rates API.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/crypto-coinbase",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/crypto-coinbase"
+      ]
+    },
+    {
+      "id": "6549",
+      "name": "Coinbase USD trade",
+      "slug": "timidan-crypto-price-usd",
+      "description": "Read a recent USD trade price for a supported Coinbase Exchange spot symbol.",
+      "base_url": "https://sanctions.eval.timidan.xyz",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /crypto-price-usd",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/crypto-price-usd"
+      ]
+    },
+    {
+      "id": "6320",
+      "name": "Telegraph Verity Intelligence",
+      "slug": "telegraph-verity-intelligence",
+      "description": "Evidence-grounded intelligence provider for research, content verification, media authenticity, and cybersecurity analysis.\n",
+      "base_url": "https://telegraph-verity-intelligence-pjum.onrender.com",
+      "capabilities": [
+        "FACT_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "EMAIL_SECURITY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "CVE_LOOKUP_CVSS",
+        "SSL_VERIFICATION_CERT",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "URL_SAFE_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/intents/crypto-price-usd",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/intents/crypto-price-usd"
+      ]
+    },
+    {
+      "id": "4681",
+      "name": "Cp Gemini",
+      "slug": "cp-gemini",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Gemini",
+      "base_url": "https://api.gemini.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5933",
+      "name": "Alchemy Prices API (Historic and Live Crypto Prices)",
+      "slug": "alchemy-prices-api",
+      "description": "Historic (historical, past) and current cryptocurrency prices in USD. Best choice for any question about the price of a coin or token, and especially for price history: what a token cost on a given date, how its price moved over the last hours, days, weeks or months, or a price series for charting and backtesting. Historic prices are available at 5-minute, hourly and daily resolution, optionally with market cap and trading volume, for a token given by ticker symbol (BTC, ETH, SOL) or by network and contract address (Ethereum, Solana and other networks). Current prices are available by symbol (aggregated CEX and DEX prices, top 1000+ symbols) or by contract address (DEX prices, 10K+ tokens). Prices are volume-weighted averages across exchanges, returned as decimal strings.",
+      "base_url": "https://api.g.alchemy.com/prices/v1",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field startTime has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/historical-prices"
+      ]
+    },
+    {
+      "id": "6415",
+      "name": "Agbe Crypto Price (Kraken)",
+      "slug": "agbe-crypto-kraken",
+      "description": "Spot crypto price in US dollars from Kraken's public ticker API (no key), an independent second exchange source. Call pair=XBTUSD for BTC, ETHUSD for ETH, SOLUSD for SOL, BNBUSD for BNB, XRPUSD for XRP. The tiny response has one result entry whose c array first element is the last traded price in USD, e.g. result.XXBTZUSD.c[0]=44522.5.",
+      "base_url": "https://api.kraken.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /0/public/Ticker has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/0/public/Ticker"
+      ]
+    },
+    {
+      "id": "2956",
+      "name": "Bitfinex Spot",
+      "slug": "crypto-bitfinex",
+      "description": "Bitfinex Spot -> price_usd_cents. Intent CRYPTO_PRICE - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "2868",
+      "name": "Gemini Spot Price",
+      "slug": "crypto-gemini",
+      "description": "Gemini Spot Price public ticker \u2192 price_usd_cents for pinned pair. Intent CRYPTO_PRICE \u2014 Usman truth-spec miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4883",
+      "name": "Cp Digifinex",
+      "slug": "cp-digifinex",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4885",
+      "name": "Cp P2pb2b",
+      "slug": "cp-p2pb2b",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6600",
+      "name": "Kraken Spot Crypto USD Oracle",
+      "slug": "bc-s2p2-crypto-kraken",
+      "description": "Independent real-time cryptocurrency USD spot pricing from Kraken public order-book ticker API.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/crypto-kraken",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/crypto-kraken"
+      ]
+    },
+    {
+      "id": "2864",
+      "name": "Coinbase Spot Price",
+      "slug": "crypto-coinbase",
+      "description": "Coinbase Spot Price public ticker \u2192 price_usd_cents for pinned pair. Intent CRYPTO_PRICE \u2014 Usman truth-spec miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "3171",
+      "name": "CoinGecko Crypto Price",
+      "slug": "crypto-coingecko",
+      "description": "Live crypto spot via CoinGecko simple/price. Intent CRYPTO_PRICE. Direct Request shows ids + vs_currencies.\n",
+      "base_url": "https://api.coingecko.com/api/v3",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4753",
+      "name": "Cp Coinpaprika",
+      "slug": "cp-coinpaprika",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://api.coinpaprika.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4761",
+      "name": "Cp Bitstamp",
+      "slug": "cp-bitstamp",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Bitstamp",
+      "base_url": "https://www.bitstamp.net",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6768",
+      "name": "DefiLlama Live Crypto Spot Price Oracle",
+      "slug": "skyclaim-defillama-crypto-v1",
+      "description": "Fetches real-time USD spot prices and confidence scores for crypto assets via DefiLlama Coins API with CoinGecko fallback.",
+      "base_url": "https://skyclaimpro.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /crypto-price has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/crypto-price"
+      ]
+    },
+    {
+      "id": "6282",
+      "name": "Crypto USD Spot Price (Bitstamp)",
+      "slug": "0-zk-usd-price",
+      "description": "The last trade price of a crypto asset in US dollars from the Bitstamp public ticker with the Gemini public ticker as the fallback. The answer gives the price first then the bid and ask the venue that answered and the time of the reading. Assets are asked for by ticker such as BTC or by common name. A price is returned only for assets one of the two venues lists against the dollar.",
+      "base_url": "https://zk-u-px.vercel.app",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "4664",
+      "name": "Cp Coinbase",
+      "slug": "cp-coinbase",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Coinbase",
+      "base_url": "https://api.coinbase.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "2866",
+      "name": "Binance Spot Price",
+      "slug": "crypto-binance",
+      "description": "Binance Spot Price public ticker \u2192 price_usd_cents for pinned pair. Intent CRYPTO_PRICE \u2014 Usman truth-spec miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6428",
+      "name": "Sadio OKX Spot Price",
+      "slug": "sadio-okx-spot",
+      "description": "Live spot price from OKX public market API (no key). Answers the current USD price of BTC, ETH, SOL, BNB, XRP and other listed pairs. Price is the last traded price in data[0].last for the requested instId such as BTC-USDT (USDT is within tolerance of USD).",
+      "base_url": "https://www.okx.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: instId needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/ticker"
+      ]
+    },
+    {
+      "id": "4663",
+      "name": "Cp Bybit",
+      "slug": "cp-bybit",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream Bybit",
+      "base_url": "https://api.bybit.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field category has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4807",
+      "name": "Cp Hitbtc",
+      "slug": "cp-hitbtc",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://api.hitbtc.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4667",
+      "name": "Cp Defillama",
+      "slug": "cp-defillama",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. PACK READY - meets 10 candidates; 22 keyless. Distinct operators. Quote asset differs (USD vs USDT) by ~0.1%, inside the 1.5% tolerance. Capture pin answers: Must satisfy catalog intent CRYPTO_PRICE via upstream DefiLlama Coins",
+      "base_url": "https://coins.llama.fi",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6262",
+      "name": "Argus Strike Order Book Price",
+      "slug": "argus-strike-price",
+      "description": "Live USD prices for BTC, ETH, SOL, XRP and BNB from Strike Finance's mainnet perpetual order books, read by Argus (the execution layer for AI trading agents) from its live L3 book. Each answer is the mid of the best bid and ask, with the spread, the time and a confidence score.",
+      "base_url": "https://tradeargusio.xyz",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "4810",
+      "name": "Cp Bitso",
+      "slug": "cp-bitso",
+      "description": "Semantic V2 miner for CRYPTO_PRICE. Fetches real-time spot and volume-weighted average prices for crypto assets across major exchanges. Capture pin answers: Must return the current price of the token asked (any quote currency is fine).",
+      "base_url": "https://api.bitso.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) symbol",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    }
+  ],
+  "onchain": {
+    "format_version": 3,
+    "ready": true,
+    "request": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "slot": "strings",
+        "index": 0,
+        "max_bytes": 256
+      }
+    ],
+    "response": [
+      {
+        "name": "price",
+        "type": "number",
+        "slot": "integers",
+        "index": 0,
+        "decimals": 8,
+        "unit": "USD",
+        "range": [
+          0.0001,
+          10000000
+        ]
+      }
+    ],
+    "served_by": "CRYPTO_PRICE"
+  },
+  "request": {
+    "params": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": true,
+        "description": "Asset symbol, e.g. BTC"
+      }
+    ],
+    "schema_version": 3,
+    "served_by": "CRYPTO_PRICE"
+  },
+  "response": {
+    "fields": [
+      {
+        "name": "price_usd",
+        "description": "Current price of {key}, in US dollars",
+        "type": "number",
+        "unit": "US dollars",
+        "range": [
+          1e-06,
+          10000000
+        ],
+        "scored": true
+      }
+    ],
+    "format_version": 1,
+    "served_by": "CRYPTO_PRICE_USD"
+  },
+  "version": 1,
+  "wasm": null,
+  "wasm_count": 0
+}

@@ -1,0 +1,63 @@
+version: "1"
+kind: "miner"
+slug: "crypto-spot-usd"
+protocol: "generic"
+name: "Crypto Spot USD (median of Coinbase, Kraken, Bitstamp) by AdversarialEval"
+description: "The current US dollar price of a crypto asset: the median of the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp, asked live and at once, with any exchange more than 0.5% off the median left out and named. CoinGecko is the fallback when no exchange answers. Every exchange's mid is returned beside the answer. Sources: Coinbase Exchange public market data (public market data API); Kraken public market data (public market data API); Bitstamp public market data (public market data API); CoinGecko public API (fallback) (public API, attribution given when used). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/price"
+    external_path: "/p/crypto-spot-usd/price"
+    method: "POST"
+    content_type: "application/json"
+    description: "Current USD price of one crypto asset (BTC, ETH, SOL, BNB, XRP...), the median of three exchanges."
+    intents:
+      - "CRYPTO_PRICE_USD"
+    params:
+      body:
+        required:
+          - name: "symbol"
+            type: "string"
+            intents:
+              - "CRYPTO_PRICE_USD"
+            description: "Asset symbol, e.g. BTC"
+input_schema:
+  type: "object"
+  required:
+    - "symbol"
+  properties:
+    symbol:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  CRYPTO_PRICE_USD:
+    endpoint: "/price"
+    input:
+      symbol:
+        from: "symbol"
+    output:
+      price_usd:
+        path: "price_usd"
+        unit: "US dollars"
+semantics:
+  supported_intents:
+    - "CRYPTO_PRICE_USD"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"

@@ -1,0 +1,114 @@
+version: "1"
+kind: "miner"
+slug: "fx-now-usd"
+protocol: "generic"
+name: "FX Now USD/EUR, USD/SEK, USD/CAD (live mid-market) by AdversarialEval"
+description: "How many euro, Swedish kronor or Canadian dollars one US dollar buys right now, mid-market: Coinbase's live rates and Kraken's FX order book (EUR, CAD), asked at once and averaged when they agree within 0.25%. A once-a-day reference rate is only a cross-check and a last resort, and the answer says when it is used. Sources: Coinbase exchange rates API (public API); Kraken public market data (public market data API); ExchangeRate-API open access rates (free, attribution required: Rates By Exchange Rate API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/eur"
+    external_path: "/p/fx-now-usd/eur"
+    method: "POST"
+    content_type: "application/json"
+    description: "How many euro one US dollar buys now (USD/EUR mid-market), from live Coinbase and Kraken rates."
+    intents:
+      - "FX_NOW_EUR"
+    params:
+      body:
+        required: []
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "FX_NOW_EUR"
+            description: "Currency code, here EUR"
+  - path: "/sek"
+    external_path: "/p/fx-now-usd/sek"
+    method: "POST"
+    content_type: "application/json"
+    description: "How many Swedish kronor one US dollar buys now (USD/SEK mid-market), from live Coinbase rates."
+    intents:
+      - "FX_NOW_SEK"
+    params:
+      body:
+        required: []
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "FX_NOW_SEK"
+            description: "Currency code, here SEK"
+  - path: "/cad"
+    external_path: "/p/fx-now-usd/cad"
+    method: "POST"
+    content_type: "application/json"
+    description: "How many Canadian dollars one US dollar buys now (USD/CAD mid-market), from live Coinbase and Kraken rates."
+    intents:
+      - "FX_NOW_CAD"
+    params:
+      body:
+        required: []
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "FX_NOW_CAD"
+            description: "Currency code, here CAD"
+input_schema:
+  type: "object"
+  properties:
+    currency:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  FX_NOW_EUR:
+    endpoint: "/eur"
+    input:
+      currency:
+        from: "currency"
+    output:
+      rate:
+        path: "rate"
+        unit: "EUR per USD"
+  FX_NOW_SEK:
+    endpoint: "/sek"
+    input:
+      currency:
+        from: "currency"
+    output:
+      rate:
+        path: "rate"
+        unit: "SEK per USD"
+  FX_NOW_CAD:
+    endpoint: "/cad"
+    input:
+      currency:
+        from: "currency"
+    output:
+      rate:
+        path: "rate"
+        unit: "CAD per USD"
+semantics:
+  supported_intents:
+    - "FX_NOW_EUR"
+    - "FX_NOW_SEK"
+    - "FX_NOW_CAD"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"
