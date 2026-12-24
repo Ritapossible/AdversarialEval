@@ -22,18 +22,18 @@ dt{color:var(--mut)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
 <p class="mut">Open this page in your wallet's browser. Each step asks your wallet to approve it; nothing is signed anywhere else. Network: Sepolia testnet. Bond: $5 test USDC, refundable.</p>
 <dl>
 <dt>Intent</dt><dd>VULNERABILITY_TRIAGE</dd>
-<dt>Package hash</dt><dd><code>0xd08987ec00978a33e76ca2d24460854428c70cc71b136f681d2aab89b776dccc</code></dd><!-- public-constant -->
-<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/ba02bc001fd7d23a9f9d00526e28b19a28660b34/evaluator/vt-judge/VULNERABILITY_TRIAGE.safetensors</code></dd>
+<dt>Package hash</dt><dd><code>0x121786cd3664512a23e838487107114b4451d83ffc286d6098cee91f6eaa1ebb</code></dd><!-- public-constant -->
+<dt>Package</dt><dd><code>https://raw.githubusercontent.com/Ritapossible/AdversarialEval/7393c7f6b4c1e273e1eb29581f6c7693d26f5747/evaluator/vt-judge-r2/VULNERABILITY_TRIAGE.safetensors</code></dd>
 <dt>Runnable</dt><dd><input id="rn" style="width:100%;font-size:.85rem;padding:6px;box-sizing:border-box" placeholder="https://.../runnable" value="https://38-49-219-17.sslip.io/"></dd>
 <dt>Fee address</dt><dd>your connected wallet</dd>
 </dl>
 <button id="go">1. Connect wallet</button>
 <button id="bond" disabled>2. Get and approve the $5 bond</button>
 <button id="reg" disabled>3. Check, then register</button>
-<button id="dereg" disabled>4. Remove the old evaluator 1870 (after step 3 is confirmed)</button>
+<button id="dereg" disabled>4. Remove the old evaluator 1944 (after step 3 is confirmed)</button>
 <div id="log"></div>
 <script>
-const C={"hash": "0xd08987ec00978a33e76ca2d24460854428c70cc71b136f681d2aab89b776dccc", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/ba02bc001fd7d23a9f9d00526e28b19a28660b34/evaluator/vt-judge/VULNERABILITY_TRIAGE.safetensors", "runnable": "https://38-49-219-17.sslip.io/", "intent": "VULNERABILITY_TRIAGE", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e", "dereg": "0x59134d1c"}, "dereg": 1870}; /* public-constant: adapter hash */
+const C={"hash": "0x121786cd3664512a23e838487107114b4451d83ffc286d6098cee91f6eaa1ebb", "url": "https://raw.githubusercontent.com/Ritapossible/AdversarialEval/7393c7f6b4c1e273e1eb29581f6c7693d26f5747/evaluator/vt-judge-r2/VULNERABILITY_TRIAGE.safetensors", "runnable": "https://38-49-219-17.sslip.io/", "intent": "VULNERABILITY_TRIAGE", "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", "token": "0xcc194e1a843B658526D0D5C431f670028582Ae17", "bond": 5000000, "sel": {"reg": "0xc4feb8ed", "mint": "0x40c10f19", "approve": "0x095ea7b3", "bal": "0x70a08231", "allow": "0xdd62ed3e", "dereg": "0x59134d1c"}, "dereg": 1944}; /* public-constant: adapter hash */
 const q=new URLSearchParams(location.search).get('runnable');if(q)document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rn').value=q});
 const $=id=>document.getElementById(id), log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d)};
 const logTx=(t,h)=>{const d=document.createElement('div');d.append(t+' ');const l=document.createElement('a');l.href='https://sepolia.etherscan.io/tx/'+h;l.target='_blank';l.rel='noopener';l.textContent=h.slice(0,10)+'…'+h.slice(-6)+' (open)';d.append(l);$('log').appendChild(d)};
