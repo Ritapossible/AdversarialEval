@@ -289,8 +289,9 @@ Contributed by Chrysolite494 ([investor567768](https://github.com/investor567768
 
 Another builder's Miner ([docs](https://github.com/investor567768/telegraph-provider/blob/main/docs/cascade-grid.md)),
 STORM_ALERT_GENERAL, called directly from the browser. Registered on 23 December 2026; its first entry check
-did not pass (2 of 5 graded answers, 23 Dec); re-submitted after a fix, validation queued on 24 Dec, so
-Telegraph does not route to it yet. Under My Footprint, type a town, or a New South Wales
+did not pass (2 of 5 graded answers, 23 Dec); after a fix it was **approved on 24 Dec 2026 at 16:43 UTC**
+(3 of 5 graded, routable). The card keeps calling it directly, as its builder asked, because the direct
+answer carries the power-line and fire detail. Under My Footprint, type a town, or a New South Wales
 power station, and pick 24 hours, 3 days or 7 days.
 
 ```sh
