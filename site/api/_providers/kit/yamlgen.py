@@ -99,7 +99,7 @@ def build(service, base_url: str) -> dict:
                        "settle the question the scored field is null and verified is false, never a guess.",
         "base_url": base_url,
         "rate_limit_per_sec": 2,
-        "cache_ttl_sec": 300,
+        "cache_ttl_sec": service.cache_ttl_sec,
         "circuit_threshold": 5,
         "circuit_cooldown_seconds": 60,
         "docs": {"repository": REPO},

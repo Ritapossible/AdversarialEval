@@ -200,4 +200,60 @@ SERVICE = Service(
     ],
     limitations=["Spot mids at the moment of asking (cached 10 s); a fast market can move between two reads.",
                  "USD pairs only; stablecoins are priced against USD, not assumed to be 1."],
+    output_schema={
+        "type": "object",
+        "required": [
+            "price_usd",
+            "verified"
+        ],
+        "properties": {
+            "price_usd": {
+                "type": [
+                    "number",
+                    "None"
+                ],
+                "minimum": 0,
+                "description": "Current price in US dollars; None when unknown"
+            },
+            "symbol": {
+                "type": "string"
+            },
+            "exchange_mids": {
+                "type": "object"
+            },
+            "price_source": {
+                "type": "string"
+            },
+            "verified": {
+                "type": "boolean"
+            },
+            "label": {
+                "type": "string"
+            },
+            "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+            },
+            "answer": {
+                "type": "string"
+            },
+            "reason": {
+                "type": "string"
+            },
+            "evidence": {
+                "type": "array",
+                "items": {
+                    "type": "object"
+                }
+            },
+            "limitations": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    cache_ttl_sec=10,
 )

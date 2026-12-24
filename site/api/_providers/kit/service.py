@@ -74,6 +74,8 @@ class Service:
     # in the Miner standard; the dashboard requires it when the intent has no published response
     # format yet (a newly registered intent). None leaves it out, so existing YAMLs are unchanged.
     output_schema: dict | None = None
+    # How long Telegraph may reuse an answer. Live prices need seconds; the default keeps existing YAMLs unchanged.
+    cache_ttl_sec: int = 300
 
     def registered(self) -> list[Endpoint]:
         return [e for e in self.endpoints if self.register is None or e.intent in self.register]

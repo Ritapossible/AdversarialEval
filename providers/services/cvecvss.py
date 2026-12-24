@@ -28,4 +28,75 @@ SERVICE = Service(
     sources=[s for s in V.SERVICE.sources],
     limitations=["NVD records are cached for 1 hour; a score NVD changes appears after that.",
                  "EPSS and KEV are context only; they never change the score."],
+    output_schema={
+        "type": "object",
+        "required": [
+            "cvss_score",
+            "verified"
+        ],
+        "properties": {
+            "cve_id": {
+                "type": [
+                    "string",
+                    "None"
+                ]
+            },
+            "cvss_score": {
+                "type": [
+                    "number",
+                    "None"
+                ],
+                "minimum": 0,
+                "maximum": 10,
+                "description": "CVSS v3 base score (0-10); None when unknown"
+            },
+            "severity": {
+                "type": [
+                    "string",
+                    "None"
+                ]
+            },
+            "cvss_version": {
+                "type": [
+                    "string",
+                    "None"
+                ]
+            },
+            "score_source": {
+                "type": [
+                    "string",
+                    "None"
+                ]
+            },
+            "verified": {
+                "type": "boolean"
+            },
+            "label": {
+                "type": "string"
+            },
+            "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+            },
+            "answer": {
+                "type": "string"
+            },
+            "reason": {
+                "type": "string"
+            },
+            "evidence": {
+                "type": "array",
+                "items": {
+                    "type": "object"
+                }
+            },
+            "limitations": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        }
+    },
 )

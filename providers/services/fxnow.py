@@ -129,4 +129,69 @@ SERVICE = Service(
     ],
     limitations=["Mid-market rates, cached up to 30 seconds; not a rate a bank would deal at.",
                  "Rates By Exchange Rate API (daily cross-check)."],
+    output_schema={
+        "type": "object",
+        "required": [
+            "rate",
+            "verified"
+        ],
+        "properties": {
+            "rate": {
+                "type": [
+                    "number",
+                    "None"
+                ],
+                "minimum": 0,
+                "description": "Units of the currency one US dollar buys (mid-market); None when unknown"
+            },
+            "currency": {
+                "type": "string"
+            },
+            "quote": {
+                "type": "string"
+            },
+            "live_rates": {
+                "type": "object"
+            },
+            "daily_reference": {
+                "type": [
+                    "number",
+                    "None"
+                ]
+            },
+            "rate_source": {
+                "type": "string"
+            },
+            "verified": {
+                "type": "boolean"
+            },
+            "label": {
+                "type": "string"
+            },
+            "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+            },
+            "answer": {
+                "type": "string"
+            },
+            "reason": {
+                "type": "string"
+            },
+            "evidence": {
+                "type": "array",
+                "items": {
+                    "type": "object"
+                }
+            },
+            "limitations": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    cache_ttl_sec=30,
 )

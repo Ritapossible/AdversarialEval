@@ -6,7 +6,7 @@ name: "Crypto Spot USD (median of Coinbase, Kraken, Bitstamp) by AdversarialEval
 description: "The current US dollar price of a crypto asset: the median of the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp, asked live and at once, with any exchange more than 0.5% off the median left out and named. CoinGecko is the fallback when no exchange answers. Every exchange's mid is returned beside the answer. Sources: Coinbase Exchange public market data (public market data API); Kraken public market data (public market data API); Bitstamp public market data (public market data API); CoinGecko public API (fallback) (public API, attribution given when used). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
-cache_ttl_sec: 300
+cache_ttl_sec: 10
 circuit_threshold: 5
 circuit_cooldown_seconds: 60
 docs:
@@ -44,6 +44,44 @@ input_schema:
       type: "string"
       minLength: 1
       maxLength: 2048
+output_schema:
+  type: "object"
+  required:
+    - "price_usd"
+    - "verified"
+  properties:
+    price_usd:
+      type:
+        - "number"
+        - "None"
+      minimum: 0
+      description: "Current price in US dollars; None when unknown"
+    symbol:
+      type: "string"
+    exchange_mids:
+      type: "object"
+    price_source:
+      type: "string"
+    verified:
+      type: "boolean"
+    label:
+      type: "string"
+    confidence:
+      type: "number"
+      minimum: 0
+      maximum: 1
+    answer:
+      type: "string"
+    reason:
+      type: "string"
+    evidence:
+      type: "array"
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      items:
+        type: "string"
 intent_mapping:
   CRYPTO_PRICE_USD:
     endpoint: "/price"
