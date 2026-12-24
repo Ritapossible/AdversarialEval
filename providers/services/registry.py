@@ -12,7 +12,13 @@ Where each answer comes from:
   - Any other jurisdiction, and Norway or France when the national register has no match: the
     Global LEI Index (GLEIF), for every entity that holds an LEI, including US states and Canadian
     provinces. Entity status INACTIVE (dissolved, merged, no longer operating) is inactive. A lapsed
-    LEI registration only means the LEI was not renewed, so it does not make a company inactive.
+    LEI registration only means the LEI was not renewed, so it does not make a company inactive; but
+    an LEI lapsed two years or more means nobody has confirmed the record since (Carillion's lapsed in
+    2018, Wirecard's in 2020, both still read "entity ACTIVE"), so active is then left empty.
+  - United Kingdom: a company found in GLEIF with a Companies House number is checked on Companies
+    House's public company page (Crown copyright, Open Government Licence), and its company status
+    there decides: Active is active; Liquidation, Administration, Receivership, Dissolved, Insolvency
+    proceedings, Removed, Closed and Converted/closed are inactive.
 
 How the company is found:
   - An identifier is looked up directly: an LEI anywhere, a 9-digit organisation number in Norway,
@@ -226,7 +232,63 @@ def from_gleif(r: dict) -> Record:
                   e.get("jurisdiction"), line or None, gleif_date(e.get("creationDate")),
                   f"https://search.gleif.org/#/record/{r['id']}", addr.get("country"), r["id"], reg.get("status"),
                   {"other_names": [n["name"] for n in e.get("otherNames") or []][:5],
-                   "legal_form": (e.get("legalForm") or {}).get("id")})
+                   "legal_form": (e.get("legalForm") or {}).get("id"),
+                   "lei_renewal_due": (reg.get("nextRenewalDate") or "")[:10] or None})
+
+
+STALE_LEI_DAYS = 730   # an LEI lapsed this long ago: GLEIF's ACTIVE is no longer evidence of anything
+CH_PAGE = "https://find-and-update.company-information.service.gov.uk/company/"
+CH_NUMBER = re.compile(r"(?:\d{8}|(?:SC|NI|OC|SO|NC|LP|SL|R0|IP|SP|RS|FC|SE)\d{6})")
+CH_INACTIVE = ("liquidation", "administration", "receivership", "dissolved", "insolvency proceedings", "removed",
+               "closed", "converted / closed", "converted/closed")
+
+
+def stale_lei(rec: Record, today: dt.date | None = None) -> bool:
+    """A lapsed LEI whose renewal fell due two years or more ago."""
+    due = (rec.extra or {}).get("lei_renewal_due")
+    if rec.lei_status != "LAPSED" or not due:
+        return False
+    try:
+        d = dt.date.fromisoformat(due[:10])
+    except ValueError:
+        return False
+    return ((today or dt.date.today()) - d).days >= STALE_LEI_DAYS
+
+
+def companies_house(f: Fetcher, number: str) -> tuple[bool | None, str] | None:
+    """(active, status as written) from Companies House's public page; None when it cannot be read."""
+    r = f.get(CH_PAGE + number, ttl=600, headers={"Accept": "text/html"})
+    if r.status != 200:
+        return None
+    m = re.search(rb'id="company-status"[^>]*>\s*([^<]+?)\s*<', r.body)
+    if not m:
+        return None
+    text = m.group(1).decode("utf-8", "ignore").strip()
+    low = text.lower()
+    if low.startswith("active"):
+        return True, text
+    if any(low.startswith(x) for x in CH_INACTIVE):
+        return False, text
+    return None, text  # e.g. "Voluntary arrangement": still trading under an arrangement, not decided here
+
+
+def check_uk(f: Fetcher, rec: Record) -> Record:
+    """A GLEIF record of a UK company, re-read on Companies House, whose status wins when it is clear."""
+    number = re.sub(r"\s", "", rec.registration_id or "").upper()
+    if rec.source != "GLEIF" or (rec.country or "").upper() != "GB" or not CH_NUMBER.fullmatch(number):
+        return rec
+    try:
+        got = companies_house(f, number)
+    except SourceError:
+        got = None
+    if not got:
+        return rec
+    active, text = got
+    rec.extra = {**(rec.extra or {}), "gleif_status": rec.status}
+    rec.source, rec.url, rec.status = "Companies House", CH_PAGE + number, f"company status {text}"
+    if active is not None:
+        rec.active = active
+    return rec
 
 
 def from_brreg(e: dict, deleted: bool = False) -> Record:
@@ -460,6 +522,13 @@ def handle(body: dict, f: Fetcher) -> Answer:
                           limitations=["GLEIF holds only entities with an LEI; many small companies have none."
                                        if "GLEIF" in asked else "Only the national register was searched."])
     rec, namesakes, note = settle(found, where)
+    if rec is not None:
+        rec = check_uk(f, rec)
+        if rec.source == "GLEIF" and rec.active is True and stale_lei(rec):
+            rec.active = None
+            rec.status += f" since {rec.extra['lei_renewal_due']}"
+            note = (note + "; " if note else "") + ("the LEI lapsed two or more years ago, so GLEIF's ACTIVE is not "
+                                                   "a current status and active is left empty")
     others = [f"{c.legal_name} ({c.registration_id}, {c.jurisdiction}): {c.status}" for c in namesakes[:5]]
     if rec is None:
         why = (f"{len(found)} entities named {company} are registered in different countries "
@@ -487,6 +556,8 @@ def handle(body: dict, f: Fetcher) -> Answer:
                  confidence=(0.8 if rec.lei_status not in (None, "ISSUED") else 0.9 if note else 0.97)
                  if rec.active is not None else 0.0, reason=reason,
                  evidence=[Evidence(rec.source, rec.url, rec.status)], extra=extra)
+    if rec.source == "Companies House":
+        ans.evidence.append(Evidence("GLEIF", f"https://search.gleif.org/#/record/{rec.lei}", rec.extra["gleif_status"]))
     if rec.source == "GLEIF":
         ans.limitations.append("Status is the GLEIF entity status reported by the LEI issuer, not a national "
                                "register's own good-standing certificate.")

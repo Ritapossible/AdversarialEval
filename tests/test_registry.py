@@ -3,6 +3,7 @@
 
     python tests/test_registry.py
 """
+import datetime as dt
 import json
 import sys
 import unittest
@@ -16,8 +17,8 @@ from providers.services import registry as R  # noqa: E402
 
 
 def gleif(lei, name, *, juris="DE", country="DE", status="ACTIVE", reg="ISSUED", reg_as=None, created=None,
-          other=(), expiration=None):
-    return {"id": lei, "attributes": {"registration": {"status": reg}, "entity": {
+          other=(), expiration=None, renewal=None):
+    return {"id": lei, "attributes": {"registration": {"status": reg, "nextRenewalDate": renewal}, "entity": {
         "legalName": {"name": name}, "otherNames": [{"name": n} for n in other], "jurisdiction": juris,
         "status": status, "expiration": {"reason": expiration}, "registeredAs": reg_as, "creationDate": created,
         "legalForm": {"id": "XXXX"},
@@ -38,7 +39,8 @@ ENERGY = gleif("5299005CHJZ14D4FDJ62", "Siemens Energy AG", reg_as="HRB 252581")
 class Registers:
     """Answers by URL prefix and query text; unknown is an empty result. Records every URL."""
 
-    def __init__(self, gleif_rows=(), brreg_rows=(), brreg_ids=None, sirene=(), fail=()):
+    def __init__(self, gleif_rows=(), brreg_rows=(), brreg_ids=None, sirene=(), fail=(), pages=None):
+        self.pages = pages or {}
         self.g, self.b, self.bid, self.s, self.fail, self.asked = list(gleif_rows), list(brreg_rows), brreg_ids or {}, list(sirene), set(fail), []
 
     def get(self, url, *, headers=None, ttl=None, max_bytes=None):
@@ -56,6 +58,10 @@ class Registers:
             return self.j(st, body)
         if url.startswith(R.BRREG):
             return self.j(200, {"_embedded": {"enheter": self.b}} if self.b else {"page": {}})
+        if url.startswith(R.CH_PAGE):
+            st = self.pages.get(url.rsplit("/", 1)[1])
+            return Response(200, f'<dd class="text data" id="company-status">\n   {st}\n</dd>'.encode(), url) if st \
+                else Response(404, b"", url)
         if url.startswith(R.SIRENE):
             return self.j(200, {"results": self.s})
         return self.j(404, {})
@@ -134,9 +140,30 @@ class Gleif(unittest.TestCase):
         self.assertTrue(any("RETIRED" in x for x in a["limitations"]))
         gone = gleif("529900BBBBBBBBBBBB00", "Old Co Ltd", juris="GB", country="GB", expiration="DISSOLVED")
         self.assertIs(ask({"company": "Old Co Ltd", "jurisdiction": "UK"}, Registers([gone]))["active"], False)
-        lapsed = gleif("549300FDK6ZP3YIHRJ47", "LEHMAN BROTHERS HOLDINGS INC.", juris="US-DE", country="US", reg="LAPSED")
+        soon = (dt.date.today() - dt.timedelta(days=200)).isoformat()
+        lapsed = gleif("549300FDK6ZP3YIHRJ47", "LEHMAN BROTHERS HOLDINGS INC.", juris="US-DE", country="US", reg="LAPSED", renewal=soon)
         a = ask({"company": "Lehman Brothers Holdings Inc.", "jurisdiction": "Delaware"}, Registers([lapsed]))
-        self.assertEqual((a["active"], a["confidence"]), (True, 0.8))      # a lapsed LEI is not a dissolution
+        self.assertEqual((a["active"], a["confidence"]), (True, 0.8))      # a recently lapsed LEI is not a dissolution
+
+    def test_long_lapsed_lei_is_not_a_status(self):
+        old = gleif("529900W18LQJJN6SJ336", "Wirecard AG", reg_as="HRB 169227", reg="LAPSED", renewal="2020-11-13")
+        a = ask({"company": "Wirecard AG", "jurisdiction": "Germany"}, Registers([old]))
+        self.assertIsNone(a["active"])
+        self.assertFalse(a["verified"])
+        self.assertIn("lapsed two or more years ago", a["reason"])
+
+    def test_uk_status_read_on_companies_house(self):
+        car = gleif("213800ZYKP2NQ2GUB215", "CARILLION PLC", juris="GB", country="GB", reg_as="03782379", reg="LAPSED", renewal="2018-08-30")
+        tesco = gleif("2138002P5RNKC5W2JZ46", "TESCO PLC", juris="GB", country="GB", reg_as="00445790")
+        regs = Registers([car], pages={"03782379": "Liquidation"})
+        a = ask({"company": "Carillion plc", "jurisdiction": "England and Wales"}, regs)
+        self.assertEqual((a["active"], a["verified"]), (False, True))
+        self.assertIn("Companies House", a["reason"])
+        self.assertTrue(any(R.CH_PAGE + "03782379" == u for u in regs.asked))
+        self.assertTrue(ask({"company": "Tesco PLC", "jurisdiction": "UK"}, Registers([tesco], pages={"00445790": "Active"}))["active"])
+        # Companies House unreadable: GLEIF's answer stands, with its own rules
+        self.assertTrue(ask({"company": "Tesco PLC", "jurisdiction": "UK"}, Registers([tesco]))["active"])
+        self.assertIsNone(ask({"company": "Carillion plc", "jurisdiction": "UK"}, Registers([car]))["active"])
 
     def test_us_state_must_match(self):
         apple = gleif("HWUPKR0MPOU8FGXBT394", "Apple Inc.", juris="US-CA", country="US", reg_as="806592")
