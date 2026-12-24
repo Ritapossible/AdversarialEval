@@ -1,0 +1,4 @@
+keccak256 0x121786cd3664512a23e838487107114b4451d83ffc286d6098cee91f6eaa1ebb  (public-constant: the registered adapter hash)
+sha256 9c5a027b4c8c0bd4085ea0dcc51873626ebf7efb9bb9d4666c5f193c2f6e65b8
+weights-sha256 0e4a3a2b0ae2d41278db6287e1afbeefa4b09992e71b2eb61da72c41bdc54a12  (identical to the superseded package's tensor data)
+supersedes-keccak256 0xd08987ec00978a33e76ca2d24460854428c70cc71b136f681d2aab89b776dccc  (public-constant: the superseded registration hash)
