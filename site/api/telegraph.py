@@ -61,7 +61,8 @@ COST_PAYLOAD = {"lasts_hours": [24, 168, 720], "contracts": [
      "outage is caused by a third-party network failure."}]}
 SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{2,60}")
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
-OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055"})
+OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055",
+                        "7128", "7129", "7130"})
 # Our Miner on each intent, whose rank is checked before paying for a routed question.
 OWN_BY_INTENT = {"CORPORATE_REGISTRY_LOOKUP_GENERAL": ("6678",), "SANCTIONS_SCREENING_MATCH_GENERAL": ("6677",),
                  "REGULATORY_FILING_MONITOR_GENERAL": ("6758",), "EMAIL_SECURITY_GENERAL": ("6494",),
