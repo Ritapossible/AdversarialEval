@@ -233,6 +233,13 @@
         <div class="cards" id="c-grid"></div>
       </article>
       <article class="tool">
+        <h3>Storms, fires and power lines</h3>
+        <p class="desc">Storm risk for a place. In New South Wales, also the live bushfires nearby and how far each is from a power line, substation or power station.</p>
+        <div class="ctl"><label>Town or NSW power station<input id="storm-place" maxlength="100" value="Gilgandra NSW" autocomplete="off"></label><label class="narrow">For<select id="storm-hours"><option value="24">24h</option><option value="72">3d</option><option value="168">7d</option></select></label><button type="button" class="run" id="go-storm">Check risk</button></div>
+        <p class="by">Miner 7066 chrysolite-storm-fire-grid · Chrysolite494</p>
+        <div class="cards" id="c-storm"></div>
+      </article>
+      <article class="tool">
         <h3>What if this is disrupted?</h3>
         <p class="desc">A scenario, not a live alert: which suppliers and customers an outage would reach, and through which links.</p>
         <div class="ctl"><label>Organisation<select id="wi-target"><option>Woolworths Group</option><option value="DP World Australia">DP World / AU ports</option><option>Australia Post</option><option>Bunnings Group</option><option>National Australia Bank</option></select></label><label class="narrow">For<select id="wi-dur"><option>24h</option><option selected>7d</option><option>30d</option></select></label><button type="button" class="run" id="go-wi">Run what-if</button></div>
@@ -300,6 +307,7 @@
       <tr><td data-label="Check">Vulnerabilities</td><td data-label="Miner"><code>cve-facts-nvd</code></td><td data-label="How it is asked">VULNERABILITY_TRIAGE_GENERAL. Routed through Telegraph by ranking; Miner 6493 is one of the Miners it can pick</td><td data-label="Sources">NVD, CISA KEV, FIRST EPSS</td></tr>
       <tr><td data-label="Check">Australian port conditions</td><td data-label="Miner"><code>countersign-maritime</code></td><td data-label="How it is asked">LIVE_PORT_CONGESTION_GENERAL, Miner 6596 active, called directly</td><td data-label="Sources">Open-Meteo marine and weather APIs; ships waiting are counted only for Baltic ports</td></tr>
       <tr><td data-label="Check">Australian power price shock</td><td data-label="Miner"><code>aemo-exposure</code></td><td data-label="How it is asked">Not a registered Miner yet: Chrysolite's API, called directly</td><td data-label="Sources">AEMO five-minute prices; Australian Energy Statistics 2026, Table F; sector figures are estimates</td></tr>
+      <tr><td data-label="Check">Storms, bushfires and the power network</td><td data-label="Miner"><code>chrysolite-storm-fire-grid</code></td><td data-label="How it is asked">STORM_ALERT_GENERAL, Miner 7066, called directly. Its entry check did not pass (2 of 5 graded answers, 23 Dec 2026)</td><td data-label="Sources">MET Norway, NOAA GFS, US National Weather Service; NSW Rural Fire Service incidents; Geoscience Australia network map</td></tr>
       <tr><td data-label="Check">What if an organisation is disrupted</td><td data-label="Miner"><code>countersign-supply-chain</code> /propagate</td><td data-label="How it is asked">Not a registered Miner: Anthony's API that combines Miners 6596, 6515 and ace's 7039, called directly</td><td data-label="Sources">Footing's public supplier links; Open-Meteo; GLEIF; Countersign's own scenario model</td></tr>
       <tr><td data-label="Check">What suppliers owe when a disruption lasts</td><td data-label="Miner"><code>sensei-disruption-cost</code></td><td data-label="How it is asked">CONTRACT_OBLIGATION_AUDIT_GENERAL, Miner 7040, called directly, validation pending</td><td data-label="Sources">Only the contract terms sent, here three invented contracts; amounts are computed in code</td></tr>
       <tr><td data-label="Check">Supplier links, a past incident</td><td data-label="Miner"><code>osuwon-footing</code></td><td data-label="How it is asked">DNS_RECORD_LOOKUP_GENERAL, Miner 7039, called directly, validation pending</td><td data-label="Sources">Public company documents, government contract notices; for the past incident Common Crawl, shop notices, ABC News</td></tr>
@@ -315,7 +323,7 @@
     <li>ace (<a href="https://github.com/ace-coderr">ace-coderr</a>): supplier links and the past-incident card, <a href="https://github.com/Ritapossible/AdversarialEval/pull/1">pull request #1</a>, and the dark-mode fix in <a href="https://github.com/Ritapossible/AdversarialEval/pull/2">#2</a></li>
     <li>Anthony (Countersign): the port conditions and what-if cards</li>
     <li>Go Hard Sensei (<a href="https://github.com/defisensei-maxxing">defisensei-maxxing</a>): what suppliers owe, <a href="https://github.com/Ritapossible/AdversarialEval/pull/3">pull request #3</a></li>
-    <li>Chrysolite494 (<a href="https://github.com/investor567768">investor567768</a>): Australian power prices, <a href="https://github.com/Ritapossible/AdversarialEval/pull/4">pull request #4</a></li>
+    <li>Chrysolite494 (<a href="https://github.com/investor567768">investor567768</a>): Australian power prices, <a href="https://github.com/Ritapossible/AdversarialEval/pull/4">pull request #4</a>; storms, bushfires and power lines, <a href="https://github.com/Ritapossible/AdversarialEval/pull/7">pull request #7</a></li>
     <li>dc (<a href="https://github.com/onchaindc">onchaindc</a>): domain fingerprint and npm exposure, <a href="https://github.com/Ritapossible/AdversarialEval/pull/5">pull request #5</a></li>
     <li>quincybob (<a href="https://github.com/thisyearnofear">thisyearnofear</a>): the Verify a claim tab, <a href="https://github.com/Ritapossible/AdversarialEval/pull/6">pull request #6</a></li>
   </ul>

@@ -11,6 +11,8 @@ const COST='https://34-153-169-35.sslip.io/disruption-cost';
 const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (DEFI SENSEI), called directly, validation pending';
 const GRID='https://telegraph-provider.vercel.app/api/aemo-exposure';
 const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registered Miner yet, called directly';
+const STORM='https://telegraph-provider.vercel.app/api/storm-grid';
+const STORM_BY='chrysolite-storm-fire-grid · /api/storm-grid · Miner 7066 (Chrysolite494), called directly; its entry check did not pass (23 Dec)';
 const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
 const NIGHT='https://nightshift-telegraph.vercel.app/api/miner/';
 const FOURCAST='https://miner.sportwarren.com/event-outcome';
@@ -247,6 +249,52 @@ function tgLine(res){
     return `<p class="tgline warn" title="${esc(f.error)}">${f.pay?(res.tgSkip?'Telegraph is not taking payment for this run':'Telegraph could not take payment for this question')+': the paying account has too little free test USDC for the hold Telegraph places on a routed question.':`Telegraph did not answer (${esc(f.error.slice(0,120))}).`} So the Miner's own endpoint was asked directly; nothing here was paid.</p>`}
   if(res.direct)return `<p class="tgline dim">${esc(res.direct)}</p>`;
   return '';
+}
+
+// Storms, bushfires and the power network (Miner 7066, Chrysolite). Forecast, the Rural Fire Service's
+// list and the network map are different kinds of fact, so each has its own labelled block. A source
+// that was not read shows as "not read", never as "none".
+async function stormAsk(location,hours){
+  const req={location,window_hours:hours},url=STORM+'?'+new URLSearchParams(req),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+    const d=j.detail,f=j.nearby_fires,n=j.power_network,al=j.official_alerts,m=j.matched;
+    if(!r.ok||j.error||!d||!f||!al||!m)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url,facts:[]};
+    const est=/^estimated/.test(d.peak_gust_basis||''),dist=k=>k<1?Math.round(k*1000)+' m':k+' km';
+    const asset=a=>`${esc(a.name)} ${esc(a.kind)}${a.voltage_kv?` (${esc(a.voltage_kv)} kV)`:''}, ${esc(dist(a.distance_km))}`;
+    const fire=x=>`<li>${link(x.url,x.name)}: alert level ${esc(x.alert_level)}, ${esc(String(x.status||'status not stated').toLowerCase())}, ${esc(x.size||'size not stated')}, ${esc(dist(x.distance_km))} away${(x.nearest_power_assets||[]).length?`<br>Closest to the fire: ${x.nearest_power_assets.map(asset).join('; ')}`:''}${/marker/.test(x.measured_from||'')?'<br>Measured from one map marker, so real distances can be shorter':''}</li>`;
+    const facts=[
+      `<strong>Forecast, next ${esc(hours)} hours</strong><ul>
+        <li>Storm risk: <strong>${esc(j.risk_level)}</strong>, ${esc(j.risk_score)} on the Miner's own 0 to 1 scale</li>
+        <li>Strongest gust: ${esc(j.peak_gust_kmh)} km/h${est?' <em>(estimated from average wind)</em>':''}; rain: ${esc(j.precipitation_mm)} mm; thunderstorms: ${d.thunderstorms_forecast?'forecast':'not in this forecast'}</li></ul>`,
+      !al.source?'':!al.checked?'Official US storm alerts: <strong>could not be read</strong>':al.list.length?`<strong>Official US storm alerts</strong><ul>${al.list.map(a=>`<li>${esc(a.event)}, ${esc(a.issued_by)}</li>`).join('')}</ul>`:'Official US storm alerts: none for this point and window',
+      !n?'Bushfires and power network: <strong>not covered here</strong>, New South Wales and the ACT only'
+        :!f.checked?'<strong>Fires:</strong> the NSW Rural Fire Service list could not be read, so this is unknown'
+        :f.count?`<strong>Listed by the NSW Rural Fire Service within ${esc(f.radius_km)} km: ${esc(f.count)}</strong><ul>${f.list.map(fire).join('')}${f.count>f.list.length?`<li>and ${f.count-f.list.length} more</li>`:''}</ul>`
+        :`Listed by the NSW Rural Fire Service within ${esc(f.radius_km)} km: none`,
+      n?`<strong>High-voltage network within ${esc(n.radius_km)} km:</strong> power stations ${esc(n.power_stations)}, substations ${esc(n.substations)}, lines ${esc(n.power_lines)}`:'',
+      'Whether anything is damaged or power was cut: <strong>not checked by this card</strong>'].filter(Boolean);
+    const S=j.sources||{},evidence=[
+      {source:'MET Norway forecast',url:S.forecast,fetched_at:j.checked_at},
+      S.gusts&&{source:'NOAA GFS wind gusts',url:S.gusts,fetched_at:j.checked_at},
+      S.us_alerts&&{source:'US National Weather Service',url:S.us_alerts,fetched_at:j.checked_at},
+      S.fires&&f.checked&&{source:'NSW Rural Fire Service major incidents',url:S.fires,fetched_at:j.checked_at},
+      S.power_network&&{source:'Geoscience Australia, Electricity Infrastructure 2026',url:S.power_network,detail:'a map of the network, not its live state'}].filter(Boolean);
+    const whole=!est&&(!al.source||al.checked)&&(!n||f.checked);
+    return {ok:true,status:r.status,ms:ms(),chip:whole?['ok','sources read']:['warn',est?'gust estimated':'a source was not read'],
+      body:{answer:`${m.place}: ${j.risk_level} storm risk over the next ${hours} hours, strongest gust about ${Math.round(j.peak_gust_kmh)} km/h${est?' (estimated)':''}.${n&&f.checked?` ${f.count||'No'} fire${f.count===1?'':'s'} listed within ${f.radius_km} km.`:''}`,
+        evidence,limitations:['Close does not mean damaged.','Fires do not change the storm score.','The place you type is sent to telegraph-provider.vercel.app to be answered.',...(j.unknowns||[])],verified:whole},raw:j,request:req,url,facts};
+  }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:req,url,facts:[]}}
+}
+
+async function runStorm(){
+  const place=$('storm-place').value.trim();if(!place){$('storm-place').focus();return}
+  const host=$('c-storm');host.innerHTML='';$('go-storm').disabled=true;
+  const c=card(host,'storm','Storms, fires and power lines: '+place,STORM_BY);
+  const {facts,...r}=await stormAsk(place,Number($('storm-hours').value));
+  fill(c,r,facts);
+  $('go-storm').disabled=false;
 }
 
 function card(host,key,title,miner){
@@ -840,7 +888,7 @@ async function runCve(ev){
 
 function show(tab){['org','fp','cve','vf'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
 ['org','fp','cve','vf'].forEach(t=>$('t-'+t).onclick=()=>show(t));
-$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-grid').onclick=runGrid;$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
+$('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-grid').onclick=runGrid;$('go-storm').onclick=runStorm;$('storm-place').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runStorm()}};$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 $('f-vf').onsubmit=runVf;
 document.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{$('claim').value=b.dataset.vf;runVf()});
