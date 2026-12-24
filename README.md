@@ -35,7 +35,7 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 | Dataset | [Hugging Face](https://huggingface.co/datasets/Ritapossible/adversarialeval-security-review) · [GitHub release v1.0](https://github.com/Ritapossible/AdversarialEval/releases/tag/dataset-v1.0) (zip with dataset card and checksums) · [`release/`](release/adversarialeval-security-review-v1/): 264 train, 87 validation, 40 independent test pairs |
 | Evidence | every report signed and [anchored on Solana](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) · [evidence index](docs/SUBMISSION_EVIDENCE.md) |
 
-> **Part 2 judges:** the new work is in [Part 2](#part-2). The rest of this page is Part 1.
+> **Part 2 judges:** the new work is in [Part 2](#part-2): Miners, an Evaluator adapter, pool material and the [Telegraph Cascade](#telegraph-cascade-app) app. The rest of this page is Part 1.
 
 > **Disclosure.** This is a hackathon entry, and Season II awards prizes. The contributor wallet
 > named below uploads evaluation material to `SECURITY_REVIEW_GENERAL`. The adapter's registration
@@ -67,53 +67,107 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 ## Part 2
 
 **Season II Part 2 (17 Dec 2026 to 1 Jan 2027).** Everything in this section was built in Part 2.
-Everything else in this README is Part 1 work, kept for context and not submitted again.
+The rest of this README is Part 1 work, kept for context and not submitted again.
 
-Status as checked on the node API, 22 Dec 2026. Ranks change every scoring round; earnings come only
-from paid calls, which the node routes by rank.
+Every status below was read from the node API (`devnode.telegraphprotocol.com`) on **24 Dec 2026**.
+Ranks change every scoring round, and Miners earn only from paid calls, which the node routes by rank.
 
-**Miners** (all built on one shared provider kit, [`providers/`](providers/README.md): a Miner can't be
-registered until it passes its own truth cases, every answer leads with a plain sentence and carries
-its sources, and when the facts can't be checked it abstains instead of guessing)
+### At a glance
 
-| Miner | Intent and sources | Node status (22 Dec) | Evidence |
+| Track | What we built in Part 2 | Where it stands (24 Dec) |
+|---|---|---|
+| **Miners** | 6 Miners registered and active, plus 3 ASX Miners for a new intent, all on one shared provider kit | 6 active, 3 queued for their entry check. 6494 ranks 1st on `DNS_RECORD_LOOKUP_GENERAL` |
+| **Evaluator Adapters** | A new `VULNERABILITY_TRIAGE` judgment adapter | Registered as **2065**, waiting for the node's next confirmed epoch |
+| **Evaluation Pool Material** | 254 reviewed pairs for 2 intents, plus a truth source for the new ASX intent | ASX source eligible. Most `VULNERABILITY_TRIAGE` pairs rejected as off-intent: under review |
+| **Smart Contract Security** | A review of the Telegraph Diamond | In progress. Findings go only through a private advisory |
+| **App** | **Telegraph Cascade**: an organisation's exposure graph, asked through Telegraph | Live at [/cascade](https://adversarialeval.vercel.app/cascade), [promo video](https://adversarialeval.vercel.app/videos#cascade) |
+
+All three Telegraph tracks used the official Telegraph MCP: see [Across tracks](#across-tracks).
+
+### Miners
+
+All of them are built on one shared provider kit, [`providers/`](providers/README.md):
+- a Miner can't be registered until it passes its own truth cases;
+- every answer leads with a plain sentence and carries its sources;
+- when the facts can't be checked, it abstains instead of guessing.
+
+| Miner | Intent and sources | Node status, 24 Dec (rank, score, round) | Evidence |
 |---|---|---|---|
-| **6493 cve-facts-nvd** | `VULNERABILITY_TRIAGE_GENERAL`: NVD, CVE.org, CISA KEV | Approved 2/3; rank 5 of 49 (score 0.98) | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
-| **6494 dns-tls-facts** | `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL`: two DNS resolvers, a live TLS handshake, the CA's revocation list | Approved 4/4, 3/3, 2/3; DNS rank 8 and SSL rank 9, both score 1.0 (tied at the top) | [`dnstls.py`](providers/services/dnstls.py) |
-| **6499 ci-check-verifier** | `CODE_PATCH_VERIFY_GENERAL`: GitHub check runs, statuses and Actions runs (latest re-run wins); GitLab pipelines (allowed failures never fail a patch) | Approved 3/5; rank 13 of 31, score 0 in a round where 4 of 23 scored above 0. On 22 Dec it learned to read questions written as "gitlab.com/group/project commit &lt;sha&gt;" | [`cicheck.py`](providers/services/cicheck.py) |
-| **6677 sanctions-list-screen** | `SANCTIONS_SCREENING_MATCH_GENERAL`: OFAC SDN and non-SDN, UN, UK, Canada and EU list files read from their publishers | Approved 5/5 after a fix; rank 4 of 42 at the top score (0.9999), behind a tie | [`sanctions.py`](providers/services/sanctions.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
-| **6678 company-register-check** | `CORPORATE_REGISTRY_LOOKUP_GENERAL`: Brønnøysund, INSEE Sirene, GLEIF; not found is never inactive | Approved 3/3; last scored in a round where most Miners scored 0 | [`registry.py`](providers/services/registry.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
-| **6758 sec-cyber-filings** | `REGULATORY_FILING_MONITOR_GENERAL`: SEC EDGAR 8-K Item 1.05 and cyber disclosures | Approved 3/3 (22 Dec), not yet scored | [report](eval/reports/2026-12-21-sec-cyber-filings.md), [docs](docs/cascade/sec-cyber-filings.md) |
-| **infra-footprint** | Shared-provider exposure of a domain (NS, MX, SPF, DMARC, CNAME, ASN) | Built and live for the Cascade app; **not registered**: no Telegraph intent asks this question yet (proposed intents in `providers/schemas/proposed/`) | [docs](docs/cascade/infra-footprint.md) |
-| **asx-share-price** | New intent `STOCK_PRICE_ASX_EQUITY` (ASX last price in AUD; the only stock intent today is US-only): the exchange's own quote, cross-checked with Yahoo | Intent registered by the owner (Sepolia tx 0xce3d7806…39aa, 22 Dec). Miner registered as 7043 (23 Dec), queued for its entry check. Truth source uploaded and admitted; a new deterministic intent is scored once truth sources from 3 contributors are in its pool (2 so far) | [spec](intents/stock_price_asx_equity.json), [code](providers/services/asxquote.py), [truth source](truth-sources/asx-price/) |
-| **asx-announcements** | `REGULATORY_FILING_MONITOR_GENERAL`: an ASX-listed company's market announcements in a period (count, dated headlines, price-sensitive marks, asx.com.au links), from the ASX's own announcement list; price-sensitive and topic filters | Built and tested (13 offline tests shared with asx-company-facts; live counts match the ASX pages, e.g. BHP 62 in 2026, 9 price-sensitive). Ready for the owner to register | [code](providers/services/asxannounce.py), [YAML](miner/asx-announcements.yaml) |
-| **asx-company-facts** | `FINANCIAL_DATA_GENERAL`: market cap and day's traded value in USD (ECB reference rate, stated) plus P/E, EPS, dividend with franking and dates, 52-week range, ISIN, sector, from the ASX's own research service; the asked figure first | Built and tested. Ready for the owner to register | [code](providers/services/asxfacts.py), [YAML](miner/asx-company-facts.yaml) |
+| **6493 cve-facts-nvd** | `VULNERABILITY_TRIAGE_GENERAL`: NVD, CVE.org, CISA KEV | Active. Rank 10, score 0.5 (epoch 263) | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
+| **6494 dns-tls-facts** | `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL`: two DNS resolvers, a live TLS handshake, the CA's revocation list | Active. DNS **rank 1**, score 1.0 (263). SSL rank 8, score 1.0 (264). Email scored 0 because underscore names such as `_dmarc.` were mangled. Fixed and redeployed 23 Dec, awaiting a new score | [`dnstls.py`](providers/services/dnstls.py) |
+| **6499 ci-check-verifier** | `CODE_PATCH_VERIFY_GENERAL`: GitHub check runs, statuses and Actions runs (the latest re-run wins); GitLab pipelines (allowed failures never fail a patch) | Active. Rank 10, score 0 (262) | [`cicheck.py`](providers/services/cicheck.py) |
+| **6677 sanctions-list-screen** | `SANCTIONS_SCREENING_MATCH_GENERAL`: OFAC SDN and non-SDN, UN, UK, Canada and EU lists, read from their publishers | Active, approved 5/5. Rank 16, score 0 (263); it held 0.9999 in epoch 260 | [`sanctions.py`](providers/services/sanctions.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
+| **6678 company-register-check** | `CORPORATE_REGISTRY_LOOKUP_GENERAL`: Brønnøysund, INSEE Sirene, GLEIF; not found is never read as inactive. Also serves GLEIF Level 2 ownership (`/ownership`, not registered) for Cascade | Active. Rank 6, score 0 (263), a round in which most Miners scored 0 | [`registry.py`](providers/services/registry.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
+| **6758 sec-cyber-filings** | `REGULATORY_FILING_MONITOR_GENERAL`: SEC EDGAR 8-K Item 1.05 and cyber disclosures | Active, approved 3/3. Rank 15, score 0 (263) | [report](eval/reports/2026-12-21-sec-cyber-filings.md), [docs](docs/cascade/sec-cyber-filings.md) |
+| **7043 asx-share-price** | New intent `STOCK_PRICE_ASX_EQUITY` (the ASX last price in AUD; the only stock intent before it was US-only): the exchange's own quote, cross-checked with Yahoo | Intent registered by the owner (Sepolia tx 0xce3d7806…39aa). The Miner is queued for its entry check (position 24). Truth sources: 5 contributors, all eligible, against the 3 needed for scoring | [spec](intents/stock_price_asx_equity.json), [code](providers/services/asxquote.py), [truth source](truth-sources/asx-price/) |
+| **7054 asx-announcements** | `REGULATORY_FILING_MONITOR_GENERAL`: an ASX company's market announcements in a period (count, dated headlines, price-sensitive marks, links), from the ASX's own list | Queued for its entry check (position 112). Live counts match the ASX pages | [code](providers/services/asxannounce.py), [YAML](miner/asx-announcements.yaml) |
+| **7055 asx-company-facts** | `FINANCIAL_DATA_GENERAL`: market cap and traded value in USD (ECB rate, stated), P/E, EPS, dividend with franking, 52-week range, ISIN, sector, from the ASX's research service | Queued for its entry check (position 44) | [code](providers/services/asxfacts.py), [YAML](miner/asx-company-facts.yaml) |
+| **infra-footprint** | Shared-provider exposure of a domain (NS, MX, SPF, DMARC, CNAME, ASN) | Live for Cascade. **Not registered**, because no Telegraph intent asks this yet ([proposed intents](docs/cascade/proposed-intents.md)) | [docs](docs/cascade/infra-footprint.md) |
 
-**Evaluator Adapters**
+The ASX data comes from the ASX's public delayed pages, used with the Telegraph team's go-ahead.
 
-| What | Status | Evidence |
-|---|---|---|
-| **VULNERABILITY_TRIAGE judgment adapter**, new in Part 2 (a family we had not entered). Judges whether an answer gives NVD's own CVSS v3.1 score, against vendor scores passed off as NVD's, v2/v4 scores, EPSS and other traps. Public NVD data only; rule frozen before training | **Registered as 1944** (22 Dec), awaiting judging. Held-out test: 89/90 vs 69/90 for champion 1439; identical bytes and scores when run twice. Served from our own VPS | [rule](eval/RULE-vt-adapter.md), [report](eval/reports/2026-12-22-vt-adapter.md), [package](evaluator/vt-judge/) |
-| Evaluator 1870 (a re-registration of the Part 1 SECURITY_REVIEW adapter) | Deregistered 22 Dec, so the VPS serves only the new work | [report](eval/reports/2026-12-22-vt-adapter.md) |
-| **`CVE_LOOKUP_CVSS` grading issue:** since evaluator 1424 took over, 1 of 15 graded questions passed although Miners give the correct NVD score. Reported to the Telegraph team | Waiting on Telegraph | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
-
-**Evaluation Pool Material**
+### Evaluator Adapters
 
 | What | Status | Evidence |
 |---|---|---|
-| **P2-1: 160 VULNERABILITY_TRIAGE_GENERAL pairs.** NVD's own score as truth, checked against a second NVD source; 5 real mistake kinds (vendor score as NVD's, v2 score, EPSS, another CVE's record) | Reviewed pair by pair and approved by the owner; **uploaded 22 Dec**, all 160 stored and attested. Node check: 140 pending, 8 held for review, 12 rejected as off-intent (we are asking the team to review them) | [report](eval/reports/2026-12-20-pool-material-p2.md) |
-| **P2-3: 94 CODE_PATCH_VERIFY_GENERAL pairs** from public GitLab CI (wrong pipeline, green job in a failed pipeline, manual or cancelled jobs) | Reviewed and approved; **uploaded 22 Dec**, all 94 stored and attested. Node check: 77 pending, 17 held for review | [report](eval/reports/2026-12-20-pool-material-p2.md) |
-| Rows themselves | Kept private (git-ignored), because pool rows can be hidden test questions; the generic checker is public | [`check_batch.py`](tools/material/check_batch.py) |
+| **VULNERABILITY_TRIAGE judgment adapter.** This is a family we had not entered before Part 2. It judges whether an answer gives NVD's own CVSS v3.1 score, and catches the traps: a vendor's score passed off as NVD's, v2 or v4 scores, EPSS, and another CVE's record. It uses public NVD data only, and the rule was frozen before training | **Registered as 2065** (24 Dec). The node lists it as waiting for the first confirmed epoch after registration, which is the normal entry step. On our held-out test it scored 89/90, against 69/90 for champion 1439, with identical bytes and scores when run twice. It is served from our own VPS, and a validator-style health check passed 15/15 | [rule](eval/RULE-vt-adapter.md), [report](eval/reports/2026-12-22-vt-adapter.md), [package](evaluator/vt-judge-r2/) |
+| First registration of the same adapter, **1944** (22 Dec) | Rejected by a node-side resource error, not on quality: *"adapter RAM budget unavailable … 16 resident adapters still scoring: context deadline exceeded"*. The same error hit 51 evaluators from 6 authors. We re-registered the same weights in a repackaged file (the registry refuses a repeated hash), and deregistered 1944 | [package r1](evaluator/vt-judge/), [r2 hashes](evaluator/vt-judge-r2/HASHES.txt) |
+| Evaluator 1870, a re-registration of the Part 1 SECURITY_REVIEW adapter | Deregistered 22 Dec, so the VPS serves only Part 2 work | [report](eval/reports/2026-12-22-vt-adapter.md) |
+| **`CVE_LOOKUP_CVSS` grading issue.** Since evaluator 1424 took over, only 1 of 15 graded questions passed, although Miners give the correct NVD score | Reported to the Telegraph team | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
 
-**Across tracks**
+### Evaluation Pool Material
+
+| What | Status (24 Dec) | Evidence |
+|---|---|---|
+| **P2-1: 160 VULNERABILITY_TRIAGE_GENERAL pairs.** NVD's own score is the truth, checked against a second NVD source. The pairs cover 5 real kinds of mistake (a vendor score passed off as NVD's, a v2 score, EPSS, another CVE's record) | Uploaded 22 Dec; all 160 stored and attested. The node's quality rules (v2) since rejected **116 as off-intent** and hold 44 for review. That is most of the 152 off-intent rejections on the whole intent, so the cause is likely our pair format, not the facts. We are checking it against the intent's published request and answer fields before uploading again | [report](eval/reports/2026-12-20-pool-material-p2.md) |
+| **P2-3: 94 CODE_PATCH_VERIFY_GENERAL pairs** from public GitLab CI (the wrong pipeline, a green job in a failed pipeline, manual or cancelled jobs) | Uploaded 22 Dec. 66 held for review, 24 awaiting the material check, 4 rejected as off-intent | [report](eval/reports/2026-12-20-pool-material-p2.md) |
+| **ASX price truth source** for `STOCK_PRICE_ASX_EQUITY` | Eligible. The intent now has 5 contributors, all eligible (it needed 3) | [truth source](truth-sources/asx-price/) |
+| The rows themselves | Kept private (git-ignored), because pool rows can become hidden test questions. The generic checker is public | [`check_batch.py`](tools/material/check_batch.py) |
+
+### Telegraph Cascade (app)
+
+[**adversarialeval.vercel.app/cascade**](https://adversarialeval.vercel.app/cascade) ·
+[75-second promo](https://adversarialeval.vercel.app/videos#cascade) · [docs](docs/cascade/README.md)
+
+**What it answers.** Give it an organisation that has had an incident (and optionally your own
+domain). Cascade investigates who else is exposed, and how.
+
+| Part | What it does |
+|---|---|
+| **Exposure graph** | A left-to-right graph in four bands: suppliers and customers (another builder's Footing Miner, 7039), shared infrastructure providers, ownership (GLEIF Level 2 parents and subsidiaries), and checks (sanctions, regulatory filings, DMARC). Each organisation it finds is asked the same questions in turn, up to 4 links out, within a 24-question budget |
+| **Your exposure** | Add your own domain, and the graph draws the path from the incident to you through every provider you share with it |
+| **Verification** | Every node is marked confirmed, modelled or unknown. Select one to see the quote, source and date behind each link. A link is evidence of exposure, never of cause |
+| **Asked through Telegraph** | A question with a registered intent goes to Telegraph, and Telegraph's ranking picks the Miner. Each card shows the Miner, its rank, the payment receipt and the signal hash. The details are below |
+| **Other builders' Miners** | Port conditions, power-price shock, disruption propagation, contract obligations, claim checks and the NIGHTSHIFT node's fingerprint and npm reads, each credited to its builder |
+| **Replay and export** | Replay an investigation step by step, share it by link, or download every answer, the graph and every Telegraph receipt as JSON |
+
+**How it uses Telegraph** ([report with receipts](eval/reports/2026-12-24-cascade-telegraph-routing.md)):
+
+- **What goes through Telegraph.** Company register, sanctions, regulatory filings, email security and
+  CVE triage questions go to Telegraph's ask endpoint as `{intent, params}`, through
+  [`/api/telegraph`](site/api/telegraph.py). The function checks the params against each intent's
+  published request fields first.
+- **Each ask carries a cap and a retry key.** `maxBudgetUsd` is 0.01 and each ask has an
+  `idempotencyKey`, like the official Telegraph MCP, so one Miner is billed and a retry is never paid
+  twice.
+- **Cascade never pays our own Miners.**
+  - It never names one of ours.
+  - If one of ours ranks first on an intent, it asks that Miner's endpoint directly, unpaid.
+- **Spending is limited.** Answers are cached for 15 minutes, and there are per-visitor and daily limits.
+- **Failures are shown.** If Telegraph can't take payment, the run continues against the Miners'
+  endpoints and each card says so.
+- **Live check, 24 Dec.** All five intents were answered through Telegraph by other builders' Miners
+  (four ranked 1st, one 3rd), for $0.01 each, with no errors.
+
+### Across tracks
 
 | What | Status | Evidence |
 |---|---|---|
-| **Official Telegraph MCP** (`@telegraphprotocol/telegraph-protocol-mcp` 2.4.4) used for all three tracks: 11 paid asks under a $0.25 limit enforced in the client ($0.09 spent), every signal checked on the node. The network's top Miners missed exactly the two traps our pool batches are built on | Done | [22 Dec report](eval/reports/2026-12-22-telegraph-mcp-evidence.md), [19 Dec report](eval/reports/2026-12-19-telegraph-mcp-evidence.md), [client](tools/mcp/evidence.mjs); the ASX Miners were designed from an [MCP survey of their intents](eval/reports/2026-12-23-mcp-survey-asx.md) |
-| **Cascade app**: one page that asks our Miners about an affected organisation, your own shared providers, and CVEs | Live at [/cascade](https://adversarialeval.vercel.app/cascade) | [docs](docs/cascade/README.md) |
-| **GitHub Action:** any repo can check a CVE, a certificate, an email record or a commit's CI through our Miners, paid from the user's own Anjoman key | Live; the first run on GitHub's runners passed | below, [run report](eval/reports/2026-12-20-github-action.md) |
+| **Official Telegraph MCP** (`@telegraphprotocol/telegraph-protocol-mcp` 2.4.4), used for all three tracks: 11 paid asks under a $0.25 limit enforced in the client ($0.09 spent), every signal checked on the node. The network's top Miners missed exactly the two traps our pool batches are built on | Done | [22 Dec report](eval/reports/2026-12-22-telegraph-mcp-evidence.md), [19 Dec report](eval/reports/2026-12-19-telegraph-mcp-evidence.md), [client](tools/mcp/evidence.mjs). The ASX Miners came from an [MCP survey of their intents](eval/reports/2026-12-23-mcp-survey-asx.md); [top Miners compared](eval/reports/2026-12-23-mcp-compare-top-miners.md) |
+| **GitHub Action:** any repo can check a CVE, a certificate, an email record or a commit's CI through our Miners, paid from the user's own Anjoman key | Live; the first run on GitHub's runners passed | [below](#github-action-use-our-miners-in-your-ci), [run report](eval/reports/2026-12-20-github-action.md) |
 | **Uptime and correctness:** a scheduled workflow tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
-| **Outside audit:** 19 items reviewed; code items fixed and tested | Done | [report](eval/reports/2026-12-22-audit-fixes.md) |
+| **Evaluator host:** a VPS serving the adapter runnable, with a validator-style health check and a documented switch procedure | Running | [executor report](eval/reports/2026-12-21-executor-servarica.md), [`deploy/`](deploy/README.md) |
+| **Outside audit:** 19 items reviewed; the code items were fixed and tested | Done | [report](eval/reports/2026-12-22-audit-fixes.md) |
 | **Smart contract security review** of the Telegraph Diamond (Sepolia) | In progress. Following Telegraph's rules, any finding is reported only through a private advisory, so no details are published here | n/a |
 | **Bounty missions** [#198](https://github.com/telegraphprotocol/bounties/issues/198), [#195](https://github.com/telegraphprotocol/bounties/issues/195), [#202](https://github.com/telegraphprotocol/bounties/issues/202) | Claimed, progress posted | the issues |
 
@@ -476,7 +530,8 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-As of 5 Dec 2026:
+**Part 1**, as of 5 Dec 2026. For Part 2, see [Part 2](#part-2) above, which is current to 24 Dec.
+
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
   are done for 05, 07, 13, 16 to 20, 22, 23, 26, 27, 31, 33, 39 to 45, 47 and 49 (23), with 25 and 53
   covered by existing work and 14 and 57 partly covered.

@@ -6,21 +6,63 @@ Miner that the network validates and ranks. Every answer carries `verified`, `ev
 and fetch time) and `limitations`. When a source cannot settle a question the scored field is `null`
 and `verified` is `false`: nothing is guessed, and nothing is mock data.
 
-**The app:** https://adversarialeval.vercel.app/cascade puts these Miners together: an affected organisation's legal entity, sanctions status, SEC cyber disclosures, infrastructure footprint and DMARC policy; My Footprint (which of its providers you share); and CVE severity and exploitation. It is a wrapper over the Miners below, plus [two cards from another builder's Miner](#two-cards-from-another-builders-miner-osuwon-footing), with each answer's source, limits and raw JSON shown, and a JSON download of everything on the page.
+**The app:** https://adversarialeval.vercel.app/cascade turns these Miners into an investigation. Give it an organisation that had an incident, and optionally your own domain. It draws an exposure graph in four bands: suppliers and customers (Footing), shared infrastructure providers, ownership (GLEIF Level 2) and checks (sanctions, regulatory filings, DMARC). It asks each organisation it finds the same questions, up to 4 links out, and with your domain it draws the path from the incident to you. Every node is marked confirmed, modelled or unknown, and selecting a node shows its source. Questions with a Telegraph intent are [asked through Telegraph](#how-the-app-asks-through-telegraph). Other builders' Miners are credited below. The CVE tab gives a CVE's severity and exploitation, and Replay and a JSON download of every answer, the graph and every receipt are included.
 
 Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `providers/services/`.
 
-| Cascade need | Miner (slug) | Endpoint | Telegraph intent | Node status (22 Dec) |
+| Cascade need | Miner (slug) | Endpoint | Telegraph intent | Node status (24 Dec) |
 |---|---|---|---|---|
 | What infrastructure do affected organisations share? My Footprint | `infra-footprint` | `/footprint`, `/shared` | proposed: INFRASTRUCTURE_FOOTPRINT, INFRASTRUCTURE_SHARED_PROVIDERS | live, not registrable until an intent exists ([doc](infra-footprint.md), [proposed intents with examples](proposed-intents.md)) |
-| What happened and what is confirmed (SEC disclosures, 8-K Item 1.05) | `sec-cyber-filings` | `/filings` | REGULATORY_FILING_MONITOR_GENERAL | registered 6758, approved 3/3 ([doc](sec-cyber-filings.md)) |
-| Follow the Money: is a counterparty sanctioned? | `sanctions-list-screen` | `/screen` | SANCTIONS_SCREENING_MATCH_GENERAL | 6677 active, approved 5/5, rank 4 |
-| Which vulnerability, how severe, exploited? | `cve-facts-nvd` | `/triage` | VULNERABILITY_TRIAGE_GENERAL | 6493 active |
-| Who is the legal entity behind a name? | `company-register-check` | `/company` | CORPORATE_REGISTRY_LOOKUP_GENERAL | 6678 active |
-| Is a domain's mail and TLS posture weak? | `dns-tls-facts` | `/dns`, `/email`, `/tls` | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | 6494 active |
+| What happened and what is confirmed (SEC disclosures, 8-K Item 1.05) | `sec-cyber-filings` | `/filings` | REGULATORY_FILING_MONITOR_GENERAL | 6758 active, approved 3/3, rank 15 ([doc](sec-cyber-filings.md)) |
+| Follow the Money: is a counterparty sanctioned? | `sanctions-list-screen` | `/screen` | SANCTIONS_SCREENING_MATCH_GENERAL | 6677 active, approved 5/5, rank 16 |
+| Which vulnerability, how severe, exploited? | `cve-facts-nvd` | `/triage` | VULNERABILITY_TRIAGE_GENERAL | 6493 active, rank 10 |
+| Who is the legal entity behind a name? | `company-register-check` | `/company`, `/ownership` | CORPORATE_REGISTRY_LOOKUP_GENERAL | 6678 active, rank 6; `/ownership` (GLEIF Level 2) served, not registered |
+| Is a domain's mail and TLS posture weak? | `dns-tls-facts` | `/dns`, `/email`, `/tls` | DNS_RECORD_LOOKUP_GENERAL, EMAIL_SECURITY_GENERAL, SSL_VERIFICATION_CERT | 6494 active, DNS rank 1, SSL rank 8; email fix for `_dmarc.` names deployed 23 Dec |
 | Did a patch's CI pass? | `ci-check-verifier` | `/patch` | CODE_PATCH_VERIFY_GENERAL | 6499 active |
 
-Node status is read from `https://devnode.telegraphprotocol.com/api/miners/<id>/validation`.
+Node status is read from `https://devnode.telegraphprotocol.com/api/miners` (ranks) and
+`/api/miners/<id>/validation`.
+
+## How the app asks: through Telegraph
+
+In the app, a question with a registered intent is not sent to our endpoints above. It goes to
+Telegraph, and Telegraph's ranking picks the Miner, which is usually another builder's.
+
+**The path:**
+
+```
+browser -> POST /api/telegraph {intent, params}
+        -> POST https://backend.telegraphprotocol.com/engine/ask
+           {intent, params, maxBudgetUsd: 0.01, idempotencyKey}
+```
+
+**Which questions go through Telegraph:**
+- company register: `CORPORATE_REGISTRY_LOOKUP_GENERAL`
+- sanctions: `SANCTIONS_SCREENING_MATCH_GENERAL`
+- regulatory filings: `REGULATORY_FILING_MONITOR_GENERAL`
+- DMARC: `EMAIL_SECURITY_GENERAL`
+- CVE triage: `VULNERABILITY_TRIAGE_GENERAL`
+
+Each card shows the Miner that answered, its rank, the payment receipt and the signal hash. The JSON
+download keeps every receipt.
+
+**The function's rules** ([`site/api/telegraph.py`](../../site/api/telegraph.py)):
+- **Checked first.** Params are checked against the intent's published request fields.
+- **Billed once.** One Miner is billed per question ($0.01 cap), and a retry is never paid twice.
+- **Never our own Miners.**
+  - It never names one of our Miners.
+  - If one of ours ranks first on the intent, it asks our endpoint directly instead, unpaid.
+- **Limits.**
+  - The same question within 15 minutes reuses the first answer.
+  - There are per-visitor and daily limits.
+- **Fallback.** If Telegraph can't take payment, the run continues against the endpoints in the table
+  above and each card says so.
+
+**Asked directly.** Questions that no intent covers yet (supplier links from Footing, shared providers,
+ownership) are asked directly and labelled that way.
+
+Live run with receipts:
+[`eval/reports/2026-12-24-cascade-telegraph-routing.md`](../../eval/reports/2026-12-24-cascade-telegraph-routing.md).
 
 ## Real responses (trimmed, read 2026-12-22)
 
