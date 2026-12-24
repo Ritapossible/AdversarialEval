@@ -126,9 +126,14 @@ Contributed by ace ([ace-coderr](https://github.com/ace-coderr)) in
 [pull request #1](https://github.com/Ritapossible/AdversarialEval/pull/1). Thank you!
 
 [Footing](https://github.com/ace-coderr/osuwon/tree/main/miners/osuwon-footing) is not one of the Miners
-above. The page calls it directly (GET, no key, 10 second timeout) at
-`https://osuwon-footing.ace-won.workers.dev/footing`. It is Miner 7039 for DNS_RECORD_LOOKUP_GENERAL,
-and its validation read as pending on 23 December 2026, so Telegraph does not route to it yet.
+above. It is Miner 7039 for DNS_RECORD_LOOKUP_GENERAL, active and routable on the node since 24 December
+2026. At ace's request the page asks it by name through Telegraph: `/api/telegraph` with
+`{"call": "footing", "params": {...}}` sends `POST backend.telegraphprotocol.com/engine/ask/7039` with
+`{"method": "GET", "endpoint": "/footing", "payload": {"organisation": "<name>", "depth": "2"}}` (or
+`{"incident": "yotpo-2026-12"}`), $0.01 a question, and the card shows the receipt. Only those two
+shapes are accepted. If Telegraph cannot answer, the page calls
+`https://osuwon-footing.ace-won.workers.dev/footing` directly (GET, no key, 10 second timeout) and the
+card says so.
 
 | Card | Tab | Call |
 |---|---|---|

@@ -13,7 +13,7 @@ const GRID='https://telegraph-provider.vercel.app/api/aemo-exposure';
 const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registered Miner yet, called directly';
 const STORM='https://telegraph-provider.vercel.app/api/storm-grid';
 const STORM_BY='chrysolite-storm-fire-grid · /api/storm-grid · Miner 7066 (Chrysolite494), called directly; its entry check did not pass (23 Dec)';
-const FOOTING_BY='osuwon-footing · /footing · Miner 7039, called directly, validation pending';
+const FOOTING_BY='osuwon-footing · /footing · Miner 7039 (ace), asked by name through Telegraph';
 const NIGHT='https://nightshift-telegraph.vercel.app/api/miner/';
 const FOURCAST='https://miner.sportwarren.com/event-outcome';
 const FOURCAST_BY='fourcast-sports-intelligence (quincybob) \u00b7 /event-outcome \u00b7 Miner 6309, EVENT_OUTCOME_RESOLUTION_GENERAL, called directly, validation pending';
@@ -35,7 +35,29 @@ async function ask(slug,ep,body){
 
 // GET for Footing, same shape as ask(). body holds the fields fill() reads, raw keeps Footing's reply;
 // read() turns the reply's result into {verified, facts}. A timeout or an unexpected reply is "no answer".
+// Footing is asked by name through Telegraph (Miner 7039, at ace's request): Telegraph calls its /footing
+// endpoint and pays it, and the reply carries the receipt. If Telegraph cannot answer, the endpoint is
+// asked directly and the card says so.
 async function footing(params,read){
+  if(!TG.down){let r=null,j=null;
+    try{r=await fetch('/api/telegraph',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({call:'footing',params}),signal:AbortSignal.timeout(30000)});j=await r.json()}
+    catch(e){j={ok:false,error:String(e)}}
+    if(j&&j.ok&&j.raw&&j.raw.result){
+      TG.asked++;if(j.cached)TG.reused++;else TG.usd+=j.receipt.amount_usd||0;
+      TG.receipts.push({intent:j.intent,call:'footing',miner:j.miner,receipt:j.receipt,cached:j.cached});
+      const d=footingRead(j.raw,params,read,'Telegraph ask · Miner 7039 · /footing');d.tg=j;return d}
+    TG.direct++;const why={intent:'Footing (Miner 7039)',error:(j&&j.error)||'no answer',pay:!!r&&r.status===402};
+    if(why.pay)TG.down=why;
+    const d=await footingDirect(params,read);d.tgFail=why;return d}
+  const d=await footingDirect(params,read);d.tgFail=TG.down;d.tgSkip=true;return d;
+}
+function footingRead(j,params,read,url){
+  const {verified,facts}=read(j.result);
+  // Confirmation links are listed with their shops, so they are not repeated as sources.
+  const evidence=(j.sources||[]).filter(s=>!String(s.name).startsWith('Confirmation')).map(s=>({source:s.name,url:s.url,detail:s.date?`dated ${s.date}`:s.version?`version ${s.version}`:''}));
+  return {ok:true,status:200,ms:0,body:{answer:j.result.reason,evidence,limitations:j.limits,verified},raw:j,request:params,url,facts};
+}
+async function footingDirect(params,read){
   const url=FOOTING+'?'+new URLSearchParams(params),t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
   try{
     const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
@@ -242,7 +264,7 @@ async function tg(intent,params,fallback){
 }
 function tgLine(res){
   if(res.tg){const m=res.tg.miner||{},rc=res.tg.receipt||{};
-    return `<p class="tgline"><b>Asked through Telegraph</b> · ${esc(res.tg.intent)} · answered by Miner ${esc(m.id)} ${esc(m.name||m.slug||'')}${m.rank?` (rank ${esc(m.rank)})`:''}`+
+    return `<p class="tgline"><b>Asked through Telegraph</b> · ${esc(res.tg.intent)}${res.tg.endpoint?` · by name, its ${esc(res.tg.endpoint)} endpoint`:''} · answered by Miner ${esc(m.id)} ${esc(m.name||m.slug||'')}${m.rank?` (rank ${esc(m.rank)})`:''}`+
       `<br>Receipt <code title="${esc(rc.hash)}">${esc(short(rc.hash))}</code>${rc.amount_usd!=null?` · $${esc(rc.amount_usd)} test USDC`:''}${rc.epoch!=null?` · epoch ${esc(rc.epoch)}`:''}${rc.signal_hash?` · signal <code title="${esc(rc.signal_hash)}">${esc(short(rc.signal_hash))}</code>`:''}${res.tg.cached?' · reused from the same question asked minutes ago, not paid again':''}${res.tg.own_miner?' · <strong>routed to one of our own Miners</strong>':''}</p>`}
   if(res.tgFail){const f=res.tgFail;
     if(f.own)return `<p class="tgline dim">Not sent to Telegraph: our own Miner ranks first on ${esc(f.intent)}, and Cascade does not pay itself. Its own endpoint was asked directly; nothing was paid.</p>`;
@@ -803,7 +825,7 @@ function qShared(dom,mine){return askQ('sh:'+mine,`Which of ${dom}'s providers d
 // Footing (ace, Miner 7039): published supplier and customer links, each with a quote and its source.
 function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY,async()=>{
   const c=card($('c-org'),'links-'+norm(n.label),`Who relies on ${n.label}, and who sells to it?`,FOOTING_BY);
-  const {facts,...r}=await footing({organisation:n.label,depth:2},impact);r.direct='Footing (Miner 7039) is registered for DNS_RECORD_LOOKUP_GENERAL, so Telegraph cannot ask it for supplier links yet: called directly.';fill(c,r,facts);
+  const {facts,...r}=await footing({organisation:n.label,depth:2},impact);fill(c,r,facts);
   const x=r.raw&&r.raw.result;if(!r.ok||!x||x.recognised!==true)return {ok:r.ok,note:'not in its list'};
   const h=n.kind==='origin'?hub('links'):n.id,found=[];
   const put=(o,side)=>{let par=h;

@@ -43,6 +43,10 @@ INTENTS = {
 }
 # Intents asked of one named Miner, never routed: the Miners a caller may name for each.
 PINNED = {"CVE_LOOKUP_CVSS": ("6227",)}  # nightshift-cve (NIGHTSHIFT, dc / onchaindc), at its builder's request
+# Named Miners asked for one endpoint of their own through Telegraph (the MCP's direct call: method, endpoint,
+# payload), where the Miner's registered intent does not cover the question. Footing (ace) asked for this.
+CALLS = {"footing": {"miner": "7039", "intent": "DNS_RECORD_LOOKUP_GENERAL", "endpoint": "/footing"}}
+SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{2,60}")
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055"})
 # Our Miner on each intent, whose rank is checked before paying for a routed question.
@@ -116,6 +120,8 @@ def check(req: object) -> tuple[str | None, dict, str | None, str | None]:
     """(intent, params, miner, problem). Unknown fields are dropped; every required one must be text."""
     if not isinstance(req, dict):
         return None, {}, None, "the body must be a JSON object"
+    if "call" in req:
+        return check_call(req)
     intent = req.get("intent")
     if intent not in INTENTS:
         return None, {}, None, f"intent must be one of {', '.join(INTENTS)}"
@@ -146,10 +152,31 @@ def check(req: object) -> tuple[str | None, dict, str | None, str | None]:
     return intent, params, miner, None
 
 
+def check_call(req: dict) -> tuple[str | None, dict, str | None, str | None]:
+    """A named Miner's own endpoint: only the calls in CALLS, only their known fields."""
+    name = req.get("call")
+    if name not in CALLS:
+        return None, {}, None, f"call must be one of {', '.join(CALLS)}"
+    raw = req.get("params") if isinstance(req.get("params"), dict) else {}
+    org, inc = raw.get("organisation"), raw.get("incident")
+    if isinstance(org, str) and org.strip() and inc is None:
+        if len(org) > 120:
+            return name, {}, None, "organisation is longer than 120 characters"
+        depth = str(raw.get("depth", "2"))
+        if depth not in ("1", "2"):
+            return name, {}, None, "depth must be 1 or 2"
+        return name, {"organisation": org.strip(), "depth": depth}, CALLS[name]["miner"], None
+    if isinstance(inc, str) and SLUG_RE.fullmatch(inc) and org is None:
+        return name, {"incident": inc}, CALLS[name]["miner"], None
+    return name, {}, None, "give organisation (with depth 1 or 2) or an incident id, not both"
+
+
 def ask_body(intent: str, params: dict, miner: str | None) -> dict:
     """What Telegraph is sent. A routed ask carries the spend cap and retry key the official MCP sends; the
     named-Miner route refuses both (MCP 2.4.4, askMiner), so a pinned ask is the plain query or params. A
     plain-text question goes in "query" (MCP askBody); the route refuses a "question" field."""
+    if intent in CALLS:
+        return {"method": "GET", "endpoint": CALLS[intent]["endpoint"], "payload": params}
     if intent == "CVE_LOOKUP_CVSS":
         body = {"query": f"What is the CVSS v3 base score of {params['cve_id']}?", "intent": intent}
     else:
@@ -242,6 +269,8 @@ def ask(body: bytes, client: str, state: State, call=upstream, rank=own_rank) ->
         return (502 if status in (0, 200) else status), {
             "ok": False, "intent": intent, "upstream_status": status, "error": msg}
     out = shape(intent, up, miner)
+    if intent in CALLS:
+        out.update(call=intent, intent=CALLS[intent]["intent"], endpoint=CALLS[intent]["endpoint"])
     out["own_miner"] = out["miner"]["id"] in OWN_MINERS
     state.store(key, out)
     return 200, out

@@ -169,6 +169,26 @@ class OwnMiners(unittest.TestCase):
         self.assertEqual(len(sent["idempotencyKey"]), 36)
 
 
+class FootingCall(unittest.TestCase):
+    def test_organisation_call_pinned_to_7039(self):
+        fake = Fake()
+        st, out = ask({"call": "footing", "params": {"organisation": "Woolworths Group Limited", "depth": 2}}, call=fake)
+        self.assertEqual(st, 200)
+        self.assertEqual(fake.calls, [("footing", {"organisation": "Woolworths Group Limited", "depth": "2"}, "7039")])
+        self.assertEqual((out["call"], out["intent"], out["endpoint"]), ("footing", "DNS_RECORD_LOOKUP_GENERAL", "/footing"))
+        self.assertEqual(T.ask_body("footing", {"incident": "yotpo-2026-12"}, "7039"),
+                         {"method": "GET", "endpoint": "/footing", "payload": {"incident": "yotpo-2026-12"}})
+
+    def test_bad_calls_refused_before_sending(self):
+        fake = Fake()
+        for req in ({"call": "other", "params": {"incident": "yotpo-2026-12"}},
+                    {"call": "footing", "params": {"incident": "../x"}},
+                    {"call": "footing", "params": {"organisation": "A", "depth": 5}},
+                    {"call": "footing", "params": {"organisation": "A", "incident": "yotpo-2026-12"}}):
+            self.assertEqual(ask(req, call=fake)[0], 400, req)
+        self.assertEqual(fake.calls, [])
+
+
 class CveLookup(unittest.TestCase):
     def test_pinned_to_nightshift_cve_with_a_plain_question(self):
         fake = Fake()
