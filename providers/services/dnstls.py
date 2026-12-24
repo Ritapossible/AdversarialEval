@@ -145,15 +145,23 @@ def _record_type(body: dict, names: tuple[str, ...], allowed: tuple[str, ...]) -
     return t
 
 
+# A DNS name as given, underscore labels included (_dmarc, selector._domainkey, _mta-sts, _smtp._tls).
+# Hostname parsing drops those labels, which would look up a different name than the one asked.
+DNS_NAME_RE = re.compile(r"(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", re.I)
+
+
 def _domain(body: dict, names: tuple[str, ...]) -> str:
     flat = P.flatten(body)
-    for k in names:  # an IP for PTR, or a hostname
+    for k in names:  # an IP for PTR, or a DNS name exactly as given
         v = flat.get(k)
         if isinstance(v, str) and v.strip():
             try:
                 return str(ipaddress.ip_address(v.strip()))
             except ValueError:
                 pass
+            t = v.strip().rstrip(".").lower()
+            if DNS_NAME_RE.fullmatch(t):
+                return t
     h = P.host(body, names)
     if not h:
         raise MissingParam("no domain name in the request")
@@ -169,11 +177,18 @@ def handle_dns(body: dict, f: Fetcher) -> Answer:
 
 def handle_email(body: dict, f: Fetcher) -> Answer:
     domain = _domain(body, ("domain", "name", "host"))
-    aliases = tuple(EMAIL_ALIASES)
+    aliases = tuple(EMAIL_ALIASES) + ("DKIM",)
     rtype = _record_type(body, ("record_type", "type", "rrtype"), tuple(TYPES) + aliases)
     lim = []
-    if rtype in EMAIL_ALIASES:
+    if rtype == "DKIM":
+        if "._domainkey." not in "." + domain:
+            raise MissingParam("DKIM records live at <selector>._domainkey.<domain>: give the full name with its selector")
+        lim.append(f"DKIM is not a DNS record type: the TXT record at {domain} was looked up.")
+        rtype = "TXT"
+    elif rtype in EMAIL_ALIASES:
         real, prefix = EMAIL_ALIASES[rtype]
+        if prefix and domain.startswith(prefix):
+            prefix = ""  # the name asked already carries the label
         lim.append(f"{rtype} is not a DNS record type: the {real} record at {prefix}{domain} was looked up.")
         domain, rtype = prefix + domain, real
     return dns_answer(domain, rtype, f, field="lookup_ok", decide=lambda r: r["status"] == 0, extra_lim=lim)

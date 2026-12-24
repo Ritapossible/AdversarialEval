@@ -301,6 +301,22 @@ class DnsTls(unittest.TestCase):
         r, f = doh_routes("nope.example", "MX", (3, 0), (3, 0))
         self.assertIs(self.ask("/email", {"domain": "nope.example", "record_type": "MX"}, r, f)[1]["lookup_ok"], False)
 
+    def test_email_keeps_underscore_labels(self):
+        # The name asked is looked up as given: _dmarc.x is not x.
+        r, f = doh_routes("_dmarc.example.org", "TXT", (3, 0), (3, 0))
+        _, a = self.ask("/email", {"domain": "_dmarc.example.org", "record_type": "TXT"}, r, f)
+        self.assertEqual((a["lookup_ok"], a["name"]), (False, "_dmarc.example.org"))
+        r, f = doh_routes("_dmarc.google.com", "TXT", (0, 1), (0, 1))
+        _, a = self.ask("/email", {"domain": "_dmarc.google.com", "record_type": "DMARC"}, r, f)
+        self.assertEqual(a["name"], "_dmarc.google.com")  # no doubled prefix
+        r, f = doh_routes("google._domainkey.gmail.com", "TXT", (0, 1), (0, 1))
+        _, a = self.ask("/email", {"domain": "google._domainkey.gmail.com", "record_type": "DKIM"}, r, f)
+        self.assertEqual((a["lookup_ok"], a["name"], a["record_type"]), (True, "google._domainkey.gmail.com", "TXT"))
+        self.assertEqual(self.ask("/email", {"domain": "gmail.com", "record_type": "DKIM"})[0], 400)
+        r, f = doh_routes("_smtp._tls.gmail.com", "TXT", (0, 1), (0, 1))
+        _, a = self.ask("/dns", {"name": "_smtp._tls.gmail.com", "record_type": "TXT"}, r, f)
+        self.assertEqual((a["has_record"], a["name"]), (True, "_smtp._tls.gmail.com"))
+
     def test_ptr_and_missing_type(self):
         r, f = doh_routes("8.8.8.8.in-addr.arpa", "PTR", (0, 1), (0, 1))
         self.assertIs(self.ask("/dns", {"name": "8.8.8.8", "record_type": "PTR"}, r, f)[1]["has_record"], True)
