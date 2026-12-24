@@ -338,9 +338,19 @@ How the card reads the answer:
 ## What suppliers owe when a disruption lasts: `sensei-disruption-cost` (Miner 7040)
 
 Another builder's Miner ([DEFI SENSEI](https://github.com/defisensei-maxxing/telegraph-contract-triggers)),
-registered for CONTRACT_OBLIGATION_AUDIT_GENERAL. Its validation read as pending on 23 December 2026, so the
-page calls it directly (POST, no key, 10 second timeout). Under My Footprint, one button sends three
-contracts and asks about 24 hours, 7 days and 30 days.
+registered for CONTRACT_OBLIGATION_AUDIT_GENERAL. Since 24 December 2026 the page asks it **by name through
+Telegraph**, at its builder's request: the proxy sends `{"method":"POST","endpoint":"/disruption-cost",
+"payload":…}` to `POST /engine/ask/7040` ($0.01, receipt on the card). The Miner is active and routable; its
+validation ended inconclusive. The proxy holds the three example contracts itself and refuses any
+contract text from the page. If Telegraph cannot answer, the card falls back to the Miner's own address
+(POST, no key, 10 second timeout) and says so. Under My Footprint, one button asks about 24 hours, 7 days
+and 30 days.
+
+First call through Telegraph (24 Dec 2026, epoch 267): AUD 34,000 owed at 24 hours, 58,000 at 7 days,
+80,000 at 30 days across the three suppliers; receipt
+`0xd6ccdc1471e3ca8297dad98fa2d6ecdf8dd676da1d14e445aa486be04a3ab669`.
+
+Direct call, for reference:
 
 ```sh
 curl -s https://34-153-169-35.sslip.io/disruption-cost -H 'content-type: application/json' \

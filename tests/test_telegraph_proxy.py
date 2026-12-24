@@ -189,6 +189,23 @@ class FootingCall(unittest.TestCase):
         self.assertEqual(fake.calls, [])
 
 
+class CostCall(unittest.TestCase):
+    def test_sends_only_the_fixed_examples_to_7040(self):
+        fake = Fake()
+        st, out = ask({"call": "cost"}, call=fake)
+        self.assertEqual(st, 200)
+        self.assertEqual(fake.calls, [("cost", T.COST_PAYLOAD, "7040")])
+        self.assertEqual((out["intent"], out["endpoint"]), ("CONTRACT_OBLIGATION_AUDIT_GENERAL", "/disruption-cost"))
+        body = T.ask_body("cost", T.COST_PAYLOAD, "7040")
+        self.assertEqual((body["method"], body["endpoint"]), ("POST", "/disruption-cost"))
+        self.assertTrue(all(c["supplier"].startswith("Example ") for c in body["payload"]["contracts"]))
+
+    def test_visitor_text_is_refused(self):
+        fake = Fake()
+        self.assertEqual(ask({"call": "cost", "params": {"contracts": [{"terms": "my real contract"}]}}, call=fake)[0], 400)
+        self.assertEqual(fake.calls, [])
+
+
 class CveLookup(unittest.TestCase):
     def test_pinned_to_nightshift_cve_with_a_plain_question(self):
         fake = Fake()

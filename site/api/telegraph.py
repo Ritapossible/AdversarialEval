@@ -45,7 +45,20 @@ INTENTS = {
 PINNED = {"CVE_LOOKUP_CVSS": ("6227",)}  # nightshift-cve (NIGHTSHIFT, dc / onchaindc), at its builder's request
 # Named Miners asked for one endpoint of their own through Telegraph (the MCP's direct call: method, endpoint,
 # payload), where the Miner's registered intent does not cover the question. Footing (ace) asked for this.
-CALLS = {"footing": {"miner": "7039", "intent": "DNS_RECORD_LOOKUP_GENERAL", "endpoint": "/footing"}}
+CALLS = {"footing": {"miner": "7039", "intent": "DNS_RECORD_LOOKUP_GENERAL", "endpoint": "/footing", "method": "GET"},
+         # sensei-disruption-cost (Go Hard Sensei), at its builder's request. Its host logs request text, so
+         # the proxy sends only the fixed invented contracts below and takes nothing from the visitor.
+         "cost": {"miner": "7040", "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL", "endpoint": "/disruption-cost",
+                  "method": "POST"}}
+COST_PAYLOAD = {"lasts_hours": [24, 168, 720], "contracts": [
+    {"id": "hosting", "supplier": "Example cloud host", "terms": "Monthly fee AUD 120,000. Service credit of 10% of the "
+     "monthly fee if availability falls below 99.9%, and 25% if it falls below 99.0%. The customer may terminate if an "
+     "outage lasts more than 72 hours."},
+    {"id": "carrier", "supplier": "Example freight carrier",
+     "terms": "Delay damages of AUD 2,000 per day of delay, capped at AUD 30,000."},
+    {"id": "payments", "supplier": "Example payments provider", "terms": "Monthly fee AUD 40,000. Service credit of 5% "
+     "of the monthly fee for each full 24 hours of outage, capped at 50% of the monthly fee. No credit is due if the "
+     "outage is caused by a third-party network failure."}]}
 SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{2,60}")
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 OWN_MINERS = frozenset({"6350", "6493", "6494", "6499", "6677", "6678", "6758", "7043", "7054", "7055"})
@@ -158,6 +171,10 @@ def check_call(req: dict) -> tuple[str | None, dict, str | None, str | None]:
     if name not in CALLS:
         return None, {}, None, f"call must be one of {', '.join(CALLS)}"
     raw = req.get("params") if isinstance(req.get("params"), dict) else {}
+    if name == "cost":
+        if raw:
+            return name, {}, None, "the cost call takes no params: it only ever sends Cascade's example contracts"
+        return name, COST_PAYLOAD, CALLS[name]["miner"], None
     org, inc = raw.get("organisation"), raw.get("incident")
     if isinstance(org, str) and org.strip() and inc is None:
         if len(org) > 120:
@@ -176,7 +193,7 @@ def ask_body(intent: str, params: dict, miner: str | None) -> dict:
     named-Miner route refuses both (MCP 2.4.4, askMiner), so a pinned ask is the plain query or params. A
     plain-text question goes in "query" (MCP askBody); the route refuses a "question" field."""
     if intent in CALLS:
-        return {"method": "GET", "endpoint": CALLS[intent]["endpoint"], "payload": params}
+        return {"method": CALLS[intent]["method"], "endpoint": CALLS[intent]["endpoint"], "payload": params}
     if intent == "CVE_LOOKUP_CVSS":
         body = {"query": f"What is the CVSS v3 base score of {params['cve_id']}?", "intent": intent}
     else:

@@ -8,7 +8,7 @@ const PORT_BY='countersign-maritime · /port · Miner 6596 (Anthony), called dir
 const WHATIF='https://countersign.ink/api/miners/countersign-supply-chain/propagate';
 const WHATIF_BY='countersign-supply-chain · /propagate (Anthony) · combines Miners 6596, 6515 and 7039 · called directly';
 const COST='https://34-153-169-35.sslip.io/disruption-cost';
-const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (DEFI SENSEI), called directly, validation pending';
+const COST_BY='sensei-disruption-cost · /disruption-cost · Miner 7040 (Go Hard Sensei), asked by name through Telegraph';
 const GRID='https://telegraph-provider.vercel.app/api/aemo-exposure';
 const GRID_BY='aemo-exposure · /api/aemo-exposure (Chrysolite) · not a registered Miner yet, called directly';
 const STORM='https://telegraph-provider.vercel.app/api/storm-grid';
@@ -166,12 +166,25 @@ function costTable(j){
     row('<strong>All three</strong>',j.totals.map(t=>`<strong>${t.owed.map(o=>money(o.currency,o.amount)).join(' + ')||'cannot be worked out'}</strong>`))+'</tbody></table>';
 }
 
+// Asked through Telegraph by name (the proxy sends the same three example contracts and takes nothing from
+// the page); the Miner's own address is the fallback when Telegraph cannot answer.
 async function costAsk(){
   const req={contracts:COST_EXAMPLES,lasts_hours:[24,168,720]},t0=performance.now(),ms=()=>Math.round(performance.now()-t0);
+  let tg=null,tgFail=null;
+  if(!TG.down){let r=null;
+    try{r=await fetch('/api/telegraph',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({call:'cost'}),signal:AbortSignal.timeout(30000)});tg=await r.json()}
+    catch(e){tg={ok:false,error:String(e)}}
+    if(tg&&tg.ok&&tg.answer&&tg.answer.providers){
+      TG.asked++;if(tg.cached)TG.reused++;else TG.usd+=tg.receipt.amount_usd||0;
+      TG.receipts.push({intent:tg.intent,call:'cost',miner:tg.miner,receipt:tg.receipt,cached:tg.cached});
+    }else{TG.direct++;tgFail={intent:'Disruption cost (Miner 7040)',error:(tg&&tg.error)||'no answer',pay:!!r&&r.status===402};if(tgFail.pay)TG.down=tgFail;tg=null}
+  }else tgFail=TG.down;
   try{
-    const r=await fetch(COST,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req),signal:AbortSignal.timeout(10000)});
-    const j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
-    if(!r.ok||j.error||!j.providers||!j.totals)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url:COST,facts:[]};
+    let r={ok:true,status:200},j,url='Telegraph ask · Miner 7040 · /disruption-cost';
+    if(tg)j=tg.answer;
+    else{url=COST;r=await fetch(COST,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req),signal:AbortSignal.timeout(10000)});
+      j=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}))}
+    if(!r.ok||j.error||!j.providers||!j.totals)return {ok:false,status:r.status,ms:ms(),body:{error:String(j.error||'HTTP '+r.status)},raw:j,request:req,url,tg:tg||undefined,tgFail:tgFail||undefined,facts:[]};
     const unsure=j.providers.flatMap(p=>(p.exclusions||[]).filter(e=>e.status!=='applied').map(e=>`${esc(p.provider)}: exclusion for ${esc(e.cause)}, ${esc(e.status)}`));
     const facts=[
       '<strong>Invented contracts, not real companies\'.</strong> Nothing you typed on this page is sent.',
@@ -180,8 +193,8 @@ async function costAsk(){
       (j.missing||[]).length?`Missing from the terms: ${list(j.missing)}`:'',
       `<details><summary>The three example contracts</summary><ul>${COST_EXAMPLES.map(c=>`<li><strong>${esc(c.supplier)}</strong>: ${esc(c.terms)}</li>`).join('')}</ul></details>`,
       `<details><summary>The working (${(j.obligations||[]).length} lines)</summary><ul>${(j.obligations||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ul></details>`].filter(Boolean);
-    return {ok:true,status:r.status,ms:ms(),chip:['warn','example contracts'],
-      body:{answer:j.summary,limitations:j.assumptions,verified:true},raw:j,request:req,url:COST,facts};
+    return {ok:true,status:r.status,ms:ms(),chip:['warn','example contracts'],tg:tg||undefined,tgFail:tgFail||undefined,
+      body:{answer:j.summary,limitations:j.assumptions,verified:true},raw:j,request:req,url,facts};
   }catch(e){return {ok:false,status:0,ms:ms(),body:{error:String(e)},request:req,url:COST,facts:[]}}
 }
 
