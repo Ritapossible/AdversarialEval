@@ -3,7 +3,7 @@ kind: "miner"
 slug: "fx-now-usd"
 protocol: "generic"
 name: "FX Now USD/EUR, USD/SEK, USD/CAD (live mid-market) by AdversarialEval"
-description: "How many euro, Swedish kronor or Canadian dollars one US dollar buys right now, mid-market: Coinbase's live rates and Kraken's FX order book (EUR, CAD), asked at once and averaged when they agree within 0.25%. A once-a-day reference rate is only a cross-check and a last resort, and the answer says when it is used. Sources: Coinbase exchange rates API (public API); Kraken public market data (public market data API); ExchangeRate-API open access rates (free, attribution required: Rates By Exchange Rate API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+description: "How many euro, Swedish kronor or Canadian dollars one US dollar buys, mid-market: the median of up to five independent feeds asked at once (Coinbase and Kraken live; the ECB, FloatRates and ExchangeRate-API daily), so one drifting feed cannot move the answer. Every feed's rate is returned beside it, and any feed more than 1% off is named and left out. Sources: Coinbase exchange rates API (public API); Kraken public market data (public market data API); ECB euro reference rates via Frankfurter (open source API over ECB public data); FloatRates daily exchange rate feed (free public feed); ExchangeRate-API open access rates (free, attribution required: Rates By Exchange Rate API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 30
@@ -24,7 +24,7 @@ endpoints:
     external_path: "/p/fx-now-usd/eur"
     method: "POST"
     content_type: "application/json"
-    description: "How many euro one US dollar buys now (USD/EUR mid-market), from live Coinbase and Kraken rates."
+    description: "How many euro one US dollar buys now (USD/EUR mid-market): the median of live and daily feeds (Coinbase, Kraken, ECB, FloatRates, ExchangeRate-API)."
     intents:
       - "FX_NOW_EUR"
     params:
@@ -40,7 +40,7 @@ endpoints:
     external_path: "/p/fx-now-usd/sek"
     method: "POST"
     content_type: "application/json"
-    description: "How many Swedish kronor one US dollar buys now (USD/SEK mid-market), from live Coinbase rates."
+    description: "How many Swedish kronor one US dollar buys now (USD/SEK mid-market): the median of live and daily feeds (Coinbase, ECB, FloatRates, ExchangeRate-API)."
     intents:
       - "FX_NOW_SEK"
     params:
@@ -56,7 +56,7 @@ endpoints:
     external_path: "/p/fx-now-usd/cad"
     method: "POST"
     content_type: "application/json"
-    description: "How many Canadian dollars one US dollar buys now (USD/CAD mid-market), from live Coinbase and Kraken rates."
+    description: "How many Canadian dollars one US dollar buys now (USD/CAD mid-market): the median of live and daily feeds (Coinbase, Kraken, ECB, FloatRates, ExchangeRate-API)."
     intents:
       - "FX_NOW_CAD"
     params:
@@ -84,19 +84,15 @@ output_schema:
     rate:
       type:
         - "number"
-        - "None"
+        - "null"
       minimum: 0
-      description: "Units of the currency one US dollar buys (mid-market); None when unknown"
+      description: "Units of the currency one US dollar buys (mid-market); null when unknown"
     currency:
       type: "string"
     quote:
       type: "string"
-    live_rates:
+    feed_rates:
       type: "object"
-    daily_reference:
-      type:
-        - "number"
-        - "None"
     rate_source:
       type: "string"
     verified:

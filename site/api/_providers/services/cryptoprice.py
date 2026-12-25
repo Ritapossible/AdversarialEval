@@ -211,10 +211,10 @@ SERVICE = Service(
             "price_usd": {
                 "type": [
                     "number",
-                    "None"
+                    "null"
                 ],
                 "minimum": 0,
-                "description": "Current price in US dollars; None when unknown"
+                "description": "Current price in US dollars; null when unknown"
             },
             "symbol": {
                 "type": "string"

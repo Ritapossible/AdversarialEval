@@ -39,34 +39,34 @@ SERVICE = Service(
             "cve_id": {
                 "type": [
                     "string",
-                    "None"
+                    "null"
                 ]
             },
             "cvss_score": {
                 "type": [
                     "number",
-                    "None"
+                    "null"
                 ],
                 "minimum": 0,
                 "maximum": 10,
-                "description": "CVSS v3 base score (0-10); None when unknown"
+                "description": "CVSS v3 base score (0-10); null when unknown"
             },
             "severity": {
                 "type": [
                     "string",
-                    "None"
+                    "null"
                 ]
             },
             "cvss_version": {
                 "type": [
                     "string",
-                    "None"
+                    "null"
                 ]
             },
             "score_source": {
                 "type": [
                     "string",
-                    "None"
+                    "null"
                 ]
             },
             "verified": {

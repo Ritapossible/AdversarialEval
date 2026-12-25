@@ -61,39 +61,46 @@ class Crypto(unittest.TestCase):
         self.assertFalse(out["verified"])
 
 
-def fx_routes(cb="0.9300", kr=("1.0750", "1.0752"), ea=0.95):
+def fx_routes(cb="0.9300", kr=("1.0750", "1.0752"), ecb=0.9310, fl=0.9305, ea=0.9302, sek=10.5):
     r = {}
     if cb:
-        r[FX.COINBASE] = (200, {"data": {"currency": "USD", "rates": {"EUR": cb, "SEK": "10.5", "CAD": "1.43"}}})
+        r[FX.COINBASE] = (200, {"data": {"currency": "USD", "rates": {"EUR": cb, "SEK": str(sek - 0.02), "CAD": "1.43"}}})
     if kr:
         r[FX.KRAKEN.format(pair="EURUSD")] = (200, {"error": [], "result": {"ZEURZUSD": {"b": [kr[0]], "a": [kr[1]]}}})
+    if ecb:
+        r[FX.ECB] = (200, {"date": "2026-12-24", "rates": {"EUR": ecb, "SEK": sek, "CAD": 1.436}})
+    if fl:
+        r[FX.FLOAT] = (200, {"eur": {"rate": fl, "date": "d"}, "sek": {"rate": sek - 0.005, "date": "d"}})
     if ea:
-        r[FX.ERAPI] = (200, {"rates": {"EUR": ea, "SEK": 10.4, "CAD": 1.44}, "time_last_update_utc": "Thu, 24 Dec 2026"})
+        r[FX.ERAPI] = (200, {"rates": {"EUR": ea, "SEK": sek - 0.01, "CAD": 1.435}, "time_last_update_utc": "d"})
     return r
 
 
 class Fx(unittest.TestCase):
-    def test_live_sources_averaged(self):
+    def test_median_of_five_feeds(self):
         st, out = ask(FXS, "/eur", {"currency": "EUR"}, fx_routes(), intent="FX_NOW_EUR")
         self.assertEqual(st, 200)
-        self.assertAlmostEqual(out["rate"], (0.93 + 1 / 1.0751) / 2, places=5)
+        vals = sorted([0.93, 1 / 1.0751, 0.931, 0.9305, 0.9302])
+        self.assertAlmostEqual(out["rate"], vals[2], places=6)
+        self.assertEqual(len(out["feed_rates"]), 5)
         self.assertEqual(out["confidence"], 1.0)
-        self.assertTrue(any("daily reference" in x for x in out["limitations"]))   # 0.95 is >1% away
 
-    def test_disagreement_answers_the_order_book(self):
-        _, out = ask(FXS, "/eur", {}, fx_routes(cb="0.9500"))
-        self.assertAlmostEqual(out["rate"], 1 / 1.0751, places=5)
-        self.assertEqual(out["confidence"], 0.8)
+    def test_one_drifting_feed_cannot_move_it(self):
+        _, out = ask(FXS, "/eur", {}, fx_routes(cb="0.9600"))       # Coinbase 3% off: named and left out
+        self.assertLess(abs(out["rate"] - 0.9305), 0.001)
+        self.assertTrue(any("coinbase" in x for x in out["limitations"]))
 
-    def test_daily_rate_only_as_last_resort(self):
-        _, out = ask(FXS, "/eur", {}, fx_routes(cb=None, kr=None))
-        self.assertEqual((out["rate"], out["confidence"]), (0.95, 0.6))
+    def test_sek_from_four_feeds(self):
+        _, out = ask(FXS, "/sek", {}, fx_routes(), intent="FX_NOW_SEK")
+        self.assertEqual(len(out["feed_rates"]), 4)                  # no Kraken SEK market
+        self.assertAlmostEqual(out["rate"], (10.49 + 10.495) / 2, places=6)
+        self.assertEqual(out["confidence"], 1.0)
+
+    def test_single_feed_and_nothing(self):
+        _, out = ask(FXS, "/eur", {}, fx_routes(cb=None, kr=None, ecb=None, fl=None))
+        self.assertEqual((out["rate"], out["confidence"]), (0.9302, 0.6))
         _, out = ask(FXS, "/eur", {}, {})
         self.assertIsNone(out["rate"])
-
-    def test_sek_from_coinbase(self):
-        _, out = ask(FXS, "/sek", {}, fx_routes(), intent="FX_NOW_SEK")
-        self.assertEqual((out["rate"], out["confidence"]), (10.5, 0.9))
 
 
 class Cvss(unittest.TestCase):
