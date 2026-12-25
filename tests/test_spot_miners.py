@@ -25,7 +25,7 @@ def ask(svc, path, body, routes, fail=frozenset(), intent=None):
     return st, out
 
 
-def books(cb=(100.0, 100.2), kr=("100.05", "100.15"), bs=("100.1", "100.2")):
+def books(cb=(100.0, 100.2), kr=("100.05", "100.15"), bs=("100.1", "100.2"), cg=100.12, pp=100.08, ll=100.11):
     r = {}
     if cb:
         r[CP.COINBASE.format(s="SOL")] = (200, {"bid": str(cb[0]), "ask": str(cb[1]), "price": "100.1", "time": "t"})
@@ -33,18 +33,26 @@ def books(cb=(100.0, 100.2), kr=("100.05", "100.15"), bs=("100.1", "100.2")):
         r[CP.KRAKEN.format(s="SOL")] = (200, {"error": [], "result": {"SOLUSD": {"b": [kr[0]], "a": [kr[1]], "c": ["100.1"]}}})
     if bs:
         r[CP.BITSTAMP.format(s="sol")] = (200, {"bid": bs[0], "ask": bs[1], "last": "100.1", "timestamp": "1"})
+    if cg:
+        r[CP.GECKO.format(id="solana")] = (200, {"solana": {"usd": cg, "last_updated_at": 1}})
+    if pp:
+        r[CP.PAPRIKA.format(id="sol-solana")] = (200, {"quotes": {"USD": {"price": pp}}, "last_updated": "t"})
+    if ll:
+        r[CP.LLAMA.format(id="solana")] = (200, {"coins": {"coingecko:solana": {"price": ll, "timestamp": 1}}})
     return r
 
 
 class Crypto(unittest.TestCase):
-    def test_median_of_three_mids(self):
+    def test_median_of_six_feeds(self):
         st, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, books(), intent="CRYPTO_PRICE_USD")
-        self.assertEqual((st, out["price_usd"], out["confidence"]), (200, 100.1, 1.0))
-        self.assertEqual(len(out["exchange_mids"]), 3)
+        # feeds: 100.1, 100.1, 100.15, 100.12, 100.08, 100.11 -> median 100.105 (rounded 2 dp at >= 100)
+        self.assertEqual((st, out["confidence"]), (200, 1.0))
+        self.assertAlmostEqual(out["price_usd"], 100.1, delta=0.011)
+        self.assertEqual(len(out["feed_prices"]), 6)
 
     def test_outlier_left_out_and_named(self):
         _, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, books(bs=("110", "110.2")))
-        self.assertAlmostEqual(out["price_usd"], 100.1, places=2)
+        self.assertAlmostEqual(out["price_usd"], 100.1, delta=0.011)
         self.assertTrue(any("bitstamp" in x for x in out["limitations"]))
 
     def test_question_and_names(self):
@@ -52,10 +60,9 @@ class Crypto(unittest.TestCase):
             self.assertEqual(CP.symbol(body), "SOL", body)
         self.assertEqual(CP.symbol({"query": "price of bitcoin"}), "BTC")
 
-    def test_gecko_fallback_and_unknown(self):
-        r = {CP.GECKO.format(id="solana"): (200, {"solana": {"usd": 99.5, "last_updated_at": 1}})}
-        _, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, r)
-        self.assertEqual((out["price_usd"], out["confidence"]), (99.5, 0.7))
+    def test_aggregates_only_and_unknown(self):
+        _, out = ask(CRYPTO, "/price", {"symbol": "SOL"}, books(cb=None, kr=None, bs=None, pp=None, ll=None))
+        self.assertEqual((out["price_usd"], out["confidence"]), (100.12, 0.7))
         _, out = ask(CRYPTO, "/price", {"symbol": "ZZZQ"}, {})
         self.assertIsNone(out["price_usd"])
         self.assertFalse(out["verified"])

@@ -1,14 +1,15 @@
-"""Crypto spot price in US dollars: the median of three exchanges' live order books.
+"""Crypto spot price in US dollars: the median of three exchanges and three market-wide aggregates.
 
 Intent: /price  CRYPTO_PRICE_USD  price_usd
 
 The rule:
-  1. Coinbase Exchange, Kraken and Bitstamp are asked at once for the asset's USD pair; each gives
-     the mid of its best bid and ask (the last trade when a book is one-sided).
-  2. The answer is the median of the mids that came back. All within 0.5% of the median: verified,
-     confidence 1.0. A mid further out is listed and left out of the median.
-  3. With no exchange answering, CoinGecko's aggregate price is used, with confidence 0.7.
-     An asset none of them lists is null, never a guess.
+  1. Six feeds are asked at once. Exchanges: Coinbase Exchange, Kraken and Bitstamp, each giving the
+     mid of its best bid and ask on the USD pair (the last trade when a book is one-sided).
+     Aggregates: CoinGecko, CoinPaprika and DefiLlama, each a volume-weighted price across many markets.
+  2. The answer is the median of the feeds that came back; any feed more than 0.5% from it is named
+     and left out. One exchange's book or one aggregate's lag cannot move a median of five or six.
+  3. Confidence 1.0 with four or more feeds and none left out, lower with fewer. An asset no feed
+     lists is null, never a guess.
 """
 from __future__ import annotations
 
@@ -26,6 +27,8 @@ COINBASE = "https://api.exchange.coinbase.com/products/{s}-USD/ticker"
 KRAKEN = "https://api.kraken.com/0/public/Ticker?pair={s}USD"
 BITSTAMP = "https://www.bitstamp.net/api/v2/ticker/{s}usd/"
 GECKO = "https://api.coingecko.com/api/v3/simple/price?ids={id}&vs_currencies=usd&include_last_updated_at=true"
+PAPRIKA = "https://api.coinpaprika.com/v1/tickers/{id}?quotes=USD"
+LLAMA = "https://coins.llama.fi/prices/current/coingecko:{id}"
 AGREE = 0.005
 UA = {"User-Agent": "adversarialeval-providers/0.1"}
 # Names people write for the largest assets, and CoinGecko's ids for the fallback.
@@ -116,10 +119,57 @@ def bitstamp(s: str, f: Fetcher) -> tuple[float | None, Evidence]:
     return p, ev
 
 
+PAPRIKA_ID = {"BTC": "btc-bitcoin", "ETH": "eth-ethereum", "SOL": "sol-solana", "BNB": "bnb-binance-coin",
+              "XRP": "xrp-xrp", "ADA": "ada-cardano", "DOGE": "doge-dogecoin", "TRX": "trx-tron",
+              "DOT": "dot-polkadot", "LTC": "ltc-litecoin", "LINK": "link-chainlink", "AVAX": "avax-avalanche",
+              "TON": "toncoin-the-open-network", "SHIB": "shib-shiba-inu", "XLM": "xlm-stellar",
+              "XMR": "xmr-monero", "UNI": "uni-uniswap", "SUI": "sui-sui", "USDT": "usdt-tether",
+              "USDC": "usdc-usd-coin"}
+
+
+def coingecko(s: str, f: Fetcher) -> tuple[float | None, Evidence | None]:
+    gid = GECKO_ID.get(s)
+    if not gid:
+        return None, None
+    r = f.get(GECKO.format(id=gid), headers=UA, ttl=15)
+    v = (r.json().get(gid) or {}) if r.status == 200 else {}
+    p = v.get("usd")
+    return ((float(p) if isinstance(p, (int, float)) and p > 0 else None),
+            Evidence("CoinGecko aggregate price", f"https://www.coingecko.com/en/coins/{gid}",
+                     f"{p} USD, updated {v.get('last_updated_at')}" if p else f"HTTP {r.status}"))
+
+
+def coinpaprika(s: str, f: Fetcher) -> tuple[float | None, Evidence | None]:
+    pid = PAPRIKA_ID.get(s)
+    if not pid:
+        return None, None
+    r = f.get(PAPRIKA.format(id=pid), headers=UA, ttl=15)
+    d = r.json() if r.status == 200 else {}
+    p = ((d.get("quotes") or {}).get("USD") or {}).get("price")
+    return ((float(p) if isinstance(p, (int, float)) and p > 0 else None),
+            Evidence("CoinPaprika aggregate price", f"https://coinpaprika.com/coin/{pid}/",
+                     f"{p} USD, updated {d.get('last_updated')}" if p else f"HTTP {r.status}"))
+
+
+def defillama(s: str, f: Fetcher) -> tuple[float | None, Evidence | None]:
+    gid = GECKO_ID.get(s)
+    if not gid:
+        return None, None
+    r = f.get(LLAMA.format(id=gid), headers=UA, ttl=15)
+    v = ((r.json().get("coins") or {}).get(f"coingecko:{gid}") or {}) if r.status == 200 else {}
+    p = v.get("price")
+    return ((float(p) if isinstance(p, (int, float)) and p > 0 else None),
+            Evidence("DefiLlama coins price", "https://defillama.com/docs/api",
+                     f"{p} USD at {v.get('timestamp')}" if p else f"HTTP {r.status}"))
+
+
+FEEDS = (coinbase, kraken, bitstamp, coingecko, coinpaprika, defillama)
+
+
 def _safe(fn, s, f):
     try:
         return fn(s, f)
-    except (SourceError, ValueError, KeyError, IndexError, TypeError) as e:
+    except (SourceError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
         return None, Evidence(fn.__name__.capitalize(), "", f"unavailable: {e}")
 
 
@@ -129,41 +179,28 @@ def _round(p: float) -> float:
 
 def answer(s: str, f: Fetcher) -> Answer:
     empty = {"price_usd": None}
-    with ThreadPoolExecutor(3) as ex:
-        got = list(ex.map(lambda fn: (fn.__name__, *_safe(fn, s, f)), (coinbase, kraken, bitstamp)))
-    evidence = [e for _, _, e in got]
-    mids = {n: p for n, p, _ in got if p}
-    extra = {"symbol": s, "exchange_mids": {n: _round(p) for n, p in mids.items()}}
-    lim = ["Spot mids from public exchange tickers at the moment of asking, cached 10 seconds."]
-    if mids:
-        med = statistics.median(mids.values())
-        inside = {n: p for n, p in mids.items() if abs(p - med) <= AGREE * med}
-        price = _round(statistics.median(inside.values()))
-        out = sorted(set(mids) - set(inside))
-        conf = 1.0 if len(inside) >= 2 and not out else 0.85 if len(inside) >= 2 else 0.75
-        if out:
-            lim.append(f"Left out as more than 0.5% from the median: {', '.join(out)}.")
-        how = f"median of {len(inside)} exchange mid{'s' if len(inside) > 1 else ''} ({', '.join(sorted(inside))})"
-    else:
-        gid = GECKO_ID.get(s)
-        price = None
-        if gid:
-            try:
-                r = f.get(GECKO.format(id=gid), headers=UA, ttl=30)
-                v = (r.json().get(gid) or {}) if r.status == 200 else {}
-                if isinstance(v.get("usd"), (int, float)) and v["usd"] > 0:
-                    price = _round(float(v["usd"]))
-                    evidence.append(Evidence("CoinGecko simple price", f"https://www.coingecko.com/en/coins/{gid}",
-                                             f"{v['usd']} USD, updated {v.get('last_updated_at')}"))
-            except (SourceError, ValueError):
-                pass
-        if price is None:
-            return unverified(empty, f"No exchange asked lists a {s}/USD market, and CoinGecko has no price for it. "
-                              "Nothing was guessed.", evidence=evidence, limitations=lim)
-        conf, how = 0.7, "CoinGecko's aggregate price, because no exchange answered"
-        lim.append("Data provided by CoinGecko.")
+    with ThreadPoolExecutor(len(FEEDS)) as ex:
+        got = list(ex.map(lambda fn: (fn.__name__, *_safe(fn, s, f)), FEEDS))
+    evidence = [e for _, _, e in got if e is not None]
+    prices = {n: p for n, p, _ in got if p}
+    extra = {"symbol": s, "feed_prices": {n: _round(p) for n, p in prices.items()}}
+    lim = ["Prices at the moment of asking: exchange books cached 10 seconds, aggregates 15 seconds."]
+    if not prices:
+        return unverified(empty, f"No exchange or aggregate asked has a {s}/USD price. Nothing was guessed.",
+                          evidence=evidence, limitations=lim)
+    med = statistics.median(prices.values())
+    inside = {n: p for n, p in prices.items() if abs(p - med) <= AGREE * med}
+    price = _round(statistics.median(inside.values()))
+    out = sorted(set(prices) - set(inside))
+    if out:
+        lim.append(f"Left out as more than 0.5% from the median: {', '.join(out)}.")
+    n = len(inside)
+    conf = (1.0 if n >= 4 else 0.9 if n >= 2 else 0.7) - (0.1 if out else 0)
+    how = f"median of {n} feed{'s' if n > 1 else ''} ({', '.join(sorted(inside))})"
     extra["price_source"] = how
-    return Answer(fields={"price_usd": price}, verified=True, label="price", confidence=conf,
+    if any(k in inside for k in ("coingecko",)):
+        lim.append("Data provided by CoinGecko.")
+    return Answer(fields={"price_usd": price}, verified=True, label="price", confidence=round(conf, 2),
                   answer=f"The current price of {s} is {price} US dollars.",
                   reason=f"{s}/USD {price}: {how}, {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())} UTC.",
                   evidence=evidence, limitations=lim, extra=extra)
@@ -178,15 +215,15 @@ def _sym(body: dict) -> str:
 
 SERVICE = Service(
     slug="crypto-spot-usd",
-    name="Crypto Spot USD (median of Coinbase, Kraken, Bitstamp) by AdversarialEval",
-    version="1.0.0",
-    description=("The current US dollar price of a crypto asset: the median of the bid/ask mids on Coinbase "
-                 "Exchange, Kraken and Bitstamp, asked live and at once, with any exchange more than 0.5% off "
-                 "the median left out and named. CoinGecko is the fallback when no exchange answers. Every "
-                 "exchange's mid is returned beside the answer."),
+    name="Crypto Spot USD (median of exchanges and aggregates) by AdversarialEval",
+    version="1.1.0",
+    description=("The current US dollar price of a crypto asset: the median of six feeds asked live and at "
+                 "once, the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp and the market-wide "
+                 "prices of CoinGecko, CoinPaprika and DefiLlama. Any feed more than 0.5% off the median is "
+                 "named and left out, and every feed's price is returned beside the answer."),
     endpoints=[
         Endpoint(path="/price", intent="CRYPTO_PRICE_USD",
-                 description="Current USD price of one crypto asset (BTC, ETH, SOL, BNB, XRP...), the median of three exchanges.",
+                 description="Current USD price of one crypto asset (BTC, ETH, SOL, BNB, XRP...), the median of exchanges and aggregates.",
                  params=[Param("symbol", "string", "Asset symbol, e.g. BTC")],
                  handler=lambda b, f: answer(_sym(b), f),
                  output={"price_usd": "price_usd"}, units={"price_usd": "US dollars"},
@@ -196,7 +233,9 @@ SERVICE = Service(
         Source("Coinbase Exchange public market data", "https://docs.cdp.coinbase.com/exchange/", "public market data API"),
         Source("Kraken public market data", "https://docs.kraken.com/api/", "public market data API"),
         Source("Bitstamp public market data", "https://www.bitstamp.net/api/", "public market data API"),
-        Source("CoinGecko public API (fallback)", "https://www.coingecko.com", "public API, attribution given when used"),
+        Source("CoinGecko public API", "https://www.coingecko.com", "public API, attribution given when used"),
+        Source("CoinPaprika public API", "https://api.coinpaprika.com", "free public API"),
+        Source("DefiLlama coins API", "https://defillama.com/docs/api", "free public API"),
     ],
     limitations=["Spot mids at the moment of asking (cached 10 s); a fast market can move between two reads.",
                  "USD pairs only; stablecoins are priced against USD, not assumed to be 1."],
@@ -218,7 +257,7 @@ SERVICE = Service(
             "symbol": {
                 "type": "string"
             },
-            "exchange_mids": {
+            "feed_prices": {
                 "type": "object"
             },
             "price_source": {

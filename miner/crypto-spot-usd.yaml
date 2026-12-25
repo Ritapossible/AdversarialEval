@@ -2,8 +2,8 @@ version: "1"
 kind: "miner"
 slug: "crypto-spot-usd"
 protocol: "generic"
-name: "Crypto Spot USD (median of Coinbase, Kraken, Bitstamp) by AdversarialEval"
-description: "The current US dollar price of a crypto asset: the median of the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp, asked live and at once, with any exchange more than 0.5% off the median left out and named. CoinGecko is the fallback when no exchange answers. Every exchange's mid is returned beside the answer. Sources: Coinbase Exchange public market data (public market data API); Kraken public market data (public market data API); Bitstamp public market data (public market data API); CoinGecko public API (fallback) (public API, attribution given when used). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+name: "Crypto Spot USD (median of exchanges and aggregates) by AdversarialEval"
+description: "The current US dollar price of a crypto asset: the median of six feeds asked live and at once, the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp and the market-wide prices of CoinGecko, CoinPaprika and DefiLlama. Any feed more than 0.5% off the median is named and left out, and every feed's price is returned beside the answer. Sources: Coinbase Exchange public market data (public market data API); Kraken public market data (public market data API); Bitstamp public market data (public market data API); CoinGecko public API (public API, attribution given when used); CoinPaprika public API (free public API); DefiLlama coins API (free public API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 10
@@ -24,7 +24,7 @@ endpoints:
     external_path: "/p/crypto-spot-usd/price"
     method: "POST"
     content_type: "application/json"
-    description: "Current USD price of one crypto asset (BTC, ETH, SOL, BNB, XRP...), the median of three exchanges."
+    description: "Current USD price of one crypto asset (BTC, ETH, SOL, BNB, XRP...), the median of exchanges and aggregates."
     intents:
       - "CRYPTO_PRICE_USD"
     params:
@@ -58,7 +58,7 @@ output_schema:
       description: "Current price in US dollars; null when unknown"
     symbol:
       type: "string"
-    exchange_mids:
+    feed_prices:
       type: "object"
     price_source:
       type: "string"
