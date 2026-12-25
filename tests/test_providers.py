@@ -301,6 +301,14 @@ class DnsTls(unittest.TestCase):
         r, f = doh_routes("nope.example", "MX", (3, 0), (3, 0))
         self.assertIs(self.ask("/email", {"domain": "nope.example", "record_type": "MX"}, r, f)[1]["lookup_ok"], False)
 
+    def test_email_without_record_type_answers_mx(self):
+        r, f = doh_routes("gmail.com", "MX", (0, 5), (0, 5))
+        st, a = self.ask("/email", {"domain": "gmail.com"}, r, f)
+        self.assertEqual((st, a["lookup_ok"], a["record_type"]), (200, True, "MX"))
+        self.assertTrue(any("No record type" in x for x in a["limitations"]))
+        st, a = self.ask("/email", {"query": "Check the email security of gmail.com"}, r, f)
+        self.assertEqual((st, a["record_type"]), (200, "MX"))
+
     def test_email_keeps_underscore_labels(self):
         # The name asked is looked up as given: _dmarc.x is not x.
         r, f = doh_routes("_dmarc.example.org", "TXT", (3, 0), (3, 0))
@@ -312,7 +320,10 @@ class DnsTls(unittest.TestCase):
         r, f = doh_routes("google._domainkey.gmail.com", "TXT", (0, 1), (0, 1))
         _, a = self.ask("/email", {"domain": "google._domainkey.gmail.com", "record_type": "DKIM"}, r, f)
         self.assertEqual((a["lookup_ok"], a["name"], a["record_type"]), (True, "google._domainkey.gmail.com", "TXT"))
-        self.assertEqual(self.ask("/email", {"domain": "gmail.com", "record_type": "DKIM"})[0], 400)
+        r, f = doh_routes("gmail.com", "TXT", (0, 1), (0, 1))     # DKIM with no selector: TXT at the domain, said so
+        _, a = self.ask("/email", {"domain": "gmail.com", "record_type": "DKIM"}, r, f)
+        self.assertEqual((a["lookup_ok"], a["name"], a["record_type"]), (True, "gmail.com", "TXT"))
+        self.assertTrue(any("no selector" in x for x in a["limitations"]))
         r, f = doh_routes("_smtp._tls.gmail.com", "TXT", (0, 1), (0, 1))
         _, a = self.ask("/dns", {"name": "_smtp._tls.gmail.com", "record_type": "TXT"}, r, f)
         self.assertEqual((a["has_record"], a["name"]), (True, "_smtp._tls.gmail.com"))

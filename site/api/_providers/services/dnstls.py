@@ -179,12 +179,19 @@ def handle_dns(body: dict, f: Fetcher) -> Answer:
 def handle_email(body: dict, f: Fetcher) -> Answer:
     domain = _domain(body, ("domain", "name", "host"))
     aliases = tuple(EMAIL_ALIASES) + ("DKIM",)
-    rtype = _record_type(body, ("record_type", "type", "rrtype"), tuple(TYPES) + aliases)
     lim = []
+    rtype = P.choice(body, ("record_type", "type", "rrtype"), tuple(TYPES) + aliases)
+    if not rtype:
+        # An email domain asked about with no record type: its mail servers (MX) are the lookup that
+        # says whether the domain takes email, so that is the one answered, and the answer says so.
+        rtype = "MX"
+        lim.append("No record type was given, so the MX lookup (the domain's mail servers) was answered.")
     if rtype == "DKIM":
-        if "._domainkey." not in "." + domain:
-            raise MissingParam("DKIM records live at <selector>._domainkey.<domain>: give the full name with its selector")
-        lim.append(f"DKIM is not a DNS record type: the TXT record at {domain} was looked up.")
+        if "._domainkey." in "." + domain:
+            lim.append(f"DKIM is not a DNS record type: the TXT record at {domain} was looked up.")
+        else:
+            lim.append("DKIM records live at <selector>._domainkey.<domain> and no selector was given, so the "
+                       f"TXT lookup at {domain} itself was answered.")
         rtype = "TXT"
     elif rtype in EMAIL_ALIASES:
         real, prefix = EMAIL_ALIASES[rtype]
