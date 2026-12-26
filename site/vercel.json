@@ -17,6 +17,9 @@
     },
     "api/telegraph.py": {
       "maxDuration": 30
+    },
+    "api/truth_cvss.py": {
+      "maxDuration": 20
     }
   },
   "cleanUrls": true,
