@@ -1,0 +1,55 @@
+{
+ "intent_id": "ASX_SHARE_REACTION",
+ "status": "proposed by AdversarialEval for Telegraph Cascade, not published by the node",
+ "class": "deterministic",
+ "request": {
+  "params": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": false,
+    "description": "ASX code"
+   },
+   {
+    "name": "company",
+    "type": "string",
+    "required": false,
+    "description": "Listed company name"
+   },
+   {
+    "name": "date",
+    "type": "string",
+    "required": true,
+    "description": "YYYY-MM-DD"
+   },
+   {
+    "name": "days",
+    "type": "number",
+    "required": false,
+    "description": "Trading days after the date"
+   }
+  ]
+ },
+ "response": {
+  "fields": [
+   {
+    "name": "move_pct",
+    "type": "number",
+    "unit": "percent",
+    "range": [
+     -100,
+     1000
+    ],
+    "decimals": 2,
+    "scored": true,
+    "description": "Close after N trading days against the close before the date, percent"
+   },
+   {
+    "name": "relative_pct",
+    "type": "number",
+    "off_chain": true,
+    "description": "move_pct minus the S&P/ASX 200 move over the same days"
+   }
+  ]
+ }
+}

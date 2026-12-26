@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=b2e5d58379">
+<link rel="stylesheet" href="/assets/site.css?v=e8f8fda3de">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -184,6 +184,15 @@
 .cx .mside button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule)}.cx .mside button:hover{text-decoration-color:var(--accent)}
 .cx .mside .cc{font:600 12px var(--mono);color:var(--muted);margin:8px 0 2px}
 @keyframes mdraw{to{stroke-dashoffset:0}}@keyframes mpulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.cx .mbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 8px}
+.cx .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cx .segl{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-right:4px}
+.cx .seg button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font:500 13px var(--mono);cursor:pointer;color:var(--ink-2)}
+.cx .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cx .asof{display:flex;align-items:center;gap:8px;flex:1 1 320px}.cx .asof input{flex:1}.cx .asof output{font:500 13px var(--mono);min-width:96px}
+.cx .mreach{margin:0 0 12px;font-size:14px;line-height:1.5;max-width:120ch}.cx .mreach b{font-family:var(--mono)}
+.cx #m-svg .mn.out{opacity:.22}.cx #m-svg .me.out{opacity:.12}.cx #g-svg .n.out .dot{opacity:.35}
+.cx #m-svg .mn.down circle.d{stroke:#c0392b;stroke-width:3}
+.cx .money li{margin:0 0 8px}.cx .money{padding-left:16px;margin:0}.cx .neg{color:#c0392b}.cx .pos{color:#1e8449}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -207,9 +216,11 @@
       <label>Its main web domain<span>Used for the infrastructure footprint and email security</span><input id="dom" maxlength="120" placeholder="woolworths.com.au"></label>
       <label>Disclosure window<span>For SEC cyber-incident filings, e.g. "2023" or "last 12 months"</span><input id="per" maxlength="40" value="last 24 months"></label>
       <label>Country<span>Where it is registered; the company-register question needs it</span><input id="cty" maxlength="60" value="Australia"></label>
+      <label>Incident date (optional)<span>When it was disclosed: share reactions and the look-back are measured from it</span><input id="when" type="date"></label>
       <label>Your domain (optional)<span>Draws the path from the incident to you, if you share a provider</span><input id="me" maxlength="120" placeholder="yourcompany.com"></label>
       <div class="row"><button class="go" id="go-org">Investigate</button>
-        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","cty":"Australia","me":"coles.com.au"}'>Example: Woolworths, seen from Coles</button>
+        <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","cty":"Australia","me":"coles.com.au","when":"2022-10-14"}'>Example: Woolworths (MyDeal breach, 14 Oct 2022), seen from Coles</button>
+        <button type="button" class="ex" data-ex='{"org":"Medibank Private Limited","dom":"medibank.com.au","per":"2022","cty":"Australia","when":"2022-10-13"}'>Example: Medibank cyber incident, 13 Oct 2022</button>
         <button type="button" class="ex" data-ex='{"org":"Clorox","dom":"thecloroxcompany.com","per":"2023","cty":"United States"}'>Example: Clorox 2023</button>
         <button type="button" class="ex" data-ex='{"org":"Rosneft","dom":"rosneft.com","per":"last 12 months","cty":"Russia"}'>Example: Rosneft</button></div>
     </form>
@@ -218,6 +229,16 @@
         <div class="gsum" id="g-sum" aria-live="polite"></div>
         <button type="button" class="ex" id="g-replay" disabled>Replay how it grew</button>
       </div>
+      <div class="mbar" id="m-bar">
+        <div class="seg" role="group" aria-label="Scenario: how long the disruption lasts">
+          <span class="segl">Scenario</span>
+          <button type="button" data-sc="1" aria-pressed="false">24 hours · best case</button>
+          <button type="button" data-sc="2" aria-pressed="true">7 days · baseline</button>
+          <button type="button" data-sc="99" aria-pressed="false">30 days · worst case</button>
+        </div>
+        <label class="asof"><span class="segl">Known by</span><input type="range" id="m-asof" min="0" max="0" value="0" step="1" aria-label="Show only what had been published by this date"><output id="m-asof-v">today</output></label>
+      </div>
+      <p class="mreach" id="m-reach" aria-live="polite"></p>
       <section class="mwrap" id="m-wrap" aria-label="Map of Australia">
         <figure class="mfig">
           <svg id="m-svg" viewBox="0 0 1000 949" role="group" aria-label="Map of Australia: where each organisation in the cascade is registered, and the links between them">
@@ -227,6 +248,7 @@
           <figcaption class="mcap"><b>Where the cascade reaches.</b> Each dot is an organisation the Miners found, placed at its <em>registered office</em> from the company register (GLEIF): a filled dot where the postcode names a city, a ring where it names only the state. A registered office is not the area affected. Lines are the links the Miners found, from the affected organisation outward.</figcaption>
         </figure>
         <aside class="mside">
+          <h3>Follow the money</h3><div id="m-money" class="muted">Listed companies appear here as they are found.</div>
           <h3>Outside Australia</h3><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">Country of registration, from the register answer or the GLEIF parent record.</p><div id="m-abroad" class="muted">Nothing yet.</div>
           <h3>Not on the map</h3><div id="m-unplaced" class="muted">Nothing yet.</div>
         </aside>
@@ -432,7 +454,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=b2e5d58379" defer></script>
-<script src="/assets/cascade.js?v=b2e5d58379" defer></script>
+<script src="/assets/nav.js?v=e8f8fda3de" defer></script>
+<script src="/assets/cascade.js?v=e8f8fda3de" defer></script>
 </body>
 </html>

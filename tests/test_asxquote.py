@@ -83,5 +83,51 @@ class Price(unittest.TestCase):
         self.assertEqual(s, 400)
 
 
+class Reaction(unittest.TestCase):
+    """/reaction: the move around a date, against the S&P/ASX 200, from Yahoo daily closes."""
+
+    @staticmethod
+    def hist(closes):
+        import datetime as dt
+        ts = [int(dt.datetime.fromisoformat(d + "T00:00:00+00:00").timestamp()) - 36000 for d, _ in closes]
+        return {"chart": {"result": [{"meta": {"gmtoffset": 36000}, "timestamp": ts,
+                                      "indicators": {"quote": [{"close": [c for _, c in closes]}]}}]}}
+
+    def routes(self, stock, index):
+        from providers.services import asxquote as Q
+
+        class R(dict):
+            def get(self, url, default=None):
+                return (200, Reaction.hist(index if "AXJO" in url else stock)) if "query1" in url else default
+        return R()
+
+    def ask(self, body, stock, index):
+        f = FakeFetcher()
+        f.routes = self.routes(stock, index)
+        return SVC.handle("/reaction", json.dumps(body).encode(), f)
+
+    def test_move_against_the_index(self):
+        stock = [("2022-10-11", 4.00), ("2022-10-12", 3.52), ("2022-10-13", 3.52), ("2022-10-14", 3.30), ("2022-10-17", 2.87)]
+        index = [("2022-10-11", 100.0), ("2022-10-12", 100.0), ("2022-10-13", 101.0), ("2022-10-14", 102.0), ("2022-10-17", 103.0)]
+        st, a = self.ask({"ticker": "MPL", "date": "2022-10-13", "days": 3}, stock, index)
+        self.assertEqual(st, 200)
+        self.assertEqual((a["base_date"], a["base_close"], a["day_pct"], a["end_date"]), ("2022-10-12", 3.52, 0.0, "2022-10-17"))
+        self.assertEqual((a["move_pct"], a["index_move_pct"], a["relative_pct"]), (-18.47, 3.0, -21.47))
+        self.assertTrue(any("not evidence of what caused" in x for x in a["limitations"]))
+
+    def test_fewer_days_than_asked_is_said(self):
+        stock = [("2026-12-23", 10.0), ("2026-12-24", 10.5)]
+        st, a = self.ask({"ticker": "WOW", "date": "2026-12-24", "days": 5}, stock, stock)
+        self.assertEqual((st, a["trading_days"], a["move_pct"]), (200, 1, 5.0))
+        self.assertTrue(any("Only 1 trading day" in x for x in a["limitations"]))
+
+    def test_unknown_and_missing(self):
+        st, a = self.ask({"ticker": "OPT", "date": "2022-09-22"}, [], [])
+        self.assertEqual((st, a["move_pct"], a["verified"]), (200, None, False))
+        st, a = self.ask({"ticker": "WOW"}, [], [])  # no date: the listing only, and no move
+        self.assertEqual((st, a["move_pct"], a["asx_code"]), (200, None, "WOW"))
+        self.assertEqual(self.ask({"ticker": "WOW", "date": "last week"}, [], [])[0], 400)
+
+
 if __name__ == "__main__":
     unittest.main()

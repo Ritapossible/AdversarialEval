@@ -589,6 +589,7 @@ function addNode(n){
   const parent=n.parent?G.nodes.get(n.parent):null;
   n.depth=parent?parent.depth+1:0;n.x=parent?parent.x:0;n.y=parent?parent.y:0;n.facts=n.facts||[];
   G.nodes.set(n.id,n);rec('node',n.id);drawNode(n);
+  if(n.kind==='org'||n.kind==='origin')qMoney(n);
   if(parent&&!n.noEdge)addEdge({from:parent.id,to:n.id,label:n.via||'',status:n.status==='attention'?'confirmed':n.status,ev:n.ev,tree:true});
   if(n.hidden)n.el.style.display='none';
   relayout();summary();return n;
@@ -757,7 +758,11 @@ function qRegistry(n,juris){
     `Status: ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'unknown'}`].filter(Boolean):[],b.active!==false);
   if(n.kind==='origin')n.card=c.id;
   const who=r.tg?` (Telegraph, Miner ${r.tg.miner.id})`:'';
-  if(b.registered_address){const m=G.nodes.get(n.id);if(m){m.addr=b.registered_address;m.loc=locate(b.registered_address,b.jurisdiction||juris);m.facts.push(`Registered office: ${esc(b.registered_address)}${m.loc&&m.loc.label?` (on the map: ${esc(m.loc.label)})`:''}`);scheduleMap()}}
+  if(r.ok&&r.tg&&b.legal_name&&!b.registered_address){
+    // Telegraph's answer named the company but gave no address: the registered office is read from GLEIF directly.
+    const g=await ask('company-register-check','/company',{company:n.label,jurisdiction:juris});
+    if(g.ok&&g.body.registered_address&&norm(g.body.legal_name)===norm(b.legal_name)){b.registered_address=g.body.registered_address;b.address_from='GLEIF via company-register-check, asked directly (the Telegraph answer had no address)'}}
+  if(b.registered_address){const m=G.nodes.get(n.id);if(m){m.addr=b.registered_address;m.loc=locate(b.registered_address,b.jurisdiction||juris);m.facts.push(`Registered office: ${esc(b.registered_address)}${m.loc&&m.loc.label?` (on the map: ${esc(m.loc.label)})`:''}${b.address_from?` <span class="muted">(${esc(b.address_from)})</span>`:''}`);scheduleMap()}}
   if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}${who}`],status:b.active===false?'attention':n.status});
   if(r.ok&&b.legal_name)qOwnership(n,b.lei,b.legal_name,juris);
   return r})}
@@ -864,9 +869,10 @@ function investigate(n){n.expanded=true;qRegistry(n,n.country);qSanctions(n);qLi
 
 async function runOrg(ev){
   ev&&ev.preventDefault();
-  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim()||'Australia';
+  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim()||'Australia',when=$('when').value;
   if(!org)return;
-  setHash({tab:'org',org,dom,per,...(cty?{cty}:{}),...(mine?{me:mine}:{})});
+  setHash({tab:'org',org,dom,per,...(cty?{cty}:{}),...(mine?{me:mine}:{}),...(when?{when}:{})});
+  G.when=/^\d{4}-\d{2}-\d{2}$/.test(when)?when:'';G.asof=null;MQ.length=0;
   $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
   ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=60;G.maxDepth=5;
   const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
@@ -931,7 +937,7 @@ $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 $('f-vf').onsubmit=runVf;
 document.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{$('claim').value=b.dataset.vf;runVf()});
-document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;$('cty').value=x.cty||'';$('me').value=x.me||'';runOrg()});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.ex);$('org').value=x.org;$('dom').value=x.dom;$('per').value=x.per;$('cty').value=x.cty||'';$('me').value=x.me||'';$('when').value=x.when||'';runOrg()});
 $('g-replay').onclick=replay;
 $('g-tab-log').onclick=()=>gTab('log');$('g-tab-sel').onclick=()=>gTab('sel');
 function gTab(t){['log','sel'].forEach(k=>{$('g-tab-'+k).setAttribute('aria-selected',k===t);$('g-'+k).hidden=k!==t})}
@@ -994,7 +1000,8 @@ function mapStates(){const g=$('m-states');if(!g||g.childNodes.length)return;
     Object.entries(AU_STATE).filter(([k])=>k!=='ACT').map(([k,v])=>{const [x,y]=MP(v[1],v[2]);return `<text class="stl" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${k}</text>`}).join('')}
 function drawMap(){
   if(!$('m-svg'))return;mapStates();
-  const shown=n=>!n.hidden&&(!n.el||n.el.style.display!=='none');
+  const shown=n=>!n.hidden&&(!n.el||n.el.style.display!=='none')&&known(n);
+  G.nodes.forEach(n=>{if(n.el){n.el.classList.toggle('out',(n.kind==='org')&&!inReach(n));n.el.style.opacity=known(n)?'':'.12'}});
   const orgs=[...G.nodes.values()].filter(n=>(n.kind==='org'||n.kind==='origin')&&shown(n));
   const placed=orgs.filter(n=>n.loc&&n.loc.lat!=null),abroad=orgs.filter(n=>!placed.includes(n)&&((n.loc&&n.loc.abroad)||(n.country&&!/^(au|australia)$/i.test(n.country))));
   const unplaced=orgs.filter(n=>!placed.includes(n)&&!abroad.includes(n));
@@ -1007,10 +1014,10 @@ function drawMap(){
   const seen=new Set(),on=new Set(G.sel?pathTo(G.sel):[]);
   const es=G.edges.filter(e=>!e.el||e.el.style.display!=='none').map(e=>[up(e.from),up(e.to),e]).filter(([a,b])=>a&&b&&a!==b&&pos.has(a)&&pos.has(b)&&!seen.has(a+'>'+b)&&seen.add(a+'>'+b));
   $('m-edges').innerHTML=es.map(([a,b,e])=>{const [x1,y1]=pos.get(a),[x2,y2]=pos.get(b),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,bend=Math.min(80,len*.25);
-    const cx=mx-dy/len*bend,cy=my+dx/len*bend,cls='me'+(a==='origin'?' from-origin':'')+(on.has(a)&&on.has(b)?' on':'');
+    const cx=mx-dy/len*bend,cy=my+dx/len*bend,cls='me'+(a==='origin'?' from-origin':'')+(on.has(a)&&on.has(b)?' on':'')+(!inReach(G.nodes.get(b))?' out':'');
     return `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#m-arrow)"><title>${esc(G.nodes.get(a).label)} → ${esc(G.nodes.get(b).label)}${e.label?': '+esc(e.label):''}</title></path>`}).join('');
   $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=n.kind==='origin'?11:7,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label;
-    const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''}`;
+    const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''} ${inReach(n)?'':'out'} ${n.money&&n.money.relative_pct!=null&&n.money.relative_pct<=-2?'down':''}`;
     return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
       (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
       `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/><text x="${(x+r+5).toFixed(1)}" y="${(y+5).toFixed(1)}">${esc(lbl)}</text>`+
@@ -1020,6 +1027,58 @@ function drawMap(){
   const byCc={};abroad.forEach(n=>{const c=((n.loc&&n.loc.abroad)||n.country||'?').toUpperCase().slice(0,2);(byCc[c]=byCc[c]||[]).push(n)});
   $('m-abroad').innerHTML=abroad.length?Object.keys(byCc).sort().map(c=>`<div class="cc">${esc(c)}</div>${byCc[c].map(btn).join(', ')}`).join(''):'None found yet.';
   $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} with no registered office in the answers yet (not asked within the question budget, or not found in the register): ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
-  document.querySelectorAll('#m-abroad button,#m-unplaced button').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
+  renderReach(orgs);renderMoney(orgs);asofRange();
+  document.querySelectorAll('#m-abroad button,#m-unplaced button,#m-money button').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
 }
+
+// ---- Order, scenario and look-back.
+// Order: how many organisations stand between this one and the affected one (1 = a direct link).
+function ord(n){let k=0,p=n;while(p&&p.id!=='origin'){if(p.kind==='org')k++;p=G.nodes.get(p.parent)}return p?k:0}
+// Scenario (modelled, stated on the page): a disruption of 24 hours reaches first-order links, 7 days
+// up to second order, 30 days every order found. Confirmed links never change; only "reached" does.
+G.scenario=2;
+const SCEN={1:['24 hours','best case','first-order links only'],2:['7 days','baseline','up to second-order links'],99:['30 days','worst case','every order found']};
+function inReach(n){return !n||n.kind!=='org'||ord(n)<=G.scenario}
+// Look-back: a link is known from the date of the document it was found in. At a past date only what
+// had been published by then is shown; an undated link counts as not yet known.
+function nodeDate(n){if(n.kind==='origin')return '0000';const ds=[n.ev&&n.ev.date].concat(G.edges.filter(e=>e.to===n.id).map(e=>e.ev&&e.ev.date)).filter(d=>/^\d{4}-\d{2}/.test(d||''));return ds.sort()[0]||null}
+function known(n){if(!G.asof||n.kind==='hub'||n.kind==='origin')return true;if(n.kind!=='org')return true;const d=nodeDate(n);return !!d&&d.slice(0,10)<=G.asof}
+let ASOF=[];
+function asofRange(){const el=$('m-asof');if(!el)return;
+  const ds=[...new Set([...G.nodes.values()].filter(n=>n.kind==='org').map(nodeDate).filter(Boolean).map(d=>d.slice(0,10)))].sort();
+  if(G.when&&!ds.includes(G.when))ds.push(G.when),ds.sort();
+  if(ds.join()===ASOF.join())return;ASOF=ds;const atEnd=+el.value>=+el.max;el.max=ds.length;if(atEnd||!G.asof)el.value=ds.length;asofLabel()}
+function asofLabel(){const el=$('m-asof'),i=+el.value;G.asof=i>=ASOF.length?null:ASOF[i];
+  $('m-asof-v').textContent=G.asof?G.asof+(G.asof===G.when?' (incident)':''):'today'}
+document.addEventListener('input',ev=>{if(ev.target.id==='m-asof'){asofLabel();scheduleMap()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sc]');if(!b)return;G.scenario=+b.dataset.sc;
+  document.querySelectorAll('[data-sc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));scheduleMap()});
+const bn=v=>v>=1e9?`A$${(v/1e9).toFixed(1)} bn`:`A$${(v/1e6).toFixed(0)} m`;
+const pc=v=>v==null?'':`<span class="${v<0?'neg':'pos'}">${v>0?'+':''}${v.toFixed(2)}%</span>`;
+function renderReach(orgs){const el=$('m-reach');if(!el)return;
+  const o=orgs.filter(n=>n.kind==='org'),by={};o.forEach(n=>{const k=ord(n);by[k]=(by[k]||0)+1});
+  const r=o.filter(inReach),listed=r.filter(n=>n.money&&n.money.market_cap_aud),cap=listed.reduce((a,n)=>a+n.money.market_cap_aud,0);
+  const inds=new Set(listed.map(n=>n.money.industry).filter(Boolean)),[d,c,rule]=SCEN[G.scenario];
+  el.innerHTML=`<b>${d} · ${c}.</b> Modelled reach, ${rule}: <b>${r.length}</b> of ${o.length} organisations found`+
+    (Object.keys(by).length?` (${Object.keys(by).sort((a,b)=>a-b).map(k=>`order ${k}: ${by[k]}`).join(', ')})`:'')+
+    (listed.length?`; <b>${listed.length}</b> listed on the ASX in reach, ${bn(cap)} market value across ${inds.size} industr${inds.size===1?'y':'ies'}`:'')+
+    `. <span class="muted">The scenario is an assumption (a longer disruption travels further down the chain). Confirmed links stay as found; only which ones count as reached changes.${G.asof?` Showing only links published by ${esc(G.asof)}; undated links are hidden.`:''}</span>`}
+function renderMoney(orgs){const el=$('m-money');if(!el)return;
+  const L=orgs.filter(n=>n.money&&n.money.asx_code).sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.money.market_cap_aud||0)-(a.money.market_cap_aud||0));
+  if(!L.length){el.innerHTML=MQ.length||M.active?'Checking which organisations are listed…':'No listed company found yet.';return}
+  el.innerHTML=`<ul class="money">${L.map(n=>{const m=n.money;return `<li><button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button> <span class="muted">${esc(m.asx_code)} · ${esc(m.industry||'')}</span><br>`+
+    `${m.market_cap_aud?bn(m.market_cap_aud)+' market value':''}${m.move_pct!=null?` · from ${esc(m.base_date)}: ${pc(m.day_pct)} on the day, ${pc(m.move_pct)} after ${m.trading_days} trading days${m.relative_pct!=null?` (${m.relative_pct>0?'+':''}${m.relative_pct.toFixed(2)} pts vs ASX 200)`:''}`:''}`+
+    `${inReach(n)?'':' <span class="muted">(outside this scenario)</span>'}</li>`}).join('')}</ul>`+
+    `<p class="muted" style="font-size:12.5px">ASX directory and Yahoo daily closes, via asx-share-price /reaction. A share move is a market fact, not its cause; a fall at one company is never shown as a gain at another.</p>`}
+// Money: is each organisation listed on the ASX, how large is it, and how did its shares move from
+// the incident date? Asked of asx-share-price /reaction directly (no Telegraph intent covers it), four at a time.
+const MQ=[],M={active:0};
+function qMoney(n){if(n.moneyAsked)return;n.moneyAsked=true;MQ.push(n);pumpMoney()}
+function pumpMoney(){while(M.active<4&&MQ.length){const n=MQ.shift();M.active++;
+  const q=G.when?`Is ${n.label} listed on the ASX, and how did its shares move after ${G.when}?`:`Is ${n.label} listed on the ASX, and how large is it?`;
+  const li=logQ(q,'asx-share-price · /reaction (AdversarialEval), asked directly: no Telegraph intent covers it','wait','asking…'),t0=performance.now();
+  ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:5}:{})}).then(r=>{const b=r.body||{};
+    if(b.asx_code){n.money=b;n.facts.push(`Listed on the ASX as <strong>${esc(b.asx_code)}</strong> (${esc(b.company||'')}), ${esc(b.industry||'')}${b.market_cap_aud?`, ${bn(b.market_cap_aud)} market value`:''}${b.move_pct!=null?`; ${esc(b.answer)}`:''}`);
+      setLog(li,'ok',`${Math.round(performance.now()-t0)} ms · ${b.asx_code}`)}else setLog(li,'skip','not listed')}).catch(e=>setLog(li,'bad',String(e)))
+   .finally(()=>{M.active--;scheduleMap();pumpMoney()})}}
 })();
