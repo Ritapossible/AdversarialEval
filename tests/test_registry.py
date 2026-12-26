@@ -148,9 +148,24 @@ class Gleif(unittest.TestCase):
     def test_long_lapsed_lei_is_not_a_status(self):
         old = gleif("529900W18LQJJN6SJ336", "Wirecard AG", reg_as="HRB 169227", reg="LAPSED", renewal="2020-11-13")
         a = ask({"company": "Wirecard AG", "jurisdiction": "Germany"}, Registers([old]))
-        self.assertIsNone(a["active"])
-        self.assertFalse(a["verified"])
+        # GLEIF's entity status is still the only status held: answered, with the lapse stated and lower confidence
+        self.assertEqual((a["active"], a["confidence"]), (True, 0.6))
         self.assertIn("lapsed two or more years ago", a["reason"])
+
+    def test_short_name_found_inside_the_legal_name(self):
+        rows = [gleif("5493000J2N45DDNE4Y28", "PETROLEO BRASILEIRO S A PETROBRAS", juris="BR", country="BR", reg_as="33000167000101"),
+                gleif("549300AAAAAAAAAAAA01", "PETROBRAS BIOCOMBUSTIVEL S/A", juris="BR", country="BR"),
+                gleif("549300AAAAAAAAAAAA02", "BRADESCO H FUNDO DE INVESTIMENTO EM ACOES PETROBRAS", juris="BR", country="BR", reg="LAPSED")]
+        a = ask({"company": "Petrobras", "jurisdiction": "Brazil"}, Registers(rows))
+        self.assertEqual((a["active"], a["legal_name"]), (True, "PETROLEO BRASILEIRO S A PETROBRAS"))
+        self.assertIn("inside the registered legal name", a["reason"])
+        a = ask({"company": "Petrobras"}, Registers(rows))                 # no country: not guessed this way
+        self.assertIsNone(a["active"])
+
+    def test_any_iso_country_code(self):
+        ftx = gleif("5493000000FTXTRADE01", "FTX Trading Limited", juris="AG", country="AG", reg="LAPSED", renewal="2022-11-01")
+        a = ask({"company": "FTX Trading Ltd.", "jurisdiction": "AG"}, Registers([ftx]))
+        self.assertEqual(a["legal_name"], "FTX Trading Limited")
 
     def test_uk_status_read_on_companies_house(self):
         car = gleif("213800ZYKP2NQ2GUB215", "CARILLION PLC", juris="GB", country="GB", reg_as="03782379", reg="LAPSED", renewal="2018-08-30")
@@ -163,7 +178,8 @@ class Gleif(unittest.TestCase):
         self.assertTrue(ask({"company": "Tesco PLC", "jurisdiction": "UK"}, Registers([tesco], pages={"00445790": "Active"}))["active"])
         # Companies House unreadable: GLEIF's answer stands, with its own rules
         self.assertTrue(ask({"company": "Tesco PLC", "jurisdiction": "UK"}, Registers([tesco]))["active"])
-        self.assertIsNone(ask({"company": "Carillion plc", "jurisdiction": "UK"}, Registers([car]))["active"])
+        a = ask({"company": "Carillion plc", "jurisdiction": "UK"}, Registers([car]))   # long-lapsed: low confidence
+        self.assertEqual((a["active"], a["confidence"]), (True, 0.6))
 
     def test_us_state_must_match(self):
         apple = gleif("HWUPKR0MPOU8FGXBT394", "Apple Inc.", juris="US-CA", country="US", reg_as="806592")

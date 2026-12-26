@@ -13,9 +13,11 @@ Where each answer comes from:
   - Any other jurisdiction, and Norway or France when the national register has no match: the
     Global LEI Index (GLEIF), for every entity that holds an LEI, including US states and Canadian
     provinces. Entity status INACTIVE (dissolved, merged, no longer operating) is inactive. A lapsed
-    LEI registration only means the LEI was not renewed, so it does not make a company inactive; but
-    an LEI lapsed two years or more means nobody has confirmed the record since (Carillion's lapsed in
-    2018, Wirecard's in 2020, both still read "entity ACTIVE"), so active is then left empty.
+    LEI registration only means the LEI was not renewed, so it does not make a company inactive. An
+    LEI lapsed two years or more means nobody has re-confirmed the record since: GLEIF's entity status
+    is still answered, as the last status a register reported, with confidence 0.6 and the lapse
+    stated. A short or common name not found as a legal name ("Petrobras") is looked for inside the
+    registered legal names in the country asked, leaving out funds and pension plans that carry it.
   - United Kingdom: a company found in GLEIF with a Companies House number is checked on Companies
     House's public company page (Crown copyright, Open Government Licence), and its company status
     there decides: Active is active; Liquidation, Administration, Receivership, Dissolved, Insolvency
@@ -93,7 +95,14 @@ US_STATES = {
 CA_PROVINCES = {"alberta": "AB", "british columbia": "BC", "manitoba": "MB", "new brunswick": "NB",
                 "newfoundland and labrador": "NL", "nova scotia": "NS", "ontario": "ON",
                 "prince edward island": "PE", "quebec": "QC", "saskatchewan": "SK"}
-ISO2 = set(COUNTRIES.values())
+ISO2 = set(COUNTRIES.values()) | set(  # every ISO 3166-1 alpha-2 code, so "AG" or "KY" is never refused
+    "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ "
+    "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO "
+    "FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE "
+    "JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO "
+    "MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW "
+    "PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM "
+    "TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split())
 
 
 @dataclass(frozen=True)
@@ -237,7 +246,7 @@ def from_gleif(r: dict) -> Record:
                    "lei_renewal_due": (reg.get("nextRenewalDate") or "")[:10] or None})
 
 
-STALE_LEI_DAYS = 730   # an LEI lapsed this long ago: GLEIF's ACTIVE is no longer evidence of anything
+STALE_LEI_DAYS = 730   # an LEI lapsed this long ago: GLEIF's ACTIVE is answered with low confidence
 CH_PAGE = "https://find-and-update.company-information.service.gov.uk/company/"
 CH_NUMBER = re.compile(r"(?:\d{8}|(?:SC|NI|OC|SO|NC|LP|SL|R0|IP|SP|RS|FC|SE)\d{6})")
 CH_INACTIVE = ("liquidation", "administration", "receivership", "dissolved", "insolvency proceedings", "removed",
@@ -470,7 +479,32 @@ def lookup(company: str, where: Where | None, f: Fetcher) -> tuple[list[Record],
         got, how = pick(inside, company)
         if got:
             return got, asked, how
+    if where:  # a short or common name ("Petrobras", "Evergrande"): GLEIF's full-text search, in that country
+        got = by_word(gleif_search(f, {"filter[fulltext]": company, **country}), company, where)
+        if got:
+            return [got], asked, "name found inside the registered legal name"
     return [], asked, ""
+
+
+NOT_A_COMPANY = re.compile(r"\b(?:fund|fundo|fonds|fondo|pension|trust|ssas|plan|benevolent|portfolio|etf|"
+                           r"investimento|investment fund|sicav|ucits)\b", re.I)
+
+
+def by_word(cands: list[Record], name: str, where: Where) -> Record | None:
+    """One company whose legal name holds every word asked, in this country. Funds and pension plans that
+    carry a company's name are not that company. Several left: they must agree on status, and the one
+    whose name ends with the words asked (PETROLEO BRASILEIRO S A PETROBRAS), else the shortest, is taken."""
+    words = canon(name).split()
+    if not words:
+        return None
+    pat = re.compile(r"\b" + r"\s+".join(map(re.escape, words)) + r"\b")
+    ok = [c for c in cands if c.active is not None and in_jurisdiction(where, c.jurisdiction, c.country)
+          and pat.search(canon(c.legal_name)) and not NOT_A_COMPANY.search(c.legal_name)]
+    if not ok or len({c.active for c in ok}) > 1:
+        return None
+    ok.sort(key=lambda c: (not canon(c.legal_name).endswith(" ".join(words)), c.lei_status != "ISSUED",
+                           len(c.legal_name)))
+    return ok[0]
 
 
 # ---------------------------------------------------------------- the endpoint
@@ -525,11 +559,13 @@ def handle(body: dict, f: Fetcher) -> Answer:
     rec, namesakes, note = settle(found, where)
     if rec is not None:
         rec = check_uk(f, rec)
-        if rec.source == "GLEIF" and rec.active is True and stale_lei(rec):
-            rec.active = None
+        stale = rec.source == "GLEIF" and rec.active is True and stale_lei(rec)
+        if stale:
+            # GLEIF's entity status is still the only register status we hold, so it is answered, with lower
+            # confidence and the lapse stated. (UK companies were already read on Companies House above.)
             rec.status += f" since {rec.extra['lei_renewal_due']}"
-            note = (note + "; " if note else "") + ("the LEI lapsed two or more years ago, so GLEIF's ACTIVE is not "
-                                                   "a current status and active is left empty")
+            note = (note + "; " if note else "") + ("the LEI lapsed two or more years ago, so this is GLEIF's last "
+                                                   "reported entity status, not a fresh check")
     others = [f"{c.legal_name} ({c.registration_id}, {c.jurisdiction}): {c.status}" for c in namesakes[:5]]
     if rec is None:
         why = (f"{len(found)} entities named {company} are registered in different countries "
@@ -554,7 +590,7 @@ def handle(body: dict, f: Fetcher) -> Answer:
     if others:
         extra["namesakes"] = others
     ans = Answer(fields=fields, verified=rec.active is not None, label=state if rec.active is not None else "unknown",
-                 confidence=(0.8 if rec.lei_status not in (None, "ISSUED") else 0.9 if note else 0.97)
+                 confidence=(0.6 if stale else 0.8 if rec.lei_status not in (None, "ISSUED") else 0.9 if note else 0.97)
                  if rec.active is not None else 0.0, reason=reason,
                  evidence=[Evidence(rec.source, rec.url, rec.status)], extra=extra)
     if rec.source == "Companies House":
