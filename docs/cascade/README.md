@@ -6,6 +6,8 @@ Miner that the network validates and ranks. Every answer carries `verified`, `ev
 and fetch time) and `limitations`. When a source cannot settle a question the scored field is `null`
 and `verified` is `false`: nothing is guessed, and nothing is mock data.
 
+**Audit (26 Dec):** [eval/reports/2026-12-26-cascade-audit.md](../../eval/reports/2026-12-26-cascade-audit.md): live checks of every Miner, a live run, and status against the 13 requirements.
+
 **The app:** https://adversarialeval.vercel.app/cascade turns these Miners into an investigation. Give it an organisation that had an incident, and optionally your own domain. It draws an exposure graph in four bands: suppliers and customers (Footing), shared infrastructure providers, ownership (GLEIF Level 2) and checks (sanctions, regulatory filings, DMARC). It asks each organisation it finds the same questions, up to 4 links out, and with your domain it draws the path from the incident to you. Every node is marked confirmed, modelled or unknown, and selecting a node shows its source. Questions with a Telegraph intent are [asked through Telegraph](#how-the-app-asks-through-telegraph). Other builders' Miners are credited below. The CVE tab gives a CVE's severity and exploitation, and Replay and a JSON download of every answer, the graph and every receipt are included.
 
 Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `providers/services/`.
