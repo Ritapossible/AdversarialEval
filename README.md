@@ -391,11 +391,12 @@ the default route", and it caught a gap in our #22 report, now fixed
 
 ## Demo videos
 
-All ten play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
-a short description. The recordings are real; the narration is a synthetic voice.
+All eleven play on the website's [videos page](https://adversarialeval.vercel.app/videos), each with
+a short description. The recordings are real; the narration, where there is one, is a synthetic voice.
 
 | Video | Length | Also on |
 |---|---|---|
+| [13 Miners, live: ask a question, get a checked answer](https://adversarialeval.vercel.app/videos#miners-roundup) (26 Dec): five live Miner answers with their sources, overnight ranks, Cascade building a map | 0:42 | X, Discord |
 | [Cascade: what an incident touches, and what it shares with you](https://adversarialeval.vercel.app/videos#cascade) (23 Dec): the Cascade app with tools from six other Telegraph builders | 1:15 | |
 | [Real data, paid answers, checked before anyone acts](https://adversarialeval.vercel.app/videos#real-data-use-cases) (4 Dec): NVIDIA #26, #27 and Tencent #31, #33 | 1:24 | [X](https://x.com/RitaCryptoTips/status/2129097931122725113) |
 | **[Apps & Agents submission demo](https://adversarialeval.vercel.app/videos#apps-agents-demo)** (30 Nov) | 4:00 | |
