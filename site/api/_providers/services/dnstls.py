@@ -169,11 +169,54 @@ def _domain(body: dict, names: tuple[str, ...]) -> str:
     return h
 
 
+# Types a question can ask for beyond the core ten, and the order ANY is answered in.
+EXTRA_TYPES = ("DS", "DNSKEY", "HTTPS", "SVCB")
+ANY_ORDER = ("A", "AAAA", "CNAME", "MX", "NS", "TXT")
+# "the A record of x": a type written next to the word record(s). A lone "a" in a sentence is an
+# article, so the one-letter type counts only in capitals; longer types in any case.
+TYPE_IN_TEXT_RE = re.compile(r"\b([A-Za-z]{2,6}|A)[- ]?records?\b")
+
+
+def _dns_type(body: dict) -> tuple[str, list[str]]:
+    """The record type asked, as (type, limitations). No type at all answers A, and says so."""
+    allowed = DNS_TYPES + EXTRA_TYPES + tuple(EMAIL_ALIASES) + ("ANY",)
+    # A named field may hold any of them. Free text is scanned for the core types only: "any" and
+    # "https" are ordinary words in a question ("does x have any MX records", "https://x").
+    named = {k: v for k, v in P.flatten(body).items() if k in ("record_type", "type", "rrtype")}
+    t = P.choice(named, ("record_type", "type", "rrtype"), allowed) if named else None
+    if not t:
+        t = P.choice(body, ("record_type", "type", "rrtype"), DNS_TYPES + tuple(EMAIL_ALIASES))
+    if not t:
+        for text in P.candidates(body, ()):
+            for m in TYPE_IN_TEXT_RE.finditer(text):
+                if m.group(1).upper() in allowed and (len(m.group(1)) > 1 or m.group(1) == "A"):
+                    return m.group(1).upper(), []
+        return "A", ["No record type was given, so the A lookup (the name's IPv4 addresses) was answered."]
+    return t, []
+
+
 def handle_dns(body: dict, f: Fetcher) -> Answer:
     name = _domain(body, ("name", "domain", "host", "hostname"))
-    rtype = _record_type(body, ("record_type", "type", "rrtype"), DNS_TYPES)
+    rtype, lim = _dns_type(body)
+    if rtype in EMAIL_ALIASES:  # SPF, DMARC, ...: words for TXT records, at the name they live at
+        real, prefix = EMAIL_ALIASES[rtype]
+        if prefix and name.startswith(prefix):
+            prefix = ""
+        lim.append(f"{rtype} is not a DNS record type: the {real} record at {prefix}{name} was looked up.")
+        name, rtype = prefix + name, real
+    if rtype == "ANY":
+        # Public resolvers answer ANY minimally (RFC 8482), so the common types are asked one by one
+        # and the first that has records answers; a name with none of them has no record.
+        lim.append("ANY is answered by asking A, AAAA, CNAME, MX, NS and TXT in turn (public resolvers "
+                   "do not answer ANY in full); the first type with records is shown.")
+        ans = None
+        for t in ANY_ORDER:
+            ans = dns_answer(name, t, f, field="has_record", decide=lambda r: bool(r["records"]), extra_lim=lim)
+            if ans.fields.get("has_record") is not False:
+                break
+        return ans
     q = ptr_name(name) if rtype == "PTR" else name
-    return dns_answer(q, rtype, f, field="has_record", decide=lambda r: bool(r["records"]))
+    return dns_answer(q, rtype, f, field="has_record", decide=lambda r: bool(r["records"]), extra_lim=lim)
 
 
 def handle_email(body: dict, f: Fetcher) -> Answer:

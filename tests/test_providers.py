@@ -309,6 +309,41 @@ class DnsTls(unittest.TestCase):
         st, a = self.ask("/email", {"query": "Check the email security of gmail.com"}, r, f)
         self.assertEqual((st, a["record_type"]), (200, "MX"))
 
+    def test_dns_without_record_type_answers_a(self):
+        r, f = doh_routes("example.com", "A", (0, 2), (0, 2))
+        st, a = self.ask("/dns", {"name": "example.com"}, r, f)
+        self.assertEqual((st, a["has_record"], a["record_type"]), (200, True, "A"))
+        self.assertTrue(any("No record type" in x for x in a["limitations"]))
+        st, a = self.ask("/dns", {"question": "Look up the A record of example.com"}, r, f)
+        self.assertEqual((st, a["record_type"], a["limitations"]), (200, "A", []))
+        st, a = self.ask("/dns", {"query": "Resolve https://example.com"}, r, f)  # https is not a type here
+        self.assertEqual((st, a["record_type"]), (200, "A"))
+
+    def test_dns_more_types_and_aliases(self):
+        r, f = doh_routes("cloudflare.com", "DS", (0, 1), (0, 1))
+        self.assertEqual(self.ask("/dns", {"name": "cloudflare.com", "record_type": "ds"}, r, f)[1]["has_record"], True)
+        r, f = doh_routes("cloudflare.com", "HTTPS", (0, 1), (0, 1))
+        self.assertEqual(self.ask("/dns", {"name": "cloudflare.com", "record_type": "HTTPS"}, r, f)[1]["record_type"], "HTTPS")
+        r, f = doh_routes("_dmarc.google.com", "TXT", (0, 1), (0, 1))
+        _, a = self.ask("/dns", {"name": "google.com", "record_type": "DMARC"}, r, f)
+        self.assertEqual((a["has_record"], a["name"], a["record_type"]), (True, "_dmarc.google.com", "TXT"))
+        r, f = doh_routes("x.com", "MX", (0, 1), (0, 1))  # "any" in a sentence is a word, not ANY
+        self.assertEqual(self.ask("/dns", {"query": "Does x.com have any MX records?"}, r, f)[1]["record_type"], "MX")
+
+    def test_dns_any_asks_common_types_in_turn(self):
+        r1, f1 = doh_routes("mail.example", "A", (0, 0), (0, 0))
+        r2, f2 = doh_routes("mail.example", "AAAA", (0, 0), (0, 0))
+        r3, f3 = doh_routes("mail.example", "CNAME", (0, 0), (0, 0))
+        r4, f4 = doh_routes("mail.example", "MX", (0, 2), (0, 2))
+        _, a = self.ask("/dns", {"name": "mail.example", "record_type": "ANY"}, {**r1, **r2, **r3, **r4}, f1 | f2 | f3 | f4)
+        self.assertEqual((a["has_record"], a["record_type"]), (True, "MX"))
+        self.assertTrue(any("ANY" in x for x in a["limitations"]))
+        empty = {}
+        for t in ("A", "AAAA", "CNAME", "MX", "NS", "TXT"):
+            empty.update(doh_routes("nope.example", t, (3, 0), (3, 0))[0])
+        _, a = self.ask("/dns", {"name": "nope.example", "record_type": "any"}, empty)
+        self.assertIs(a["has_record"], False)
+
     def test_email_keeps_underscore_labels(self):
         # The name asked is looked up as given: _dmarc.x is not x.
         r, f = doh_routes("_dmarc.example.org", "TXT", (3, 0), (3, 0))
@@ -328,10 +363,10 @@ class DnsTls(unittest.TestCase):
         _, a = self.ask("/dns", {"name": "_smtp._tls.gmail.com", "record_type": "TXT"}, r, f)
         self.assertEqual((a["has_record"], a["name"]), (True, "_smtp._tls.gmail.com"))
 
-    def test_ptr_and_missing_type(self):
+    def test_ptr_and_missing_name(self):
         r, f = doh_routes("8.8.8.8.in-addr.arpa", "PTR", (0, 1), (0, 1))
         self.assertIs(self.ask("/dns", {"name": "8.8.8.8", "record_type": "PTR"}, r, f)[1]["has_record"], True)
-        self.assertEqual(self.ask("/dns", {"name": "gmail.com"})[0], 400)
+        self.assertEqual(self.ask("/dns", {"record_type": "A"})[0], 400)  # no name: nothing to look up
 
     def tls(self, probe, body={"host": "example.org"}):
         from providers.services import dnstls
