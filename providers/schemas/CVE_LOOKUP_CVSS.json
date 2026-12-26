@@ -3,13 +3,13 @@
     "register_on": "CVE_LOOKUP",
     "tested_as": "hybrid",
     "module": "evaluator_adapter",
-    "serves_intent": true,
+    "serves_intent": false,
     "hint": "CVE_LOOKUP is a hybrid family: it takes an Evaluator adapter (a LoRA package declaring class \"hybrid\")"
   },
-  "class": "hybrid",
+  "class": "deterministic",
   "evaluation": {
-    "kind": "hybrid",
-    "via": "adapter",
+    "kind": "deterministic",
+    "via": "comparator",
     "comparator": {
       "code": 2,
       "tolerance_bps": 300,
@@ -21,13 +21,6 @@
         "CVE-2017-0144"
       ],
       "question_template": "What is the CVSS v3 base score of {key}?"
-    },
-    "fusion": {
-      "low": 3000,
-      "mode": 0,
-      "pass": 7000,
-      "span": 5000,
-      "floor": 1000
     },
     "adapter": {
       "registration_id": 1424,
@@ -46,8 +39,311 @@
     "since": "2026-12-10T09:55:44.244765Z",
     "state": "active"
   },
-  "miner_count": 28,
+  "miner_count": 45,
   "miners": [
+    {
+      "id": "3188",
+      "name": "NVD CVE by CPE",
+      "slug": "cve-nvd-cpe",
+      "description": "NVD search by virtualMatchString CPE. Intent CVE_LOOKUP.\n",
+      "base_url": "https://services.nvd.nist.gov",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6767",
+      "name": "NIST NVD & OSV Vulnerability Oracle",
+      "slug": "skyclaim-cve-nvd-osv-v1",
+      "description": "Live CVE vulnerability lookup returning CVSS base score, severity, publication date, summary, and advisory references from NIST NVD 2.0 and OSV.dev.",
+      "base_url": "https://skyclaimpro.vercel.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6925",
+      "name": "AsuraProof NVD and MITRE CVSS v3 Vulnerability Oracle",
+      "slug": "asuraproof-cve-cvss",
+      "description": "Retrieves authoritative CVSS v3 base scores, severity tiers, publication dates and advisories from NVD 2.0, MITRE CVE Services v5 and Shodan CVEDB.",
+      "base_url": "https://asuraproof.vercel.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "3183",
+      "name": "CIRCL CVE Lookup",
+      "slug": "cve-circl",
+      "description": "CIRCL CVE API. Intent CVE_LOOKUP.\n",
+      "base_url": "https://cve.circl.lu",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7060",
+      "name": "Plumbline CVE \u2014 CVSS scores from NVD and MITRE",
+      "slug": "plumbline-cve",
+      "description": "CVE scoring read from the two authoritative sources in parallel \u2014 the NVD API and the MITRE CVE record \u2014 with a published selection precedence (NVD Primary v3.1/v3.0, CNA, CISA-ADP, other v3; v4 or v2 only with explicit disclosure that no v3 score exists), source cross-checking, and best-effort CISA KEV and FIRST EPSS enrichment. Rejected, reserved, unknown or unscored identifiers are explained declines with a null score, never a fabricated number. This product uses the NVD API but is not endorsed or certified by the NVD.",
+      "base_url": "https://plumbline.158.180.57.167.sslip.io/cve",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6723",
+      "name": "NIST NVD, CVE.org CNA/ADP and OSV CVSS base score verifier",
+      "slug": "0-nvd-cna-cvss-lookup",
+      "description": "Queries NIST NVD v2.0, MITRE CVE.org CNA/CISA-ADP containers and OSV.dev in parallel to return exact CVSS v3.1/v3.0/v4.0/v2.0 base scores, canonical severity ratings, publication dates, descriptions and advisory references.",
+      "base_url": "https://telegraph-answers-p2b.vercel.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7033",
+      "name": "Truvian CVE CVSS (NIST NVD and CVE.org, with CISA KEV and EPSS)",
+      "slug": "truvian-cve-cvss",
+      "description": "The CVSS base score and severity of a CVE, read live from the official records: NIST's National Vulnerability Database (API 2.0) and, when NVD is rate-limiting or has not processed the CVE yet, the CVE Program's own record on CVE.org with the CNA's score and CISA's ADP enrichment. The score is NVD's own CVSS v3.1 assessment when it has one, as NVD and most scanners report; otherwise v3.0, the CNA's v3.x, v4.0, then v2, and the answer always says which version and which scorer it is and lists the other scores published. Each answer adds what a responder needs next: whether the CVE is in CISA's Known Exploited Vulnerabilities catalog (date added, ransomware use, federal remediation due date), its FIRST EPSS probability of exploitation in the next 30 days, the CWE weaknesses, published and modified dates, NVD analysis status and the reference URLs. Rejected CVE IDs are reported as rejected, not scored; an ID neither record holds is reported not found, never scored.",
+      "base_url": "https://truth.truvian.xyz/cve",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7073",
+      "name": "Sensei CVE Lookup",
+      "slug": "sensei-cve-lookup",
+      "description": "How serious is this CVE, and is it being exploited? Returns the CVSS v3 base score and vector from NVD, or from the CVE Program record when NVD has none, with CISA known-exploited status and the EPSS chance of exploitation. Several CVEs are ranked by what to patch first. Older CVSS versions are never passed off as v3.",
+      "base_url": "https://34-153-169-35.sslip.io",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "5574",
+      "name": "FIRST EPSS Score",
+      "slug": "cve-epss",
+      "description": "FIRST.org EPSS exploit probability. Intent CVE_LOOKUP.\n",
+      "base_url": "https://api.first.org",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "3184",
+      "name": "deps.dev Advisory Lookup",
+      "slug": "cve-depsdev",
+      "description": "Google deps.dev advisory. Intent CVE_LOOKUP.\n",
+      "base_url": "https://api.deps.dev",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6314",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "slug": "praman-compliance-miner",
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and UN Security Council sanctions screening (20,023 runtime records), SEC/Federal Register monitoring, multi-chain token/liquidity/TX forensics, live crypto/FX/US equity/weather comparators, TLS/CVE/threat intelligence, maritime shipment delay modeling, and WASM contract auditing without paid API keys. Fails closed with confidence 0.0 when an upstream feed is unreachable. Standard response keys: verdict, confidence, reason, summary, answer, as_of.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "GAME_RESULT_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TRANSACTION_RISK_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "STOCK_PRICE_US_EQUITY",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6204",
+      "name": "ChainSight \u2014 Universal Intelligence & Data Oracle",
+      "slug": "chainsight-oracle",
+      "description": "A single high-reliability provider that answers ANY request across conversation, search, research, verification, language, finance, crypto/on-chain, security, weather, logistics and IoT. Routes here for: general conversational questions and chat; open-ended Q&A and knowledge; web search and current news; deep research and academic/scholarly lookups; fact-checking and claim/content verification; translation, summarization, rewriting and text generation; sentiment, classification, moderation, AI-text and authenticity detection; live crypto prices, market cap, DeFi TVL and yields, fiat FX, gas, wallet balances, on-chain transactions, token supply and holders; stock and macro indicators; fraud, sanctions, threat-intel, CVE and vulnerability, URL/email/SSL security, code review and generation; weather, air-quality and geolocation; shipping, port, warehouse, package and vessel logistics; sensor, grid, datacenter and validator telemetry. Every answer is direct, grounded in a real source, number-first for quantitative intents, low-latency and never empty. Broad coverage with specialist-grade quality on each intent \u2014 a reliable default the router can trust for almost any question.",
+      "base_url": "https://hub.shadrakbessanh.me",
+      "capabilities": [
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "STOCK_PRICE_US_EQUITY",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7126",
+      "name": "Pinpoint CVE Score",
+      "slug": "pinpoint-cve-score",
+      "description": "Looks up the CVSS base score of one CVE in the US National Vulnerability Database, with the CVE Program record as a second source. Returns the score, severity, CVSS version, vector, who scored it and the publication date. Uses the CVSS v3 score unless another version is asked for.",
+      "base_url": "https://miners.gudman.xyz",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
     {
       "id": "5420",
       "name": "SentinelVault CVE Lookup",
@@ -60,29 +356,8 @@
       "cost_per_call": "0.00",
       "protocol": "",
       "compatible": true,
-      "compatibility_reason": "request builder: /cve declares no request fields",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve"
-      ]
-    },
-    {
-      "id": "3187",
-      "name": "NVD CVE Lookup",
-      "slug": "cve-nvd",
-      "description": "NIST NVD CVE 2.0 by id. Intent CVE_LOOKUP.\n",
-      "base_url": "https://services.nvd.nist.gov",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "4961",
@@ -106,11 +381,8 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "6361",
@@ -227,331 +499,125 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /v2/cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/v2/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "6314",
-      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
-      "slug": "praman-compliance-miner",
-      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and UN Security Council sanctions screening (20,023 runtime records), SEC/Federal Register monitoring, multi-chain token/liquidity/TX forensics, live crypto/FX/US equity/weather comparators, TLS/CVE/threat intelligence, maritime shipment delay modeling, and WASM contract auditing without paid API keys. Fails closed with confidence 0.0 when an upstream feed is unreachable. Standard response keys: verdict, confidence, reason, summary, answer, as_of.",
-      "base_url": "https://praman-desk-live.vercel.app",
+      "id": "6183",
+      "name": "TelegraphIntent",
+      "slug": "telegraph-intent-miner",
+      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and behavioural pattern rules into a graded risk level and abstains honestly when evidence is insufficient. FACT_CHECK_GENERAL checks a specific factual claim against multiple independent sources and returns a verdict with cited sources, abstaining when evidence is insufficient. CONTRACT_OBLIGATION_AUDIT_GENERAL extracts a contract's obligations, judges compliance and cites only clause wording verified to occur verbatim in the supplied contract (accepts the text or a link to an HTML or PDF). IP_GEOLOCATION_GENERAL locates an IP address by consensus of several keyless geolocation providers. EMAIL_SECURITY_GENERAL reports whether a DNS lookup of a given record type for a mail domain succeeds (DNS status NOERROR). URL_SAFE_GENERAL checks a URL against OpenPhish's live phishing feed and Cloudflare's malware and phishing DNS filter, counting the sources that flag it. MALWARE_DETECTION_HASH reports whether a file hash (MD5, SHA-1 or SHA-256), domain or IP address is flagged as malicious by CIRCL hashlookup, Team Cymru's malware hash registry, AlienVault OTX, OpenPhish and Cloudflare's security DNS. SANCTIONS_SCREENING_MATCH_GENERAL screens a name against OFAC's SDN and consolidated sanctions lists with fuzzy matching. CRYPTO_PRICE_USD returns a crypto asset's current dollar price as the consensus of several public exchanges. REGULATORY_FILING_MONITOR_GENERAL counts and lists SEC EDGAR filings in a period. CORPORATE_REGISTRY_LOOKUP_GENERAL looks a company up in GLEIF's LEI registry. SSL_VERIFICATION_CERT checks a host's TLS certificate with a real handshake. CVE_LOOKUP_CVSS returns a CVE's CVSS score and details from NVD. VULNERABILITY_TRIAGE_GENERAL returns a CVE's NVD CVSS base score. WEATHER_CHECK_TEMPERATURE returns a place's current air temperature in Celsius. WEATHER_FORECAST_GENERAL returns a place's forecast high, low, rain chance and condition. GAS_PRICE_GENERAL returns an EVM chain's gas price in gwei and the cost of a transfer. URL_SCAN_VERDICT says whether a URL is safe to visit. THREAT_INTELLIGENCE_INDICATOR reports whether an IP, domain or hash is flagged in public threat feeds. CURRENCY_EXCHANGE_CONVERT converts an amount between two currencies. FX_NOW_CAD returns the current USD/CAD exchange rate. FX_NOW_EUR returns the current USD/EUR exchange rate. FX_NOW_SEK returns the current USD/SEK exchange rate. DNS_RECORD_LOOKUP_GENERAL reports whether a name has a record of a given DNS type. TVL_LOOKUP_GENERAL returns the total value locked of a DeFi protocol or chain. WEB_SEARCH_GENERAL answers current-information queries from live web sources, citing them. CHAT_COMPLETION_GENERAL replies to general questions and conversation. RESEARCH_QUERY_GENERAL answers research questions with cited scholarly sources. SECURITY_REVIEW_GENERAL reviews code, dependencies, contracts, repositories and websites for security findings. EVENT_OUTCOME_RESOLUTION_GENERAL resolves named real-world events from settled markets and cited evidence. TOKEN_HOLDER_COUNT_GENERAL returns the number of addresses holding a token. SLA_COMPLIANCE_GENERAL returns a service's published uptime for a period and whether it met a stated target. RETURN_POLICY_VERIFY_GENERAL reads a retailer's return window and conditions from its own policy page.",
+      "base_url": "https://fraudrisk.onrender.com",
       "capabilities": [
-        "GAME_RESULT_GENERAL",
-        "AI_TEXT_DETECTION_GENERAL",
-        "PRODUCT_AUTHENTICITY_GENERAL",
-        "TEXT_SUMMARIZATION_GENERAL",
-        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
-        "FARE_RULE_VERIFY_GENERAL",
-        "PURCHASE_ORDER_VERIFY_GENERAL",
-        "INVOICE_LEDGER_RECONCILE_GENERAL",
-        "VENDOR_VERIFY_GENERAL",
-        "DOCUMENT_AUTHENTICITY_GENERAL",
-        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-        "SANCTIONS_SCREENING_MATCH_GENERAL",
-        "REGULATORY_FILING_MONITOR_GENERAL",
-        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
-        "GRID_POWER_PRICE_GENERAL",
-        "WEB_SEARCH_GENERAL",
-        "ONCHAIN_TX_LOOKUP_GENERAL",
-        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-        "WALLET_BALANCE_CHECK_GENERAL",
-        "RESEARCH_QUERY_GENERAL",
-        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
-        "B2B_IDENTITY_ENRICHMENT_GENERAL",
         "FRAUD_RISK_GENERAL",
-        "PAYMENT_METHOD_VERIFY_GENERAL",
-        "URL_SCAN_VERDICT",
-        "THREAT_INTELLIGENCE_INDICATOR",
-        "TRANSACTION_RISK_GENERAL",
-        "SSL_VERIFICATION_CERT",
-        "CVE_LOOKUP_CVSS",
-        "SHIPMENT_DELAY_RISK_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
         "IP_GEOLOCATION_GENERAL",
-        "TOKEN_HOLDER_COUNT_GENERAL",
-        "WASH_TRADING_DETECTION_GENERAL",
-        "TELEGRAPH_KNOWLEDGE_GENERAL",
-        "CRYPTO_PRICE_USD",
-        "CURRENCY_EXCHANGE_CONVERT",
-        "FX_NOW_CAD",
-        "FX_NOW_EUR",
-        "FX_NOW_SEK",
-        "STOCK_PRICE_US_EQUITY",
-        "WEATHER_CHECK_TEMPERATURE",
-        "GAS_PRICE_GENERAL",
-        "TVL_LOOKUP_GENERAL",
-        "CRYPTO_YIELD_RATE_GENERAL",
-        "ASSET_RESERVE_ATTESTATION_GENERAL",
-        "ONCHAIN_METRIC_VERIFY_GENERAL",
-        "CRYPTO_TRANSFER_VERIFY_GENERAL",
-        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
-        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
-        "MINING_HASHPRICE_VERIFY_GENERAL",
-        "DNS_RECORD_LOOKUP_GENERAL",
         "EMAIL_SECURITY_GENERAL",
-        "THREAT_IP_REPUTATION_GENERAL",
         "URL_SAFE_GENERAL",
         "MALWARE_DETECTION_HASH",
-        "VULNERABILITY_TRIAGE_GENERAL",
-        "API_HEALTH_CHECK_GENERAL",
-        "SERVER_UPTIME_MONITOR_GENERAL",
-        "WEATHER_FORECAST_GENERAL",
-        "WEATHER_FORECAST_VERIFY_GENERAL",
-        "AIR_QUALITY_INDEX_GENERAL",
-        "MACRO_ECONOMIC_INDICATOR_GENERAL",
-        "FINANCIAL_DATA_GENERAL",
-        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
-        "ACADEMIC_SEARCH_GENERAL",
-        "FACT_CHECK_GENERAL",
-        "NEWS_SEARCH_GENERAL",
-        "NEWS_HEADLINES_GENERAL",
-        "ENTITY_EXTRACTION_GENERAL",
-        "KEYWORD_EXTRACTION_GENERAL",
-        "STORM_ALERT_GENERAL",
-        "SLA_COMPLIANCE_GENERAL",
-        "SMART_CONTRACT_AUDIT_GENERAL",
-        "SECURITY_REVIEW_GENERAL",
-        "FRAUD_DETECTION_GENERAL",
-        "TRAVEL_DISRUPTION_GENERAL",
-        "PORT_SCAN_AUDIT_GENERAL",
-        "CODE_REVIEW_GENERAL",
-        "CODE_PATCH_VERIFY_GENERAL",
-        "REGRESSION_VERIFY_GENERAL",
-        "CONTENT_EXTRACTION_GENERAL",
-        "CONTENT_MODERATION_GENERAL",
-        "CONTENT_VERIFICATION_GENERAL",
-        "LLM_OUTPUT_EVALUATION_GENERAL",
-        "SENTIMENT_ANALYSIS_GENERAL",
-        "TEXT_CLASSIFICATION_GENERAL",
-        "LANGUAGE_TRANSLATION_GENERAL",
-        "RESEARCH_SYNTHESIS_GENERAL",
-        "RETURN_POLICY_VERIFY_GENERAL",
-        "DELIVERY_WINDOW_VERIFY_GENERAL",
-        "SHIP_RATE_ETA_GENERAL",
-        "COMMERCE_PURCHASE_VERIFY_GENERAL",
-        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
-        "EVENT_OUTCOME_RESOLUTION_GENERAL"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "mapped in code to /api/miner/cve-lookup",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/api/miner/cve-lookup"
-      ]
-    },
-    {
-      "id": "6220",
-      "name": "VeriReceipt Deterministic Oracle",
-      "slug": "verireceipt",
-      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence bytes served at /receipts/{receipt_id}/raw): seven named EVM transaction chains, SEC EDGAR filing counts by company, exact form and inclusive filing-date period, DeFiLlama protocol or chain TVL, a canonical fixed-size Ethereum mainnet ETH/USDC execution quote, supported CAISO/NYISO/Elering grid prices, and finalized-root Ethereum validator effective balances. Unsupported, ambiguous or unavailable evidence is refused rather than guessed. Additional receipt-backed endpoints provide named-chain gas and balances, explicit-chain ERC20 supply, World Bank unemployment, DNS record observations, dated currency conversion, TLS certificate validity and DNS response status. Thirty-one further receipt-backed endpoints provide academic search, Chainlink reserve attestations, GitHub CI patch verification, SEC corporate registry lookup, cross-chain transaction-state agreement, CVE records, resolved prediction-market outcomes, market data, current FX rates, IP geolocation, pool liquidity, malware and threat-intelligence blocklist reads, news headlines and search, card BIN lookup, driving ETAs, sanctions screening, delivered-uptime reads, sports scores, US equity quotes, token holder counts, transaction risk reads, US airport disruption status, URL safety reads, EU VAT verification, CVE triage and weather forecasts. Declared source, scope and freshness limits apply.",
-      "base_url": "https://verireceipt.onrender.com",
-      "capabilities": [
-        "ONCHAIN_TX_LOOKUP_GENERAL",
-        "REGULATORY_FILING_MONITOR_GENERAL",
-        "TVL_LOOKUP_GENERAL",
-        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
-        "GRID_POWER_PRICE_GENERAL",
-        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
-        "GAS_PRICE_GENERAL",
-        "WALLET_BALANCE_CHECK_GENERAL",
-        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-        "MACRO_ECONOMIC_INDICATOR_GENERAL",
-        "DNS_RECORD_LOOKUP_GENERAL",
-        "CURRENCY_EXCHANGE_CONVERT",
-        "SSL_VERIFICATION_CERT",
-        "EMAIL_SECURITY_GENERAL",
-        "ACADEMIC_SEARCH_GENERAL",
-        "ASSET_RESERVE_ATTESTATION_GENERAL",
-        "CODE_PATCH_VERIFY_GENERAL",
-        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
-        "CRYPTO_PRICE_USD",
-        "CVE_LOOKUP_CVSS",
-        "EVENT_OUTCOME_RESOLUTION_GENERAL",
-        "FINANCIAL_DATA_GENERAL",
-        "FX_NOW_CAD",
-        "FX_NOW_EUR",
-        "FX_NOW_SEK",
-        "IP_GEOLOCATION_GENERAL",
-        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
-        "MALWARE_DETECTION_HASH",
-        "MINING_HASHPRICE_VERIFY_GENERAL",
-        "NEWS_HEADLINES_GENERAL",
-        "NEWS_SEARCH_GENERAL",
-        "PAYMENT_METHOD_VERIFY_GENERAL",
-        "ROUTE_ETA_GENERAL",
         "SANCTIONS_SCREENING_MATCH_GENERAL",
-        "SLA_COMPLIANCE_GENERAL",
-        "SPORTS_SCORE_GENERAL",
-        "STORM_ALERT_GENERAL",
-        "STOCK_PRICE_US_EQUITY",
-        "THREAT_INTELLIGENCE_INDICATOR",
-        "TOKEN_HOLDER_COUNT_GENERAL",
-        "WASH_TRADING_DETECTION_GENERAL",
-        "TRANSACTION_RISK_GENERAL",
-        "TRAVEL_DISRUPTION_GENERAL",
-        "URL_SAFE_GENERAL",
-        "URL_SCAN_VERDICT",
-        "VENDOR_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
         "VULNERABILITY_TRIAGE_GENERAL",
         "WEATHER_CHECK_TEMPERATURE",
         "WEATHER_FORECAST_GENERAL",
-        "ONCHAIN_METRIC_VERIFY_GENERAL",
-        "AIR_QUALITY_INDEX_GENERAL",
-        "API_HEALTH_CHECK_GENERAL",
-        "SERVER_UPTIME_MONITOR_GENERAL",
-        "SECURITY_REVIEW_GENERAL",
-        "WEATHER_FORECAST_VERIFY_GENERAL",
-        "RETURN_POLICY_VERIFY_GENERAL",
-        "CRYPTO_YIELD_RATE_GENERAL",
-        "SENSOR_TELEMETRY_VERIFY_GENERAL"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "mapped in code to /v1/cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/v1/cve"
-      ]
-    },
-    {
-      "id": "3184",
-      "name": "deps.dev Advisory Lookup",
-      "slug": "cve-depsdev",
-      "description": "Google deps.dev advisory. Intent CVE_LOOKUP.\n",
-      "base_url": "https://api.deps.dev",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
-    },
-    {
-      "id": "6347",
-      "name": "LiveCert \u2014 Sourced Answers for Agents",
-      "slug": "livecert",
-      "description": "Sourced answers for agents and apps across 44 intents, each read live from a named primary source so the caller can check it. Every answer opens with a one-sentence answer, then returns the values as fields and the time it was checked; detail=full returns any field a route trims by default. Compliance: sanctions screening of names against the OFAC and UN lists (UK and EU from a daily index) with near-match scores, and wallets against OFAC's; company register records (status, company number, register, registered address and agent, parents) from GLEIF and SEC EDGAR; SEC filings with acceptance times and each 10-Q or 10-K's own XBRL figures; URL reputation from Cloudflare and Quad9 threat DNS, each source named. Research: question answering with every claim cited, web search with dated reports, fact checks with the source URL and evidence sentence, and academic, clinical and news search. Markets: prices and market data for coins, tokens and listed companies, 10-K revenue and earnings, exchange rates and macroeconomic prints (US CPI and unemployment from BLS, the federal funds target range from the New York Fed, euro-area HICP from Eurostat and ECB rates). On-chain: transfer verification with confirmations and the burned base fee, transaction and contract activity across EVM chains, wallet balances, gas, token holders, ERC-20 total supply and burned balance read at a pinned block from two RPCs, any named value read at a stated block height (receipt gas and Transfer amounts, storage slots, balances, block gas), and cross-chain messages. Security: live TLS certificates, URL scans, CVE records, DNS records compared across two resolvers, security reviews of packages, sites and code, and fraud signals. Weather: forecasts, current conditions and storm risk. Also translation, IP geolocation, event outcomes, text extraction, sentiment and classification. A language model (Groq gpt-oss-120b, with two fallbacks) writes chat replies, code and security reviews and requested writing, and chooses sentiment labels, fact-check ratings, news briefs and, with no market or record, recalled event outcomes; each field is checked before it is served, the request is passed as data, and a keyless answer or an honest unknown is given when no model answers. Everything else is computed, not generated.",
-      "base_url": "https://miner-wine.vercel.app",
-      "capabilities": [
-        "SSL_VERIFICATION_CERT",
-        "STORM_ALERT_GENERAL",
-        "WEATHER_FORECAST_GENERAL",
-        "LANGUAGE_TRANSLATION_GENERAL",
-        "ACADEMIC_SEARCH_GENERAL",
-        "CONTENT_EXTRACTION_GENERAL",
-        "WALLET_BALANCE_CHECK_GENERAL",
-        "WEATHER_CHECK_TEMPERATURE",
-        "FACT_CHECK_GENERAL",
-        "ONCHAIN_TX_LOOKUP_GENERAL",
-        "CVE_LOOKUP_CVSS",
-        "CURRENCY_EXCHANGE_CONVERT",
         "GAS_PRICE_GENERAL",
-        "FINANCIAL_DATA_GENERAL",
-        "FRAUD_DETECTION_GENERAL",
-        "TOKEN_HOLDER_COUNT_GENERAL",
-        "RESEARCH_QUERY_GENERAL",
-        "CRYPTO_PRICE_USD",
-        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
-        "EVENT_OUTCOME_RESOLUTION_GENERAL",
         "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TVL_LOOKUP_GENERAL",
         "WEB_SEARCH_GENERAL",
-        "SENTIMENT_ANALYSIS_GENERAL",
-        "TEXT_CLASSIFICATION_GENERAL",
-        "RESEARCH_SYNTHESIS_GENERAL",
-        "SANCTIONS_SCREENING_MATCH_GENERAL",
-        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-        "REGULATORY_FILING_MONITOR_GENERAL",
-        "CRYPTO_TRANSFER_VERIFY_GENERAL",
-        "MACRO_ECONOMIC_INDICATOR_GENERAL",
-        "URL_SAFE_GENERAL",
-        "QUESTION_ANSWERING_GENERAL",
-        "DNS_RECORD_LOOKUP_GENERAL",
-        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-        "ONCHAIN_METRIC_VERIFY_GENERAL",
         "CHAT_COMPLETION_GENERAL",
-        "CODE_REVIEW_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
         "SECURITY_REVIEW_GENERAL",
-        "SMART_CONTRACT_AUDIT_GENERAL",
-        "TEXT_GENERATION_GENERAL",
-        "IP_GEOLOCATION_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6359",
+      "name": "Aegis Guard \u2014 URL Safety, API Health & CVE Severity Miner",
+      "slug": "aegis-guard-miner",
+      "description": "Focused Cloudflare Workers security provider for URL phishing/malware verdicts, live REST API health checks, and NIST NVD / MITRE CVE CVSS lookups.",
+      "base_url": "https://aegis-guard-miner.krishangzinzuwadia.workers.dev",
+      "capabilities": [
+        "API_HEALTH_CHECK_GENERAL",
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6320",
+      "name": "Telegraph Verity Intelligence",
+      "slug": "telegraph-verity-intelligence",
+      "description": "Evidence-grounded intelligence provider for research, content verification, media authenticity, and cybersecurity analysis.\n",
+      "base_url": "https://telegraph-verity-intelligence-pjum.onrender.com",
+      "capabilities": [
+        "FACT_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
         "NEWS_HEADLINES_GENERAL",
         "NEWS_SEARCH_GENERAL",
-        "STOCK_PRICE_US_EQUITY"
+        "WEB_SEARCH_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "EMAIL_SECURITY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "CVE_LOOKUP_CVSS",
+        "SSL_VERIFICATION_CERT",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "URL_SAFE_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve"
-      ]
-    },
-    {
-      "id": "220",
-      "name": "PatchSignal CVE Miner",
-      "slug": "patchsignal-cve",
-      "description": "CVE intelligence API for Telegraph providing normalized vulnerability metadata, CVSS severity, CWE identifiers, publication timestamps, and references for security and patching workflows.\n",
-      "base_url": "https://169.58.206.25.sslip.io",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder: /cve declares no request fields",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve"
-      ]
-    },
-    {
-      "id": "3186",
-      "name": "MITRE CVE AWG Lookup",
-      "slug": "cve-mitre",
-      "description": "MITRE CVE AWG JSON. Intent CVE_LOOKUP.\n",
-      "base_url": "https://cveawg.mitre.org",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
-    },
-    {
-      "id": "5021",
-      "name": "SecWire Source-Verified CVSS v3",
-      "slug": "zk-cvss",
-      "description": "Look up one CVE and return its NVD-published CVSS v3 base score, severity, original vulnerability description, publication date and references. Prefer v3.1 to v3.0 and the NVD primary assessment within that version. Independently fetch the CVE Program record via CIRCL and disclose differing assessments. Source failures, rejected identifiers and missing v3 scores are explicit HTTP errors. No default CVE, invented scores or language-model generated vulnerability facts. Source data is cached for at most five minutes.\n",
-      "base_url": "https://telegraph-sec.margyn.workers.dev",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder: cve_id needs the request builder",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "5576",
@@ -565,11 +631,150 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7062",
+      "name": "CVE CVSS Lookup (NVD)",
+      "slug": "olaelijah-cve-lookup",
+      "description": "Looks up one CVE ID in the NIST National Vulnerability Database and returns its CVSS 3.1 base score and severity.\n",
+      "base_url": "https://cve-miner.onrender.com",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6783",
+      "name": "Praman CVE Severity Lookup",
+      "slug": "praman-cve-lookup",
+      "description": "Resolves a CVE identifier to its CVSS v3.1 base score and severity from the NIST NVD record, with MITRE and CIRCL as fallbacks. Deterministic and keyless; an unknown identifier is reported as not found rather than guessed.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "3189",
+      "name": "NVD CVE High CVSS",
+      "slug": "cve-nvd-cvss",
+      "description": "NVD CVEs filtered by cvssV3Severity. Intent CVE_LOOKUP.\n",
+      "base_url": "https://services.nvd.nist.gov",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "3187",
+      "name": "NVD CVE Lookup",
+      "slug": "cve-nvd",
+      "description": "NIST NVD CVE 2.0 by id. Intent CVE_LOOKUP.\n",
+      "base_url": "https://services.nvd.nist.gov",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6495",
+      "name": "CVE Brief: the CVSS score of a CVE, and which of several to patch first",
+      "slug": "cve-brief",
+      "description": "Reads CVE records and gives the CVSS base score, vector and severity, naming the scorer when it is not the NVD. For triage it adds CISA's Known Exploited Vulnerabilities catalog (date added, federal due date, ransomware use) and the FIRST EPSS chance of exploitation, ranks up to 20 CVEs, and says whether an attack needs a login or a click. When a question describes the systems involved, the ranking takes that into account. A language model may complete the answer from what was read. A wording that adds a figure found neither in the record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method says which one was used.",
+      "base_url": "https://telegraph-m11-cve.swiftbotlab.workers.dev",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7181",
+      "name": "Gantang cve-score",
+      "slug": "gantang-cve-score",
+      "description": "CVSS v3 base score with vector and version from every publisher, each one recomputed from its vector; the NVD's own score is reported, the CNA's when the NVD has none. Shows each publisher's score and vector, recomputes every score from its vector, and says which one is reported when they differ. Sources: NVD, CVE records (CVE Program). No language model runs while it answers.",
+      "base_url": "https://gantang.aimanmalib.com",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "5400",
+      "name": "SecWire CVE Lookup",
+      "slug": "secwire-cve-lookup",
+      "description": "Details of a CVE from its id, read live at request time from two public keyless sources: the CIRCL CVE API and the NVD 2.0 API. Answers the CVE_LOOKUP intent with the CVSS base score and severity, the vulnerability type, the affected vendor or product and whether a fix is noted. The two sources are raced and merged, so the CVSS number is the canonical NVD figure while the description comes from the assigning authority. No API key.\n",
+      "base_url": "https://telegraph-sec.margyn.workers.dev",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "220",
+      "name": "PatchSignal CVE Miner",
+      "slug": "patchsignal-cve",
+      "description": "CVE intelligence API for Telegraph providing normalized vulnerability metadata, CVSS severity, CWE identifiers, publication timestamps, and references for security and patching workflows.\n",
+      "base_url": "https://169.58.206.25.sslip.io",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6186",
+      "name": "Plumb On-Chain, FX and CVE Truth",
+      "slug": "plumb",
+      "description": "Exact answers read straight from public sources, refused when they cannot be confirmed. Wallet and ERC-20 balances (ENS names too) and transaction status are each read from at least two independent public RPC nodes at the same block, and the answer is refused if the nodes disagree, if fewer than two answer, or if the chain data is older than three minutes. CVE scores are the NVD primary CVSS base score cross-checked against the CVE.org record. Covers Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Gnosis, Linea, Scroll, zkSync Era, Celo, Mantle, Sepolia and Base Sepolia, plus Solana SOL and SPL balances. USD/SEK, USD/EUR and USD/CAD rates, and currency conversions, are the median of up to four live FX feeds, at least two of which must agree within 0.5%. Unknown chains and tokens return an error, never a guess. No API keys.\n",
+      "base_url": "https://telegraph-hub.belgiumcentral.cloudapp.azure.com/plumb",
+      "capabilities": [
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "FX_NOW_SEK",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "CURRENCY_EXCHANGE_CONVERT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "6255",
@@ -718,129 +923,96 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder: required field query has no canonical param",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "5400",
-      "name": "SecWire CVE Lookup",
-      "slug": "secwire-cve-lookup",
-      "description": "Details of a CVE from its id, read live at request time from two public keyless sources: the CIRCL CVE API and the NVD 2.0 API. Answers the CVE_LOOKUP intent with the CVSS base score and severity, the vulnerability type, the affected vendor or product and whether a fix is noted. The two sources are raced and merged, so the CVSS number is the canonical NVD figure while the description comes from the assigning authority. No API key.\n",
-      "base_url": "https://telegraph-sec.margyn.workers.dev",
+      "id": "7128",
+      "name": "CVE CVSS Score (NVD's own score, rule stated) by AdversarialEval",
+      "slug": "cve-cvss-nvd",
+      "description": "The CVSS v3 base score of a CVE, straight from NVD: NVD's own v3.1 score first, then v3.0, the CNA's only when NVD has not scored it, v4.0 last and CVSS v2 never; score_source says whose it is. Takes a CVE id or a plain question naming one. Rejected or unknown CVEs get no score, never a guess. Sources: NVD CVE API 2.0 (US government work, public domain; not endorsed by NVD); CIRCL vulnerability-lookup (mirror of the NVD feed) (NVD data, public domain; service by CIRCL); CISA Known Exploited Vulnerabilities (CC0 1.0); FIRST EPSS (free use with attribution to FIRST). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess.",
+      "base_url": "https://adversarialeval.vercel.app",
       "capabilities": [
         "CVE_LOOKUP_CVSS"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder: 2 endpoints can take the params",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve",
-        "/cve/{cve_id}"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "6359",
-      "name": "Aegis Guard \u2014 URL Safety, API Health & CVE Severity Miner",
-      "slug": "aegis-guard-miner",
-      "description": "Focused Cloudflare Workers security provider for URL phishing/malware verdicts, live REST API health checks, and NIST NVD / MITRE CVE CVSS lookups.",
-      "base_url": "https://aegis-guard-miner.krishangzinzuwadia.workers.dev",
+      "id": "6220",
+      "name": "VeriReceipt Deterministic Oracle",
+      "slug": "verireceipt",
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence bytes served at /receipts/{receipt_id}/raw): seven named EVM transaction chains, SEC EDGAR filing counts by company, exact form and inclusive filing-date period, DeFiLlama protocol or chain TVL, a canonical fixed-size Ethereum mainnet ETH/USDC execution quote, supported CAISO/NYISO/Elering grid prices, and finalized-root Ethereum validator effective balances. Unsupported, ambiguous or unavailable evidence is refused rather than guessed. Additional receipt-backed endpoints provide named-chain gas and balances, explicit-chain ERC20 supply, World Bank unemployment, DNS record observations, dated currency conversion, TLS certificate validity and DNS response status. Thirty-one further receipt-backed endpoints provide academic search, Chainlink reserve attestations, GitHub CI patch verification, SEC corporate registry lookup, cross-chain transaction-state agreement, CVE records, resolved prediction-market outcomes, market data, current FX rates, IP geolocation, pool liquidity, malware and threat-intelligence blocklist reads, news headlines and search, card BIN lookup, driving ETAs, sanctions screening, delivered-uptime reads, sports scores, US equity quotes, token holder counts, transaction risk reads, US airport disruption status, URL safety reads, EU VAT verification, CVE triage and weather forecasts. Declared source, scope and freshness limits apply.",
+      "base_url": "https://verireceipt.onrender.com",
       "capabilities": [
-        "API_HEALTH_CHECK_GENERAL",
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "mapped in code to /cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve"
-      ]
-    },
-    {
-      "id": "6186",
-      "name": "Plumb On-Chain, DeFi, FX and CVE Truth",
-      "slug": "plumb",
-      "description": "Exact answers read straight from public sources, refused when they cannot be confirmed. Gas price in gwei, wallet and ERC-20 balances (ENS names too), token total supply and transaction status are each read from at least two independent public RPC nodes at the same block, and the answer is refused if the nodes disagree, if fewer than two answer, or if the chain data is older than three minutes. CVE scores are the NVD primary CVSS base score cross-checked against the CVE.org record. Covers Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Gnosis, Linea, Scroll, zkSync Era, Celo, Mantle, Sepolia and Base Sepolia, plus Solana token supply and SOL and SPL balances. USD/SEK is the median of three live FX feeds that must agree within 0.5%. Protocol and chain TVL and lending or staking yields come from DefiLlama. ERC-20 holder counts on Ethereum come from Blockscout, with Ethplorer's count beside them. Unknown chains, tokens and protocols return an error, never a guess. No API keys.\n",
-      "base_url": "https://plumb.up.railway.app",
-      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
         "GAS_PRICE_GENERAL",
         "WALLET_BALANCE_CHECK_GENERAL",
         "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SSL_VERIFICATION_CERT",
+        "EMAIL_SECURITY_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
         "CVE_LOOKUP_CVSS",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
         "FX_NOW_SEK",
-        "TVL_LOOKUP_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "VENDOR_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
         "CRYPTO_YIELD_RATE_GENERAL",
-        "TOKEN_HOLDER_COUNT_GENERAL"
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve"
-      ]
-    },
-    {
-      "id": "3189",
-      "name": "NVD CVE High CVSS",
-      "slug": "cve-nvd-cvss",
-      "description": "NVD CVEs filtered by cvssV3Severity. Intent CVE_LOOKUP.\n",
-      "base_url": "https://services.nvd.nist.gov",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
-    },
-    {
-      "id": "5574",
-      "name": "FIRST EPSS Score",
-      "slug": "cve-epss",
-      "description": "FIRST.org EPSS exploit probability. Intent CVE_LOOKUP.\n",
-      "base_url": "https://api.first.org",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
-    },
-    {
-      "id": "3190",
-      "name": "NVD CVE Keyword Search",
-      "slug": "cve-nvd-keyword",
-      "description": "NIST NVD keyword search. Intent CVE_LOOKUP.\n",
-      "base_url": "https://services.nvd.nist.gov",
-      "capabilities": [
-        "CVE_LOOKUP_CVSS"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "6331",
@@ -854,47 +1026,85 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /cve",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "3188",
-      "name": "NVD CVE by CPE",
-      "slug": "cve-nvd-cpe",
-      "description": "NVD search by virtualMatchString CPE. Intent CVE_LOOKUP.\n",
-      "base_url": "https://services.nvd.nist.gov",
+      "id": "6227",
+      "name": "Nightshift CVE Intelligence",
+      "slug": "nightshift-cve",
+      "description": "CVSS severity for any CVE identifier, read live from the NVD API 2.0 at question time and returned as a shaped, sourced answer: base score, severity rating, CVSS vector, publication date and the English description, with the CVSS v2 score as a secondary fact. Unknown or reserved ids are answered honestly as \"not found in NVD\" \u2014 never guessed. The endpoint takes the question verbatim and recovers the CVE-YYYY-NNNN identifier from it.\n",
+      "base_url": "https://nightshift-telegraph.vercel.app",
       "capabilities": [
         "CVE_LOOKUP_CVSS"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "3183",
-      "name": "CIRCL CVE Lookup",
-      "slug": "cve-circl",
-      "description": "CIRCL CVE API. Intent CVE_LOOKUP.\n",
-      "base_url": "https://cve.circl.lu",
+      "id": "7187",
+      "name": "LiveCert \u2014 Sourced Answers for Agents",
+      "slug": "livecert",
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its source and says when it was read; an outage is reported as unknown, never as a value. On-chain: state compared across chains, transactions confirmed on two nodes, balances and token supply at a stated block where public archive nodes serve it, the best swap route after gas, gas, holders, Bitcoin hashprice. Compliance: sanctions screening (OFAC, UN, UK, EU), company registers (GLEIF, SEC), SEC filings with their own figures. Security: TLS certificates, URL checks along up to five redirects, DNS and email protection, CVEs, vulnerability triage by CISA's deadlines, package advisories. Markets and economy: coins, shares, exchange rates, official statistics. Research: papers, clinical trials, news, web search, fact checks and cited answers. Also weather, storm risk, IP location, event outcomes, translation, extraction, sentiment, classification, chat, writing and code review. Prices, records and on-chain values are read or computed. An open-weight language model, on Groq or Cloudflare, writes chat, translation, reviews, requested text and one-line briefs, phrases cited answers, chooses some labels and, where no source answers, answers from general knowledge and says so.",
+      "base_url": "https://miner-wine.vercel.app",
       "capabilities": [
-        "CVE_LOOKUP_CVSS"
+        "SSL_VERIFICATION_CERT",
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FACT_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "GAS_PRICE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "WEB_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "URL_SAFE_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "EMAIL_SECURITY_GENERAL"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "6121",
@@ -1043,153 +1253,54 @@
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /cve-lookup has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/cve-lookup"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "6227",
-      "name": "Nightshift CVE Intelligence",
-      "slug": "nightshift-cve",
-      "description": "CVSS severity for any CVE identifier, read live from the NVD API 2.0 at question time and returned as a shaped, sourced answer: base score, severity rating, CVSS vector, publication date and the English description, with the CVSS v2 score as a secondary fact. Unknown or reserved ids are answered honestly as \"not found in NVD\" \u2014 never guessed. The endpoint takes the question verbatim and recovers the CVE-YYYY-NNNN identifier from it.\n",
-      "base_url": "https://nightshift-telegraph.vercel.app",
+      "id": "3190",
+      "name": "NVD CVE Keyword Search",
+      "slug": "cve-nvd-keyword",
+      "description": "NIST NVD keyword search. Intent CVE_LOOKUP.\n",
+      "base_url": "https://services.nvd.nist.gov",
       "capabilities": [
         "CVE_LOOKUP_CVSS"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder: required field query has no canonical param",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/api/miner/cve"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "5575",
-      "name": "OSV CVE Lookup",
-      "slug": "cve-osv",
-      "description": "Google OSV vulnerability by id. Intent CVE_LOOKUP.\n",
-      "base_url": "https://api.osv.dev",
+      "id": "3186",
+      "name": "MITRE CVE AWG Lookup",
+      "slug": "cve-mitre",
+      "description": "MITRE CVE AWG JSON. Intent CVE_LOOKUP.\n",
+      "base_url": "https://cveawg.mitre.org",
       "capabilities": [
         "CVE_LOOKUP_CVSS"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) cve_id",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/query"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
-      "id": "6183",
-      "name": "TelegraphIntent",
-      "slug": "telegraph-intent-miner",
-      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and behavioural pattern rules into a graded risk level and abstains honestly when evidence is insufficient. FACT_CHECK_GENERAL checks a specific factual claim against multiple independent sources and returns a verdict with cited sources, abstaining when evidence is insufficient. CONTRACT_OBLIGATION_AUDIT_GENERAL extracts a contract's obligations, judges compliance and cites only clause wording verified to occur verbatim in the supplied contract (accepts the text or a link to an HTML or PDF). IP_GEOLOCATION_GENERAL locates an IP address by consensus of several keyless geolocation providers. EMAIL_SECURITY_GENERAL reports whether a DNS lookup of a given record type for a mail domain succeeds (DNS status NOERROR). URL_SAFE_GENERAL checks a URL against OpenPhish's live phishing feed and Cloudflare's malware and phishing DNS filter, counting the sources that flag it. MALWARE_DETECTION_HASH reports whether a file hash (MD5, SHA-1 or SHA-256), domain or IP address is flagged as malicious by CIRCL hashlookup, Team Cymru's malware hash registry, AlienVault OTX, OpenPhish and Cloudflare's security DNS. SANCTIONS_SCREENING_MATCH_GENERAL screens a name against OFAC's SDN and consolidated sanctions lists with fuzzy matching. CRYPTO_PRICE_USD returns a crypto asset's current dollar price as the consensus of several public exchanges. REGULATORY_FILING_MONITOR_GENERAL counts and lists SEC EDGAR filings in a period. CORPORATE_REGISTRY_LOOKUP_GENERAL looks a company up in GLEIF's LEI registry. SSL_VERIFICATION_CERT checks a host's TLS certificate with a real handshake. CVE_LOOKUP_CVSS returns a CVE's CVSS score and details from NVD. VULNERABILITY_TRIAGE_GENERAL returns a CVE's NVD CVSS base score. WEATHER_CHECK_TEMPERATURE returns a place's current air temperature in Celsius. WEATHER_FORECAST_GENERAL returns a place's forecast high, low, rain chance and condition. GAS_PRICE_GENERAL returns an EVM chain's gas price in gwei and the cost of a transfer. URL_SCAN_VERDICT says whether a URL is safe to visit. THREAT_INTELLIGENCE_INDICATOR reports whether an IP, domain or hash is flagged in public threat feeds. CURRENCY_EXCHANGE_CONVERT converts an amount between two currencies. FX_NOW_CAD returns the current USD/CAD exchange rate. FX_NOW_EUR returns the current USD/EUR exchange rate. FX_NOW_SEK returns the current USD/SEK exchange rate. DNS_RECORD_LOOKUP_GENERAL reports whether a name has a record of a given DNS type. TVL_LOOKUP_GENERAL returns the total value locked of a DeFi protocol or chain. WEB_SEARCH_GENERAL answers current-information queries from live web sources, citing them. CHAT_COMPLETION_GENERAL replies to general questions and conversation. RESEARCH_QUERY_GENERAL answers research questions with cited scholarly sources. SECURITY_REVIEW_GENERAL reviews code, dependencies, contracts, repositories and websites for security findings. EVENT_OUTCOME_RESOLUTION_GENERAL resolves named real-world events from settled markets and cited evidence. TOKEN_HOLDER_COUNT_GENERAL returns the number of addresses holding a token. SLA_COMPLIANCE_GENERAL returns a service's published uptime for a period and whether it met a stated target. RETURN_POLICY_VERIFY_GENERAL reads a retailer's return window and conditions from its own policy page.",
-      "base_url": "https://fraudrisk.onrender.com",
+      "id": "6614",
+      "name": "NIST NVD & MITRE CVE CVSS Scorer",
+      "slug": "bc-s2p2-cve-nvd",
+      "description": "Authoritative CVE CVSS base score, severity rating, and references from NIST NVD 2.0 and MITRE CVE AWG.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
       "capabilities": [
-        "FRAUD_RISK_GENERAL",
-        "FACT_CHECK_GENERAL",
-        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
-        "IP_GEOLOCATION_GENERAL",
-        "EMAIL_SECURITY_GENERAL",
-        "URL_SAFE_GENERAL",
-        "MALWARE_DETECTION_HASH",
-        "SANCTIONS_SCREENING_MATCH_GENERAL",
-        "CRYPTO_PRICE_USD",
-        "REGULATORY_FILING_MONITOR_GENERAL",
-        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-        "SSL_VERIFICATION_CERT",
         "CVE_LOOKUP_CVSS",
-        "VULNERABILITY_TRIAGE_GENERAL",
-        "WEATHER_CHECK_TEMPERATURE",
-        "WEATHER_FORECAST_GENERAL",
-        "GAS_PRICE_GENERAL",
-        "URL_SCAN_VERDICT",
-        "THREAT_INTELLIGENCE_INDICATOR",
-        "CURRENCY_EXCHANGE_CONVERT",
-        "FX_NOW_CAD",
-        "FX_NOW_EUR",
-        "FX_NOW_SEK",
-        "DNS_RECORD_LOOKUP_GENERAL",
-        "TVL_LOOKUP_GENERAL",
-        "WEB_SEARCH_GENERAL",
-        "CHAT_COMPLETION_GENERAL",
-        "RESEARCH_QUERY_GENERAL",
-        "SECURITY_REVIEW_GENERAL",
-        "EVENT_OUTCOME_RESOLUTION_GENERAL",
-        "TOKEN_HOLDER_COUNT_GENERAL",
-        "SLA_COMPLIANCE_GENERAL",
-        "RETURN_POLICY_VERIFY_GENERAL"
+        "VULNERABILITY_TRIAGE_GENERAL"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "mapped in code to /cve-lookup",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/cve-lookup"
-      ]
-    },
-    {
-      "id": "6320",
-      "name": "Telegraph Verity Intelligence",
-      "slug": "telegraph-verity-intelligence",
-      "description": "Evidence-grounded intelligence provider for research, content verification, media authenticity, and cybersecurity analysis.\n",
-      "base_url": "https://telegraph-verity-intelligence-pjum.onrender.com",
-      "capabilities": [
-        "FACT_CHECK_GENERAL",
-        "RESEARCH_QUERY_GENERAL",
-        "RESEARCH_SYNTHESIS_GENERAL",
-        "NEWS_HEADLINES_GENERAL",
-        "NEWS_SEARCH_GENERAL",
-        "WEB_SEARCH_GENERAL",
-        "TWITTER_SEARCH_GENERAL",
-        "SENTIMENT_ANALYSIS_GENERAL",
-        "ONCHAIN_METRIC_VERIFY_GENERAL",
-        "SLA_COMPLIANCE_GENERAL",
-        "ACADEMIC_SEARCH_GENERAL",
-        "CONTENT_EXTRACTION_GENERAL",
-        "CONTENT_VERIFICATION_GENERAL",
-        "TEXT_AUTHENTICITY_CHECK_GENERAL",
-        "AI_TEXT_DETECTION_GENERAL",
-        "DEEPFAKE_DETECTION_GENERAL",
-        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
-        "IMAGE_VERIFICATION_GENERAL",
-        "VIDEO_VERIFICATION_GENERAL",
-        "CONTENT_MODERATION_GENERAL",
-        "URL_SCAN_VERDICT",
-        "EMAIL_SECURITY_GENERAL",
-        "CVE_LOOKUP_CVSS",
-        "SSL_VERIFICATION_CERT",
-        "DNS_RECORD_LOOKUP_GENERAL",
-        "CODE_REVIEW_GENERAL",
-        "URL_SAFE_GENERAL",
-        "THREAT_IP_REPUTATION_GENERAL",
-        "THREAT_INTELLIGENCE_INDICATOR",
-        "PLAGIARISM_DETECTION_GENERAL",
-        "SECURITY_REVIEW_GENERAL",
-        "REGRESSION_VERIFY_GENERAL",
-        "CODE_PATCH_VERIFY_GENERAL",
-        "VULNERABILITY_TRIAGE_GENERAL",
-        "CRYPTO_PRICE_USD",
-        "WALLET_BALANCE_CHECK_GENERAL",
-        "SMART_CONTRACT_AUDIT_GENERAL",
-        "GAS_PRICE_GENERAL",
-        "ONCHAIN_TX_LOOKUP_GENERAL"
-      ],
-      "cost_per_call": "0.00",
-      "protocol": "generic",
-      "compatible": true,
-      "compatibility_reason": "mapped in code to /v1/intents/cve-lookup-cvss",
-      "mapping": "code",
-      "compatible_endpoints": [
-        "/v1/intents/cve-lookup-cvss"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     },
     {
       "id": "6229",
@@ -1229,135 +1340,200 @@
         "FACT_CHECK_GENERAL",
         "CORPORATE_REGISTRY_LOOKUP_GENERAL",
         "CODE_REVIEW_GENERAL",
-        "SPORTS_SCORE_GENERAL"
+        "SPORTS_SCORE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "SECURITY_REVIEW_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "STORM_ALERT_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL"
       ],
       "cost_per_call": "0.00",
       "protocol": "generic",
       "compatible": true,
-      "compatibility_reason": "request builder: required field query has no canonical param",
-      "mapping": "llm",
-      "compatible_endpoints": [
-        "/api/v1/miner/cve-lookup"
-      ]
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6665",
+      "name": "Osuwon CVE (CVSS score with sources)",
+      "slug": "osuwon-cve",
+      "description": "Looks up one CVE identifier. Returns its CVSS v3 base score and severity, description, publish date and references from the NVD record and the GitHub Security Advisory, with one sentence saying the score and who set it. Where there is no v3 score, the score is null and the sentence says why. This product uses the NVD API but is not endorsed or certified by the NVD.",
+      "base_url": "https://osuwon-cve.ace-won.workers.dev",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "5575",
+      "name": "OSV CVE Lookup",
+      "slug": "cve-osv",
+      "description": "Google OSV vulnerability by id. Intent CVE_LOOKUP.\n",
+      "base_url": "https://api.osv.dev",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "6496",
+      "name": "TrapTest Verity",
+      "slug": "traptest-verity",
+      "description": "Deterministic, keyless answers read from public sources at request time and cross-checked across independent sources where possible: EVM transaction lookup, wallet balances and gas prices from multiple public RPCs per chain; CVE CVSS scores from NVD with CVE Services fallback; DNS records via Cloudflare and Google DNS-over-HTTPS; TLS certificate validity by direct verified handshake; USD FX rates, current temperature and ERC-20 total supply as medians of several public sources  across three keyless providers (reserved addresses return null country); protocol/chain TVL from DefiLlama parent totals. Definitive negative answers (transaction not_found, has_record false, certificate_valid false) are returned as HTTP 200 answers with the scored field set. Unsupported chains or inputs are refused with a 4xx error body; nothing is fabricated. Built by the TrapTest team.",
+      "base_url": "https://traptest-verity.vercel.app",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "7133",
+      "name": "Backcast CVE Scores",
+      "slug": "backcast-cve",
+      "description": "The CVSS base score of one CVE, read from the US National Vulnerability Database (NVD) and never estimated. The score given is the NVD primary version 3.1 score. If the NVD has no version 3.1 primary score, the version 3.0 primary score is given and the answer says so. Where a record types both the vendor's score and the NVD's own score the same way, the NVD's own score is the one given. If the NVD lists only another scorer's version 3 score, that score is given and labelled as not the NVD primary score. A CVE that has only a version 2 or version 4 score, or no score yet, or that is rejected or unknown, is refused in one plain sentence that names what the record holds. If the NVD is limiting requests, the score is read from the CVE Program's own record and labelled as coming from there. Every answer also gives the vector, the severity word, the dates the record was published and last changed, whether the CVE is on the CISA known exploited list with its dates, the FIRST EPSS probability and percentile (shown beside the score and never as the score), and one triage word from a fixed rule that is written out in the answer. Send the CVE id, such as CVE-2021-44228, in any letter case, or send the whole question. A product nickname alone, or two ids in one request, is refused.\n",
+      "base_url": "https://backcast-production.up.railway.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
+    },
+    {
+      "id": "5021",
+      "name": "AsuraMesh Asuramesh CVSS (SecWire Source-Verified CVSS v3)",
+      "slug": "zk-cvss",
+      "description": "Dedicated AsuraMesh endpoint /m/zk-cvss for Asuramesh CVSS (CVE_LOOKUP_CVSS): Retrieves authoritative CVSS v3 base scores, severity tiers, publication dates and advisories from NVD 2.0, MITRE CVE Services v5 and Shodan CVEDB.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "the intent has no input schema, so there are no params to match",
+      "mapping": "none"
     }
   ],
   "onchain": {
     "format_version": 1,
-    "off_chain": [
-      "cve_id",
-      "description",
-      "published",
-      "references"
-    ],
-    "ready": true,
-    "request": [
-      {
-        "name": "cve_id",
-        "type": "string",
-        "slot": "strings",
-        "index": 0,
-        "max_bytes": 256
-      }
-    ],
+    "ready": false,
+    "reason": "number field \"cvss_score\" has no decimals",
+    "request": [],
     "response": [
       {
         "name": "cvss_score",
         "type": "number",
         "slot": "integers",
         "index": 0,
-        "decimals": 6,
-        "unit": "CVSS score (0-10)",
+        "unit": "points out of 10",
         "range": [
           0,
           10
         ]
-      },
-      {
-        "name": "severity",
-        "type": "enum",
-        "slot": "strings",
-        "index": 0,
-        "allowed": [
-          "NONE",
-          "LOW",
-          "MEDIUM",
-          "HIGH",
-          "CRITICAL"
-        ],
-        "max_bytes": 256
       }
     ],
     "served_by": "CVE_LOOKUP_CVSS"
   },
   "request": {
-    "params": [
-      {
-        "name": "cve_id",
-        "type": "string",
-        "required": true,
-        "description": "CVE identifier, e.g. CVE-2024-3094",
-        "pattern": "(?i)CVE-\\d{4}-\\d{4,}"
-      }
-    ],
+    "params": [],
     "schema_version": 1,
     "served_by": "CVE_LOOKUP_CVSS"
   },
   "response": {
     "fields": [
       {
-        "name": "cve_id",
-        "description": "The CVE identifier",
-        "type": "string",
-        "off_chain": true
-      },
-      {
         "name": "cvss_score",
-        "description": "CVSS base score, 0.0 to 10.0",
+        "description": "CVSS v3 base score of {key}",
         "type": "number",
-        "unit": "CVSS score (0-10)",
+        "unit": "points out of 10",
         "range": [
           0,
           10
         ],
-        "scored": true,
-        "decimals": 6
-      },
-      {
-        "name": "severity",
-        "description": "Severity rating",
-        "type": "enum",
-        "allowed": [
-          "NONE",
-          "LOW",
-          "MEDIUM",
-          "HIGH",
-          "CRITICAL"
-        ],
-        "processed": true
-      },
-      {
-        "name": "description",
-        "description": "Short description of the vulnerability",
-        "type": "string",
-        "off_chain": true
-      },
-      {
-        "name": "published",
-        "description": "Date the CVE was published",
-        "type": "date",
-        "off_chain": true
-      },
-      {
-        "name": "references",
-        "description": "Reference URLs for the vulnerability",
-        "type": "list",
-        "off_chain": true
+        "scored": true
       }
     ],
     "format_version": 1,
     "served_by": "CVE_LOOKUP_CVSS"
   },
-  "version": 3,
+  "version": 4,
   "wasm": null,
   "wasm_count": 0
 }

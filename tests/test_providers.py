@@ -76,7 +76,7 @@ class SchemaCheck(unittest.TestCase):
         self.assertEqual(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": None, "verified": False}), [])
         self.assertTrue(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": None, "verified": True}))
         self.assertTrue(schema.check("VULNERABILITY_TRIAGE_GENERAL", {"cvss_base_score": 11, "verified": True}))
-        self.assertTrue(schema.check("CVE_LOOKUP_CVSS", {"cvss_score": 5.0, "severity": "SEVERE", "verified": True}))
+        self.assertTrue(schema.check("CVE_LOOKUP_CVSS", {"cvss_score": 12.0, "verified": True}))  # out of range
         self.assertTrue(schema.check("CVE_LOOKUP_CVSS", {"verified": True}))  # scored field missing
 
 
