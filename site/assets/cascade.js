@@ -1004,7 +1004,7 @@ function drawMap(){
   // Several organisations in one city fan out around it, the affected one in the middle.
   const at=new Map(),pos=new Map();
   placed.sort((a,b)=>(a.kind==='origin'?-1:0)-(b.kind==='origin'?-1:0)).forEach(n=>{const k=n.loc.lat.toFixed(2)+','+n.loc.lon.toFixed(2),i=at.get(k)||0;at.set(k,i+1);
-    let [x,y]=MP(n.loc.lat,n.loc.lon);if(i){const ring=Math.ceil(i/6),ang=(i%6)/6*2*Math.PI+ring;x+=Math.cos(ang)*16*ring;y+=Math.sin(ang)*16*ring}pos.set(n.id,[x,y])});
+    let [x,y]=MP(n.loc.lat,n.loc.lon);if(i){const ring=Math.ceil(i/8),ang=((i-1)%8)/8*2*Math.PI+ring*.4;x+=Math.cos(ang)*30*ring;y+=Math.sin(ang)*30*ring}pos.set(n.id,[x,y])});
   // Links between two placed organisations, following the graph (through a band hub to the affected one).
   const up=id=>{let n=G.nodes.get(id);while(n&&n.kind==='hub')n=G.nodes.get(n.parent);return n&&n.id};
   const seen=new Set(),on=new Set(G.sel?pathTo(G.sel):[]);
@@ -1012,7 +1012,7 @@ function drawMap(){
   $('m-edges').innerHTML=es.map(([a,b,e])=>{const [x1,y1]=pos.get(a),[x2,y2]=pos.get(b),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,bend=Math.min(80,len*.25);
     const cx=mx-dy/len*bend,cy=my+dx/len*bend,cls='me'+(a==='origin'?' from-origin':'')+(on.has(a)&&on.has(b)?' on':'');
     return `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#m-arrow)"><title>${esc(G.nodes.get(a).label)} → ${esc(G.nodes.get(b).label)}${e.label?': '+esc(e.label):''}</title></path>`}).join('');
-  $('m-nodes').innerHTML=placed.map(n=>{const [x,y]=pos.get(n.id),r=n.kind==='origin'?11:7,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label;
+  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=n.kind==='origin'?11:7,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label;
     const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''}`;
     return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
       (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
