@@ -80,6 +80,14 @@ class Proxy(unittest.TestCase):
         self.assertEqual((st, "budget" in out["error"]), (429, True))
         del now
 
+    def test_cached_answers_are_not_rate_limited(self):
+        state, fake = T.State(now=lambda: 1_000_000.0), Fake()
+        q = {"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "Rosneft"}}
+        self.assertEqual(ask(q, state, fake)[0], 200)
+        for _ in range(T.PER_MINUTE + 5):  # a re-run of the same investigation is served from the cache
+            self.assertEqual(ask(q, state, fake)[0], 200)
+        self.assertEqual(len(fake.calls), 1)
+
     def test_upstream_failures_are_reported_not_hidden(self):
         st, out = ask({"intent": "SANCTIONS_SCREENING_MATCH_GENERAL", "params": {"name": "X"}},
                       call=Fake(503, {"error": "no_compatible_miner"}))

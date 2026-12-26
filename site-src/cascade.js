@@ -948,7 +948,6 @@ if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').valu
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}
-})();
 
 // ---- The map: where each organisation in the cascade is registered.
 // A place comes only from a registered office in a company-register answer (GLEIF): the postcode
@@ -1023,3 +1022,4 @@ function drawMap(){
   $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} with no registered office in the answers yet (not asked within the question budget, or not found in the register): ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
   document.querySelectorAll('#m-abroad button,#m-unplaced button').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
 }
+})();

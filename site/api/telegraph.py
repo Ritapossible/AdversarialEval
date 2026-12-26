@@ -259,8 +259,6 @@ def upstream(intent: str, params: dict, miner: str | None, timeout: float = 25) 
 
 
 def ask(body: bytes, client: str, state: State, call=upstream, rank=own_rank) -> tuple[int, dict]:
-    if not state.allow(client):
-        return 429, {"ok": False, "error": "too many questions from this client; try again in a minute"}
     try:
         req = json.loads(body or b"{}")
     except json.JSONDecodeError:
@@ -270,8 +268,10 @@ def ask(body: bytes, client: str, state: State, call=upstream, rank=own_rank) ->
         return 400, {"ok": False, "intent": intent, "error": problem}
     key = hashlib.sha256(json.dumps([intent, params, miner], sort_keys=True).encode()).hexdigest()
     hit = state.cached(key)
-    if hit:
+    if hit:  # an answer already paid for costs nothing, so it is not rate-limited
         return 200, {**hit, "cached": True}
+    if not state.allow(client):
+        return 429, {"ok": False, "error": "too many questions from this client; try again in a minute"}
     if miner is None and state.own_leads(intent, rank):
         return 409, {"ok": False, "intent": intent, "own_leads": True,
                      "error": "one of our own Miners ranks first on this intent, so Cascade does not pay Telegraph for it"}
