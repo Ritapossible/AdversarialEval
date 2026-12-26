@@ -213,6 +213,15 @@ def _reaction(body: dict, f: Fetcher) -> Answer:
         # A bare code inside a longer name is not a listing: "VersaCold Holdings LLC" is not Lendlease (LLC).
         if co and how == f"code {co.code}" and name.strip().upper() != co.code:
             co = None
+        # A listed name found inside a longer one must be most of it: "National Emergency Management
+        # Agency" is not a company called "Agency". Short names people use (aliases) are kept.
+        if co and how.startswith("name ") and how[5:] != co.name:
+            pass  # matched an alias such as "medibank"
+        elif co and how.startswith("name "):
+            q = A.norm(name)
+            hit = max((len(n) for n in A._names(co) if f" {n} " in f" {q} "), default=0)
+            if hit < 0.6 * len(q):
+                co = None
         if not co:
             return unverified(empty, f"{name!r} is not an ASX-listed company (not in the ASX directory).",
                               evidence=[Evidence("ASX listed companies directory",

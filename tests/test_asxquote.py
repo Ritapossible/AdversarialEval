@@ -131,6 +131,17 @@ class Reaction(unittest.TestCase):
             A.resolve = real
         self.assertEqual((st, a["move_pct"], a.get("asx_code")), (200, None, None))
 
+    def test_a_listed_word_inside_a_longer_name_is_not_a_listing(self):
+        from providers.services import asxdata as A
+        real = A.resolve
+        A.resolve = lambda text, f: (A.Company("AU1", "THE AGENCY GROUP AUSTRALIA LIMITED", "Real Estate", 1e7),
+                                     "name THE AGENCY GROUP AUSTRALIA LIMITED")
+        try:
+            st, a = self.ask({"company": "National Emergency Management Agency", "date": "2022-10-13"}, [], [])
+        finally:
+            A.resolve = real
+        self.assertEqual(a.get("asx_code"), None)
+
     def test_unknown_and_missing(self):
         st, a = self.ask({"ticker": "OPT", "date": "2022-09-22"}, [], [])
         self.assertEqual((st, a["move_pct"], a["verified"]), (200, None, False))
