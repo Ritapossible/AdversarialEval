@@ -600,7 +600,7 @@ function addEdge(e){
   G.edges.push(e);rec('edge',e.from+'>'+e.to);
   const el=document.createElementNS(NS,'path');el.setAttribute('class','e e-'+e.status+(e.tree?'':' e-cross'));
   el.setAttribute('marker-end','url(#g-arrow)');const t=document.createElementNS(NS,'title');t.textContent=e.label;el.appendChild(t);
-  e.el=el;$('g-edges').appendChild(el);relayout();
+  e.el=el;$('g-edges').appendChild(el);relayout();scheduleMap();
 }
 function drawNode(n){
   let g=n.el;
@@ -613,6 +613,7 @@ function drawNode(n){
   g.querySelector('.dot').setAttribute('r',r);g.querySelector('.halo').setAttribute('r',r+7);
   g.setAttribute('aria-label',`${n.label}. ${STATUS[n.status]||''}`);
   const t=g.querySelector('.lbl');t.textContent=n.label.length>26?n.label.slice(0,25)+'…':n.label;n.r=r;
+  scheduleMap();
 }
 
 // Left-to-right tree: the incident, then one band per kind of link, then what each answer found,
@@ -713,7 +714,7 @@ function select(id){
   $('g-sel').querySelectorAll('a[href^="#card-"]').forEach(a=>a.onclick=()=>{document.querySelector('.gall').open=true});
   $('g-tab-sel').click();
   if(G.outline&&G.userSel)$('g-wrap').querySelector('.gside').scrollIntoView({behavior:'smooth',block:'start'});
-  G.userSel=false;
+  G.userSel=false;scheduleMap();
 }
 
 function summary(){
@@ -756,6 +757,7 @@ function qRegistry(n,juris){
     `Status: ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'unknown'}`].filter(Boolean):[],b.active!==false);
   if(n.kind==='origin')n.card=c.id;
   const who=r.tg?` (Telegraph, Miner ${r.tg.miner.id})`:'';
+  if(b.registered_address){const m=G.nodes.get(n.id);if(m){m.addr=b.registered_address;m.loc=locate(b.registered_address,b.jurisdiction||juris);m.facts.push(`Registered office: ${esc(b.registered_address)}${m.loc&&m.loc.label?` (on the map: ${esc(m.loc.label)})`:''}`);scheduleMap()}}
   if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}${who}`],status:b.active===false?'attention':n.status});
   if(r.ok&&b.legal_name)qOwnership(n,b.lei,b.legal_name,juris);
   return r})}
@@ -854,6 +856,7 @@ function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.labe
       par=id})};
   (x.relies_on_it||[]).forEach(o=>put(o,'relies'));(x.sells_to_it||[]).forEach(o=>put(o,'sells'));
   // Follow-up: the same question about each newly found organisation, to the depth limit.
+  found.forEach(f=>{const m=G.nodes.get(f.id);if(m&&!m.registryAsked){m.registryAsked=true;qRegistry(m,m.country||'Australia')}});
   found.filter(f=>f.depth<G.maxDepth).forEach(f=>{const m=G.nodes.get(f.id);if(m&&!m.expanded){m.expanded=true;qLinks(m,f.depth)}});
   return {ok:true,note:`${found.length} new organisation${found.length===1?'':'s'}`}})}
 
@@ -861,11 +864,11 @@ function investigate(n){n.expanded=true;qRegistry(n,n.country);qSanctions(n);qLi
 
 async function runOrg(ev){
   ev&&ev.preventDefault();
-  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim();
+  const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim()||'Australia';
   if(!org)return;
   setHash({tab:'org',org,dom,per,...(cty?{cty}:{}),...(mine?{me:mine}:{})});
   $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
-  ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=24;G.maxDepth=4;
+  ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=60;G.maxDepth=5;
   const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
   G.done=()=>{$('go-org').disabled=false;$('g-replay').disabled=false;summary()};
   Object.assign(TG,{asked:0,reused:0,usd:0,direct:0,receipts:[],down:null});qRegistry(root,cty);qSanctions(root);qFilings(root,per);qLinks(root,1);
@@ -879,7 +882,7 @@ function replay(){
   const byId=new Map(saved.map(n=>[n.id,n]));
   // Only what is on show now comes back: a node folded into a closed group has no place in the layout.
   evs.forEach(e=>setTimeout(()=>{if(e.type==='node'){const n=byId.get(e.data);if(!n||n.hidden)return;n.el.style.display='';n.el.classList.remove('pop');void n.el.getBBox();n.el.classList.add('pop')}
-    else{const ed=edges.find(x=>x.from+'>'+x.to===e.data),a=ed&&byId.get(ed.from),z=ed&&byId.get(ed.to);if(ed&&a&&z&&!a.hidden&&!z.hidden)ed.el.style.display=''}},e.t/4));
+    else{const ed=edges.find(x=>x.from+'>'+x.to===e.data),a=ed&&byId.get(ed.from),z=ed&&byId.get(ed.to);if(ed&&a&&z&&!a.hidden&&!z.hidden)ed.el.style.display=''}scheduleMap()},e.t/4));
   setTimeout(()=>{$('g-replay').disabled=false},evs[evs.length-1].t/4+300);
 }
 
@@ -946,3 +949,77 @@ else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get(
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}
 })();
+
+// ---- The map: where each organisation in the cascade is registered.
+// A place comes only from a registered office in a company-register answer (GLEIF): the postcode
+// names a city or metro area, or at least the state. Nothing is placed by guess, and a registered
+// office is never presented as the area an incident affects.
+const AU_CITY={sydney:[-33.87,151.21],melbourne:[-37.81,144.96],brisbane:[-27.47,153.03],perth:[-31.95,115.86],adelaide:[-34.93,138.6],
+  hobart:[-42.88,147.33],darwin:[-12.46,130.84],canberra:[-35.28,149.13],'gold coast':[-28.02,153.4],newcastle:[-32.93,151.78],
+  wollongong:[-34.42,150.89],geelong:[-38.15,144.36],townsville:[-19.26,146.82],cairns:[-16.92,145.77],toowoomba:[-27.56,151.95],
+  ballarat:[-37.56,143.85],bendigo:[-36.76,144.28],launceston:[-41.43,147.14],mackay:[-21.14,149.19],rockhampton:[-23.38,150.51],
+  'sunshine coast':[-26.65,153.09],albury:[-36.08,146.92],'wagga wagga':[-35.12,147.37],orange:[-33.28,149.1],dubbo:[-32.25,148.6],
+  bunbury:[-33.33,115.64],geraldton:[-28.77,114.61],kalgoorlie:[-30.75,121.47],'alice springs':[-23.7,133.88],mildura:[-34.19,142.16],
+  shepparton:[-36.38,145.4],tamworth:[-31.09,150.93],'port macquarie':[-31.43,152.91],'coffs harbour':[-30.3,153.11],
+  bundaberg:[-24.87,152.35],devonport:[-41.18,146.35],burnie:[-41.05,145.91]};
+// Postcode ranges of metro areas (Australia Post allocations), checked before the whole-state rule.
+const AU_METRO=[[2280,2300,'newcastle'],[2500,2530,'wollongong'],[2600,2620,'canberra'],[2900,2920,'canberra'],[2000,2234,'sydney'],
+  [2555,2574,'sydney'],[2740,2786,'sydney'],[3211,3227,'geelong'],[3000,3210,'melbourne'],[4208,4230,'gold coast'],[4000,4207,'brisbane'],
+  [5000,5199,'adelaide'],[6000,6199,'perth'],[7000,7099,'hobart'],[800,832,'darwin']];
+const AU_STATE={NSW:['New South Wales',-32.0,147.0],VIC:['Victoria',-37.0,144.3],QLD:['Queensland',-22.5,144.5],SA:['South Australia',-30.0,135.8],
+  WA:['Western Australia',-25.5,122.0],TAS:['Tasmania',-42.0,146.6],NT:['Northern Territory',-19.5,133.4],ACT:['Australian Capital Territory',-35.47,149.0]};
+const STATE_CODE={CT:'ACT',NS:'NSW',NT:'NT',QL:'QLD',SA:'SA',TS:'TAS',VI:'VIC',WA:'WA'};
+function pcState(pc){if(pc>=200&&pc<=299||pc>=2600&&pc<=2618||pc>=2900&&pc<=2920)return 'ACT';if(pc>=800&&pc<=999)return 'NT';
+  if(pc>=1000&&pc<=2999)return 'NSW';if(pc>=3000&&pc<=3999||pc>=8000&&pc<=8999)return 'VIC';if(pc>=4000&&pc<=4999||pc>=9000&&pc<=9999)return 'QLD';
+  if(pc>=5000&&pc<=5999)return 'SA';if(pc>=6000&&pc<=6999)return 'WA';if(pc>=7000&&pc<=7999)return 'TAS';return null}
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+function locate(addr,juris){
+  const a=String(addr||''),cc=((a.match(/,\s*([A-Z]{2})\s*$/)||[])[1]||String(juris||'').slice(0,2)).toUpperCase(),j=String(juris||'').toLowerCase();
+  const au=cc==='AU'||j==='au'||j==='australia';
+  if(!au)return cc?{abroad:cc}:null;
+  const m=a.match(/,\s*(\d{4})\s+([^,]+),\s*AU\s*$/i),pc=m?+m[1]:NaN,city=m?m[2].trim().toLowerCase():'';
+  if(AU_CITY[city])return {lat:AU_CITY[city][0],lon:AU_CITY[city][1],label:cap(city),precision:'city'};
+  const metro=!isNaN(pc)&&AU_METRO.find(([lo,hi])=>pc>=lo&&pc<=hi);
+  if(metro){const c=AU_CITY[metro[2]];return {lat:c[0],lon:c[1],label:`${cap(city||metro[2])}, greater ${cap(metro[2])}`,precision:'city'}}
+  const named=Object.keys(AU_CITY).find(k=>new RegExp('\\b'+k+'\\b','i').test(a));
+  if(named)return {lat:AU_CITY[named][0],lon:AU_CITY[named][1],label:cap(named),precision:'city'};
+  const st=!isNaN(pc)&&pcState(pc);
+  if(st){const S=AU_STATE[st];return {lat:S[1],lon:S[2],label:`${S[0]} (state only)`,precision:'state'}}
+  return null;
+}
+const MP=(lat,lon)=>[(lon-AU_MAP.lon0)/(AU_MAP.lon1-AU_MAP.lon0)*AU_MAP.w,(AU_MAP.lat0-lat)/(AU_MAP.lat0-AU_MAP.lat1)*AU_MAP.h];
+let mapQueued=false;
+function scheduleMap(){if(mapQueued)return;mapQueued=true;requestAnimationFrame(()=>{mapQueued=false;drawMap()})}
+function mapStates(){const g=$('m-states');if(!g||g.childNodes.length)return;
+  g.innerHTML=AU_MAP.states.map(s=>`<path class="st" d="${s.d}"><title>${esc(s.name)}</title></path>`).join('')+
+    Object.entries(AU_STATE).filter(([k])=>k!=='ACT').map(([k,v])=>{const [x,y]=MP(v[1],v[2]);return `<text class="stl" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${k}</text>`}).join('')}
+function drawMap(){
+  if(!$('m-svg'))return;mapStates();
+  const shown=n=>!n.hidden&&(!n.el||n.el.style.display!=='none');
+  const orgs=[...G.nodes.values()].filter(n=>(n.kind==='org'||n.kind==='origin')&&shown(n));
+  const placed=orgs.filter(n=>n.loc&&n.loc.lat!=null),abroad=orgs.filter(n=>!placed.includes(n)&&((n.loc&&n.loc.abroad)||(n.country&&!/^(au|australia)$/i.test(n.country))));
+  const unplaced=orgs.filter(n=>!placed.includes(n)&&!abroad.includes(n));
+  // Several organisations in one city fan out around it, the affected one in the middle.
+  const at=new Map(),pos=new Map();
+  placed.sort((a,b)=>(a.kind==='origin'?-1:0)-(b.kind==='origin'?-1:0)).forEach(n=>{const k=n.loc.lat.toFixed(2)+','+n.loc.lon.toFixed(2),i=at.get(k)||0;at.set(k,i+1);
+    let [x,y]=MP(n.loc.lat,n.loc.lon);if(i){const ring=Math.ceil(i/6),ang=(i%6)/6*2*Math.PI+ring;x+=Math.cos(ang)*16*ring;y+=Math.sin(ang)*16*ring}pos.set(n.id,[x,y])});
+  // Links between two placed organisations, following the graph (through a band hub to the affected one).
+  const up=id=>{let n=G.nodes.get(id);while(n&&n.kind==='hub')n=G.nodes.get(n.parent);return n&&n.id};
+  const seen=new Set(),on=new Set(G.sel?pathTo(G.sel):[]);
+  const es=G.edges.filter(e=>!e.el||e.el.style.display!=='none').map(e=>[up(e.from),up(e.to),e]).filter(([a,b])=>a&&b&&a!==b&&pos.has(a)&&pos.has(b)&&!seen.has(a+'>'+b)&&seen.add(a+'>'+b));
+  $('m-edges').innerHTML=es.map(([a,b,e])=>{const [x1,y1]=pos.get(a),[x2,y2]=pos.get(b),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,bend=Math.min(80,len*.25);
+    const cx=mx-dy/len*bend,cy=my+dx/len*bend,cls='me'+(a==='origin'?' from-origin':'')+(on.has(a)&&on.has(b)?' on':'');
+    return `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#m-arrow)"><title>${esc(G.nodes.get(a).label)} → ${esc(G.nodes.get(b).label)}${e.label?': '+esc(e.label):''}</title></path>`}).join('');
+  $('m-nodes').innerHTML=placed.map(n=>{const [x,y]=pos.get(n.id),r=n.kind==='origin'?11:7,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label;
+    const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''}`;
+    return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
+      (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
+      `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/><text x="${(x+r+5).toFixed(1)}" y="${(y+5).toFixed(1)}">${esc(lbl)}</text>`+
+      `<title>${esc(n.label)}: registered office ${esc(n.addr||'')} (${esc(n.loc.label)})</title></g>`}).join('');
+  $('m-nodes').querySelectorAll('.mn').forEach(g=>{const go=()=>{G.userSel=true;select(g.dataset.id)};g.onclick=go;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
+  const btn=n=>`<button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button>`;
+  const byCc={};abroad.forEach(n=>{const c=((n.loc&&n.loc.abroad)||n.country||'?').toUpperCase().slice(0,2);(byCc[c]=byCc[c]||[]).push(n)});
+  $('m-abroad').innerHTML=abroad.length?Object.keys(byCc).sort().map(c=>`<div class="cc">${esc(c)}</div>${byCc[c].map(btn).join(', ')}`).join(''):'None found yet.';
+  $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} with no registered office in the answers yet (not asked within the question budget, or not found in the register): ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
+  document.querySelectorAll('#m-abroad button,#m-unplaced button').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
+}

@@ -43,3 +43,9 @@ OSV by `tools/fetch_sources.py`, `tools/check_ids.py` and `tools/verify_generate
 rows are uploaded only after a human `approve` (`tools/review_pool.py`), and the headline
 test set is written by two independent outside authors (drafted with AI assistance, then read
 and revised by each author).
+
+## Map data
+
+The Cascade map of Australia (`site-src/au-map.js`, built by `tools/build_au_map.py`) is drawn from
+Natural Earth 1:50m admin-1 states and provinces, which is in the public domain
+(https://www.naturalearthdata.com/about/terms-of-use/).

@@ -16,7 +16,7 @@
       "maxDuration": 30
     },
     "api/telegraph.py": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/truth_cvss.py": {
       "maxDuration": 20

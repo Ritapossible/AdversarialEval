@@ -73,7 +73,7 @@ RANK_SECONDS = 600
 MAX_PARAM = 200
 MAX_BODY = 4096
 CACHE_SECONDS = int(os.environ.get("CASCADE_CACHE_SECONDS", "900"))
-PER_MINUTE = int(os.environ.get("CASCADE_RATE_PER_MIN", "30"))
+PER_MINUTE = int(os.environ.get("CASCADE_RATE_PER_MIN", "60"))
 PER_DAY = int(os.environ.get("CASCADE_MAX_CALLS_PER_DAY", "500"))
 
 

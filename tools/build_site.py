@@ -9,6 +9,7 @@ Sources:
   site-src/pages/*.html     each page's main content
   site-src/base.css + layout.css -> site/assets/site.css
   site-src/nav.js, spot.js  -> site/assets/
+  site-src/au-map.js        prepended to cascade.js (tools/build_au_map.py writes it)
   site-src/spot-data.json   the Spot the Flaw cases, written by tools/build_spot_flaw.py
   site/videos/              demo videos and posters, copied in by hand (binary, not generated)
 
@@ -68,7 +69,7 @@ def assets() -> dict[str, str]:
         "site.css": (SRC / "base.css").read_text() + "\n" + (SRC / "layout.css").read_text(),
         "nav.js": (SRC / "nav.js").read_text(),
         "spot.js": (SRC / "spot.js").read_text(),
-        "cascade.js": (SRC / "cascade.js").read_text(),
+        "cascade.js": (SRC / "au-map.js").read_text() + (SRC / "cascade.js").read_text(),
     }
 
 

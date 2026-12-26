@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=30f2d7485d">
+<link rel="stylesheet" href="/assets/site.css?v=029a609618">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -165,6 +165,25 @@
 .cx .tgline{margin:8px 0 0;padding:7px 10px;border-left:3px solid #4f7cff;background:rgba(79,124,255,.07);font-size:.82rem;line-height:1.45;border-radius:0 6px 6px 0}.cx .tgline code{font-size:.78rem}.cx .tgline.warn{border-color:#d4a017;background:rgba(212,160,23,.09)}.cx .tgline.dim{border-color:#8a94a6;background:rgba(138,148,166,.08)}.cx .tile.t-tg b{color:#4f7cff}
 .cx .howask{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:16px 18px;margin:0 0 18px}.cx .howask h3{margin:0 0 10px;font-size:1.05rem}.cx .steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:12px}@media(min-width:861px){.cx .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}}.cx .steps li{counter-increment:st;position:relative;padding-left:34px;line-height:1.5;font-size:.95rem}.cx .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 13px/24px var(--mono);text-align:center}.cx .steps b{display:block;margin-bottom:2px}@media(max-width:700px){.cx .gsum{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:4px}.cx .gsum .tile{flex:0 0 auto;min-width:104px;max-width:150px;scroll-snap-align:start}.cx .gscroll{max-height:none;min-height:0;overflow-x:hidden}}.cx #g-svg.outline .lbl{font-size:13px}
 .cx .tgcves{margin:10px 0 0;padding:8px 12px;border-left:3px solid #4f7cff;background:rgba(79,124,255,.06);border-radius:0 8px 8px 0}.cx .tgcves h4{margin:0 0 6px;font-size:.85rem}.cx .tgcves ul{margin:0;padding-left:18px;font-size:.88rem;line-height:1.5}
+.cx .mwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 14px}
+@media(min-width:1000px){.cx .mwrap{grid-template-columns:minmax(0,1fr) 340px}}
+.cx .mfig{margin:0;border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
+.cx #m-svg{display:block;width:100%;height:auto;max-height:68vh;background:linear-gradient(180deg,rgba(79,124,255,.05),rgba(79,124,255,.02))}
+.cx #m-svg .st{fill:var(--soft);stroke:var(--rule);stroke-width:1.2}.cx #m-svg .stl{font:600 15px var(--mono);fill:var(--muted);opacity:.55;text-anchor:middle;pointer-events:none}
+.cx #m-svg .me{fill:none;stroke:#8d8b86;stroke-width:1.6;opacity:.75;stroke-dasharray:900;stroke-dashoffset:900;animation:mdraw 1.2s ease forwards}
+.cx #m-svg .me.from-origin{stroke:var(--accent);opacity:.8}.cx #m-svg .me.on{stroke:var(--accent);stroke-width:3;opacity:1}
+.cx #m-svg .mn{cursor:pointer}.cx #m-svg .mn circle.d{fill:var(--paper);stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:gpop .45s cubic-bezier(.3,1.6,.5,1)}
+.cx #m-svg .mn.city circle.d{fill:var(--ink)}.cx #m-svg .mn.state circle.d{fill:none;stroke-dasharray:3 2}
+.cx #m-svg .mn.origin circle.d{fill:var(--accent);stroke:var(--accent)}.cx #m-svg .mn.attention circle.d{stroke:var(--accent)}
+.cx #m-svg .mn .pulse{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mpulse 2s ease-out infinite}
+.cx #m-svg .mn text{font:500 14px var(--sans,system-ui);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.cx #m-svg .mn.sel circle.d{stroke:var(--accent);stroke-width:4}.cx #m-svg .mn:hover text{text-decoration:underline}
+.cx .mcap{padding:10px 14px;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.45;color:var(--muted)}
+.cx .mside{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:12px 16px;overflow:auto;max-height:68vh;font-size:14px}
+.cx .mside h3{margin:6px 0 8px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}.cx .mside h3+div{margin-bottom:14px}
+.cx .mside button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule)}.cx .mside button:hover{text-decoration-color:var(--accent)}
+.cx .mside .cc{font:600 12px var(--mono);color:var(--muted);margin:8px 0 2px}
+@keyframes mdraw{to{stroke-dashoffset:0}}@keyframes mpulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -187,7 +206,7 @@
       <label>Organisation's legal name<span>Asked through Telegraph: company register, sanctions lists, regulatory filings</span><input id="org" required maxlength="120" placeholder="Woolworths Group Limited"></label>
       <label>Its main web domain<span>Used for the infrastructure footprint and email security</span><input id="dom" maxlength="120" placeholder="woolworths.com.au"></label>
       <label>Disclosure window<span>For SEC cyber-incident filings, e.g. "2023" or "last 12 months"</span><input id="per" maxlength="40" value="last 24 months"></label>
-      <label>Country<span>Where it is registered; the company-register question needs it</span><input id="cty" maxlength="60" placeholder="Australia"></label>
+      <label>Country<span>Where it is registered; the company-register question needs it</span><input id="cty" maxlength="60" value="Australia"></label>
       <label>Your domain (optional)<span>Draws the path from the incident to you, if you share a provider</span><input id="me" maxlength="120" placeholder="yourcompany.com"></label>
       <div class="row"><button class="go" id="go-org">Investigate</button>
         <button type="button" class="ex" data-ex='{"org":"Woolworths Group Limited","dom":"woolworths.com.au","per":"last 24 months","cty":"Australia","me":"coles.com.au"}'>Example: Woolworths, seen from Coles</button>
@@ -199,6 +218,19 @@
         <div class="gsum" id="g-sum" aria-live="polite"></div>
         <button type="button" class="ex" id="g-replay" disabled>Replay how it grew</button>
       </div>
+      <section class="mwrap" id="m-wrap" aria-label="Map of Australia">
+        <figure class="mfig">
+          <svg id="m-svg" viewBox="0 0 1000 949" role="group" aria-label="Map of Australia: where each organisation in the cascade is registered, and the links between them">
+            <defs><marker id="m-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1L9,5L0,9z" fill="currentColor"/></marker></defs>
+            <g id="m-states"></g><g id="m-edges"></g><g id="m-nodes"></g>
+          </svg>
+          <figcaption class="mcap"><b>Where the cascade reaches.</b> Each dot is an organisation the Miners found, placed at its <em>registered office</em> from the company register (GLEIF): a filled dot where the postcode names a city, a ring where it names only the state. A registered office is not the area affected. Lines are the links the Miners found, from the affected organisation outward.</figcaption>
+        </figure>
+        <aside class="mside">
+          <h3>Outside Australia</h3><div id="m-abroad" class="muted">Nothing yet.</div>
+          <h3>Not on the map</h3><div id="m-unplaced" class="muted">Nothing yet.</div>
+        </aside>
+      </section>
       <div class="ggrid">
         <figure class="gfig">
           <div class="gscroll" id="g-scroll">
@@ -400,7 +432,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=30f2d7485d" defer></script>
-<script src="/assets/cascade.js?v=30f2d7485d" defer></script>
+<script src="/assets/nav.js?v=029a609618" defer></script>
+<script src="/assets/cascade.js?v=029a609618" defer></script>
 </body>
 </html>
