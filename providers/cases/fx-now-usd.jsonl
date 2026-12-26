@@ -1,0 +1,5 @@
+# Truth cases for fx-now-usd, checked live on 2026-12-26. Prices and rates move, so those cases check the
+# answer is verified and names the right instrument; fixed facts (CVSS scores, codes) are checked exactly.
+{"id": "eur", "endpoint": "/eur", "body": {"currency": "EUR"}, "expect": {"currency": "EUR", "rate": 0.93}, "tolerance": 0.1, "verified": true, "source": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"}
+{"id": "sek-no-body", "endpoint": "/sek", "body": {}, "expect": {"currency": "SEK", "rate": 10.5}, "tolerance": 0.1, "verified": true, "note": "the endpoint names the currency", "source": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=SEK"}
+{"id": "cad", "endpoint": "/cad", "body": {"currency": "CAD"}, "expect": {"currency": "CAD", "rate": 1.43}, "tolerance": 0.1, "verified": true, "source": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=CAD"}

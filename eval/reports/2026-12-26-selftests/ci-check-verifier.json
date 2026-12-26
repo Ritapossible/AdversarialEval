@@ -1,0 +1,157 @@
+{
+  "service": "ci-check-verifier",
+  "version": "1.2.0",
+  "target": "https://adversarialeval.vercel.app/p/ci-check-verifier",
+  "ran_at": "2026-12-26T21:55:46Z",
+  "passed": 18,
+  "total": 18,
+  "skipped": [],
+  "p50_ms": 738,
+  "max_ms": 1980,
+  "results": [
+    {
+      "id": "first-commit-success",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 1980,
+      "reason": "Ritapossible/AdversarialEval afb7e3048243: CI success."
+    },
+    {
+      "id": "failed-ci-despite-green-deploy",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 784,
+      "reason": "Ritapossible/AdversarialEval 2bf94ce3b962: CI failure."
+    },
+    {
+      "id": "fix-commit-success",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 726,
+      "reason": "Ritapossible/AdversarialEval 3b0f24e50c59: CI success."
+    },
+    {
+      "id": "older-failure",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 738,
+      "reason": "Ritapossible/AdversarialEval 3d4bf1a51519: CI failure."
+    },
+    {
+      "id": "run-failure",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 331,
+      "reason": "Ritapossible/AdversarialEval 2bf94ce3b962: CI failure."
+    },
+    {
+      "id": "run-success",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 326,
+      "reason": "Ritapossible/AdversarialEval 47f3550d0bd6: CI success."
+    },
+    {
+      "id": "separate-fields",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 999,
+      "reason": "Ritapossible/AdversarialEval 2bf94ce3b962: CI failure."
+    },
+    {
+      "id": "unknown-commit",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 310,
+      "reason": "No commit 0000000 in Ritapossible/AdversarialEval (or the repository is private)."
+    },
+    {
+      "id": "unknown-run",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 338,
+      "reason": "No CI run 1 in Ritapossible/AdversarialEval (or the repository is private)."
+    },
+    {
+      "id": "no-repo",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 118,
+      "reason": null
+    },
+    {
+      "id": "gitlab-merged-mr-success",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 862,
+      "reason": "gitlab.com/gitlab-org/cli 2218d88dc6b1: GitLab pipeline 3216716283 on refs/merge-requests/4798/train: success."
+    },
+    {
+      "id": "gitlab-pipeline-failed",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 892,
+      "reason": "gitlab.com/gitlab-org/cli b088d115cad1: GitLab pipeline 3219159932 on refs/merge-requests/4616/merge: failed."
+    },
+    {
+      "id": "gitlab-pipeline-cancelled",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 775,
+      "reason": "gitlab.com/gitlab-org/cli 5fed87d39f9c: GitLab pipeline 3218970070 on main: canceled."
+    },
+    {
+      "id": "gitlab-allowed-failure-passes",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 584,
+      "reason": "gitlab.com/gitlab-org/gitlab-runner e7e191e7e048: GitLab pipeline 3224000726 on main: success (failed but allowed to fail: rebase on main)."
+    },
+    {
+      "id": "gitlab-gnome-instance",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 396,
+      "reason": "gitlab.gnome.org/GNOME/glib 9cadaeff3762: GitLab pipeline 1168419 on main: success (failed but allowed to fail: check-introspection-msys2-clang64)."
+    },
+    {
+      "id": "gitlab-missing-mr",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 306,
+      "reason": "No merge request !999999 in gitlab.com/gitlab-org/cli (or it is private)."
+    },
+    {
+      "id": "review-correct-fix",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 1069,
+      "reason": "The patch looks correct: The patch returns None for an empty list and otherwise returns xs[-1], fixing the IndexError without changing behavior for non-empty lists."
+    },
+    {
+      "id": "review-wrong-fix",
+      "endpoint": "/patch",
+      "ok": true,
+      "problems": [],
+      "ms": 964,
+      "reason": "The patch does not do what was asked: The loop starts at 0 instead of 1, so it still excludes n; the fix should change the condition to i <= n while keeping i = 1."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Truth cases for asx-share-price, checked live on 2026-12-26. Prices and rates move, so those cases check the
+# answer is verified and names the right instrument; fixed facts (CVSS scores, codes) are checked exactly.
+{"id": "price-bhp", "endpoint": "/price", "body": {"ticker": "BHP"}, "expect": {"asx_code": "BHP", "company": "BHP GROUP LIMITED", "currency": "AUD"}, "verified": true, "source": "https://www.asx.com.au/markets/company/BHP"}
+{"id": "price-free-text", "endpoint": "/price", "body": {"query": "What is the price of WOW on the ASX?"}, "expect": {"asx_code": "WOW", "company": "WOOLWORTHS GROUP LIMITED"}, "verified": true, "source": "https://www.asx.com.au/markets/company/WOW"}
+{"id": "price-unknown-code", "endpoint": "/price", "body": {"ticker": "ZZZQ"}, "expect": {"price_aud": null}, "verified": false, "note": "not listed: nothing guessed"}

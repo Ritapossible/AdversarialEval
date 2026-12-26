@@ -1,0 +1,37 @@
+{
+  "service": "asx-share-price",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/asx-share-price",
+  "ran_at": "2026-12-26T21:57:34Z",
+  "passed": 3,
+  "total": 3,
+  "skipped": [],
+  "p50_ms": 579,
+  "max_ms": 629,
+  "results": [
+    {
+      "id": "price-bhp",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 629,
+      "reason": "BHP: last price 58.66 AUD, from the ASX, matching Yahoo (58.66)."
+    },
+    {
+      "id": "price-free-text",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 579,
+      "reason": "WOW: last price 36.6 AUD, from the ASX, matching Yahoo (36.6)."
+    },
+    {
+      "id": "price-unknown-code",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 388,
+      "reason": "ZZZQ is not a listed ASX code (neither the ASX nor Yahoo knows it)."
+    }
+  ]
+}

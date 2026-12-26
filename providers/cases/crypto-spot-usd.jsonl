@@ -1,0 +1,4 @@
+# Truth cases for crypto-spot-usd, checked live on 2026-12-26. Prices and rates move, so those cases check the
+# answer is verified and names the right instrument; fixed facts (CVSS scores, codes) are checked exactly.
+{"id": "btc", "endpoint": "/price", "body": {"symbol": "BTC"}, "expect": {"symbol": "BTC"}, "verified": true, "source": "https://api.exchange.coinbase.com/products/BTC-USD/ticker"}
+{"id": "unknown-symbol", "endpoint": "/price", "body": {"symbol": "NOTACOINXX"}, "expect": {"price_usd": null}, "verified": false, "note": "no feed knows it: nothing guessed"}

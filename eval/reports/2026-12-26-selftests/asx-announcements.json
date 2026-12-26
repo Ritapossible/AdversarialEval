@@ -1,0 +1,29 @@
+{
+  "service": "asx-announcements",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/asx-announcements",
+  "ran_at": "2026-12-26T21:56:54Z",
+  "passed": 2,
+  "total": 2,
+  "skipped": [],
+  "p50_ms": 1826,
+  "max_ms": 1826,
+  "results": [
+    {
+      "id": "ann-wow-12m",
+      "endpoint": "/announcements",
+      "ok": true,
+      "problems": [],
+      "ms": 478,
+      "reason": "Read from the ASX's announcement list for WOW (code WOW)."
+    },
+    {
+      "id": "ann-qantas-2022",
+      "endpoint": "/announcements",
+      "ok": true,
+      "problems": [],
+      "ms": 1826,
+      "reason": "Read from the ASX's announcement list for QAN (name qantas)."
+    }
+  ]
+}

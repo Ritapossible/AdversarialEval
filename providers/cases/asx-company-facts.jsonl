@@ -1,0 +1,3 @@
+# Truth cases for asx-company-facts, checked live on 2026-12-26. Prices and rates move, so those cases check the
+# answer is verified and names the right instrument; fixed facts (CVSS scores, codes) are checked exactly.
+{"id": "facts-cba", "endpoint": "/facts", "body": {"asset": "CBA"}, "expect": {"asset": "COMMONWEALTH BANK OF AUSTRALIA (ASX:CBA)"}, "verified": true, "source": "https://www.asx.com.au/markets/company/CBA"}

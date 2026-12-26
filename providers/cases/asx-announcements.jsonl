@@ -1,0 +1,4 @@
+# Truth cases for asx-announcements, checked live on 2026-12-26. Prices and rates move, so those cases check the
+# answer is verified and names the right instrument; fixed facts (CVSS scores, codes) are checked exactly.
+{"id": "ann-wow-12m", "endpoint": "/announcements", "body": {"entity": "WOW"}, "verified": true, "source": "https://www.asx.com.au/markets/trade-our-cash-market/announcements.wow"}
+{"id": "ann-qantas-2022", "endpoint": "/announcements", "body": {"entity": "Qantas", "period": "2022"}, "expect": {"filing_count": 104}, "tolerance": 0.0, "verified": true, "note": "a closed calendar year does not change", "source": "https://www.asx.com.au/markets/trade-our-cash-market/announcements.qan"}

@@ -1,0 +1,221 @@
+{
+  "service": "sanctions-list-screen",
+  "version": "1.2.0",
+  "target": "https://adversarialeval.vercel.app/p/sanctions-list-screen",
+  "ran_at": "2026-12-26T21:55:54Z",
+  "passed": 26,
+  "total": 26,
+  "skipped": [],
+  "p50_ms": 185,
+  "max_ms": 6901,
+  "results": [
+    {
+      "id": "putin-reversed-order",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 6901,
+      "reason": null
+    },
+    {
+      "id": "putin-cyrillic",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 212,
+      "reason": null
+    },
+    {
+      "id": "question-phrasing",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 168,
+      "reason": null
+    },
+    {
+      "id": "assad-spelling",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 5376,
+      "reason": null
+    },
+    {
+      "id": "osama-alias",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 149,
+      "reason": null
+    },
+    {
+      "id": "hezbollah-spelling",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 142,
+      "reason": null
+    },
+    {
+      "id": "one-word-entity",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 151,
+      "reason": null
+    },
+    {
+      "id": "surname-alone-is-not-a-match",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 140,
+      "reason": null
+    },
+    {
+      "id": "un-only-person",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 154,
+      "reason": null
+    },
+    {
+      "id": "abramovich-canada-and-uk",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 201,
+      "reason": null
+    },
+    {
+      "id": "uk-only-entity",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 4215,
+      "reason": null
+    },
+    {
+      "id": "vessel-prefix",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 150,
+      "reason": null
+    },
+    {
+      "id": "vessel-number-differs",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 165,
+      "reason": null
+    },
+    {
+      "id": "imo-number",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 196,
+      "reason": null
+    },
+    {
+      "id": "wallet-address",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 160,
+      "reason": null
+    },
+    {
+      "id": "delisted-tornado-cash",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 172,
+      "reason": null
+    },
+    {
+      "id": "clean-company",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 270,
+      "reason": null
+    },
+    {
+      "id": "clean-person",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 199,
+      "reason": null
+    },
+    {
+      "id": "one-word-equals-listed-entity",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 160,
+      "reason": null
+    },
+    {
+      "id": "patronymic-not-surname",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 188,
+      "reason": null
+    },
+    {
+      "id": "common-name-part-of-longer-listing",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 185,
+      "reason": null
+    },
+    {
+      "id": "surname-first-letter-differs",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 186,
+      "reason": null
+    },
+    {
+      "id": "empty-name",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 147,
+      "reason": null
+    },
+    {
+      "id": "eu-only-entity",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 205,
+      "reason": null
+    },
+    {
+      "id": "description-after-the-name",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 200,
+      "reason": null
+    },
+    {
+      "id": "request-wording-and-list-name",
+      "endpoint": "/screen",
+      "ok": true,
+      "problems": [],
+      "ms": 180,
+      "reason": null
+    }
+  ]
+}

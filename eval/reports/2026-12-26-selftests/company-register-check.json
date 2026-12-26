@@ -1,0 +1,149 @@
+{
+  "service": "company-register-check",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/company-register-check",
+  "ran_at": "2026-12-26T21:55:48Z",
+  "passed": 17,
+  "total": 17,
+  "skipped": [],
+  "p50_ms": 808,
+  "max_ms": 2028,
+  "results": [
+    {
+      "id": "long-legal-form",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 2028,
+      "reason": "Siemens Aktiengesellschaft (HRB 6684, DE) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name."
+    },
+    {
+      "id": "different-company-same-prefix",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 525,
+      "reason": "Siemens Energy AG (HRB 252581, DE) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name."
+    },
+    {
+      "id": "norway-by-name",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 1160,
+      "reason": "EQUINOR ASA (923609016, NO) is active in Br\u00f8nn\u00f8ysund Register Centre: registered; matched by exact legal name."
+    },
+    {
+      "id": "norway-by-number",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 665,
+      "reason": "EQUINOR ASA (923609016, NO) is active in Br\u00f8nn\u00f8ysund Register Centre: registered; matched by organisation number."
+    },
+    {
+      "id": "norway-bankrupt",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 1260,
+      "reason": "123 TRANSPORT AS (919790369, NO) is inactive in Br\u00f8nn\u00f8ysund Register Centre: bankrupt; matched by exact legal name."
+    },
+    {
+      "id": "free-text-request",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 173,
+      "reason": "EQUINOR ASA (923609016, NO) is active in Br\u00f8nn\u00f8ysund Register Centre: registered; matched by exact legal name."
+    },
+    {
+      "id": "france-by-name",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 998,
+      "reason": "DANONE (552032534, FR) is active in INSEE Sirene (recherche-entreprises.api.gouv.fr): active (A); matched by exact legal name."
+    },
+    {
+      "id": "france-by-siret",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 573,
+      "reason": "DANONE (552032534, FR) is active in INSEE Sirene (recherche-entreprises.api.gouv.fr): active (A); matched by SIREN."
+    },
+    {
+      "id": "france-ceased",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 958,
+      "reason": "THOMAS COOK VOYAGES (562002618, FR) is inactive in INSEE Sirene (recherche-entreprises.api.gouv.fr): ceased (C) on 2009-01-30; matched by exact legal name."
+    },
+    {
+      "id": "us-state",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 808,
+      "reason": "Apple Inc. (806592, US-CA) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name."
+    },
+    {
+      "id": "uk-register-number",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 987,
+      "reason": "TESCO PLC (00445790, GB) is active in Companies House: company status Active; matched by register number."
+    },
+    {
+      "id": "lei-alone",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 495,
+      "reason": "Siemens Aktiengesellschaft (HRB 6684, DE) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by LEI."
+    },
+    {
+      "id": "latin-name-of-japanese-company",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 782,
+      "reason": "\u30c8\u30e8\u30bf\u81ea\u52d5\u8eca\u682a\u5f0f\u4f1a\u793e (1803-01-018771, JP) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name."
+    },
+    {
+      "id": "gleif-inactive",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 1200,
+      "reason": "APL (UK) LIMITED (SC295399, GB) is inactive in Companies House: company status Dissolved; matched by exact legal name."
+    },
+    {
+      "id": "not-found-is-not-inactive",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 1930,
+      "reason": "Acme Widgets Nonexistent Ltd was not found in GB in GLEIF. Not found is not the same as inactive, so active is left empty."
+    },
+    {
+      "id": "unknown-jurisdiction",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 165,
+      "reason": "The jurisdiction 'Narnia' is not one this service recognises (give a country, a US state or a Canadian province). Nothing was guessed."
+    },
+    {
+      "id": "no-company",
+      "endpoint": "/company",
+      "ok": true,
+      "problems": [],
+      "ms": 187,
+      "reason": null
+    }
+  ]
+}

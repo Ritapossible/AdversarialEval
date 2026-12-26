@@ -1,0 +1,230 @@
+{
+  "adapter_registration": {
+    "register_on": "STOCK_PRICE",
+    "tested_as": "deterministic",
+    "module": "none",
+    "serves_intent": true,
+    "hint": "STOCK_PRICE is a deterministic family: the node's built-in checker scores it; it takes no new adapter (comparators already active keep running)"
+  },
+  "class": "deterministic",
+  "evaluation": {
+    "kind": "deterministic",
+    "via": "comparator",
+    "comparator": {
+      "code": 2,
+      "tolerance_bps": 100,
+      "scale": 100,
+      "question_keys": [
+        "BHP",
+        "CBA",
+        "CSL",
+        "NAB",
+        "WBC"
+      ],
+      "question_template": "What is the current share price of {key} on the ASX in Australian dollars?"
+    },
+    "adapter": {
+      "registration_id": 149,
+      "hash": "2a3ec5bb7011efad408d401a578f5373a1541cd7e965fe6ae1bf821518776048",
+      "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+      "url": "https://raw.githubusercontent.com/Sireadell/tg-scorer/2129a8c5e3a279da3bbc4ddcbc3a2cb54483beb2/modules/STOCK_PRICE_US_EQUITY_r15.wasm",
+      "family": "STOCK_PRICE"
+    },
+    "bootstrap_evaluator": false
+  },
+  "family": "STOCK_PRICE",
+  "intent_id": "STOCK_PRICE_ASX_EQUITY",
+  "intent_name": "STOCK_PRICE_ASX_EQUITY",
+  "lifecycle": {
+    "reasons": [],
+    "since": "2026-12-24T10:55:50.440296Z",
+    "state": "active"
+  },
+  "miner_count": 7,
+  "miners": [
+    {
+      "id": "7091",
+      "name": "Backcast ASX Prices",
+      "slug": "backcast-asx",
+      "description": "Current share price of a company or fund listed on the Australian Securities Exchange, in Australian dollars, read from the exchange's own public price feed and never estimated. Takes a share code such as BHP, CBA, CSL, NAB or WBC, a code written as BHP.AX or ASX:BHP, or a company name such as Commonwealth Bank or Westpac. Covers more than 1,800 listed companies, plus exchange traded funds by code. Every answer gives the last traded price, the time of that trade in Sydney time and in UTC, whether the market is open or closed by the exchange's own trading calendar, the previous close and the source link. ASX public prices are about 20 minutes delayed while the market is open, and the answer says so. A security that is not listed on the ASX is refused in one plain sentence.\n",
+      "base_url": "https://backcast-production.up.railway.app",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ticker needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "7046",
+      "name": "AsuraProof ASX Australian Equity Consolidated Price Oracle",
+      "slug": "asuraproof-asx-equity",
+      "description": "Quotes corroborated Australian Securities Exchange (ASX) share prices in Australian dollars across ASX MarkitDigital and CNBC.",
+      "base_url": "https://asuraproof.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /asx-equity",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/asx-equity"
+      ]
+    },
+    {
+      "id": "7043",
+      "name": "ASX Share Price (exchange quote, Yahoo cross-check) by AdversarialEval",
+      "slug": "asx-share-price",
+      "description": "The current share price of an ASX-listed security in Australian dollars: the last traded price from the exchange's own quote service (behind asx.com.au), checked against Yahoo Finance's quote. The answer says which source it used and how far the two agree. Prices are delayed about 20 minutes; an unknown code is null, never a guess. Sources: ASX company quote (asx.com.au) (public delayed quote; used with the Telegraph team's go-ahead (Discord, 22 Dec 2026)); Yahoo Finance chart quote (public delayed quote, used only as a cross-check). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess.",
+      "base_url": "https://adversarialeval.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "7052",
+      "name": "Truvian ASX Share Price (median of four market data services)",
+      "slug": "truvian-asx-price",
+      "description": "The current share price of an ASX-listed company in Australian dollars: the median of the latest price read live from four market data services, each with its own feed: the ASX's own market data API (the one asx.com.au company pages call), CNBC's quote service, TradingView's Australian screener and Yahoo Finance's chart API. A service more than 1% from the first-pass median is dropped and the median taken again. Quotes are delayed about 20 minutes during trading; after the close the price is the closing price, and the answer says which (trading, pre-open, closing auction or closed, from the clock in Sydney and the ASX trading calendar, early closes and public holidays included). A company name such as \"Woolworths\" is resolved to its ASX code with TradingView's screener, then Yahoo Finance's search. The scored field is `price_aud`; the answer lists every service's own price, the previous close and the day's change. Built for STOCK_PRICE_ASX_EQUITY. A second endpoint, /reaction, reads past closes for a date (direct calls only).",
+      "base_url": "https://truth.truvian.xyz/intel/asx",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 2 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price",
+        "/reaction"
+      ]
+    },
+    {
+      "id": "7188",
+      "name": "Slowdays Free Market Data (ASX & US equities, USD FX)",
+      "slug": "slowdays-free-market-data",
+      "description": "Free, zero-key market data. Current ASX share prices in Australian dollars (ASX ticker codes) and US share prices in US dollars from Yahoo Finance's public chart API (delayed quotes), plus USD reference exchange rates for EUR, CAD and SEK from open.er-api.com daily rates with ECB rates via api.frankfurter.dev as fallback. Every answer carries the scored field, the quote or rate time, the read time, the unit and the source; an unknown ticker or an unsupported currency returns an explicit error and never a guess.",
+      "base_url": "https://slowdays-free-market-data.ethenxuy.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY",
+        "STOCK_PRICE_US_EQUITY",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ticker needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/asx/price"
+      ]
+    },
+    {
+      "id": "7163",
+      "name": "Last Trade: the latest price of a share listed in the United States or Australia",
+      "slug": "last-trade",
+      "description": "The last traded price of a share on the US exchanges in US dollars or on the ASX in Australian dollars, by ticker or by company name, with the day of the trade and the change on the day. Compares several shares and says whether a stated price holds. When a company is private or listed elsewhere, the reply says so and gives no price. A language model may complete the answer from what was read. A wording that adds a figure found neither in the record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method says which one was used.",
+      "base_url": "https://telegraph-m18-shares.swiftbotlab.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY",
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /v1/share has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/share"
+      ]
+    },
+    {
+      "id": "7196",
+      "name": "URSA ASX Stock Price",
+      "slug": "ursa-asx-stock-price",
+      "description": "Latest ASX share price in Australian dollars for a ticker such as BHP, CBA, CSL, NAB or WBC, from Yahoo Finance chart data with previous close.",
+      "base_url": "https://ursa-miners.bossasdav1.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/stock-asx",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/stock-asx"
+      ]
+    }
+  ],
+  "onchain": {
+    "format_version": 1,
+    "ready": false,
+    "reason": "number field \"price_aud\" has no decimals",
+    "request": [],
+    "response": [
+      {
+        "name": "price_aud",
+        "type": "number",
+        "slot": "integers",
+        "index": 0,
+        "unit": "Australian dollars",
+        "range": [
+          0.001,
+          1000000
+        ]
+      }
+    ],
+    "served_by": "STOCK_PRICE_ASX_EQUITY"
+  },
+  "request": {
+    "params": [
+      {
+        "name": "ticker",
+        "type": "string",
+        "required": true,
+        "description": "Stock ticker, e.g. AAPL"
+      }
+    ],
+    "schema_version": 3,
+    "served_by": "STOCK_PRICE"
+  },
+  "response": {
+    "fields": [
+      {
+        "name": "price_aud",
+        "description": "Current share price of {key} on the ASX, in Australian dollars",
+        "type": "number",
+        "unit": "Australian dollars",
+        "range": [
+          0.001,
+          1000000
+        ],
+        "scored": true
+      }
+    ],
+    "format_version": 1,
+    "served_by": "STOCK_PRICE_ASX_EQUITY"
+  },
+  "version": 1,
+  "wasm": null,
+  "wasm_count": 0
+}

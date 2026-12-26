@@ -1,0 +1,93 @@
+{
+  "service": "infra-footprint",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/infra-footprint",
+  "ran_at": "2026-12-26T21:55:40Z",
+  "passed": 10,
+  "total": 10,
+  "skipped": [],
+  "p50_ms": 519,
+  "max_ms": 1743,
+  "results": [
+    {
+      "id": "woolworths-akamai-google-proofpoint",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 1743,
+      "reason": "woolworths.com.au visibly depends on 30 outside provider(s): DNS hosting: Akamai Edge DNS; inbound email: Google Workspace; email sending: Medallia, Salesforce, SAP SuccessFactors and more; DMARC reporting: Proofpoint; web edge/CDN: Akamai; hosting network: AS16625 AKAMAI-AS - Akamai Technologies, Inc., US; domain verified with 22 SaaS service(s)."
+    },
+    {
+      "id": "auspost-route53-m365",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 944,
+      "reason": "auspost.com.au visibly depends on 17 outside provider(s): DNS hosting: AWS Route 53; inbound email: Microsoft 365 (Exchange Online); email sending: Microsoft 365 (Exchange Online), Amazon SES, Salesforce and more; DMARC reporting: Proofpoint; hosting network: AS16509 AMAZON-02 - Amazon.com, Inc., US; domain verified with 11 SaaS service(s)."
+    },
+    {
+      "id": "bunnings-azure-cloudflare",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 519,
+      "reason": "bunnings.com.au visibly depends on 18 outside provider(s): DNS hosting: Azure DNS; inbound email: Microsoft 365 (Exchange Online); email sending: Microsoft 365 (Exchange Online), Salesforce; DMARC reporting: EasyDMARC; web edge/CDN: Cloudflare; hosting network: AS13335 CLOUDFLARENET - Cloudflare, Inc., US, AS8075 MICROSOFT-CORP-MSN-AS-BLOCK - Microsoft Corporation, US; domain verified with 11 SaaS service(s)."
+    },
+    {
+      "id": "nab-email-address",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 415,
+      "reason": "nab.com.au visibly depends on 13 outside provider(s): inbound email: Microsoft 365 (Exchange Online); email sending: Microsoft 365 (Exchange Online); web edge/CDN: Akamai; hosting network: AS20940 AKAMAI-ASN1 - Akamai International B.V., NL; domain verified with 10 SaaS service(s)."
+    },
+    {
+      "id": "yotpo-aws",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 355,
+      "reason": "yotpo.com visibly depends on 17 outside provider(s): DNS hosting: AWS Route 53; inbound email: Google Workspace; email sending: Google Workspace, Salesforce, HubSpot and more; DMARC reporting: URIports; web edge/CDN: AWS CloudFront; hosting network: AS16509 AMAZON-02 - Amazon.com, Inc., US; domain verified with 10 SaaS service(s)."
+    },
+    {
+      "id": "homeaffairs-own-mail",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 396,
+      "reason": "homeaffairs.gov.au visibly depends on 8 outside provider(s): DNS hosting: Akamai Edge DNS; web edge/CDN: Akamai; hosting network: AS20940 AKAMAI-ASN1 - Akamai International B.V., NL; domain verified with 5 SaaS service(s)."
+    },
+    {
+      "id": "no-such-domain",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 1462,
+      "reason": "no-such-domain-zz9x.com.au has no NS, MX, TXT or web records: it does not appear to exist in DNS."
+    },
+    {
+      "id": "ip-is-refused",
+      "endpoint": "/footprint",
+      "ok": true,
+      "problems": [],
+      "ms": 119,
+      "reason": null
+    },
+    {
+      "id": "shared-m365-three-of-four",
+      "endpoint": "/shared",
+      "ok": true,
+      "problems": [],
+      "ms": 561,
+      "reason": "21 provider(s) are shared by at least two of auspost.com.au, bunnings.com.au, nab.com.au, woolworths.com.au: Microsoft 365 (Exchange Online) (inbound email, 3 of 4); Microsoft 365 (Exchange Online) (email sending, 3 of 4); Salesforce (email sending, 3 of 4); Proofpoint (DMARC reporting, 2 of 4) and more. A shared provider is a shared dependency, not evidence of a shared incident."
+    },
+    {
+      "id": "shared-needs-two",
+      "endpoint": "/shared",
+      "ok": true,
+      "problems": [],
+      "ms": 175,
+      "reason": null
+    }
+  ]
+}

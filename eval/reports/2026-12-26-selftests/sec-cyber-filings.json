@@ -1,0 +1,77 @@
+{
+  "service": "sec-cyber-filings",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/sec-cyber-filings",
+  "ran_at": "2026-12-26T21:55:41Z",
+  "passed": 8,
+  "total": 8,
+  "skipped": [],
+  "p50_ms": 479,
+  "max_ms": 2727,
+  "results": [
+    {
+      "id": "unh-cyber-2024",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 2727,
+      "reason": "UNITEDHEALTH GROUP INC (UNH), CIK 731766 made 4 cyber-incident disclosure(s) to the SEC in calendar 2024 (2024-01-01 to 2024-12-31): 8-K Item 1.05 reports of a material cybersecurity incident, plus 8-K event filings (items 8.01, 7.01) and 6-K reports that use cyber-incident wording, each labelled."
+    },
+    {
+      "id": "msft-cyber-2024",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 2118,
+      "reason": "MICROSOFT CORP (MSFT), CIK 789019 made 2 cyber-incident disclosure(s) to the SEC in calendar 2024 (2024-01-01 to 2024-12-31): 8-K Item 1.05 reports of a material cybersecurity incident, plus 8-K event filings (items 8.01, 7.01) and 6-K reports that use cyber-incident wording, each labelled."
+    },
+    {
+      "id": "clorox-item-801-2023",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 1484,
+      "reason": "CLOROX CO /DE/ (CLX), CIK 21076 made 3 cyber-incident disclosure(s) to the SEC in calendar 2023 (2023-01-01 to 2023-12-31): 8-K Item 1.05 reports of a material cybersecurity incident, plus 8-K event filings (items 8.01, 7.01) and 6-K reports that use cyber-incident wording, each labelled."
+    },
+    {
+      "id": "apple-10k-2024",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 209,
+      "reason": "Apple Inc. (AAPL), CIK 320193 made 1 10-K filing(s) with the SEC in calendar 2024 (2024-01-01 to 2024-12-31). Newest: 10-K: Annual report, filed 2024-11-01."
+    },
+    {
+      "id": "tesla-ticker-quarter",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 297,
+      "reason": "Tesla, Inc. (TSLA), CIK 1318605 made 21 filing(s) with the SEC in Q1 2025 (2025-01-01 to 2025-03-31): 144 9, 4 9, 8-K 2, 10-K 1; 3 excluding insider ownership forms 3/4/5 and 144. Newest company filings: 10-K: Annual report, filed 2025-01-30; 8-K: Current report (results of operations; financial statements and exhibits), filed 2025-01-29; 8-K: Current report (results of operations; financial statements and exhibits), filed 2025-01-02."
+    },
+    {
+      "id": "woolworths-not-sec",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 318,
+      "reason": "Woolworths Group Ltd was not found among SEC filers, so its filings cannot be counted here. Other regulators (ASX, ASIC, Companies House) are not covered. Nothing was guessed."
+    },
+    {
+      "id": "concern-federal-register",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 479,
+      "reason": "86 Federal Register document(s) mention 'drug recalls' in calendar 2024 (2024-01-01 to 2024-12-31)."
+    },
+    {
+      "id": "no-entity",
+      "endpoint": "/filings",
+      "ok": true,
+      "problems": [],
+      "ms": 119,
+      "reason": null
+    }
+  ]
+}

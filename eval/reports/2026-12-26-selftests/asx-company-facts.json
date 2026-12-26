@@ -1,0 +1,21 @@
+{
+  "service": "asx-company-facts",
+  "version": "1.1.0",
+  "target": "https://adversarialeval.vercel.app/p/asx-company-facts",
+  "ran_at": "2026-12-26T21:57:35Z",
+  "passed": 1,
+  "total": 1,
+  "skipped": [],
+  "p50_ms": 718,
+  "max_ms": 718,
+  "results": [
+    {
+      "id": "facts-cba",
+      "endpoint": "/facts",
+      "ok": true,
+      "problems": [],
+      "ms": 718,
+      "reason": "Read from the ASX's company quote and key statistics for CBA (code CBA)."
+    }
+  ]
+}
