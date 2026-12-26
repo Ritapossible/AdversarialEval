@@ -576,6 +576,8 @@ const NS='http://www.w3.org/2000/svg';
 const STATUS={confirmed:'Confirmed: a Miner answered with a source.',modelled:'Modelled: follows a stated rule, not a sourced fact.',
   unknown:'Unknown: the question was asked and not settled.',attention:'Confirmed, and needs attention.'};
 const norm=s=>String(s||'').toLowerCase().replace(/\b(limited|ltd|inc|incorporated|plc|group|corp|corporation|pty|llc|ag|sa|the)\b|[^a-z0-9]/g,'');
+// The same organisation under a shorter name ("Medibank" for "Medibank Private Limited"): one name is the other's start, 5+ letters.
+const sameOrg=(a,b)=>{const x=norm(a),y=norm(b);if(!x||!y)return false;if(x===y)return true;const [s1,l1]=x.length<y.length?[x,y]:[y,x];return s1.length>=5&&l1.startsWith(s1)};
 const ALIAS=new Map(),nid=name=>{const id='o:'+norm(name);return ALIAS.get(id)||id};
 const G={nodes:new Map(),edges:[],log:[],events:[],t0:0,seq:0,sel:null,budget:0,used:0,active:0,done:null};
 
@@ -851,7 +853,7 @@ function qLinks(n,depth){return askQ('ft:'+norm(n.label),`Who relies on ${n.labe
   const put=(o,side)=>{let par=h;
     o.path.forEach((p,i)=>{const other=side==='relies'?p.customer:p.supplier,last=i===o.path.length-1;
       const id=nid(other);
-      if(id===(n.kind==='origin'?'origin':n.id)||norm(other)===norm(n.label)){par=n.kind==='origin'?h:n.id;return}
+      if(id===(n.kind==='origin'?'origin':n.id)||sameOrg(other,n.label)||sameOrg(other,G.nodes.get('origin').label)){par=n.kind==='origin'?h:(sameOrg(other,n.label)?n.id:par);return}
       const via=side==='relies'?`relies on ${p.supplier}: ${p.supplies}`:`supplies ${p.customer}: ${p.supplies}`;
       const ev={quote:p.quote,url:p.source_url,source:p.source_type||'source',date:p.document_date};
       if(G.nodes.has(id)){if(par!==id&&!(id==='origin'&&par===h))addEdge({from:par,to:id,label:via,status:'confirmed',ev});}
@@ -950,7 +952,7 @@ $('dl').onclick=()=>{const blob=new Blob([JSON.stringify({made_by:'Telegraph Cas
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cascade-answers.json';a.click()};
 
 const h=new URLSearchParams(location.hash.slice(1));
-if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';$('me').value=h.get('me')||'';$('cty').value=h.get('cty')||'';runOrg()}
+if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').value=h.get('dom')||'';$('per').value=h.get('per')||'last 24 months';$('me').value=h.get('me')||'';$('cty').value=h.get('cty')||'Australia';$('when').value=h.get('when')||'';runOrg()}
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}
@@ -1064,7 +1066,7 @@ function renderReach(orgs){const el=$('m-reach');if(!el)return;
     (listed.length?`; <b>${listed.length}</b> listed on the ASX in reach, ${bn(cap)} market value across ${inds.size} industr${inds.size===1?'y':'ies'}`:'')+
     `. <span class="muted">The scenario is an assumption (a longer disruption travels further down the chain). Confirmed links stay as found; only which ones count as reached changes.${G.asof?` Showing only links published by ${esc(G.asof)}; undated links are hidden.`:''}</span>`}
 function renderMoney(orgs){const el=$('m-money');if(!el)return;
-  const L=orgs.filter(n=>n.money&&n.money.asx_code).sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.money.market_cap_aud||0)-(a.money.market_cap_aud||0));
+  const seen=new Set(),L=orgs.filter(n=>n.money&&n.money.asx_code&&!seen.has(n.money.asx_code)&&seen.add(n.money.asx_code)).sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.money.market_cap_aud||0)-(a.money.market_cap_aud||0));
   if(!L.length){el.innerHTML=MQ.length||M.active?'Checking which organisations are listed…':'No listed company found yet.';return}
   el.innerHTML=`<ul class="money">${L.map(n=>{const m=n.money;return `<li><button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button> <span class="muted">${esc(m.asx_code)} · ${esc(m.industry||'')}</span><br>`+
     `${m.market_cap_aud?bn(m.market_cap_aud)+' market value':''}${m.move_pct!=null?` · from ${esc(m.base_date)}: ${pc(m.day_pct)} on the day, ${pc(m.move_pct)} after ${m.trading_days} trading days${m.relative_pct!=null?` (${m.relative_pct>0?'+':''}${m.relative_pct.toFixed(2)} pts vs ASX 200)`:''}`:''}`+
@@ -1077,8 +1079,23 @@ function qMoney(n){if(n.moneyAsked)return;n.moneyAsked=true;MQ.push(n);pumpMoney
 function pumpMoney(){while(M.active<4&&MQ.length){const n=MQ.shift();M.active++;
   const q=G.when?`Is ${n.label} listed on the ASX, and how did its shares move after ${G.when}?`:`Is ${n.label} listed on the ASX, and how large is it?`;
   const li=logQ(q,'asx-share-price · /reaction (AdversarialEval), asked directly: no Telegraph intent covers it','wait','asking…'),t0=performance.now();
-  ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:5}:{})}).then(r=>{const b=r.body||{};
+  ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:10}:{})}).then(r=>{const b=r.body||{};
     if(b.asx_code){n.money=b;n.facts.push(`Listed on the ASX as <strong>${esc(b.asx_code)}</strong> (${esc(b.company||'')}), ${esc(b.industry||'')}${b.market_cap_aud?`, ${bn(b.market_cap_aud)} market value`:''}${b.move_pct!=null?`; ${esc(b.answer)}`:''}`);
       setLog(li,'ok',`${Math.round(performance.now()-t0)} ms · ${b.asx_code}`)}else setLog(li,'skip','not listed')}).catch(e=>setLog(li,'bad',String(e)))
    .finally(()=>{M.active--;scheduleMap();pumpMoney()})}}
+
+// ---- Watching now: what the scheduled watcher (tools/cascade_watch.py) found, and what changed
+// since this browser's last visit. Read from the static feed the watcher publishes.
+(async()=>{const box=$('w-list');if(!box)return;
+  try{const [w,f]=await Promise.all(['watch.json','feed.json'].map(x=>fetch('/data/cascade/'+x,{cache:'no-store'}).then(r=>r.json())));
+    const last=localStorage.getItem('cascade-seen')||'',fresh=(f.changes||[]).filter(c=>c.at>last);
+    $('w-upd').textContent=`Checked ${String(w.updated).replace('T',' ').slice(0,16)} UTC · ${w.incidents.length} incidents watched`;
+    $('w-new').innerHTML=last?(fresh.length?`<b>${fresh.length} change${fresh.length===1?'':'s'} since your last visit:</b><ul>${fresh.slice(0,8).map(c=>`<li><span class="chip ${c.type==='new_incident'?'bad':'ok'}">${esc(c.type.replace('_',' '))}</span> ${esc(c.text)}</li>`).join('')}</ul>`:'Nothing new since your last visit.'):'';
+    box.innerHTML=w.incidents.slice(0,8).map(i=>{const r=i.reaction||{},u=safeUrl(i.url);return `<li><b>${esc(i.company)}</b> <span class="muted">${esc(i.code)} · ${esc(i.date)}</span><br>`+
+      `${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.headline)}</a>`:esc(i.headline)}`+
+      `${i.updates&&i.updates.length>1?` · ${i.updates.length} updates`:''}${r.relative_pct!=null?` · shares ${pc(r.relative_pct).replace('%','')} pts vs ASX 200 over ${r.trading_days} days`:''}`+
+      ` <button type="button" class="ex" data-w="${esc(JSON.stringify({org:i.company,when:i.date}))}">Investigate</button></li>`}).join('');
+    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.w);show('org');$('org').value=x.org;$('dom').value='';$('per').value='last 24 months';$('cty').value='Australia';$('me').value='';$('when').value=x.when;runOrg();$('g-wrap').scrollIntoView({behavior:'smooth'})});
+    localStorage.setItem('cascade-seen',w.updated);
+  }catch(e){$('w-upd').textContent='The watch feed could not be read.'}})();
 })();

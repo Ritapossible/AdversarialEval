@@ -400,6 +400,29 @@ How the card reads the answer:
 Contributed by quincybob ([thisyearnofear](https://github.com/thisyearnofear)) in
 [pull request #6](https://github.com/Ritapossible/AdversarialEval/pull/6). Thank you!
 
+## Watching, follow the money, scenarios and a look-back date (added 27 Dec)
+
+- **Watching between visits.** `tools/cascade_watch.py` runs every 6 hours
+  (`.github/workflows/cascade-watch.yml`). It reads the ASX's list of every company's
+  announcements for cyber-incident words, then follows each incident: the company's later
+  updates and its share move against the ASX 200. It publishes what changed to
+  `site/data/cascade/` (`watch.json`, `feed.json`, and the Atom feed `feed.xml`) and POSTs the
+  changes to each URL in the `CASCADE_WEBHOOKS` secret. Each POST is signed with HMAC-SHA256 in
+  `X-Cascade-Signature`. The page shows the watched incidents and what changed since your last
+  visit; one click investigates an incident with its date. Agents can use the
+  [Cascade MCP server](../../tools/mcp/README.md#cascade-mcp).
+- **Follow the money.** `asx-share-price` has an unregistered `/reaction` endpoint. It returns a
+  company's ASX listing, its market value and its share move N trading days after a date, set
+  against the S&P/ASX 200. The data comes from the ASX's own directory and Yahoo's daily closes.
+  The app asks it about every organisation found. It lists the listed ones with their move and
+  sums the market value in reach. The schema is in
+  `providers/schemas/proposed/ASX_SHARE_REACTION.json`.
+- **Scenarios.** A disruption of 24 hours (best case), 7 days (baseline) or 30 days (worst case)
+  reaches first-order links, links up to second order, or every order found. This is a stated
+  assumption. Confirmed links never change; only which of them count as reached changes.
+- **Known by.** A slider shows only the links whose source document was published by a date,
+  with the incident date marked. Undated links are hidden at past dates.
+
 ## Limits that apply to every Miner here
 
 - Public or authorised sources only; each source and its terms are named in the Miner's YAML and doc.

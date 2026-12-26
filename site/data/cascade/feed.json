@@ -1,0 +1,47 @@
+{
+ "updated": "2026-12-26T22:51:13Z",
+ "changes": [
+  {
+   "type": "new_incident",
+   "incident": "PPS-2026-12-24",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "Praemium Limited (PPS) disclosed on 2026-12-24: Important update regarding security incident for Powerwrap"
+  },
+  {
+   "type": "new_incident",
+   "incident": "NHF-2026-12-22",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "NIB Holdings Limited (NHF) disclosed on 2026-12-22: Cyber Update"
+  },
+  {
+   "type": "new_incident",
+   "incident": "QAN-2025-07-02",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "Qantas Airways Limited (QAN) disclosed on 2025-07-02: Qantas Cyber Incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "LFS-2023-03-16",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "Latitude Group Holdings Limited (LFS) disclosed on 2023-03-16: Cyber Incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "TPG-2022-12-14",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "TPG Telecom Limited (TPG) disclosed on 2022-12-14: Unauthorised access to Hosted Exchange service"
+  },
+  {
+   "type": "new_incident",
+   "incident": "WOW-2022-10-14",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "Woolworths Group Limited (WOW) disclosed on 2022-10-14: MyDeal data breach notification"
+  },
+  {
+   "type": "new_incident",
+   "incident": "MPL-2022-10-13",
+   "at": "2026-12-26T22:51:13Z",
+   "text": "Medibank Private Limited (MPL) disclosed on 2022-10-13: Medibank cyber incident"
+  }
+ ]
+}

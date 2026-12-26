@@ -63,6 +63,8 @@ jobs:
         run: python tests/test_registry.py
       - name: Cascade Telegraph proxy tests
         run: python tests/test_telegraph_proxy.py
+      - name: Cascade watch tests
+        run: python tests/test_cascade_watch.py
       - name: SEC filings tests
         run: python tests/test_filings.py
       - name: Infrastructure footprint tests

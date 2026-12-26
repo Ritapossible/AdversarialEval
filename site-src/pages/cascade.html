@@ -154,6 +154,10 @@
 .cx #m-svg .mn.out{opacity:.22}.cx #m-svg .me.out{opacity:.12}.cx #g-svg .n.out .dot{opacity:.35}
 .cx #m-svg .mn.down circle.d{stroke:#c0392b;stroke-width:3}
 .cx .money li{margin:0 0 8px}.cx .money{padding-left:16px;margin:0}.cx .neg{color:#c0392b}.cx .pos{color:#1e8449}
+.cx .watch{border:1px solid var(--rule);border-radius:12px;padding:12px 18px;margin:0 0 22px;background:var(--paper)}
+.cx .watch h2{font-size:18px;margin:4px 0 6px}.cx .watch h2 .muted{font:500 12.5px var(--mono);margin-left:8px}
+.cx .wlist{list-style:none;padding:0;margin:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px 20px;font-size:14px;line-height:1.45}
+.cx #w-new ul{margin:4px 0 10px;padding-left:18px;font-size:14px}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -163,6 +167,13 @@
   </div>
 
   <p class="rule"><strong>Rule:</strong> a shared provider, a shared vulnerability or a filing is evidence of exposure or disclosure, never of cause. Cascade does not say that one incident caused another.</p>
+
+  <section class="watch" aria-label="Watching now">
+    <h2>Watching now <span class="muted" id="w-upd"></span></h2>
+    <p class="muted">Every few hours, a scheduled job reads every company's ASX announcements for cyber-incident words, follows each incident's updates and share move, and publishes what changed: <a href="/data/cascade/feed.json">JSON</a> · <a href="/data/cascade/feed.xml">Atom</a> · webhooks. Agents can use the <a href="https://github.com/Ritapossible/AdversarialEval/tree/main/tools/mcp#cascade-mcp">Cascade MCP server</a>. A headline is a disclosure, not a finding of cause.</p>
+    <div id="w-new"></div>
+    <ul id="w-list" class="wlist"><li class="muted">Loading…</li></ul>
+  </section>
 
   <div class="tabs" role="tablist">
     <button role="tab" id="t-org" aria-selected="true" aria-controls="p-org">1 · Affected organisation</button>

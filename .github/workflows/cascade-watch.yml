@@ -1,0 +1,35 @@
+# Cascade watch: every 6 hours, read every company's ASX announcements for cyber-incident words,
+# follow each watched incident (updates, share move against the ASX 200) and publish what changed
+# to site/data/cascade/ (feed.json, feed.xml, watch.json). Free: nothing is bought. Webhook
+# subscribers are the optional CASCADE_WEBHOOKS secret (comma-separated https URLs), signed with
+# CASCADE_WEBHOOK_SECRET. The commit redeploys the site, so the page shows the new state.
+name: cascade-watch
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: cascade-watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Watch
+        env:
+          CASCADE_WEBHOOKS: ${{ secrets.CASCADE_WEBHOOKS }}
+          CASCADE_WEBHOOK_SECRET: ${{ secrets.CASCADE_WEBHOOK_SECRET }}
+        run: python tools/cascade_watch.py | tee watch.txt
+      - name: Publish changes
+        run: |
+          { echo '### Cascade watch'; echo '```'; cat watch.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q ' 0 change(s)' watch.txt; then echo "nothing changed"; exit 0; fi
+          git config user.name "cascade-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/cascade
+          git commit -m "Cascade watch: $(tail -n1 watch.txt | head -c 120)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

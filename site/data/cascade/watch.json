@@ -1,0 +1,376 @@
+{
+ "updated": "2026-12-26T22:51:13Z",
+ "rule": "A headline is a disclosure, never a finding of cause.",
+ "incidents": [
+  {
+   "id": "PPS-2026-12-24",
+   "code": "PPS",
+   "company": "Praemium Limited",
+   "date": "2026-12-24",
+   "headline": "Important update regarding security incident for Powerwrap",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03182741",
+   "found_by": "ASX announcement list",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2026-12-24",
+     "headline": "Important update regarding security incident for Powerwrap",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03182741",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "PRAEMIUM LIMITED",
+    "industry": "Software & Services",
+    "market_cap_aud": 304670274.0,
+    "base_date": "2026-12-23",
+    "base_close": 0.625,
+    "end_date": "2026-12-24",
+    "trading_days": 1,
+    "day_pct": -2.4,
+    "move_pct": -2.4,
+    "index_move_pct": 0.65,
+    "relative_pct": -3.05,
+    "answer": "PPS closed at 0.625 AUD on 2026-12-23; -2.40% on 2026-12-24 and -2.40% after 1 trading day(s) (to 2026-12-24), -3.05 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Praemium%20Limited&cty=Australia&when=2026-12-24",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "NHF-2026-12-22",
+   "code": "NHF",
+   "company": "NIB Holdings Limited",
+   "date": "2026-12-22",
+   "headline": "Cyber Update",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03181912",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2026-12-22",
+     "headline": "Cyber Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03181912",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "NIB HOLDINGS LIMITED",
+    "industry": "Insurance",
+    "market_cap_aud": 3518257195.0,
+    "base_date": "2026-12-21",
+    "base_close": 7.06,
+    "end_date": "2026-12-24",
+    "trading_days": 3,
+    "day_pct": 0.71,
+    "move_pct": 2.12,
+    "index_move_pct": 1.71,
+    "relative_pct": 0.41,
+    "answer": "NHF closed at 7.06 AUD on 2026-12-21; +0.71% on 2026-12-22 and +2.12% after 3 trading day(s) (to 2026-12-24), +0.41 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=NIB%20Holdings%20Limited&cty=Australia&when=2026-12-22",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "QAN-2025-07-02",
+   "code": "QAN",
+   "company": "Qantas Airways Limited",
+   "date": "2025-07-02",
+   "headline": "Qantas Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02964869",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2025-07-02",
+     "headline": "Qantas Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02964869",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "QANTAS AIRWAYS LIMITED",
+    "industry": "Transportation",
+    "market_cap_aud": 14920144891.0,
+    "base_date": "2025-07-01",
+    "base_close": 10.76,
+    "end_date": "2025-07-15",
+    "trading_days": 10,
+    "day_pct": -2.23,
+    "move_pct": 1.3,
+    "index_move_pct": 1.04,
+    "relative_pct": 0.26,
+    "answer": "QAN closed at 10.76 AUD on 2025-07-01; -2.23% on 2025-07-02 and +1.30% after 10 trading day(s) (to 2025-07-15), +0.26 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Qantas%20Airways%20Limited&cty=Australia&when=2025-07-02",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "LFS-2023-03-16",
+   "code": "LFS",
+   "company": "Latitude Group Holdings Limited",
+   "date": "2023-03-16",
+   "headline": "Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02644401",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2023-03-16",
+     "headline": "Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02644401",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-03-20",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02645651",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-03-22",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02646507",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-03-27",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02647908",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-04-11",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02652931",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-05-26",
+     "headline": "Half and Full Year Guidance and Cyber Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02669960",
+     "price_sensitive": true
+    },
+    {
+     "date": "2023-05-26",
+     "headline": "Latitude Cybercrime Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02669964",
+     "price_sensitive": true
+    }
+   ],
+   "reaction": {
+    "company": "LATITUDE GROUP HOLDINGS LIMITED",
+    "industry": "Financial Services",
+    "market_cap_aud": 899368959.0,
+    "base_date": "2023-03-15",
+    "base_close": 1.205,
+    "end_date": "2023-03-29",
+    "trading_days": 10,
+    "day_pct": 0.0,
+    "move_pct": -3.73,
+    "index_move_pct": -0.26,
+    "relative_pct": -3.47,
+    "answer": "LFS closed at 1.205 AUD on 2023-03-15; +0.00% on 2023-03-16 and -3.73% after 10 trading day(s) (to 2023-03-29), -3.47 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Latitude%20Group%20Holdings%20Limited&cty=Australia&when=2023-03-16",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "TPG-2022-12-14",
+   "code": "TPG",
+   "company": "TPG Telecom Limited",
+   "date": "2022-12-14",
+   "headline": "Unauthorised access to Hosted Exchange service",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612242",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2022-12-14",
+     "headline": "Unauthorised access to Hosted Exchange service",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612242",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "TPG TELECOM LIMITED",
+    "industry": "Telecommunication Services",
+    "market_cap_aud": 8598068772.0,
+    "base_date": "2022-12-13",
+    "base_close": 5.07,
+    "end_date": "2022-12-29",
+    "trading_days": 10,
+    "day_pct": -2.76,
+    "move_pct": -3.75,
+    "index_move_pct": -2.54,
+    "relative_pct": -1.21,
+    "answer": "TPG closed at 5.07 AUD on 2022-12-13; -2.76% on 2022-12-14 and -3.75% after 10 trading day(s) (to 2022-12-29), -1.21 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=TPG%20Telecom%20Limited&cty=Australia&when=2022-12-14",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "WOW-2022-10-14",
+   "code": "WOW",
+   "company": "Woolworths Group Limited",
+   "date": "2022-10-14",
+   "headline": "MyDeal data breach notification",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02582836",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2022-10-14",
+     "headline": "MyDeal data breach notification",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02582836",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "WOOLWORTHS GROUP LIMITED",
+    "industry": "Consumer Staples Distribution & Retail",
+    "market_cap_aud": 44576154516.0,
+    "base_date": "2022-10-13",
+    "base_close": 32.91,
+    "end_date": "2022-10-27",
+    "trading_days": 10,
+    "day_pct": 2.58,
+    "move_pct": -1.06,
+    "index_move_pct": 3.05,
+    "relative_pct": -4.11,
+    "answer": "WOW closed at 32.91 AUD on 2022-10-13; +2.58% on 2022-10-14 and -1.06% after 10 trading day(s) (to 2022-10-27), -4.11 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Woolworths%20Group%20Limited&cty=Australia&when=2022-10-14",
+   "checked": "2026-12-26T22:51:13Z"
+  },
+  {
+   "id": "MPL-2022-10-13",
+   "code": "MPL",
+   "company": "Medibank Private Limited",
+   "date": "2022-10-13",
+   "headline": "Medibank cyber incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02581779",
+   "found_by": "seed",
+   "first_seen": "2026-12-26T22:51:13Z",
+   "updates": [
+    {
+     "date": "2022-10-13",
+     "headline": "Medibank cyber incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02581779",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-10-17",
+     "headline": "Medibank cyber incident and trading update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02583044",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-10-19",
+     "headline": "Medibank cyber incident update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02584682",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-10-20",
+     "headline": "Medibank cyber incident update response",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02585188",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-10-25",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02587199",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-10-26",
+     "headline": "Medibank cybercrime, business and FY23 outlook update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02588105",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-11-07",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02594458",
+     "price_sensitive": true
+    },
+    {
+     "date": "2022-11-09",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02595839",
+     "price_sensitive": false
+    },
+    {
+     "date": "2022-12-01",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02607274",
+     "price_sensitive": false
+    },
+    {
+     "date": "2022-12-14",
+     "headline": "Cybercrime - OAIC representative complaint",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612189",
+     "price_sensitive": false
+    },
+    {
+     "date": "2022-12-19",
+     "headline": "Cybercrime - Bannister Law OAIC representative complaint",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02614352",
+     "price_sensitive": false
+    },
+    {
+     "date": "2023-02-07",
+     "headline": "Cybercrime - class action",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02629063",
+     "price_sensitive": false
+    },
+    {
+     "date": "2023-03-29",
+     "headline": "Cybercrime - shareholder class action",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02648994",
+     "price_sensitive": false
+    },
+    {
+     "date": "2023-04-28",
+     "headline": "Cybercrime update - Deloitte incident review",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02659173",
+     "price_sensitive": false
+    },
+    {
+     "date": "2023-05-05",
+     "headline": "Cybercrime - consumer class action",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02662746",
+     "price_sensitive": false
+    },
+    {
+     "date": "2023-06-29",
+     "headline": "Cybercrime - shareholder class action",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02681192",
+     "price_sensitive": false
+    },
+    {
+     "date": "2024-06-05",
+     "headline": "Medibank cybercrime event - AIC files proceedings",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02815029",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "MEDIBANK PRIVATE LIMITED",
+    "industry": "Insurance",
+    "market_cap_aud": 14899157528.0,
+    "base_date": "2022-10-12",
+    "base_close": 3.52,
+    "end_date": "2022-10-26",
+    "trading_days": 10,
+    "day_pct": 0.0,
+    "move_pct": -18.47,
+    "index_move_pct": 2.46,
+    "relative_pct": -20.93,
+    "answer": "MPL closed at 3.52 AUD on 2022-10-12; +0.00% on 2022-10-13 and -18.47% after 10 trading day(s) (to 2022-10-26), -20.93 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Medibank%20Private%20Limited&cty=Australia&when=2022-10-13",
+   "checked": "2026-12-26T22:51:13Z"
+  }
+ ]
+}
