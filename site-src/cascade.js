@@ -878,7 +878,7 @@ async function runOrg(ev){
   $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
   ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=60;G.maxDepth=5;
   const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
-  G.done=()=>{$('go-org').disabled=false;$('g-replay').disabled=false;summary()};
+  G.done=()=>{$('go-org').disabled=false;$('g-replay').disabled=false;summary();if(!M.active&&!MQ.length)locateRest()};
   Object.assign(TG,{asked:0,reused:0,usd:0,direct:0,receipts:[],down:null});qRegistry(root,cty);qSanctions(root);qFilings(root,per);qLinks(root,1);
   if(dom){qFootprint(root,dom,mine&&mine!==dom?mine:'');qDmarc(dom)}
 }
@@ -1082,7 +1082,19 @@ function pumpMoney(){while(M.active<4&&MQ.length){const n=MQ.shift();M.active++;
   ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:10}:{})}).then(r=>{const b=r.body||{};
     if(b.asx_code){n.money=b;n.facts.push(`Listed on the ASX as <strong>${esc(b.asx_code)}</strong> (${esc(b.company||'')}), ${esc(b.industry||'')}${b.market_cap_aud?`, ${bn(b.market_cap_aud)} market value`:''}${b.move_pct!=null?`; ${esc(b.answer)}`:''}`);
       setLog(li,'ok',`${Math.round(performance.now()-t0)} ms · ${b.asx_code}`)}else setLog(li,'skip','not listed')}).catch(e=>setLog(li,'bad',String(e)))
-   .finally(()=>{M.active--;scheduleMap();pumpMoney()})}}
+   .finally(()=>{M.active--;scheduleMap();pumpMoney()})}
+  if(!M.active&&!MQ.length&&G.active===0)locateRest()}
+// Where is it? Organisations whose register question did not fit in the Telegraph budget are looked
+// up directly in GLEIF (company-register-check), only for the registered office, and labelled so.
+let LOC=0;
+function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&&!n.addr&&!n.located&&!ASKED.has('reg:'+n.id));
+  const q=todo.slice(0,40);q.forEach(n=>n.located=true);const one=()=>{const n=q.shift();if(!n)return Promise.resolve();LOC++;const juris=n.country||'Australia';
+    const li=logQ(`Where is ${n.label} registered? (${juris})`,'company-register-check (GLEIF), asked directly for the map: outside the Telegraph question budget','wait','asking…');
+    ask('company-register-check','/company',{company:n.label,jurisdiction:juris}).then(r=>{const b=r.body||{};
+      if(r.ok&&b.registered_address){n.addr=b.registered_address;n.loc=locate(b.registered_address,b.jurisdiction||juris);
+        n.facts.push(`Registered office: ${esc(b.registered_address)} <span class="muted">(GLEIF, asked directly for the map${b.legal_name?`: ${esc(b.legal_name)}`:''})</span>`);setLog(li,'ok',(n.loc&&n.loc.label)||'found')}
+      else setLog(li,'skip','not found')}).catch(e=>setLog(li,'bad',String(e))).finally(()=>scheduleMap()).then(one)};
+  for(let i=0;i<4;i++)one()}
 
 // ---- Watching now: what the scheduled watcher (tools/cascade_watch.py) found, and what changed
 // since this browser's last visit. Read from the static feed the watcher publishes.

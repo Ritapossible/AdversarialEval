@@ -210,6 +210,9 @@ def _reaction(body: dict, f: Fetcher) -> Answer:
         if not name:
             raise MissingParam("no ASX code or company name in the request")
         co, how = A.resolve(name, f)
+        # A bare code inside a longer name is not a listing: "VersaCold Holdings LLC" is not Lendlease (LLC).
+        if co and how == f"code {co.code}" and name.strip().upper() != co.code:
+            co = None
         if not co:
             return unverified(empty, f"{name!r} is not an ASX-listed company (not in the ASX directory).",
                               evidence=[Evidence("ASX listed companies directory",

@@ -121,6 +121,16 @@ class Reaction(unittest.TestCase):
         self.assertEqual((st, a["trading_days"], a["move_pct"]), (200, 1, 5.0))
         self.assertTrue(any("Only 1 trading day" in x for x in a["limitations"]))
 
+    def test_code_inside_a_longer_name_is_not_a_listing(self):
+        from providers.services import asxdata as A
+        real = A.resolve
+        A.resolve = lambda text, f: (A.Company("LLC", "LENDLEASE GROUP", "Real Estate", 1e9), "code LLC")
+        try:
+            st, a = self.ask({"company": "VERSACOLD HOLDINGS LLC", "date": "2022-10-13"}, [], [])
+        finally:
+            A.resolve = real
+        self.assertEqual((st, a["move_pct"], a.get("asx_code")), (200, None, None))
+
     def test_unknown_and_missing(self):
         st, a = self.ask({"ticker": "OPT", "date": "2022-09-22"}, [], [])
         self.assertEqual((st, a["move_pct"], a["verified"]), (200, None, False))
