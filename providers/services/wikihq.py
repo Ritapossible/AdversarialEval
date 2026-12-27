@@ -77,6 +77,9 @@ def handle_hq(body: dict, f: Fetcher) -> Answer:
         again = handle_hq({**body, "company": f"{name} {body.get('jurisdiction')}", "_retry": True, "_strict": want, "_orig": name}, f)
         if again.verified:
             return again
+        if len(name) <= 4 and name.isupper():  # an acronym with no namesake at home is too ambiguous abroad
+            return unverified(EMPTY, f"{name!r} is an acronym with no organisation of that name in the country asked about; "
+                              "a foreign namesake is not used.")
     cands = [c for c in cands if not c[1].get("claims", {}).get("P576")]  # dissolved: a past namesake, not today's body
     home = [c for c in cands if want and want in _ids(c[1].get("claims", {}), "P17")]
     if body.get("_strict") and not home:
