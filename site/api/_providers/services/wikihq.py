@@ -62,17 +62,26 @@ def handle_hq(body: dict, f: Fetcher) -> Answer:
         raise MissingParam("give company=<name>")
     want = COUNTRY.get(str(body.get("jurisdiction") or "").strip().lower())
     hits = _get(f, action="wbsearchentities", search=name, language="en", type="item", limit=8).get("search") or []
+    mn = body.get("_orig") or name  # on the "<name> <country>" retry, still match the name itself
     hits = [h for h in hits if (h.get("match") or {}).get("type") in ("label", "alias")
-            and fold((h.get("match") or {}).get("text", "")) == fold(name)] or \
+            and fold((h.get("match") or {}).get("text", "")) == fold(mn)] or \
            [h for h in hits if (h.get("match") or {}).get("type") in ("label", "alias")
-            and fold(name) in fold((h.get("match") or {}).get("text", ""))]
+            and fold(mn) in fold((h.get("match") or {}).get("text", ""))]
     if not hits:
         return unverified(EMPTY, f"Wikidata has no organisation named {name!r}.")
     ents = _get(f, action="wbgetentities", ids="|".join(h["id"] for h in hits), props="claims|labels|descriptions",
                 languages="en").get("entities") or {}
     cands = [(h["id"], ents.get(h["id"]) or {}) for h in hits]
+    if want and not any(want in _ids(e.get("claims", {}), "P17") for _, e in cands) and not body.get("_retry"):
+        # No namesake in the country asked about: try "<name> <country>" once (IGA is Australia's IGA,
+        # not Guatemala's) before accepting a foreign organisation.
+        again = handle_hq({**body, "company": f"{name} {body.get('jurisdiction')}", "_retry": True, "_strict": want, "_orig": name}, f)
+        if again.verified:
+            return again
     cands = [c for c in cands if not c[1].get("claims", {}).get("P576")]  # dissolved: a past namesake, not today's body
     home = [c for c in cands if want and want in _ids(c[1].get("claims", {}), "P17")]
+    if body.get("_strict") and not home:
+        return unverified(EMPTY, f"No organisation named {name!r} in the country asked about.")
     if home:  # an organisation of that name exists in the country asked about: never use a foreign namesake
         cands = home
     cands = [(q, e) for q, e in cands if _ids(e.get("claims", {}), "P159")]
