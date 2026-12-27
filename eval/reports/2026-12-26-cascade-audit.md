@@ -148,6 +148,7 @@ Defects found while testing, and fixed:
 
 ## Known limitations
 
+- **Paying account empty (27 Dec).** Telegraph refuses routed questions once the paying account's free escrow runs out: on 27 Dec it read `Insufficient escrow balance: you have $0.000000 effective, this call costs $0.010000`. The app then asks each Miner's own endpoint directly, unpaid, and every card says so. Routing through Telegraph resumes when the account is topped up with test USDC.
 - **Burst throttling.** During a burst of 40 or more new questions, a few get the per-minute limit
   (6 in the first run, 0 in the 27 Dec re-run). Those are asked from the Miner directly and labelled; none is lost.
 - **Partial locations.** In the first run, 29 of 47 organisations had no registered office in their answers. Either
