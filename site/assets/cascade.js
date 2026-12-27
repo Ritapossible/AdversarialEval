@@ -1143,7 +1143,7 @@ let LOCRUN=0;
 // asked directly). It places government bodies and companies without an LEI, labelled as a headquarters
 // city from Wikidata, never as a registered office.
 function hqLocate(n,juris){return ask('company-register-check','/headquarters',{company:n.label,jurisdiction:juris||'Australia'}).then(r=>{const b=r.body||{};
-  if(!r.ok||b.lat==null)return false;
+  if(!r.ok||b.lat==null){n.hqErr=/failed|refused|HTTP|rate limit|non-JSON|budget/i.test(String(b.reason||''));return false}
   const inAU=b.country_code==='AU'&&b.lat<-9&&b.lat>-44&&b.lon>112&&b.lon<154;
   n.loc=inAU?{lat:b.lat,lon:b.lon,label:`${b.headquarters} (headquarters)`,precision:'city'}:{abroad:b.country_code||'??'};
   n.addr=n.addr||`${b.headquarters}${b.country_code?', '+b.country_code:''}`;
@@ -1154,8 +1154,8 @@ let HQDONE=false;
 function placeRest(){if(HQDONE)return;HQDONE=true;const q=[...G.nodes.values()].filter(n=>n.kind==='org'&&!n.loc&&!n.hqTried).slice(0,30);
   const one=()=>{const n=q.shift();if(!n)return Promise.resolve();n.hqTried=true;
     const li=logQ(`Where is ${n.label} headquartered?`,'company-register-check /headquarters (Wikidata), asked directly for the map: no register address was found','wait','asking…');
-    return hqLocate(n,n.country).then(ok=>setLog(li,ok?'ok':'skip',ok?(n.loc.label||('abroad: '+n.loc.abroad)):'not found')).finally(()=>scheduleMap()).then(one)};
-  for(let i=0;i<4;i++)one()}
+    return hqLocate(n,n.country).then(ok=>setLog(li,ok?'ok':'skip',ok?(n.loc.label||('abroad: '+n.loc.abroad)):(n.hqErr?'lookup failed':'not found'))).finally(()=>scheduleMap()).then(one)};
+  for(let i=0;i<2;i++)one()}
 
 // ---- Watching now: what the scheduled watcher (tools/cascade_watch.py) found, and what changed
 // since this browser's last visit. Read from the static feed the watcher publishes.

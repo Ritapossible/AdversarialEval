@@ -25,11 +25,28 @@ COUNTRY = {"australia": "Q408", "au": "Q408", "new zealand": "Q664", "nz": "Q664
 EMPTY = {"headquarters": None, "lat": None, "lon": None, "country_code": None}
 
 
+_memo: dict[str, dict] = {}
+
+
 def _get(f: Fetcher, **q) -> dict:
-    r = f.get(API + urllib.parse.urlencode({**q, "format": "json"}), headers=UA, ttl=86400)
+    """One Wikidata API call. Only good answers are remembered: a refusal (rate limit, an error body
+    sent with HTTP 200, a non-JSON page) raises, so it is never mistaken for "no such organisation"."""
+    url = API + urllib.parse.urlencode({**q, "format": "json", "maxlag": 5})
+    if url in _memo:
+        return _memo[url]
+    r = f.get(url, headers=UA, ttl=0)
     if r.status != 200:
         raise SourceError(f"Wikidata answered HTTP {r.status}")
-    return r.json() or {}
+    try:
+        d = r.json() or {}
+    except ValueError:
+        raise SourceError("Wikidata sent a non-JSON page (likely a rate limit)")
+    if d.get("error"):
+        raise SourceError(f"Wikidata refused: {(d['error'] or {}).get('code', 'error')}")
+    if len(_memo) > 4000:
+        _memo.clear()
+    _memo[url] = d
+    return d
 
 
 def _ids(claims: dict, prop: str) -> list[str]:
