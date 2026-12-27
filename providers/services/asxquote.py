@@ -199,6 +199,28 @@ def _move(rows: list[tuple[str, float]], day: str, n: int) -> dict | None:
             "move_pct": pct(base[1], end[1]), "trading_days": after.index(end) + 1}
 
 
+def _revenue(code: str, on: str, f: Fetcher) -> dict:
+    """Annual revenue the company reported, from the ASX's own key statistics. With a date, the last
+    financial year that ended before it (point-in-time); if none is on file, the earliest one, flagged."""
+    from . import asxdata as A
+    try:
+        rows = A.company(code, "key-statistics", f).get("incomeStatement") or []
+    except (SourceError, ValueError):
+        return {}
+    epoch = dt.date(1899, 12, 30)  # fPeriodEndDate is a spreadsheet day number
+    rows = [dict(r, end=(epoch + dt.timedelta(days=int(r["fPeriodEndDate"]))).isoformat())
+            for r in rows if isinstance(r.get("revenue"), (int, float)) and r.get("fPeriodEndDate")]
+    if not rows:
+        return {}
+    rows.sort(key=lambda r: r["end"])
+    before = [r for r in rows if not on or r["end"] < on]
+    r = before[-1] if before else rows[0]
+    return {"revenue_aud": r["revenue"], "revenue_period": r.get("period"), "revenue_year_end": r["end"],
+            "revenue_currency": r.get("curCode") or "AUD", "net_income_aud": r.get("netIncome"),
+            "revenue_reported_after_date": bool(on and not before),
+            "revenue_source": f"https://www.asx.com.au/markets/company/{code.lower()}"}
+
+
 def _reaction(body: dict, f: Fetcher) -> Answer:
     from . import asxdata as A
     empty = {"move_pct": None}
@@ -234,10 +256,11 @@ def _reaction(body: dict, f: Fetcher) -> Answer:
         office = ((A.company(code, "about", f).get("addressContact") or {}).get("address") or "").strip() or None
     except (SourceError, ValueError):
         office = None
+    raw = str(body.get("date") or "").strip()[:10]
     listing = {"asx_code": code, "found_by": how, "company": co.name if co else None,
                "industry": co.industry if co else None,
-               "market_cap_aud": co.market_cap if co else None, "head_office": office}
-    raw = str(body.get("date") or "").strip()[:10]
+               "market_cap_aud": co.market_cap if co else None, "head_office": office,
+               **_revenue(code, raw, f)}
     if not raw:  # who is listed and how large, without a date to measure from
         ans = unverified(empty, f"{code} ({listing['company'] or 'ASX-listed'}) is listed; give a date to measure a reaction.",
                          evidence=[Evidence("ASX listed companies directory",

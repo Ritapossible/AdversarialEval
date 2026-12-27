@@ -682,6 +682,11 @@ def handle_ownership(body: dict, f: Fetcher) -> Answer:
     return ans
 
 
+def _hq(body: dict, f: Fetcher) -> Answer:
+    from .wikihq import handle_hq
+    return handle_hq(body, f)
+
+
 SERVICE = Service(
     slug="company-register-check",
     name="Company Register Check (Brønnøysund, Sirene, GLEIF) by AdversarialEval",
@@ -717,6 +722,14 @@ SERVICE = Service(
                  handler=handle_ownership,
                  output={"direct_parent": "direct_parent", "ultimate_parent": "ultimate_parent", "children": "children"},
                  empty=dict(OWNERSHIP_EMPTY)),
+        Endpoint(path="/headquarters", intent="ORGANISATION_HEADQUARTERS",
+                 description=("Where an organisation is headquartered, from Wikidata (P159) with coordinates, for "
+                              "placing it on a map when no register address is known. Not part of the registered Miner."),
+                 params=[Param("company", "string", "Organisation name"),
+                         Param("jurisdiction", "string", "Country to prefer among namesakes, e.g. Australia", required=False)],
+                 handler=_hq,
+                 output={"headquarters": "headquarters", "lat": "lat", "lon": "lon", "country_code": "country_code"},
+                 empty={"headquarters": None, "lat": None, "lon": None, "country_code": None}),
     ],
     register=("CORPORATE_REGISTRY_LOOKUP_GENERAL",),
     sources=[Source("Brønnøysund Register Centre, Enhetsregisteret API", "https://data.brreg.no/enhetsregisteret/api/docs/index.html",

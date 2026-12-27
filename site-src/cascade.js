@@ -591,7 +591,7 @@ const sameOrg=(a,b)=>{const x=norm(a),y=norm(b);if(!x||!y)return false;if(x===y)
 const ALIAS=new Map(),nid=name=>{const id='o:'+norm(name);return ALIAS.get(id)||id};
 const G={nodes:new Map(),edges:[],log:[],events:[],t0:0,seq:0,sel:null,budget:0,used:0,active:0,done:null};
 
-function gReset(){G.run=(G.run||0)+1;G.nodes.clear();G.edges=[];G.log=[];G.events=[];G.t0=performance.now();G.sel=null;G.used=0;G.active=0;
+function gReset(){G.run=(G.run||0)+1;HQDONE=false;G.nodes.clear();G.edges=[];G.log=[];G.events=[];G.t0=performance.now();G.sel=null;G.used=0;G.active=0;
   $('g-edges').innerHTML='';$('g-nodes').innerHTML='';$('g-bands').innerHTML='';G.anim&&cancelAnimationFrame(G.anim);G.anim=null;$('g-log').innerHTML='';$('g-sel').innerHTML='<p class="muted">Select a node on the graph to see why it is there and where that comes from.</p>';}
 function rec(type,data){G.events.push({t:Math.round(performance.now()-G.t0),type,data})}
 
@@ -1065,6 +1065,11 @@ function ord(n){let k=0,p=n;while(p&&p.id!=='origin'){if(p.kind==='org')k++;p=G.
 G.scenario=2;
 const SCEN={1:['24 hours','best case','first-order links only'],2:['7 days','baseline','up to second-order links'],99:['30 days','worst case','every order found']};
 function inReach(n){return !n||n.kind!=='org'||ord(n)<=G.scenario}
+// Revenue at stake: the company's last reported annual revenue (ASX key statistics) spread over the
+// scenario's days. It is the most that could be lost if every sale stopped for that long: an upper
+// bound with one stated assumption, not an estimate of the actual loss.
+const SDAYS={1:1,2:7,99:30};
+function atStake(m){return m&&m.revenue_aud?m.revenue_aud*SDAYS[G.scenario]/365:null}
 // Look-back: a link is known from the date of the document it was found in. At a past date only what
 // had been published by then is shown; an undated link counts as not yet known.
 function nodeDate(n){if(n.kind==='origin')return '0000';const ds=[n.ev&&n.ev.date].concat(G.edges.filter(e=>e.to===n.id).map(e=>e.ev&&e.ev.date)).filter(d=>/^\d{4}-\d{2}/.test(d||''));return ds.sort()[0]||null}
@@ -1088,14 +1093,17 @@ function renderReach(orgs){const el=$('m-reach');if(!el)return;
   el.innerHTML=`<b>${d} · ${c}.</b> Modelled reach, ${rule}: <b>${r.length}</b> of ${o.length} organisations found`+
     (Object.keys(by).length?` (${Object.keys(by).sort((a,b)=>a-b).map(k=>`order ${k}: ${by[k]}`).join(', ')})`:'')+
     (listed.length?`; <b>${listed.length}</b> listed on the ASX in reach, ${bn(cap)} market value across ${inds.size} industr${inds.size===1?'y':'ies'}`:'')+
+    (()=>{const o0=orgs.find(n=>n.kind==='origin'),s0=atStake(o0&&o0.money),rv=listed.filter(n=>n.money.revenue_aud),sr=rv.reduce((a,n)=>a+atStake(n.money),0);
+      return (s0?`; <b>${bn(s0)}</b> of ${esc(o0.label)}'s revenue falls in the ${d} window (modelled upper bound)`:'')+
+        (rv.length?`; ${bn(sr)} revenue of ${rv.length} listed compan${rv.length===1?'y':'ies'} in reach over the same window (exposure, not a loss)`:'')})()+
     `. <span class="muted">The scenario is an assumption (a longer disruption travels further down the chain). Confirmed links stay as found; only which ones count as reached changes.${G.asof?` Showing only links published by ${esc(G.asof)}; undated links are hidden.`:''}</span>`}
 function renderMoney(orgs){const el=$('m-money');if(!el)return;
   const seen=new Set(),L=orgs.filter(n=>n.money&&n.money.asx_code&&!seen.has(n.money.asx_code)&&seen.add(n.money.asx_code)).sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.money.market_cap_aud||0)-(a.money.market_cap_aud||0));
   if(!L.length){el.innerHTML=MQ.length||M.active?'Checking which organisations are listed…':'No listed company found yet.';return}
   el.innerHTML=`<ul class="money">${L.map(n=>{const m=n.money;return `<li><button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button> <span class="muted">${esc(m.asx_code)} · ${esc(m.industry||'')}</span><br>`+
-    `${m.market_cap_aud?bn(m.market_cap_aud)+' market value':''}${m.move_pct!=null?` · from ${esc(m.base_date)}: ${pc(m.day_pct)} on the day, ${pc(m.move_pct)} after ${m.trading_days} trading days${m.relative_pct!=null?` (${m.relative_pct>0?'+':''}${m.relative_pct.toFixed(2)} pts vs ASX 200)`:''}`:''}`+
+    `${m.market_cap_aud?bn(m.market_cap_aud)+' market value':''}${m.revenue_aud?` · ${bn(m.revenue_aud)} revenue (${esc(m.revenue_period||'')}${m.revenue_reported_after_date?', reported after the incident':''}), <span class="chip warn">modelled</span> up to ${bn(atStake(m))} at stake over ${SCEN[G.scenario][0]}`:''}${m.move_pct!=null?` · from ${esc(m.base_date)}: ${pc(m.day_pct)} on the day, ${pc(m.move_pct)} after ${m.trading_days} trading days${m.relative_pct!=null?` (${m.relative_pct>0?'+':''}${m.relative_pct.toFixed(2)} pts vs ASX 200)`:''}`:''}`+
     `${inReach(n)?'':' <span class="muted">(outside this scenario)</span>'}</li>`}).join('')}</ul>`+
-    `<p class="muted" style="font-size:12.5px">ASX directory and Yahoo daily closes, via asx-share-price /reaction. A share move is a market fact, not its cause; a fall at one company is never shown as a gain at another.</p>`}
+    `<p class="muted" style="font-size:12.5px">ASX directory, ASX key statistics (reported annual revenue) and Yahoo daily closes, via asx-share-price /reaction. Revenue at stake is reported annual revenue × the scenario's days ÷ 365: the most that could be lost if every sale stopped, not a measured loss. In replay, revenue is the last year that ended before the incident where one is on file. A share move is a market fact, not its cause; a fall at one company is never shown as a gain at another.</p>`}
 // Money: is each organisation listed on the ASX, how large is it, and how did its shares move from
 // the incident date? Asked of asx-share-price /reaction directly (no Telegraph intent covers it), four at a time.
 const MQ=[],M={active:0};
@@ -1119,7 +1127,25 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
     ask('company-register-check','/company',{company:n.label,jurisdiction:juris}).then(r=>{const b=r.body||{};
       if(r.ok&&b.registered_address){n.addr=b.registered_address;n.loc=locate(b.registered_address,b.jurisdiction||juris);
         n.facts.push(`Registered office: ${esc(b.registered_address)} <span class="muted">(GLEIF, asked directly for the map${b.legal_name?`: ${esc(b.legal_name)}`:''})</span>`);setLog(li,'ok',(n.loc&&n.loc.label)||'found')}
-      else setLog(li,'skip','not found')}).catch(e=>setLog(li,'bad',String(e))).finally(()=>scheduleMap()).then(one)};
+      else return hqLocate(n,juris).then(ok=>setLog(li,ok?'ok':'skip',ok?(n.loc.label||('abroad: '+n.loc.abroad)):'not found'))}).catch(e=>setLog(li,'bad',String(e))).finally(()=>scheduleMap()).then(one)};
+  LOCRUN++;Promise.all([0,1,2,3].map(()=>one())).finally(()=>{LOCRUN--;if(!LOCRUN)placeRest()})}
+let LOCRUN=0;
+// Last resort for the map: the headquarters city Wikidata gives (company-register-check /headquarters,
+// asked directly). It places government bodies and companies without an LEI, labelled as a headquarters
+// city from Wikidata, never as a registered office.
+function hqLocate(n,juris){return ask('company-register-check','/headquarters',{company:n.label,jurisdiction:juris||'Australia'}).then(r=>{const b=r.body||{};
+  if(!r.ok||b.lat==null)return false;
+  const inAU=b.country_code==='AU'&&b.lat<-9&&b.lat>-44&&b.lon>112&&b.lon<154;
+  n.loc=inAU?{lat:b.lat,lon:b.lon,label:`${b.headquarters} (headquarters)`,precision:'city'}:{abroad:b.country_code||'??'};
+  n.addr=n.addr||`${b.headquarters}${b.country_code?', '+b.country_code:''}`;
+  n.facts.push(`Headquarters: ${esc(b.headquarters)}${b.country_code?` (${esc(b.country_code)})`:''} <span class="muted">(Wikidata ${esc(b.wikidata||'')}, asked directly for the map; a headquarters city, not a registered office)</span>`);
+  return true}).catch(()=>false)}
+// After every question has finished, anything still off the map gets the headquarters lookup.
+let HQDONE=false;
+function placeRest(){if(HQDONE)return;HQDONE=true;const q=[...G.nodes.values()].filter(n=>n.kind==='org'&&!n.loc&&!n.hqTried).slice(0,30);
+  const one=()=>{const n=q.shift();if(!n)return Promise.resolve();n.hqTried=true;
+    const li=logQ(`Where is ${n.label} headquartered?`,'company-register-check /headquarters (Wikidata), asked directly for the map: no register address was found','wait','asking…');
+    return hqLocate(n,n.country).then(ok=>setLog(li,ok?'ok':'skip',ok?(n.loc.label||('abroad: '+n.loc.abroad)):'not found')).finally(()=>scheduleMap()).then(one)};
   for(let i=0;i<4;i++)one()}
 
 // ---- Watching now: what the scheduled watcher (tools/cascade_watch.py) found, and what changed
