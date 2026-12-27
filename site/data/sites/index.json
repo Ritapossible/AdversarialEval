@@ -1,0 +1,61 @@
+{
+ "companies": {
+  "WOW": {
+   "company": "WOOLWORTHS GROUP LIMITED",
+   "total": 1060,
+   "read_at": "2026-12-27T08:23:43Z"
+  },
+  "COL": {
+   "company": "COLES GROUP LIMITED",
+   "total": 1421,
+   "read_at": "2026-12-27T08:19:09Z"
+  },
+  "WES": {
+   "company": "WESFARMERS LIMITED",
+   "total": 1339,
+   "read_at": "2026-12-27T08:23:26Z"
+  },
+  "EDV": {
+   "company": "ENDEAVOUR GROUP LIMITED",
+   "total": 1012,
+   "read_at": "2026-12-27T08:14:27Z"
+  },
+  "MPL": {
+   "company": "MEDIBANK PRIVATE LIMITED",
+   "total": 22,
+   "read_at": "2026-12-27T08:14:43Z"
+  },
+  "NHF": {
+   "company": "NIB HOLDINGS LIMITED",
+   "total": 0,
+   "read_at": "2026-12-27T08:15:11Z"
+  },
+  "QAN": {
+   "company": "QANTAS AIRWAYS LIMITED",
+   "total": 4,
+   "read_at": "2026-12-27T08:16:00Z"
+  },
+  "TLS": {
+   "company": "TELSTRA GROUP LIMITED",
+   "total": 5621,
+   "read_at": "2026-12-27T08:22:09Z"
+  },
+  "CBA": {
+   "company": "COMMONWEALTH BANK OF AUSTRALIA",
+   "total": 924,
+   "read_at": "2026-12-27T08:17:27Z"
+  },
+  "PPS": {
+   "company": "PRAEMIUM LIMITED",
+   "total": 0,
+   "read_at": "2026-12-27T08:17:38Z"
+  },
+  "BHP": {
+   "company": "BHP GROUP LIMITED",
+   "total": 305,
+   "read_at": "2026-12-27T08:24:20Z"
+  }
+ },
+ "updated": "2026-12-27T08:24:23Z",
+ "licence": "Sites (c) OpenStreetMap contributors, ODbL 1.0. Company and brands: Wikidata, CC0."
+}

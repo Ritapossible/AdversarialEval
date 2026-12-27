@@ -46,13 +46,19 @@ EXTRA = ("MPL", "WOW", "TPG", "LFS", "QAN", "NHF", "PPS", "ING", "MTS", "TWE", "
          "JBH", "HVN", "SUL", "PMV", "WES", "TLS", "OPT")
 
 
+_LAST = -1e9
+
+
 def sparql(f, q: str) -> list[dict]:
     """One query to the Wikidata query service, spaced and retried as its usage policy asks
     (Retry-After on 429). Asked with urllib directly so a 429 is not retried at once."""
     import urllib.error
     import urllib.request
+    global _LAST
     for attempt in range(5):
-        time.sleep(4)
+        # One request a minute: the query service's current limit for scripted clients.
+        time.sleep(max(0.0, _LAST + 62 - time.monotonic()))
+        _LAST = time.monotonic()
         req = urllib.request.Request(SPARQL + urllib.parse.quote(q), headers=UA)
         try:
             with urllib.request.urlopen(req, timeout=70) as r:
@@ -62,7 +68,7 @@ def sparql(f, q: str) -> list[dict]:
             print(f"Wikidata HTTP {e.code}, waiting {wait} s", file=sys.stderr, flush=True)
             if e.code not in (429, 500, 502, 503, 504):
                 break
-            time.sleep(min(wait, 1500))  # the service sets long waits after bursts; honour them
+            time.sleep(min(wait, 1500))  # honour Retry-After in full: retrying early restarts the penalty
         except OSError as e:
             print(f"Wikidata {e}, retrying", file=sys.stderr, flush=True)
             time.sleep(10)
@@ -89,13 +95,52 @@ def all_brands(f, qs: list[str]) -> dict[str, dict[str, str]]:
     No labels are asked for: they make the query slow, and OpenStreetMap's tags name each brand."""
     vals = " ".join(f"wd:{q}" for q in qs)
     s = (f"SELECT DISTINCT ?o ?b WHERE {{ VALUES ?o {{{vals}}} "
-         f"{{ ?o wdt:P1830|wdt:P355|wdt:P1716 ?b }} UNION {{ ?b wdt:P749|wdt:P127 ?o }} }}")
+         f"{{ ?o p:P1830|p:P355|p:P1716 ?st. ?st ?ps ?b. FILTER NOT EXISTS {{ ?st pq:P582 [] }} ?st wikibase:rank ?rk. FILTER(?rk != wikibase:DeprecatedRank) FILTER(STRSTARTS(STR(?ps), STR(ps:))) }} UNION {{ ?b p:P749|p:P127 ?st2. ?st2 ?ps2 ?o. FILTER NOT EXISTS {{ ?st2 pq:P582 [] }} FILTER(STRSTARTS(STR(?ps2), STR(ps:))) }} }}")
     out = {q: {q: ""} for q in qs}
     for b in sparql(f, s):
         o = out[qid(b, "o")]
         if len(o) < 60:
             o[qid(b, "b")] = ""
     return out
+
+
+def entity_brands(f, q: str) -> dict[str, str]:
+    """The company and the brands and subsidiaries its own Wikidata item lists (owner of, subsidiary,
+    business division), from the item's entity data: used when the query service is unavailable.
+    Brands that point back to the company (owned by, parent organisation) are not found this way."""
+    r = f.get(f"https://www.wikidata.org/wiki/Special:EntityData/{q}.json", headers={"User-Agent": UA["User-Agent"]},
+              ttl=24 * 3600)
+    if r.status != 200:
+        raise RuntimeError(f"Wikidata entity data HTTP {r.status}")
+    e = next(iter(r.json()["entities"].values()))
+    out = {q: (e.get("labels", {}).get("en") or {}).get("value", "")}
+    for p in ("P1830", "P355", "P1716"):
+        for c in e.get("claims", {}).get(p, []):
+            if c.get("rank") == "deprecated" or "P582" in (c.get("qualifiers") or {}):
+                continue  # a former brand or subsidiary (an end time is recorded), e.g. Coles under Wesfarmers
+            v = ((c.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}
+            if v.get("id"):
+                out[v["id"]] = ""
+    return out
+
+
+_OWNER: dict[str, set[str]] = {}
+
+
+def owned_by(f, op: str, group: set[str]) -> bool:
+    """Whether an operator's Wikidata item names one of the group as its current parent or owner."""
+    if op not in _OWNER:
+        try:
+            r = f.get(f"https://www.wikidata.org/wiki/Special:EntityData/{op}.json",
+                      headers={"User-Agent": UA["User-Agent"]}, ttl=24 * 3600)
+            e = next(iter(r.json()["entities"].values())) if r.status == 200 else {}
+        except Exception:  # noqa: BLE001 - unknown operator: kept, not dropped
+            _OWNER[op] = {"?"}
+            return True
+        _OWNER[op] = {((c.get("mainsnak") or {}).get("datavalue") or {}).get("value", {}).get("id")
+                      for p in ("P749", "P127", "P361") for c in e.get("claims", {}).get(p, [])
+                      if "P582" not in (c.get("qualifiers") or {}) and c.get("rank") != "deprecated"}
+    return "?" in _OWNER[op] or bool(_OWNER[op] & group)
 
 
 def overpass(f, qids: list[str]) -> tuple[list[dict], str]:
@@ -121,9 +166,14 @@ def overpass(f, qids: list[str]) -> tuple[list[dict], str]:
 def build(f, code: str, item: tuple[str, str], co, bs: dict[str, str]) -> dict:
     q, label = item
     els, base = overpass(f, list(bs))
+    first = (label or (co.name if co else "")).split(" ")[0].lower()  # "coles": an operator named "Coles Group" is the company
     names, sites = [], []
     for e in els:
         t = e.get("tags") or {}
+        op = t.get("operator:wikidata")
+        same_name = first and (t.get("operator") or "").lower().startswith(first)
+        if op and op not in bs and not same_name and not owned_by(f, op, set(bs)):
+            continue  # another company operates it (e.g. a former brand sold on: Coles Express, now Viva Energy)
         lat, lon = (e.get("lat"), e.get("lon")) if "lat" in e else ((e.get("center") or {}).get("lat"), (e.get("center") or {}).get("lon"))
         if lat is None:
             continue
@@ -148,6 +198,8 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=120)
     ap.add_argument("--codes", default="")
     ap.add_argument("--only-missing", action="store_true")
+    ap.add_argument("--qids", default="", help="CODE=QID,... known items: skips the query service, "
+                    "brands from each item's own entity data")
     a = ap.parse_args()
     f = HttpFetcher(timeout=75, deadline=90)
     d = A.directory(f)
@@ -160,15 +212,29 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     ip = OUT / "index.json"
     index = json.loads(ip.read_text()) if ip.exists() else {"companies": {}}
+    if a.qids:  # the query service is not used at all
+        pairs = dict(x.split("=", 1) for x in a.qids.split(",") if "=" in x)
+        for c, q in pairs.items():
+            try:
+                bs = entity_brands(f, q)
+                rec = build(f, c, (q, bs.get(q, "")), d.get(c), bs)
+            except Exception as e:  # noqa: BLE001
+                print(f"{c}: {e}", file=sys.stderr, flush=True)
+                continue
+            rec["brands_source"] = "Wikidata entity data: brands the company's own item lists (owner of, subsidiary)"
+            (OUT / f"{c}.json").write_text(json.dumps(rec, separators=(",", ":"), ensure_ascii=False) + "\n")
+            index["companies"][c] = {"company": rec["company"], "total": rec["total"], "read_at": rec["read_at"]}
+            print(f"{c:5} {rec['total']:5} sites  {', '.join(f'{k} {v}' for k, v in list(rec['counts'].items())[:4])}", flush=True)
+            time.sleep(3)
+        codes = []
     known = {}
-    for i in range(0, len(codes), 60):
-        known.update(items(f, codes[i:i + 60]))
-        time.sleep(3)
+    for i in range(0, len(codes), 80):
+        known.update(items(f, codes[i:i + 80]))
     bmap = {}
     qs = [known[c][0] for c in codes if c in known]
-    for i in range(0, len(qs), 30):
+    for i in range(0, len(qs), 50):
         try:
-            bmap.update(all_brands(f, qs[i:i + 30]))
+            bmap.update(all_brands(f, qs[i:i + 50]))
         except RuntimeError as e:
             print(f"brands batch {i}: {e}", file=sys.stderr, flush=True)
         time.sleep(3)

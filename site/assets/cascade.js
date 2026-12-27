@@ -1090,7 +1090,7 @@ function pumpMoney(){while(M.active<4&&MQ.length){const n=MQ.shift();M.active++;
   const li=logQ(q,'asx-share-price · /reaction (AdversarialEval), asked directly: no Telegraph intent covers it','wait','asking…'),t0=performance.now();
   ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:10}:{})}).then(r=>{const b=r.body||{};
     if(b.asx_code&&!n.addr&&b.head_office){n.addr=b.head_office;n.loc=locate(b.head_office,'Australia');n.facts.push(`Head office given to the ASX: ${esc(b.head_office)}`)}
-    if(b.asx_code&&FP.index&&FP.index[b.asx_code]){n.sites=b.asx_code;if(!FP.code||n.kind==='origin')showSites(b.asx_code)}
+    if(b.asx_code&&FP.index&&FP.index[b.asx_code]&&FP.index[b.asx_code].total>0){n.sites=b.asx_code;if(!FP.code||n.kind==='origin')showSites(b.asx_code)}
     if(b.asx_code){n.money=b;n.facts.push(`Listed on the ASX as <strong>${esc(b.asx_code)}</strong> (${esc(b.company||'')}), ${esc(b.industry||'')}${b.market_cap_aud?`, ${bn(b.market_cap_aud)} market value`:''}${b.move_pct!=null?`; ${esc(b.answer)}`:''}`);
       setLog(li,'ok',`${Math.round(performance.now()-t0)} ms · ${b.asx_code}`)}else setLog(li,'skip','not listed')}).catch(e=>setLog(li,'bad',String(e)))
    .finally(()=>{M.active--;scheduleMap();pumpMoney()})}
@@ -1128,7 +1128,7 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
 const FP={index:null,code:null,data:null,cache:{}};
 function mapK(){const w=($('m-svg')&&$('m-svg').clientWidth)||1000;return Math.max(1,Math.min(2.6,640/w))}
 let MK=0;addEventListener('resize',()=>{const k=mapK();if(Math.abs(k-MK)>.15){MK=k;drawSites();scheduleMap()}});
-fetch('/data/sites/index.json').then(r=>r.json()).then(j=>{FP.index=j.companies||{};G.nodes.forEach(n=>{if(n.money&&FP.index[n.money.asx_code]){n.sites=n.money.asx_code;if(!FP.code)showSites(n.sites)}})}).catch(()=>{FP.index={}});
+fetch('/data/sites/index.json').then(r=>r.json()).then(j=>{FP.index=j.companies||{};G.nodes.forEach(n=>{if(n.money&&FP.index[n.money.asx_code]&&FP.index[n.money.asx_code].total>0){n.sites=n.money.asx_code;if(!FP.code)showSites(n.sites)}})}).catch(()=>{FP.index={}});
 async function showSites(code){FP.code=code;
   try{FP.data=FP.cache[code]||(FP.cache[code]=await fetch(`/data/sites/${code}.json`).then(r=>r.json()))}catch(e){FP.data=null}
   if(FP.code===code){drawSites();scheduleMap()}}
@@ -1142,7 +1142,7 @@ function drawSites(){const g=$('m-sites'),st=$('m-states');if(!g||!st)return;map
   const tot=by.reduce((a,b)=>a+b,0)||1,mx=Math.max(...by)||1;
   paths.forEach((p,i)=>{if(by[i]){p.classList.add('sh');p.style.fill=`rgba(232,85,39,${(.08+.42*by[i]/mx).toFixed(3)})`;
     p.querySelector('title').textContent=`${AU_MAP.states[i].name}: ${by[i]} of ${d.total} mapped sites of ${d.company} (${Math.round(100*by[i]/tot)}%)`}});
-  g.innerHTML=`<path class="sites" d="${dots}"/>`;FP.by=AU_MAP.states.map((s,i)=>[s.code,s.name,by[i]]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2])}
+  g.innerHTML=`<path class="sites" d="${dots}"/>`;const SC={CT:'ACT',NS:'NSW',NT:'NT',QL:'QLD',SA:'SA',TS:'TAS',VI:'VIC',WA:'WA'};FP.by=AU_MAP.states.map((s,i)=>[SC[s.code]||s.code,s.name,by[i]]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2])}
 function renderFoot(orgs){const el=$('m-foot');if(!el)return;
   const L=orgs.filter(n=>n.sites);const seen=new Set(),U=L.filter(n=>!seen.has(n.sites)&&seen.add(n.sites));
   if(!U.length){el.innerHTML=FP.index&&Object.keys(FP.index).length?'No listed company in this cascade has mapped sites yet.':'Loading site data…';return}
