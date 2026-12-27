@@ -4,7 +4,7 @@
 Used by Cascade only to place an organisation on the map when no register address is known (no LEI,
 a government body, a private company). Not part of any registered Miner. The rule:
   1. search Wikidata for the name (label or alias match only, never a description match);
-  2. with a jurisdiction given, if any candidate is in that country (P17) only those are kept, so a
+  2. organisations Wikidata records as dissolved (P576) are dropped; with a jurisdiction given, if any candidate is in that country (P17) only those are kept, so a
      foreign namesake is never used; then the first, in Wikidata's search order, with a headquarters;
   3. read the headquarters place's coordinates (P625) and country code (P297 of its P17).
 A name with no such candidate is unknown, never guessed. Data: Wikidata, CC0.
@@ -54,6 +54,7 @@ def handle_hq(body: dict, f: Fetcher) -> Answer:
     ents = _get(f, action="wbgetentities", ids="|".join(h["id"] for h in hits), props="claims|labels|descriptions",
                 languages="en").get("entities") or {}
     cands = [(h["id"], ents.get(h["id"]) or {}) for h in hits]
+    cands = [c for c in cands if not c[1].get("claims", {}).get("P576")]  # dissolved: a past namesake, not today's body
     home = [c for c in cands if want and want in _ids(c[1].get("claims", {}), "P17")]
     if home:  # an organisation of that name exists in the country asked about: never use a foreign namesake
         cands = home
