@@ -144,5 +144,13 @@ SERVICE = Service(
                     "https://ethereum.org/en/developers/docs/apis/json-rpc/", "public JSON-RPC endpoints"),
              Source("Coinbase spot prices API", "https://docs.cdp.coinbase.com/coinbase-app/docs/api-prices", "public API")],
     limitations=["Suggested price for the next block; actual inclusion cost varies with demand. Cached up to 10 s."],
+    output_schema={"type": "object", "required": ["gas_price_gwei", "verified"],
+                   "properties": {**{"gas_price_gwei": {"type": ["number", "null"], "minimum": 0, "description": "Current gas price in gwei; null when unknown"},
+                    "chain": {"type": "string"}, "transfer_fee_usd": {"type": ["number", "null"]}, "as_of": {"type": "string"},
+                    "native_coin": {"type": "string"}, "native_usd": {"type": ["number", "null"]}, "node_prices_gwei": {"type": "object"}},
+                                  **{"verified": {"type": "boolean"}, "label": {"type": "string"}, "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                    "answer": {"type": "string"}, "reason": {"type": "string"},
+                    "evidence": {"type": "array", "items": {"type": "object"}},
+                    "limitations": {"type": "array", "items": {"type": "string"}}}}},
     cache_ttl_sec=15,
 )

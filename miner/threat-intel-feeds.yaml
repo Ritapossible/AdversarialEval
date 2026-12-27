@@ -76,6 +76,55 @@ input_schema:
       type: "string"
       minLength: 1
       maxLength: 2048
+output_schema:
+  type: "object"
+  required:
+    - "verified"
+  properties:
+    malicious:
+      type:
+        - "boolean"
+        - "null"
+      description: "Reported as malicious in public feeds; null when no source could judge"
+    safe:
+      type:
+        - "boolean"
+        - "null"
+      description: "URL safe to visit (URL endpoint); null when unknown"
+    indicator:
+      type: "string"
+    type:
+      type: "string"
+    listed_in:
+      type: "array"
+      items:
+        type: "string"
+    blocked_by:
+      type: "array"
+      items:
+        type: "string"
+    tor_exit:
+      type: "boolean"
+    verified:
+      type: "boolean"
+    label:
+      type: "string"
+    confidence:
+      type: "number"
+      minimum: 0
+      maximum: 1
+    answer:
+      type: "string"
+    reason:
+      type: "string"
+    evidence:
+      type: "array"
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      items:
+        type: "string"
 intent_mapping:
   THREAT_INTELLIGENCE_INDICATOR:
     endpoint: "/indicator"

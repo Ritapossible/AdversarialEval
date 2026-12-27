@@ -44,6 +44,52 @@ input_schema:
       type: "string"
       minLength: 1
       maxLength: 2048
+output_schema:
+  type: "object"
+  required:
+    - "price_usd"
+    - "verified"
+  properties:
+    price_usd:
+      type:
+        - "number"
+        - "null"
+      minimum: 0
+      description: "Current share price in US dollars; null when unknown"
+    ticker:
+      type: "string"
+    currency:
+      type: "string"
+    exchange:
+      type:
+        - "string"
+        - "null"
+    company:
+      type:
+        - "string"
+        - "null"
+    feed_prices:
+      type: "object"
+    verified:
+      type: "boolean"
+    label:
+      type: "string"
+    confidence:
+      type: "number"
+      minimum: 0
+      maximum: 1
+    answer:
+      type: "string"
+    reason:
+      type: "string"
+    evidence:
+      type: "array"
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      items:
+        type: "string"
 intent_mapping:
   STOCK_PRICE_US_EQUITY:
     endpoint: "/price"

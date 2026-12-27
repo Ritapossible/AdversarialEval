@@ -151,5 +151,13 @@ SERVICE = Service(
     sources=[Source("Yahoo Finance chart quote", "https://finance.yahoo.com", "public quote pages; delayed data"),
              Source("TradingView market scanner", "https://www.tradingview.com", "public market data; delayed data")],
     limitations=["Last traded or last regular-session price; feeds can lag up to 15 minutes. Not a dealing quote."],
+    output_schema={"type": "object", "required": ["price_usd", "verified"],
+                   "properties": {**{"price_usd": {"type": ["number", "null"], "minimum": 0, "description": "Current share price in US dollars; null when unknown"},
+                    "ticker": {"type": "string"}, "currency": {"type": "string"}, "exchange": {"type": ["string", "null"]},
+                    "company": {"type": ["string", "null"]}, "feed_prices": {"type": "object"}},
+                                  **{"verified": {"type": "boolean"}, "label": {"type": "string"}, "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                    "answer": {"type": "string"}, "reason": {"type": "string"},
+                    "evidence": {"type": "array", "items": {"type": "object"}},
+                    "limitations": {"type": "array", "items": {"type": "string"}}}}},
     cache_ttl_sec=30,
 )
