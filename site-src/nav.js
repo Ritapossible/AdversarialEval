@@ -18,5 +18,5 @@
   document.addEventListener("click", function (e) {
     if (nav.classList.contains("open") && !nav.contains(e.target) && !btn.contains(e.target)) set(false);
   });
-  window.matchMedia("(min-width: 861px)").addEventListener("change", function (m) { if (m.matches) set(false); });
+  window.matchMedia("(min-width: 1081px)").addEventListener("change", function (m) { if (m.matches) set(false); });
 })();

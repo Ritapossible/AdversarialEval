@@ -1025,9 +1025,9 @@ function drawMap(){
   const K=mapK();
   const boxes=[],showLbl=new Set();
   placed.slice().sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.id===G.sel)-(a.id===G.sel)||(b.money?1:0)-(a.money?1:0)).forEach(n=>{
-    const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,t=Math.min(n.label.length,22),w=t*14*K*.56,h=16*K,left=x>700,x0=left?x-r-5-w:x+r+5,bx=[x0,y-h*.7,x0+w,y+h*.3];
+    const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,t=Math.min(n.label.length,22),w=t*14*K*.62+4*K,h=18*K,left=x+r+5+w>995,x0=left?x-r-5-w:x+r+5,bx=[Math.min(x0,x-r),y-h*.75,Math.max(x0+w,x+r),y+h*.35];
     if(n.kind==='origin'||n.id===G.sel||!boxes.some(o=>bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1])){boxes.push(bx);showLbl.add(n.id)}});
-  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label,left=x>700;
+  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label,left=x+r+5+Math.min(n.label.length,22)*14*K*.62+4*K>995;
     const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''} ${inReach(n)?'':'out'} ${n.money&&n.money.relative_pct!=null&&n.money.relative_pct<=-2?'down':''}`;
     return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
       (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
