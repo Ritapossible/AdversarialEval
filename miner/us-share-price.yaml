@@ -1,0 +1,63 @@
+version: "1"
+kind: "miner"
+slug: "us-share-price"
+protocol: "generic"
+name: "US Share Price (two-feed check) by AdversarialEval"
+description: "The current price of a US-listed share in US dollars, from two independent feeds asked at once (Yahoo Finance and TradingView, each looking the ticker up on its own). Both prices come back with the answer; feeds more than 2% apart give no answer rather than a guess, and an unlisted ticker is answered as unknown. Sources: Yahoo Finance chart quote (public quote pages; delayed data); TradingView market scanner (public market data; delayed data). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/price"
+    external_path: "/p/us-share-price/price"
+    method: "POST"
+    content_type: "application/json"
+    description: "Current share price of a US-listed equity in US dollars (two-feed check)."
+    intents:
+      - "STOCK_PRICE_US_EQUITY"
+    params:
+      body:
+        required:
+          - name: "ticker"
+            type: "string"
+            intents:
+              - "STOCK_PRICE_US_EQUITY"
+            description: "Stock ticker, e.g. AAPL (NASDAQ:AAPL and $AAPL also accepted)"
+input_schema:
+  type: "object"
+  required:
+    - "ticker"
+  properties:
+    ticker:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  STOCK_PRICE_US_EQUITY:
+    endpoint: "/price"
+    input:
+      ticker:
+        from: "ticker"
+    output:
+      price_usd:
+        path: "price_usd"
+        unit: "US dollars"
+semantics:
+  supported_intents:
+    - "STOCK_PRICE_US_EQUITY"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"

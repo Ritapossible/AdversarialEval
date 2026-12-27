@@ -1,0 +1,112 @@
+version: "1"
+kind: "miner"
+slug: "threat-intel-feeds"
+protocol: "generic"
+name: "Threat Intel Feeds (IP, domain, URL, file hash) by AdversarialEval"
+description: "Is an IP, domain, URL or file hash reported as malicious? Checked against free public threat feeds at once: IPsum (30+ blocklists), Feodo Tracker, Spamhaus DROP and the Tor exit list for IPs; Cloudflare's and Control D's malware-blocking DNS, OpenPhish, Phishing Army and URLhaus hosts for domains and URLs; CIRCL hashlookup for files. Every source's finding is quoted, and an indicator no source can judge is answered as unknown, not guessed. Sources: IPsum (Unlicense); abuse.ch Feodo Tracker IP blocklist (CC0); Spamhaus DROP (free under Spamhaus DROP terms); Tor Project bulk exit list (public); Cloudflare 1.1.1.2 malware-blocking DNS (public resolver); Control D free malware-blocking DNS (public resolver); OpenPhish community feed (free community feed); Phishing Army blocklist (CC BY-NC 4.0); URLhaus hosts via malware-filter (CC0); CIRCL hashlookup (public API, CC0 data). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+base_url: "https://adversarialeval.vercel.app"
+rate_limit_per_sec: 2
+cache_ttl_sec: 300
+circuit_threshold: 5
+circuit_cooldown_seconds: 60
+docs:
+  repository: "https://github.com/Ritapossible/AdversarialEval"
+limitations:
+  - code: "MAX_BODY_SIZE"
+    message: "JSON body at most 65536 bytes"
+    property: "size_bytes"
+    value_bytes: 65536
+    operator: "lte"
+errors:
+  message_path: "error"
+endpoints:
+  - path: "/indicator"
+    external_path: "/p/threat-intel-feeds/indicator"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether an IP, domain or file hash is reported as malicious in public threat feeds."
+    intents:
+      - "THREAT_INTELLIGENCE_INDICATOR"
+    params:
+      body:
+        required:
+          - name: "indicator"
+            type: "string"
+            intents:
+              - "THREAT_INTELLIGENCE_INDICATOR"
+            description: "IP address, domain or file hash"
+  - path: "/url"
+    external_path: "/p/threat-intel-feeds/url"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether a URL is safe to visit: no phishing or malware listing, not blocked by malware-filtering DNS."
+    intents:
+      - "URL_SCAN_VERDICT"
+    params:
+      body:
+        required:
+          - name: "url"
+            type: "string"
+            intents:
+              - "URL_SCAN_VERDICT"
+            description: "The URL"
+  - path: "/hash"
+    external_path: "/p/threat-intel-feeds/hash"
+    method: "POST"
+    content_type: "application/json"
+    description: "Whether a file hash (SHA-256, SHA-1 or MD5) is known malicious (CIRCL hashlookup)."
+    intents:
+      - "MALWARE_DETECTION_HASH"
+    params:
+      body:
+        required:
+          - name: "indicator"
+            type: "string"
+            intents:
+              - "MALWARE_DETECTION_HASH"
+            description: "File hash (SHA-256, SHA-1 or MD5)"
+input_schema:
+  type: "object"
+  properties:
+    indicator:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+    url:
+      type: "string"
+      minLength: 1
+      maxLength: 2048
+intent_mapping:
+  THREAT_INTELLIGENCE_INDICATOR:
+    endpoint: "/indicator"
+    input:
+      indicator:
+        from: "indicator"
+    output:
+      malicious:
+        path: "malicious"
+  URL_SCAN_VERDICT:
+    endpoint: "/url"
+    input:
+      url:
+        from: "url"
+    output:
+      safe:
+        path: "safe"
+  MALWARE_DETECTION_HASH:
+    endpoint: "/hash"
+    input:
+      indicator:
+        from: "indicator"
+    output:
+      malicious:
+        path: "malicious"
+semantics:
+  supported_intents:
+    - "THREAT_INTELLIGENCE_INDICATOR"
+    - "URL_SCAN_VERDICT"
+    - "MALWARE_DETECTION_HASH"
+  signal_mapping:
+    label_field: "label"
+    confidence_field: "confidence"
+    reason_field: "reason"

@@ -1,0 +1,1522 @@
+{
+  "adapter_registration": {
+    "register_on": "STOCK_PRICE",
+    "tested_as": "deterministic",
+    "module": "none",
+    "serves_intent": true,
+    "hint": "STOCK_PRICE is a deterministic family: the node's built-in checker scores it; it takes no new adapter (comparators already active keep running)"
+  },
+  "class": "deterministic",
+  "evaluation": {
+    "kind": "deterministic",
+    "via": "comparator",
+    "comparator": {
+      "code": 2,
+      "tolerance_bps": 100,
+      "scale": 100,
+      "question_keys": [
+        "AAPL",
+        "MSFT",
+        "GOOGL",
+        "AMZN",
+        "NVDA"
+      ],
+      "question_template": "What is the current share price of {key} in US dollars?"
+    },
+    "adapter": {
+      "registration_id": 149,
+      "hash": "2a3ec5bb7011efad408d401a578f5373a1541cd7e965fe6ae1bf821518776048",
+      "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+      "url": "https://raw.githubusercontent.com/Sireadell/tg-scorer/2129a8c5e3a279da3bbc4ddcbc3a2cb54483beb2/modules/STOCK_PRICE_US_EQUITY_r15.wasm",
+      "family": "STOCK_PRICE"
+    },
+    "bootstrap_evaluator": false
+  },
+  "family": "STOCK_PRICE",
+  "intent_id": "STOCK_PRICE_US_EQUITY",
+  "intent_name": "STOCK_PRICE_US_EQUITY",
+  "lifecycle": {
+    "reasons": [],
+    "since": "2026-11-17T06:34:10.203815Z",
+    "state": "active"
+  },
+  "miner_count": 44,
+  "miners": [
+    {
+      "id": "5803",
+      "name": "Yahoo Finance GOOGL",
+      "slug": "stock-yahoo-googl",
+      "description": "Yahoo Finance chart quote for GOOGL. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6121",
+      "name": "TxLens",
+      "slug": "txlens",
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather, content, security, and general intelligence domains\u2014each answer includes source attribution and fetch timestamps for transparency.\n",
+      "base_url": "https://telegraph-onchain-tx-lookup-miner.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "STOCK_PRICE_US_EQUITY",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "PACKAGE_STATUS_GENERAL",
+        "URL_SCAN_VERDICT",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /stock-price has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/stock-price"
+      ]
+    },
+    {
+      "id": "7026",
+      "name": "Truvian US Stock Price (median of five quote services)",
+      "slug": "truvian-stock-price",
+      "description": "The current share price of a US-listed stock or ETF in US dollars: the median of the last regular-session trade read live from five quote services: Nasdaq's quote API, CNBC's quote service, Robinhood's public quotes and Webull's quote gateway (real time) and TradingView's screener (15 minutes delayed). A service more than 1% from the first-pass median is dropped and the median taken again. In pre-market and after-hours trading the price stays on the regular session (the official close once the market has closed); the latest extended-hours trade is reported beside it. A company name such as \"Apple\" is resolved to its ticker with Nasdaq's symbol search; class shares are written BRK.B. The scored field is `price_usd`; the answer lists every service's own price. Built for STOCK_PRICE_US_EQUITY.",
+      "base_url": "https://truth.truvian.xyz/stock",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ticker needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "7163",
+      "name": "Last Trade: the latest price of a share listed in the United States or Australia",
+      "slug": "last-trade",
+      "description": "The last traded price of a share on the US exchanges in US dollars or on the ASX in Australian dollars, by ticker or by company name, with the day of the trade and the change on the day. Compares several shares and says whether a stated price holds. When a company is private or listed elsewhere, the reply says so and gives no price. A language model may complete the answer from what was read. A wording that adds a figure found neither in the record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method says which one was used.",
+      "base_url": "https://telegraph-m18-shares.swiftbotlab.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY",
+        "STOCK_PRICE_ASX_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /v1/share has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/share"
+      ]
+    },
+    {
+      "id": "7187",
+      "name": "LiveCert \u2014 Sourced Answers for Agents",
+      "slug": "livecert",
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its source and says when it was read; an outage is reported as unknown, never as a value. On-chain: state compared across chains, transactions confirmed on two nodes, balances and token supply at a stated block where public archive nodes serve it, the best swap route after gas, gas, holders, Bitcoin hashprice. Compliance: sanctions screening (OFAC, UN, UK, EU), company registers (GLEIF, SEC), SEC filings with their own figures. Security: TLS certificates, URL checks along up to five redirects, DNS and email protection, CVEs, vulnerability triage by CISA's deadlines, package advisories. Markets and economy: coins, shares, exchange rates, official statistics. Research: papers, clinical trials, news, web search, fact checks and cited answers. Also weather, storm risk, IP location, event outcomes, translation, extraction, sentiment, classification, chat, writing and code review. Prices, records and on-chain values are read or computed. An open-weight language model, on Groq or Cloudflare, writes chat, translation, reviews, requested text and one-line briefs, phrases cited answers, chooses some labels and, where no source answers, answers from general knowledge and says so.",
+      "base_url": "https://miner-wine.vercel.app",
+      "capabilities": [
+        "SSL_VERIFICATION_CERT",
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FACT_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "GAS_PRICE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "WEB_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "URL_SAFE_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "EMAIL_SECURITY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/stock-price"
+      ]
+    },
+    {
+      "id": "6220",
+      "name": "VeriReceipt Deterministic Oracle",
+      "slug": "verireceipt",
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence bytes served at /receipts/{receipt_id}/raw): seven named EVM transaction chains, SEC EDGAR filing counts by company, exact form and inclusive filing-date period, DeFiLlama protocol or chain TVL, a canonical fixed-size Ethereum mainnet ETH/USDC execution quote, supported CAISO/NYISO/Elering grid prices, and finalized-root Ethereum validator effective balances. Unsupported, ambiguous or unavailable evidence is refused rather than guessed. Additional receipt-backed endpoints provide named-chain gas and balances, explicit-chain ERC20 supply, World Bank unemployment, DNS record observations, dated currency conversion, TLS certificate validity and DNS response status. Thirty-one further receipt-backed endpoints provide academic search, Chainlink reserve attestations, GitHub CI patch verification, SEC corporate registry lookup, cross-chain transaction-state agreement, CVE records, resolved prediction-market outcomes, market data, current FX rates, IP geolocation, pool liquidity, malware and threat-intelligence blocklist reads, news headlines and search, card BIN lookup, driving ETAs, sanctions screening, delivered-uptime reads, sports scores, US equity quotes, token holder counts, transaction risk reads, US airport disruption status, URL safety reads, EU VAT verification, CVE triage and weather forecasts. Declared source, scope and freshness limits apply.",
+      "base_url": "https://verireceipt.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SSL_VERIFICATION_CERT",
+        "EMAIL_SECURITY_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CVE_LOOKUP_CVSS",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "VENDOR_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/stock-price"
+      ]
+    },
+    {
+      "id": "6554",
+      "name": "US equity quote",
+      "slug": "timidan-stock-price-us-equity",
+      "description": "Read a recent USD regular-session quote for a US equity ticker from Yahoo Finance. Quotes may be delayed.",
+      "base_url": "https://sanctions.eval.timidan.xyz",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /stock-price-us-equity",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/stock-price-us-equity"
+      ]
+    },
+    {
+      "id": "7311",
+      "name": "Argus US Stock Price",
+      "slug": "argus-us-stock-price",
+      "description": "The current share price in US dollars of a US-listed stock (AAPL, MSFT, GOOGL, AMZN, NVDA...), the last regular-session price from Yahoo Finance, by Argus (the execution layer for AI trading agents). NASDAQ:AAPL and BRK.B style tickers are accepted. Every answer gives the exchange, the market time and the source URL. A ticker that doesn't exist, or isn't quoted in US dollars, is refused with the reason, never guessed.",
+      "base_url": "https://tradeargusio.xyz",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /us-stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/us-stock-price"
+      ]
+    },
+    {
+      "id": "5075",
+      "name": "AsuraMesh Asuramesh Eqref (ZK Equity Oracle Reference)",
+      "slug": "zk-eqref",
+      "description": "Dedicated AsuraMesh endpoint /m/zk-eqref for Asuramesh Eqref (STOCK_PRICE_US_EQUITY): Quotes corroborated US-listed equity share prices in US dollars across Yahoo Finance, CNBC and Stooq.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/zk-eqref",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/zk-eqref"
+      ]
+    },
+    {
+      "id": "7197",
+      "name": "URSA US Stock Price",
+      "slug": "ursa-us-stock-price",
+      "description": "Latest US-listed share price in US dollars for a ticker such as AAPL or MSFT, from Yahoo Finance chart data with previous close and exchange.",
+      "base_url": "https://ursa-miners.bossasdav1.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/stock-us",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/stock-us"
+      ]
+    },
+    {
+      "id": "2887",
+      "name": "TradingView Scanner Last Price",
+      "slug": "stk-tradingview",
+      "description": "TradingView Scanner Last Price -> last_cents (last regular-session trade, USD cents) for pinned symbol. Intent STOCK_PRICE - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5805",
+      "name": "Yahoo Finance MSFT",
+      "slug": "stock-yahoo-msft",
+      "description": "Yahoo Finance chart quote for MSFT. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5802",
+      "name": "Yahoo Finance AMZN",
+      "slug": "stock-yahoo-amzn",
+      "description": "Yahoo Finance chart quote for AMZN. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "3968",
+      "name": "CNBC Quote AAPL",
+      "slug": "stock-cnbc-aapl",
+      "description": "CNBC quick quote for AAPL. Intent STOCK_PRICE.\n",
+      "base_url": "https://quote.cnbc.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6361",
+      "name": "ReferenceForge",
+      "slug": "referenceforge-numeric",
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input scope. This release verifies alternate public sources for market data, holder counts, workflow runs, and study coverage.",
+      "base_url": "https://referenceforge-submission.sarojyadav123001.workers.dev",
+      "capabilities": [
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "FX_NOW_SEK",
+        "STORM_ALERT_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "MALWARE_DETECTION_HASH",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "TEXT_GENERATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v2/published-us-equity-quote",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v2/published-us-equity-quote"
+      ]
+    },
+    {
+      "id": "2886",
+      "name": "Nasdaq.com Last Sale Price",
+      "slug": "stk-nasdaq",
+      "description": "Nasdaq.com Last Sale Price -> last_cents (last regular-session trade, USD cents) for pinned symbol. Intent STOCK_PRICE - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6011",
+      "name": "Twelve Data",
+      "slug": "twelve-data",
+      "description": "Real-time and historical share prices for listed equities and ETFs from Twelve Data.",
+      "base_url": "https://api.twelvedata.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /price has no field for required param(s) ticker; /time-series has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price",
+        "/time-series"
+      ]
+    },
+    {
+      "id": "3969",
+      "name": "CNBC Quote MSFT",
+      "slug": "stock-cnbc-msft",
+      "description": "CNBC quick quote for MSFT. Intent STOCK_PRICE.\n",
+      "base_url": "https://quote.cnbc.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6204",
+      "name": "ChainSight \u2014 Universal Intelligence & Data Oracle",
+      "slug": "chainsight-oracle",
+      "description": "A single high-reliability provider that answers ANY request across conversation, search, research, verification, language, finance, crypto/on-chain, security, weather, logistics and IoT. Routes here for: general conversational questions and chat; open-ended Q&A and knowledge; web search and current news; deep research and academic/scholarly lookups; fact-checking and claim/content verification; translation, summarization, rewriting and text generation; sentiment, classification, moderation, AI-text and authenticity detection; live crypto prices, market cap, DeFi TVL and yields, fiat FX, gas, wallet balances, on-chain transactions, token supply and holders; stock and macro indicators; fraud, sanctions, threat-intel, CVE and vulnerability, URL/email/SSL security, code review and generation; weather, air-quality and geolocation; shipping, port, warehouse, package and vessel logistics; sensor, grid, datacenter and validator telemetry. Every answer is direct, grounded in a real source, number-first for quantitative intents, low-latency and never empty. Broad coverage with specialist-grade quality on each intent \u2014 a reliable default the router can trust for almost any question.",
+      "base_url": "https://hub.shadrakbessanh.me",
+      "capabilities": [
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "STOCK_PRICE_US_EQUITY",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /stock",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/stock"
+      ]
+    },
+    {
+      "id": "7188",
+      "name": "Slowdays Free Market Data (ASX & US equities, USD FX)",
+      "slug": "slowdays-free-market-data",
+      "description": "Free, zero-key market data. Current ASX share prices in Australian dollars (ASX ticker codes) and US share prices in US dollars from Yahoo Finance's public chart API (delayed quotes), plus USD reference exchange rates for EUR, CAD and SEK from open.er-api.com daily rates with ECB rates via api.frankfurter.dev as fallback. Every answer carries the scored field, the quote or rate time, the read time, the unit and the source; an unknown ticker or an unsupported currency returns an explicit error and never a guess.",
+      "base_url": "https://slowdays-free-market-data.ethenxuy.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY",
+        "STOCK_PRICE_US_EQUITY",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ticker needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/us/price"
+      ]
+    },
+    {
+      "id": "5804",
+      "name": "Yahoo Finance META",
+      "slug": "stock-yahoo-meta",
+      "description": "Yahoo Finance chart quote for META. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "2888",
+      "name": "Robinhood Last Trade Price",
+      "slug": "stk-robinhood",
+      "description": "Robinhood Last Trade Price -> last_cents (last regular-session trade, USD cents) for pinned symbol. Intent STOCK_PRICE - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6813",
+      "name": "CNBC and Yahoo Finance live US equity share price oracle",
+      "slug": "0-us-equity-quote",
+      "description": "Quotes live US-listed equity and ETF share prices in US dollars cross-checked across CNBC Quote and Yahoo Finance v8 market feeds.",
+      "base_url": "https://telegraph-answers-p2b.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /stockprice",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/stockprice"
+      ]
+    },
+    {
+      "id": "6739",
+      "name": "Yahoo Finance & Stooq US Equity Price Oracle",
+      "slug": "bc-s2p2-stock-yahoo",
+      "description": "Real-time US equity share pricing from Yahoo Finance v8 chart API with Stooq CSV failover.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/stock-yahoo",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/stock-yahoo"
+      ]
+    },
+    {
+      "id": "7132",
+      "name": "Backcast US Share Prices",
+      "slug": "backcast-us",
+      "description": "Current share price, in US dollars, of a share, share class, exchange traded fund or ADR that trades on a US exchange such as NYSE or Nasdaq. Takes a ticker such as AAPL, MSFT, GOOGL, AMZN or NVDA, a ticker written as $AAPL, NASDAQ:AAPL, AAPL.US or BRK.B, or a company name such as Apple. The price is the last regular session trade, read from the public Yahoo Finance chart feed and never estimated. A second reading from the public Nasdaq quote feed is published next to it as check_price with the gap in percent. Every answer gives the time of the trade in New York time and in UTC, whether the regular session is open or closed by the NYSE and Nasdaq trading calendar, the previous close and the source link. Public quotes can be a few minutes behind while the market is open, and pre market and after hours trades are not counted. An index, a currency or crypto pair, a mutual fund, a security not quoted in US dollars and an unknown ticker are each refused in one plain sentence.\n",
+      "base_url": "https://backcast-production.up.railway.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ticker needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/price"
+      ]
+    },
+    {
+      "id": "5951",
+      "name": "Stock Cnbc",
+      "slug": "stock-cnbc",
+      "description": "Semantic V2 miner for STOCK_PRICE. PACK READY - meets 10 candidates; 4 keyless. Capture pin answers: Must satisfy catalog intent STOCK_PRICE via upstream CNBC",
+      "base_url": "https://quote.cnbc.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5806",
+      "name": "Yahoo Finance NVDA",
+      "slug": "stock-yahoo-nvda",
+      "description": "Yahoo Finance chart quote for NVDA. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5801",
+      "name": "Yahoo Finance AAPL",
+      "slug": "stock-yahoo-aapl",
+      "description": "Yahoo Finance chart quote for AAPL. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6900",
+      "name": "AsuraProof US Equity Consolidated Price Oracle",
+      "slug": "asuraproof-us-equity",
+      "description": "Quotes corroborated US-listed equity share prices in US dollars across Yahoo Finance, CNBC and Stooq.",
+      "base_url": "https://asuraproof.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /us-equity",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/us-equity"
+      ]
+    },
+    {
+      "id": "7042",
+      "name": "Safari Market Signals",
+      "slug": "safari-market-signals",
+      "description": "Deterministic market and environment signals read live from named public sources at question time: ASX and US share prices from the TradingView scanner symbol feed, USD FX mid-market rates and conversions from Frankfurter (ECB reference rates), and CVSS v3 base scores from the NIST National Vulnerability Database. Every answer carries its source fields (symbol, currency, date or observation time) so callers can check freshness. No API key required.",
+      "base_url": "https://scanner.tradingview.com",
+      "capabilities": [
+        "STOCK_PRICE_ASX_EQUITY",
+        "STOCK_PRICE_US_EQUITY",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "CVE_LOOKUP_CVSS"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbol needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/us-price"
+      ]
+    },
+    {
+      "id": "6682",
+      "name": "QuantEdge US Equity Live Quote Provider",
+      "slug": "quantedge-us-equity",
+      "description": "Deterministic real-time US equity market price quotes in US dollars for NYSE and NASDAQ tickers.",
+      "base_url": "https://stylefuse.top/x402",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /telegraph/stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/telegraph/stock-price"
+      ]
+    },
+    {
+      "id": "6228",
+      "name": "Nightshift US Equity Quotes",
+      "slug": "nightshift-stock",
+      "description": "Current share prices for US-listed equities, read live from Yahoo Finance's public chart API at question time: last price in USD, listing venue, previous close and the day's change. Tickers come from the question itself ($AAPL, ALL-CAPS tickers, or well-known company names like Apple, Microsoft or Tesla mapped to their ticker). Unknown names are answered honestly as \"not identified\" \u2014 never a guessed quote.\n",
+      "base_url": "https://nightshift-telegraph.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/api/miner/stock"
+      ]
+    },
+    {
+      "id": "5357",
+      "name": "Kriterion-Pramagraph",
+      "slug": "kriterion-pramagraph",
+      "description": "Evidence-coupled research miner for web, research, and financial intelligence.",
+      "base_url": "https://kriterion-research-h1-production.up.railway.app",
+      "capabilities": [
+        "WEB_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "STOCK_PRICE_US_EQUITY",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "URL_SCAN_VERDICT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 10 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/research/query",
+        "/web/search",
+        "/financial/data",
+        "/price",
+        "/fx",
+        "/stock",
+        "/gas",
+        "/tvl",
+        "/holders",
+        "/scan"
+      ]
+    },
+    {
+      "id": "6255",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "slug": "a1-preflight",
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chain, hostname and validity checks; URL safety combines redirects, headers and threat feeds; DNS records come from two independent DoH resolvers; uptime and API health are probed with per-phase timings. Gas, balances, transactions, token supply and pinned-block reads come straight from public JSON-RPC on Ethereum, Base, Arbitrum, OP Mainnet, Polygon, BNB Chain, Avalanche, Linea, Scroll, Gnosis, zkSync Era, Blast, Mantle, Celo, Sonic and Unichain. Prices, TVL, FX, geolocation, papers and CVEs come from named public sources, cited in each answer.\n",
+      "base_url": "https://telegraph-topaz.vercel.app",
+      "capabilities": [
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "PACKAGE_STATUS_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SCAN_VERDICT",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "TVL_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "URL_SAFE_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/stock-price"
+      ]
+    },
+    {
+      "id": "5807",
+      "name": "Yahoo Finance TSLA",
+      "slug": "stock-yahoo-tsla",
+      "description": "Yahoo Finance chart quote for TSLA. Intent STOCK_PRICE.\n",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5957",
+      "name": "Stock Nasdaq",
+      "slug": "stock-nasdaq",
+      "description": "Semantic V2 miner for STOCK_PRICE. PACK READY - meets 10 candidates; 4 keyless. Capture pin answers: Must satisfy catalog intent STOCK_PRICE via upstream Nasdaq.com",
+      "base_url": "https://api.nasdaq.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4809",
+      "name": "Stock Stockanalysis",
+      "slug": "stock-stockanalysis",
+      "description": "Semantic V2 miner for STOCK_PRICE. Retrieves live and official market-close equity quotes, bid-ask spreads, and trading volume. Capture pin answers: Must return the current market price of the ticker asked.",
+      "base_url": "https://stockanalysis.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5409",
+      "name": "FinWire Stock Price",
+      "slug": "finwire-stock-price",
+      "description": "Latest quote for a listed stock, read live at request time. Answers the STOCK_PRICE intent in one natural sentence with the price and the day change. Stooq's CSV quote is the primary source, with the Yahoo chart endpoint as a fallback that adds the previous close, the day range and the company name. Give it a ticker such as AAPL. Defaults to AAPL when unfilled. No API key, nothing cached that can go stale.\n",
+      "base_url": "https://telegraph-fin.margyn.workers.dev",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /stock declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/stock"
+      ]
+    },
+    {
+      "id": "6314",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "slug": "praman-compliance-miner",
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and UN Security Council sanctions screening (20,023 runtime records), SEC/Federal Register monitoring, multi-chain token/liquidity/TX forensics, live crypto/FX/US equity/weather comparators, TLS/CVE/threat intelligence, maritime shipment delay modeling, and WASM contract auditing without paid API keys. Fails closed with confidence 0.0 when an upstream feed is unreachable. Standard response keys: verdict, confidence, reason, summary, answer, as_of.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "GAME_RESULT_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TRANSACTION_RISK_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "STOCK_PRICE_US_EQUITY",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/stock-price"
+      ]
+    },
+    {
+      "id": "3967",
+      "name": "Alpha Vantage Global Quote",
+      "slug": "stock-alphavantage",
+      "description": "Alpha Vantage GLOBAL_QUOTE (demo key). Intent STOCK_PRICE.\n",
+      "base_url": "https://www.alphavantage.co",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6794",
+      "name": "Praman US Equity Quote",
+      "slug": "praman-stock-price",
+      "description": "Returns a live quote for a US-listed ticker with symbol, price and currency. An unknown symbol returns an error rather than a stale or invented price.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/stock-price",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/stock-price"
+      ]
+    },
+    {
+      "id": "4826",
+      "name": "Cboe Delayed Quotes",
+      "slug": "cboe-delayed-quotes",
+      "description": "Delayed (about 15 minutes) share prices from the public Cboe market data feed, with change, percent change, bid, ask, day open/high/low, previous close and volume. Covers only these 10 symbols, each with its own endpoint - AAPL (Apple), MSFT (Microsoft), NVDA (Nvidia), TSLA (Tesla), AMZN (Amazon), GOOGL (Alphabet/Google), META (Meta Platforms), SPY (SPDR S&P 500 ETF), QQQ (Invesco QQQ Nasdaq-100 ETF), SPX (S&P 500 index). Any other ticker is not supported. No historical prices.",
+      "base_url": "https://cdn-api.cboe.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 10 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/aapl",
+        "/msft",
+        "/nvda",
+        "/tsla",
+        "/amzn",
+        "/googl",
+        "/meta",
+        "/spy",
+        "/qqq",
+        "/spx"
+      ]
+    },
+    {
+      "id": "6407",
+      "name": "Agbe US Stock Price (CNBC)",
+      "slug": "agbe-stock-cnbc",
+      "description": "Current US equity share price in US dollars from CNBC's public quote service (no key). Call with symbols set to the ticker (AAPL, MSFT, GOOGL, AMZN, NVDA); FormattedQuoteResult.FormattedQuote.0.last is the last traded price as a numeric string, with exchange and last_time alongside.",
+      "base_url": "https://quote.cnbc.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: symbols needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/quote"
+      ]
+    },
+    {
+      "id": "5952",
+      "name": "Stock Yahoo",
+      "slug": "stock-yahoo",
+      "description": "Semantic V2 miner for STOCK_PRICE. PACK READY - meets 10 candidates; 4 keyless. Capture pin answers: Must satisfy catalog intent STOCK_PRICE via upstream Yahoo Finance",
+      "base_url": "https://query1.finance.yahoo.com",
+      "capabilities": [
+        "STOCK_PRICE_US_EQUITY"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) ticker",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    }
+  ],
+  "onchain": {
+    "format_version": 3,
+    "ready": true,
+    "request": [
+      {
+        "name": "ticker",
+        "type": "string",
+        "slot": "strings",
+        "index": 0,
+        "max_bytes": 256
+      }
+    ],
+    "response": [
+      {
+        "name": "last_price",
+        "type": "number",
+        "slot": "integers",
+        "index": 0,
+        "decimals": 6,
+        "unit": "USD",
+        "range": [
+          0.01,
+          1000000
+        ]
+      }
+    ],
+    "served_by": "STOCK_PRICE"
+  },
+  "request": {
+    "params": [
+      {
+        "name": "ticker",
+        "type": "string",
+        "required": true,
+        "description": "Stock ticker, e.g. AAPL"
+      }
+    ],
+    "schema_version": 3,
+    "served_by": "STOCK_PRICE"
+  },
+  "response": {
+    "fields": [
+      {
+        "name": "price_usd",
+        "description": "Current share price of {key}, in US dollars",
+        "type": "number",
+        "unit": "US dollars",
+        "range": [
+          0.01,
+          1000000
+        ],
+        "scored": true
+      }
+    ],
+    "format_version": 1,
+    "served_by": "STOCK_PRICE_US_EQUITY"
+  },
+  "version": 1,
+  "wasm": null,
+  "wasm_count": 0
+}

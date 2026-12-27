@@ -1,0 +1,9 @@
+# Truth cases for gas-price-rpc, checked live on 2026-12-27. Gas moves block by block, so these check the answer is
+# verified and names the right chain and coin; the unknown chain must stay null.
+{"id": "ethereum", "endpoint": "/gas", "body": {"chain": "ethereum"}, "expect": {"chain": "ethereum", "native_coin": "ETH"}, "verified": true, "source": "https://etherscan.io/gastracker"}
+{"id": "ethereum-question", "endpoint": "/gas", "body": {"query": "What is the current gas price on Ethereum?"}, "expect": {"chain": "ethereum"}, "verified": true, "source": "https://etherscan.io/gastracker"}
+{"id": "base", "endpoint": "/gas", "body": {"chain": "base"}, "expect": {"chain": "base", "native_coin": "ETH"}, "verified": true, "source": "https://basescan.org"}
+{"id": "arbitrum-alias", "endpoint": "/gas", "body": {"chain": "Arbitrum One"}, "expect": {"chain": "arbitrum"}, "verified": true, "source": "https://arbiscan.io"}
+{"id": "polygon", "endpoint": "/gas", "body": {"chain": "polygon"}, "expect": {"chain": "polygon", "native_coin": "POL"}, "verified": true, "source": "https://polygonscan.com/gastracker"}
+{"id": "bnb-alias", "endpoint": "/gas", "body": {"network": "BNB Chain"}, "expect": {"chain": "bsc", "native_coin": "BNB"}, "verified": true, "source": "https://bscscan.com/gastracker"}
+{"id": "unknown-chain", "endpoint": "/gas", "body": {"chain": "solana"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "not an EVM chain we read: nothing guessed"}

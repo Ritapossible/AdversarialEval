@@ -1,0 +1,10 @@
+# Truth cases for us-share-price, checked live on 2026-12-27. Prices move, so these check the answer is verified
+# and names the right listing; the node's own five question keys (AAPL, MSFT, GOOGL, AMZN, NVDA) are covered.
+{"id": "aapl", "endpoint": "/price", "body": {"ticker": "AAPL"}, "expect": {"ticker": "AAPL", "currency": "USD", "exchange": "NASDAQ"}, "verified": true, "source": "https://finance.yahoo.com/quote/AAPL"}
+{"id": "msft-question", "endpoint": "/price", "body": {"query": "What is the current share price of MSFT in US dollars?"}, "expect": {"ticker": "MSFT", "currency": "USD"}, "verified": true, "source": "https://finance.yahoo.com/quote/MSFT"}
+{"id": "googl", "endpoint": "/price", "body": {"ticker": "GOOGL"}, "expect": {"ticker": "GOOGL"}, "verified": true, "source": "https://finance.yahoo.com/quote/GOOGL"}
+{"id": "amzn", "endpoint": "/price", "body": {"ticker": "AMZN"}, "expect": {"ticker": "AMZN"}, "verified": true, "source": "https://finance.yahoo.com/quote/AMZN"}
+{"id": "nvda", "endpoint": "/price", "body": {"ticker": "NVDA"}, "expect": {"ticker": "NVDA"}, "verified": true, "source": "https://finance.yahoo.com/quote/NVDA"}
+{"id": "nyse-class-share", "endpoint": "/price", "body": {"ticker": "BRK.B"}, "expect": {"ticker": "BRK.B", "exchange": "NYSE"}, "verified": true, "source": "https://finance.yahoo.com/quote/BRK-B"}
+{"id": "company-name", "endpoint": "/price", "body": {"query": "What is the share price of Tesla?"}, "expect": {"ticker": "TSLA"}, "verified": true, "source": "https://finance.yahoo.com/quote/TSLA"}
+{"id": "unknown-ticker", "endpoint": "/price", "body": {"ticker": "ZZZQX"}, "expect": {"price_usd": null}, "verified": false, "note": "not listed: nothing guessed"}

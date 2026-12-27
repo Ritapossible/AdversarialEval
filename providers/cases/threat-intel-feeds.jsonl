@@ -1,0 +1,14 @@
+# Truth cases for threat-intel-feeds, checked live on 2026-12-27. They cover the node's own question keys for all
+# three intents (8.8.8.8, 1.1.1.1, 185.220.101.4, malware.wicar.org; google.com, example.com, the WICAR EICAR URL;
+# the EICAR and empty-file SHA-256), plus a Feodo C2 server and a hash no source knows.
+{"id": "google-dns", "endpoint": "/indicator", "body": {"indicator": "8.8.8.8"}, "expect": {"malicious": false, "type": "ip"}, "verified": true, "source": "https://github.com/stamparm/ipsum"}
+{"id": "cloudflare-dns", "endpoint": "/indicator", "body": {"indicator": "1.1.1.1"}, "expect": {"malicious": false}, "verified": true, "source": "https://github.com/stamparm/ipsum"}
+{"id": "tor-exit-listed", "endpoint": "/indicator", "body": {"indicator": "185.220.101.4"}, "expect": {"malicious": true, "type": "ip"}, "verified": true, "source": "https://github.com/stamparm/ipsum"}
+{"id": "wicar-domain", "endpoint": "/indicator", "body": {"indicator": "malware.wicar.org"}, "expect": {"malicious": true, "type": "domain"}, "verified": true, "source": "https://www.wicar.org/test-malware.html"}
+{"id": "feodo-c2-question", "endpoint": "/indicator", "body": {"query": "Is 162.243.103.246 reported as malicious in public threat-intelligence feeds?"}, "expect": {"malicious": true}, "verified": true, "source": "https://feodotracker.abuse.ch/browse/host/162.243.103.246/"}
+{"id": "url-google", "endpoint": "/url", "body": {"url": "https://www.google.com/"}, "expect": {"safe": true}, "verified": true, "source": "https://transparencyreport.google.com/safe-browsing/search"}
+{"id": "url-example", "endpoint": "/url", "body": {"url": "https://example.com/"}, "expect": {"safe": true}, "verified": true, "source": "https://www.iana.org/help/example-domains"}
+{"id": "url-eicar", "endpoint": "/url", "body": {"url": "http://malware.wicar.org/data/eicar.com"}, "expect": {"safe": false}, "verified": true, "source": "https://www.wicar.org/test-malware.html"}
+{"id": "hash-eicar", "endpoint": "/hash", "body": {"indicator": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"}, "expect": {"malicious": true, "hash_type": "sha256"}, "verified": true, "source": "https://www.eicar.org/download-anti-malware-testfile/"}
+{"id": "hash-empty-file", "endpoint": "/hash", "body": {"indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "expect": {"malicious": false}, "verified": true, "source": "https://hashlookup.circl.lu/lookup/sha256/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"id": "hash-unknown", "endpoint": "/hash", "body": {"indicator": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "expect": {"malicious": null}, "verified": false, "note": "no source knows it: nothing guessed"}

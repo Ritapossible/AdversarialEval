@@ -154,6 +154,49 @@ class HttpFetcher:
         raise SourceError(f"{url}: {last}")
 
 
+def _post_json(self, url: str, payload, *, headers: dict[str, str] | None = None, ttl: float | None = None,
+               until: float | None = None) -> Response:
+    """POST a JSON body (a JSON-RPC call, a scanner query). Cached by URL and body like a GET."""
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    ttl = self.default_ttl if ttl is None else ttl
+    key = "POST " + url + "|" + body.decode() + "|" + json.dumps(sorted((headers or {}).items()))
+    if ttl > 0 and (hit := self.cache.get(key)):
+        return hit
+    hdrs = {"User-Agent": USER_AGENT, "Accept": "application/json", "Content-Type": "application/json"}
+    hdrs.update(headers or {})
+    start, last = time.monotonic(), "no attempt"
+    for attempt in range(self.retries + 1):
+        left = self.deadline - (time.monotonic() - start)
+        if until is not None:
+            left = min(left, until - time.monotonic())
+        if left <= 0.5:
+            break
+        try:
+            PACER.wait(url)
+            req = urllib.request.Request(url, data=body, headers=hdrs, method="POST")
+            with self._open(req, timeout=min(self.timeout, left)) as r:
+                resp = Response(r.status, r.read(self.max_bytes + 1), url)
+        except urllib.error.HTTPError as e:
+            resp = Response(e.code, e.read(self.max_bytes + 1) if e.fp else b"", url)
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = f"{type(e).__name__}: {e}"
+            time.sleep(min(0.5 * 2 ** attempt, max(0.0, left - 0.5)))
+            continue
+        if len(resp.body) > self.max_bytes:
+            raise SourceError(f"{url}: response larger than {self.max_bytes} bytes")
+        if resp.status == 429 or resp.status >= 500:
+            last = f"HTTP {resp.status}"
+            time.sleep(min(1.0 * 2 ** attempt, max(0.0, left - 0.5)))
+            continue
+        if ttl > 0 and resp.status < 400:
+            self.cache.put(key, resp, ttl)
+        return resp
+    raise SourceError(f"{url}: {last}")
+
+
+HttpFetcher.post_json = _post_json
+
+
 class Deadline:
     """A fetcher bounded by one deadline for the whole request: every call made while answering it,
     in any thread, shares the same time budget, so several slow sources in a row cannot run past the
@@ -171,6 +214,13 @@ class Deadline:
         if isinstance(self.inner, HttpFetcher):
             kw["until"] = self.until
         return self.inner.get(url, **kw)
+
+    def post_json(self, url: str, payload, **kw) -> Response:
+        if self.until - time.monotonic() <= 0.5:
+            raise SourceError(f"{url}: the request's time budget is used up")
+        if isinstance(self.inner, HttpFetcher):
+            kw["until"] = self.until
+        return self.inner.post_json(url, payload, **kw)
 
 
 def unbounded(f: Fetcher) -> Fetcher:

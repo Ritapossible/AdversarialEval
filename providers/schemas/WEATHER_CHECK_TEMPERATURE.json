@@ -1,0 +1,1920 @@
+{
+  "adapter_registration": {
+    "register_on": "WEATHER_CHECK",
+    "tested_as": "deterministic",
+    "module": "none",
+    "serves_intent": true,
+    "hint": "WEATHER_CHECK is a deterministic family: the node's built-in checker scores it; it takes no new adapter (comparators already active keep running)"
+  },
+  "class": "deterministic",
+  "evaluation": {
+    "kind": "deterministic",
+    "via": "comparator",
+    "comparator": {
+      "code": 1,
+      "tolerance_bps": 20,
+      "scale": 10,
+      "question_keys": [
+        "London",
+        "Karachi",
+        "Tokyo"
+      ],
+      "question_template": "What is the current air temperature in {key}, in degrees Celsius?"
+    },
+    "adapter": {
+      "registration_id": 150,
+      "hash": "55d85f29edc0636bb4d107e8904243cf6478fb0a6f2da5cdd82b808c442c996b",
+      "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+      "url": "https://raw.githubusercontent.com/Sireadell/tg-scorer/2129a8c5e3a279da3bbc4ddcbc3a2cb54483beb2/modules/WEATHER_CHECK_TEMPERATURE_r15.wasm",
+      "family": "WEATHER_CHECK"
+    },
+    "bootstrap_evaluator": false
+  },
+  "family": "WEATHER_CHECK",
+  "intent_id": "WEATHER_CHECK_TEMPERATURE",
+  "intent_name": "WEATHER_CHECK_TEMPERATURE",
+  "lifecycle": {
+    "reasons": [],
+    "since": "2026-11-17T06:33:10.306219Z",
+    "state": "active"
+  },
+  "miner_count": 58,
+  "miners": [
+    {
+      "id": "279",
+      "name": "Isobar Weather",
+      "slug": "isobar-weather",
+      "description": "Deterministic current conditions and multi-day forecast data for any global location, drawn from Open-Meteo weather models. Answers include temperature in Celsius and Fahrenheit, apparent temperature, humidity, wind, precipitation, pressure, condition, and observation time.\n",
+      "base_url": "https://weather.isobars.xyz",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 2 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather",
+        "/forecast"
+      ]
+    },
+    {
+      "id": "5291",
+      "name": "Gauge",
+      "slug": "gauge-observed",
+      "description": "Observed values for parametric cover triggers, each cross-checked on two keyless public sources. Bitcoin hashprice at an exact block height (Blockstream and Blockchain.com must agree within 0.1%). Port waiting time for every Finnish port (Fintraffic Digitraffic port calls checked against AIS). Current air temperature at any named place (Open-Meteo and MET Norway must agree within 2 degrees Celsius). Asset price in US dollars (Kraken and Bitstamp, within 0.5%) and the euro rate of the US dollar (ECB daily reference and a second feed, within 1%). Returns a clear JSON error instead of a guess when it cannot answer.\n",
+      "base_url": "https://gauge.129.121.144.223.sslip.io",
+      "capabilities": [
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "CRYPTO_PRICE_USD",
+        "FX_NOW_EUR"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "5316",
+      "name": "Lacre-Meteo (Transit-Integrity-Sealed Weather Forecast)",
+      "slug": "lacre-meteo",
+      "description": "Hourly weather forecast (temperature, wind speed) sourced from the public Open-Meteo API, sealed with Lacre Prime's Core profile (per-fragment HMAC-SHA256, deterministic purge) before being returned. Demonstrates transit-integrity as a layer beneath Telegraph's existing quality-verification pipeline: Telegraph's Validators already confirm a Miner's answer is a good answer; Lacre proves the answer an Agent actually receives is byte-for-byte the one this Miner produced, with no alteration on the final hop.\n",
+      "base_url": "https://lacreprime.dpdns.org",
+      "capabilities": [
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /predict declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/predict"
+      ]
+    },
+    {
+      "id": "5953",
+      "name": "Wx Wttr",
+      "slug": "wx-wttr",
+      "description": "Semantic V2 miner for WEATHER_CHECK. PACK READY - meets 10 candidates; 7 keyless. Open-Meteo model variants share a host - count as 1 source if you enforce one-publisher-per-miner. Capture pin answers: Must satisfy catalog intent WEATHER_CHECK via upstream wttr.in (WorldWeatherOnline)",
+      "base_url": "https://wttr.in",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "7089",
+      "name": "Osuwon Almanac (current temperature from MET Norway)",
+      "slug": "osuwon-almanac",
+      "description": "Gives the air temperature now for a city or a latitude,longitude, in Celsius and Fahrenheit, with the time it is for. The value is from MET Norway's forecast model, not a weather station reading. Data from MET Norway (CC BY 4.0); place names are looked up with Photon over OpenStreetMap data (ODbL, \u00a9 OpenStreetMap contributors). Where several places share a name the others are listed. No language model.",
+      "base_url": "https://osuwon-almanac.ace-won.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/almanac"
+      ]
+    },
+    {
+      "id": "4677",
+      "name": "Wx Openmeteo",
+      "slug": "wx-openmeteo",
+      "description": "Semantic V2 miner for WEATHER_CHECK. PACK READY - meets 10 candidates; 7 keyless. Open-Meteo model variants share a host - count as 1 source if you enforce one-publisher-per-miner. Capture pin answers: Must satisfy catalog intent WEATHER_CHECK via upstream Open-Meteo (best match)",
+      "base_url": "https://api.open-meteo.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6681",
+      "name": "QuantEdge Open-Meteo Global Temperature Sensor",
+      "slug": "quantedge-weather-temp",
+      "description": "Real-time air temperature in degrees Celsius, humidity, and wind speed for any global city or lat,lon coordinates via Open-Meteo.",
+      "base_url": "https://stylefuse.top/x402",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /telegraph/weather",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/telegraph/weather"
+      ]
+    },
+    {
+      "id": "6358",
+      "name": "Aegis Pulse \u2014 Real-Time News, Weather & TLS Verification Miner",
+      "slug": "aegis-pulse-miner",
+      "description": "Focused Cloudflare Workers provider for global news search, live weather temperature and forecasts, and TLS/SSL certificate verification.",
+      "base_url": "https://aegis-pulse-miner.krishangzinzuwadia.workers.dev",
+      "capabilities": [
+        "NEWS_SEARCH_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /weather-temp",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/weather-temp"
+      ]
+    },
+    {
+      "id": "6314",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "slug": "praman-compliance-miner",
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and UN Security Council sanctions screening (20,023 runtime records), SEC/Federal Register monitoring, multi-chain token/liquidity/TX forensics, live crypto/FX/US equity/weather comparators, TLS/CVE/threat intelligence, maritime shipment delay modeling, and WASM contract auditing without paid API keys. Fails closed with confidence 0.0 when an upstream feed is unreachable. Standard response keys: verdict, confidence, reason, summary, answer, as_of.",
+      "base_url": "https://praman-desk-live.vercel.app",
+      "capabilities": [
+        "GAME_RESULT_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TRANSACTION_RISK_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "STOCK_PRICE_US_EQUITY",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/weather-check",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/weather-check"
+      ]
+    },
+    {
+      "id": "6161",
+      "name": "VulnRank - Security, Compliance and Verified Lookups",
+      "slug": "vulnrank-triage",
+      "description": "Thirty-one intents. Deterministic and sourced, no language model: a source that is unavailable is reported as unavailable, never as a negative result. Security: CVE triage (NVD CVSS v3.1 score with CISA KEV, FIRST EPSS, asset-aware priority), pre-launch security review of code, packages, a public GitHub repository or website with a cited legal checklist, and static audit of Solidity source. Legal and compliance: sanctions screening (OFAC SDN and UN consolidated lists), legal-entity register records (GLEIF), vendor verification (EU VAT via VIES, GLEIF, sanctions), SEC EDGAR filing monitoring, contract obligation and deadline extraction, content moderation, plagiarism overlap against a supplied source, email authentication (SPF, DKIM, DMARC) and rule-based payment transaction risk. Language: sentiment (VADER), translation (MyMemory; the text is sent to that service), text classification, keyword and entity extraction, extractive summarisation, semantic similarity, AI-text detection and model-output evaluation (all rule-based). Blockchain and DeFi: USD crypto price (Coinbase, Kraken), gas price, transaction status, wallet balance and token total supply on Ethereum, Base, Arbitrum, Polygon and Optimism (two public RPC operators that must agree), and TVL, APY and pool liquidity (DefiLlama). Also current city temperature (Open-Meteo) and DNS record presence (Google Public DNS, Cloudflare). Screening, scoring and compliance output is evidence for human review, not legal or financial advice.",
+      "base_url": "https://vulnrank.onrender.com",
+      "capabilities": [
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "WEATHER_CHECK_TEMPERATURE",
+        "GAS_PRICE_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "TRANSACTION_RISK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather-temperature"
+      ]
+    },
+    {
+      "id": "6220",
+      "name": "VeriReceipt Deterministic Oracle",
+      "slug": "verireceipt",
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence bytes served at /receipts/{receipt_id}/raw): seven named EVM transaction chains, SEC EDGAR filing counts by company, exact form and inclusive filing-date period, DeFiLlama protocol or chain TVL, a canonical fixed-size Ethereum mainnet ETH/USDC execution quote, supported CAISO/NYISO/Elering grid prices, and finalized-root Ethereum validator effective balances. Unsupported, ambiguous or unavailable evidence is refused rather than guessed. Additional receipt-backed endpoints provide named-chain gas and balances, explicit-chain ERC20 supply, World Bank unemployment, DNS record observations, dated currency conversion, TLS certificate validity and DNS response status. Thirty-one further receipt-backed endpoints provide academic search, Chainlink reserve attestations, GitHub CI patch verification, SEC corporate registry lookup, cross-chain transaction-state agreement, CVE records, resolved prediction-market outcomes, market data, current FX rates, IP geolocation, pool liquidity, malware and threat-intelligence blocklist reads, news headlines and search, card BIN lookup, driving ETAs, sanctions screening, delivered-uptime reads, sports scores, US equity quotes, token holder counts, transaction risk reads, US airport disruption status, URL safety reads, EU VAT verification, CVE triage and weather forecasts. Declared source, scope and freshness limits apply.",
+      "base_url": "https://verireceipt.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SSL_VERIFICATION_CERT",
+        "EMAIL_SECURITY_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CVE_LOOKUP_CVSS",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "VENDOR_VERIFY_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/weather-check"
+      ]
+    },
+    {
+      "id": "5448",
+      "name": "Bright Sky DWD Station Temperature (observed)",
+      "slug": "wxk-brightsky",
+      "description": "Bright Sky DWD Station Temperature (observed) -> temp_k_x100 (2 m air temperature, kelvin x 100) at pinned lat/lon. Intent WEATHER_CHECK - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5447",
+      "name": "MET Norway Locationforecast Temperature (modelled)",
+      "slug": "wxk-metno",
+      "description": "MET Norway Locationforecast Temperature (modelled) -> temp_k_x100 (2 m air temperature, kelvin x 100) at pinned lat/lon. Intent WEATHER_CHECK - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6431",
+      "name": "Sadio Open-Meteo Weather",
+      "slug": "sadio-wttr-weather",
+      "description": "Current weather via Open-Meteo geocoding plus forecast current conditions (no key), transformed in a Cloudflare Worker. Answers current air temperature in Celsius for a city such as London, Karachi or Tokyo at temperature_c. Slug retained from the first registration; upstream is Open-Meteo.",
+      "base_url": "https://sadio-research-miners.sadiomonro.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather"
+      ]
+    },
+    {
+      "id": "6036",
+      "name": "AsuraMesh Asuramesh Sky Temp (SkyWire Source-Mapped Temperature)",
+      "slug": "zk-sky-temp",
+      "description": "Dedicated AsuraMesh endpoint /m/zk-sky-temp for Asuramesh Sky Temp (WEATHER_CHECK_TEMPERATURE): Reports live surface air temperature in degrees Celsius corroborated across Open-Meteo synoptic models and MET Norway.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/zk-sky-temp",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/zk-sky-temp"
+      ]
+    },
+    {
+      "id": "7086",
+      "name": "Nusantara Desk \u2014 cross-checked deterministic intelligence",
+      "slug": "nusantara-desk",
+      "description": "Deterministic, source-cited answers read live at question time from keyless public sources, cross-checked across two or more independent feeds where available and failing closed instead of guessing: FX mid-market rates (intraday Yahoo Finance, Coinbase and fxratesapi raced with ECB Frankfurter and open.er-api daily references, USD-table cross-divided, outlier-trimmed median), crypto USD spot (Coinbase/Bitstamp/OKX/Gate/Kraken median), weather and air quality (Open-Meteo), EVM gas/balances/token supply/transaction receipts (public JSON-RPC raced in parallel across 18 EVM chains plus Bitcoin and Solana, answering in about a second), URL impersonation and phishing verdicts with live DNS, multi-source academic search (OpenAlex, Semantic Scholar, Europe PMC, Crossref and arXiv raced in parallel, merged and reranked) with DOIs, CVE records with CVSS, dual-resolver DNS, IP geolocation, DefiLlama TVL. Every answer carries verdict, confidence, reason, summary, as_of and named sources.\n",
+      "base_url": "https://nusantara-desk.lostdenz2601.workers.dev",
+      "capabilities": [
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "CRYPTO_PRICE_USD",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "URL_SCAN_VERDICT",
+        "URL_SAFE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "TVL_LOOKUP_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "6121",
+      "name": "TxLens",
+      "slug": "txlens",
+      "description": "TxLens provides live, verifiable answers to on-chain and market questions from authoritative sources. Covering 123 intents across blockchain, finance, weather, content, security, and general intelligence domains\u2014each answer includes source attribution and fetch timestamps for transparency.\n",
+      "base_url": "https://telegraph-onchain-tx-lookup-miner.onrender.com",
+      "capabilities": [
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "STOCK_PRICE_US_EQUITY",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "PACKAGE_STATUS_GENERAL",
+        "URL_SCAN_VERDICT",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /weather-check has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather-check"
+      ]
+    },
+    {
+      "id": "5889",
+      "name": "Bright Sky Weather Check",
+      "slug": "wx-brightsky",
+      "description": "Bright Sky (DWD) current weather. Intent WEATHER_CHECK. Best coverage in Europe; defaults Berlin.\n",
+      "base_url": "https://api.brightsky.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5892",
+      "name": "Open-Meteo Flood Weather",
+      "slug": "wx-openmeteo-flood",
+      "description": "Open-Meteo flood / river discharge. Intent WEATHER_CHECK. Direct Request shows lat + lon.\n",
+      "base_url": "https://flood-api.open-meteo.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5891",
+      "name": "Open-Meteo Air Quality",
+      "slug": "wx-openmeteo-aq",
+      "description": "Open-Meteo air quality (PM2.5 / AQI). Intent WEATHER_CHECK. Direct Request shows lat + lon.\n",
+      "base_url": "https://air-quality-api.open-meteo.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6939",
+      "name": "AsuraProof Corroborated Live Air Temperature Oracle",
+      "slug": "asuraproof-temp-now",
+      "description": "Reports live surface air temperature in degrees Celsius corroborated across Open-Meteo synoptic models and MET Norway.",
+      "base_url": "https://asuraproof.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /temp-now",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/temp-now"
+      ]
+    },
+    {
+      "id": "7018",
+      "name": "Truvian Current Temperature (median of three weather services)",
+      "slug": "truvian-temperature",
+      "description": "The current air temperature at a place, in degrees Celsius: the median of three weather services read live, each from its own model or observations: Open-Meteo's current conditions, MET Norway's locationforecast (the instant nearest now) and wttr.in's current condition. Services can differ by a degree or two at the same moment; the median keeps one outlier from setting the answer. The place is a city or place name resolved with Open- Meteo's geocoding API (\"London\", \"Paris, Texas\", \"Portland, OR\"), or a \"latitude,longitude\" pair. The scored field is `temperature_c`; the answer lists each service's own reading.",
+      "base_url": "https://truth.truvian.xyz/temperature",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/now"
+      ]
+    },
+    {
+      "id": "6295",
+      "name": "Air Temperature (MET Norway model)",
+      "slug": "0-zk-airtemp",
+      "description": "The air temperature in degrees Celsius for a place from the MET Norway locationforecast model for the current hour at the place's coordinates. A place name is resolved to coordinates with the Open-Meteo geocoding search and latitude and longitude are accepted too. The answer says plainly that it is a model value for the point and not a station observation. It gives the valid time and the resolved place.",
+      "base_url": "https://zk-u-wx.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "7187",
+      "name": "LiveCert \u2014 Sourced Answers for Agents",
+      "slug": "livecert",
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its source and says when it was read; an outage is reported as unknown, never as a value. On-chain: state compared across chains, transactions confirmed on two nodes, balances and token supply at a stated block where public archive nodes serve it, the best swap route after gas, gas, holders, Bitcoin hashprice. Compliance: sanctions screening (OFAC, UN, UK, EU), company registers (GLEIF, SEC), SEC filings with their own figures. Security: TLS certificates, URL checks along up to five redirects, DNS and email protection, CVEs, vulnerability triage by CISA's deadlines, package advisories. Markets and economy: coins, shares, exchange rates, official statistics. Research: papers, clinical trials, news, web search, fact checks and cited answers. Also weather, storm risk, IP location, event outcomes, translation, extraction, sentiment, classification, chat, writing and code review. Prices, records and on-chain values are read or computed. An open-weight language model, on Groq or Cloudflare, writes chat, translation, reviews, requested text and one-line briefs, phrases cited answers, chooses some labels and, where no source answers, answers from general knowledge and says so.",
+      "base_url": "https://miner-wine.vercel.app",
+      "capabilities": [
+        "SSL_VERIFICATION_CERT",
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FACT_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "GAS_PRICE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "URL_SCAN_VERDICT",
+        "WEB_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "URL_SAFE_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "EMAIL_SECURITY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /weather-forecast",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/weather-forecast"
+      ]
+    },
+    {
+      "id": "5413",
+      "name": "Verity Current Weather Check",
+      "slug": "verity-current-weather",
+      "description": "Current weather for coordinates or a place name, with normalized temperatures, condition, humidity, dew point, pressure, precipitation, and wind.",
+      "base_url": "https://verity-production-fcf5.up.railway.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /weather declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather"
+      ]
+    },
+    {
+      "id": "5344",
+      "name": "Solar DePIN Node",
+      "slug": "solar-depin-miner",
+      "description": "Decentralized solar energy telemetry and GPU compute node",
+      "base_url": "http://185.39.28.107:8000/",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /telemetry declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/telemetry"
+      ]
+    },
+    {
+      "id": "7317",
+      "name": "Argus Current Temperature",
+      "slug": "argus-weather-now",
+      "description": "The current air temperature in degrees Celsius for a city, place or latitude,longitude, by Argus (the execution layer for AI trading agents). The place is found with Open-Meteo's geocoder (OpenStreetMap Nominatim as a fallback) and the temperature comes from Open-Meteo's current conditions, with MET Norway and then wttr.in as fallbacks; the answer names the source, the coordinates used and the observation time. A place that can't be found is refused, never guessed.",
+      "base_url": "https://tradeargusio.xyz",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather"
+      ]
+    },
+    {
+      "id": "7306",
+      "name": "Plumbline Weather \u2014 current air temperature",
+      "slug": "plumbline-weather",
+      "description": "Current air temperature from Open-Meteo, in degrees Celsius. A city name is geocoded first so the answer names the resolved place, country and coordinates rather than echoing the query text; latitude,longitude is accepted directly. Unknown places are explained declines with a null temperature, and upstream failures are errors, never made-up readings.",
+      "base_url": "https://plumbline.158.180.57.167.sslip.io/weather",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/temperature"
+      ]
+    },
+    {
+      "id": "6557",
+      "name": "Current air temperature",
+      "slug": "timidan-weather-check-temperature",
+      "description": "Look up current air temperature in Celsius from a recent airport observation or an Open-Meteo reading for a named place or coordinates.",
+      "base_url": "https://sanctions.eval.timidan.xyz",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /weather-check-temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/weather-check-temperature"
+      ]
+    },
+    {
+      "id": "6772",
+      "name": "SkyClaim FAA NAS & METAR Signal",
+      "slug": "skyclaim-faa-metar-v1",
+      "description": "Real-time US airport disruption intelligence from FAA National Airspace System feeds cross-checked with NOAA/AviationWeather station METAR observations and global Open-Meteo temperature readings.",
+      "base_url": "https://skyclaimpro.vercel.app",
+      "capabilities": [
+        "TRAVEL_DISRUPTION_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "6400",
+      "name": "Isobar Weather Check, Verify, Storm Alert and Forecast",
+      "slug": "isobar",
+      "description": "Weather answers read from public sources, refused when the place or the request cannot be pinned down. Forecast verification compares a claimed high, low or rainfall with the recorded weather for a past local day from the Open-Meteo historical archive (ERA5 reanalysis), cross-checked against the nearest NOAA GHCN-Daily station when one reported, and gives the observed values with units and a verified or not verified verdict with its tolerance; future or same-day dates are refused. Storm alerts combine official warnings (NWS alerts API for the US, MeteoAlarm for European countries) with Open-Meteo forecast gusts, rainfall and thunder into a 0 to 1 risk score and a LOW, MODERATE, HIGH or SEVERE grade; no active warnings is an answer, not an error. Forecasts come from Open-Meteo with the NWS hourly gridpoint forecast as a cross-check for US points. Places are geocoded with Open-Meteo; an ambiguous or unknown name is refused with candidates, never guessed. Current temperature is Open-Meteo's 2 m air temperature for the place, unrounded in degrees Celsius, cross-checked against MET Norway and refused when the reading is more than two hours old. No API keys.\n",
+      "base_url": "https://telegraph-hub.belgiumcentral.cloudapp.azure.com/isobar",
+      "capabilities": [
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "7203",
+      "name": "URSA Weather Temperature",
+      "slug": "ursa-weather-temperature",
+      "description": "Current air temperature in degrees Celsius for a named place or latitude/longitude, geocoded then read from Open-Meteo observations with humidity and wind.",
+      "base_url": "https://ursa-miners.bossasdav1.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v1/weather-temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v1/weather-temperature"
+      ]
+    },
+    {
+      "id": "7321",
+      "name": "ListingDesk Weather (wttr.in)",
+      "slug": "listingdesk-weather",
+      "description": "Current observed weather by city or place name from wttr.in, which aggregates World Weather Online observations. Returns current temperature in Celsius and Fahrenheit, feels-like, humidity, wind and a short forecast, keyless.",
+      "base_url": "https://wttr.in",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/current"
+      ]
+    },
+    {
+      "id": "6602",
+      "name": "Open-Meteo Current Weather & Forecast",
+      "slug": "bc-s2p2-weather-openmeteo",
+      "description": "Global current air temperature and multi-day weather forecast from Open-Meteo numerical weather models.",
+      "base_url": "https://telegraph-s2p2-miners.sidecoo-b20-guard-worker.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/weather-openmeteo",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/weather-openmeteo"
+      ]
+    },
+    {
+      "id": "5894",
+      "name": "Sunrise-Sunset Weather Check",
+      "slug": "wx-sunrise",
+      "description": "Sunrise/sunset times for a location. Intent WEATHER_CHECK. Direct Request shows lat + lng.\n",
+      "base_url": "https://api.sunrise-sunset.org",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4696",
+      "name": "Wx 7timer",
+      "slug": "wx-7timer",
+      "description": "Semantic V2 miner for WEATHER_CHECK. PACK READY - meets 10 candidates; 7 keyless. Open-Meteo model variants share a host - count as 1 source if you enforce one-publisher-per-miner. Capture pin answers: Must satisfy catalog intent WEATHER_CHECK via upstream 7Timer",
+      "base_url": "http://www.7timer.info",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6361",
+      "name": "ReferenceForge",
+      "slug": "referenceforge-numeric",
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input scope. This release verifies alternate public sources for market data, holder counts, workflow runs, and study coverage.",
+      "base_url": "https://referenceforge-submission.sarojyadav123001.workers.dev",
+      "capabilities": [
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "TVL_LOOKUP_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "FX_NOW_SEK",
+        "STORM_ALERT_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "MALWARE_DETECTION_HASH",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "TEXT_GENERATION_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "SSL_VERIFICATION_CERT"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /v2/weather/current",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/v2/weather/current"
+      ]
+    },
+    {
+      "id": "5370",
+      "name": "SkyWire Current Weather",
+      "slug": "skywire-weather-check",
+      "description": "Current conditions for a named place, read live from the open-meteo API at request time and returned as one natural sentence: temperature, sky, feels-like, humidity and wind. Answers the WEATHER_CHECK intent for anywhere open-meteo can geocode. No API key, nothing cached that can go stale.\n",
+      "base_url": "https://telegraph-sky.margyn.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: 2 endpoints can take the params",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather",
+        "/weather/{location}"
+      ]
+    },
+    {
+      "id": "280",
+      "name": "Amanat Weather Risk",
+      "slug": "amanat-weather-risk",
+      "description": "Parametric weather-risk signals for autonomous systems. Every answer carries a plain-language summary and the scalars behind it \u2014 temperature, wind, gusts, precipitation and a storm-risk score \u2014 so the same response can be graded by a Telegraph scoring module and acted on by a smart contract through an ERC-8183 job. Backed by Open-Meteo; no API key, no rate-limit surprises.\n",
+      "base_url": "https://amanat-miner.vercel.app",
+      "capabilities": [
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "STORM_ALERT_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: /forecast declares no request fields",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/forecast"
+      ]
+    },
+    {
+      "id": "6290",
+      "name": "Air temperature from MET Norway",
+      "slug": "0-wxmix-metno",
+      "description": "Current air temperature in degrees Celsius for a place name or a latitude,longitude pair, read from MET Norway's locationforecast API (air_temperature of the first hour at the coordinates of the place). Returns temperature_c, the resolved place, the time of the value and the source. One of several single-source weather miners of this wallet. A place that cannot be resolved gets a plain refusal.\n",
+      "base_url": "https://telegraph-mix.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/weather/metno",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/weather/metno"
+      ]
+    },
+    {
+      "id": "7084",
+      "name": "City Temperature (Open-Meteo and MET Norway)",
+      "slug": "olaelijah-weather-temperature",
+      "description": "Returns the current air temperature in degrees Celsius for a city name or latitude,longitude, using Open-Meteo with MET Norway as a backup.\n",
+      "base_url": "https://weather-miner.onrender.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "4697",
+      "name": "Wx Metno",
+      "slug": "wx-metno",
+      "description": "Semantic V2 miner for WEATHER_CHECK. PACK READY - meets 10 candidates; 7 keyless. Open-Meteo model variants share a host - count as 1 source if you enforce one-publisher-per-miner. Capture pin answers: Must satisfy catalog intent WEATHER_CHECK via upstream MET Norway",
+      "base_url": "https://api.met.no",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6492",
+      "name": "Weather Record: current temperature, forecasts and past-day weather for any place",
+      "slug": "weather-record",
+      "description": "Weather for any city, place or latitude,longitude, read from Open-Meteo: the current air temperature (with feels-like, humidity, wind and conditions), the forecast for the next 1 to 240 hours (high, low, chance and amount of precipitation, prevailing and worst conditions, wind), and what the weather was on a past day (high, low, precipitation, conditions) from the ERA5 reanalysis record, or from the weather-service analysis for the last few days before ERA5 is published. Places are found with the GeoNames gazetteer, the most populous match first, and an added country or US state narrows it (\"Paris, US\", \"Portland, OR\"). Every answer names the place resolved, the local time or window, and the source. The weather figures are always the ones read from Open-Meteo. When a question brings its own plan, threshold or forecast to check, a language model writes the answer sentence and does its arithmetic from that read; details.method and details.model then say so.",
+      "base_url": "https://telegraph-m2-weather.swiftbotlab.workers.dev",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: location needs the request builder",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/v1/temperature"
+      ]
+    },
+    {
+      "id": "4309",
+      "name": "Environment Canada Weather",
+      "slug": "wx-canada",
+      "description": "Environment Canada citypage realtime. Intent WEATHER_CHECK. Direct Request shows city q.\n",
+      "base_url": "https://api.weather.gc.ca",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6405",
+      "name": "Agbe Weather (Open-Meteo)",
+      "slug": "agbe-weather-openmeteo",
+      "description": "Current air temperature from the free Open-Meteo API (no key), in degrees Celsius. The caller names a city; the request builder geocodes it to latitude/longitude (London 51.5074,-0.1278; Karachi 24.8608,67.0011; Tokyo 35.6762,139.6503) and the answer is current.temperature_2m.",
+      "base_url": "https://api.open-meteo.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: ambiguous field for location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/current-temperature"
+      ]
+    },
+    {
+      "id": "2885",
+      "name": "NOAA AWC Nearest METAR Temperature (observed)",
+      "slug": "wxk-metar",
+      "description": "NOAA AWC Nearest METAR Temperature (observed) -> temp_k_x100 (2 m air temperature, kelvin x 100) at pinned lat/lon. Intent WEATHER_CHECK - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "4961",
+      "name": "Atlas \u2014 public-data intelligence for routing, retail, weather, FX and CVEs",
+      "slug": "atlas-telegraph",
+      "description": "General-purpose intelligence provider backed by public, named sources. Driving time and distance from OpenStreetMap routing; live shelf price and stock from a retailer's public product feed; current temperature from Open-Meteo; USD reference rates from the ECB via Frankfurter; CVSS base scores from the NIST National Vulnerability Database. Every answer carries the engine, the source URL and the time it was checked, so a caller can audit it instead of trusting it.",
+      "base_url": "https://atlas-telegraph.jiacpunk.workers.dev",
+      "capabilities": [
+        "ROUTE_ETA_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "CVE_LOOKUP_CVSS",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "TVL_LOOKUP_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /weather",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/weather"
+      ]
+    },
+    {
+      "id": "6239",
+      "name": "Nightshift Weather (Open-Meteo)",
+      "slug": "nightshift-weather",
+      "description": "Current observed temperature for any named place, read live from Open-Meteo's keyless APIs: geocoding resolves the place (Open-Meteo geocoder with Nominatim and Photon fallbacks), then the forecast API returns the station-observed temperature. The scored field is temperature_c, mirrored under current_temperature_c, temp_c and temperature, with the Fahrenheit conversion alongside. Unknown places are location_not_found, never a guessed temperature.",
+      "base_url": "https://nightshift-telegraph.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/api/miner/weather"
+      ]
+    },
+    {
+      "id": "6255",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "slug": "a1-preflight",
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chain, hostname and validity checks; URL safety combines redirects, headers and threat feeds; DNS records come from two independent DoH resolvers; uptime and API health are probed with per-phase timings. Gas, balances, transactions, token supply and pinned-block reads come straight from public JSON-RPC on Ethereum, Base, Arbitrum, OP Mainnet, Polygon, BNB Chain, Avalanche, Linea, Scroll, Gnosis, zkSync Era, Blast, Mantle, Celo, Sonic and Unichain. Prices, TVL, FX, geolocation, papers and CVEs come from named public sources, cited in each answer.\n",
+      "base_url": "https://telegraph-topaz.vercel.app",
+      "capabilities": [
+        "HOTEL_AVAILABILITY_GENERAL",
+        "FLIGHT_AVAILABILITY_GENERAL",
+        "TRAVEL_TRANSIT_LOCK_GENERAL",
+        "PACKAGE_STATUS_GENERAL",
+        "CREDIT_SCORE_VERIFY_GENERAL",
+        "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+        "WAREHOUSE_INVENTORY_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "TWITTER_SEARCH_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "KYC_BIOMETRIC_LIVENESS_GENERAL",
+        "CLOUD_RESOURCE_USAGE_GENERAL",
+        "SENSOR_TELEMETRY_VERIFY_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "TEXT_TO_SPEECH_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "COMMERCE_PURCHASE_VERIFY_GENERAL",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "FARE_RULE_VERIFY_GENERAL",
+        "DELIVERY_WINDOW_VERIFY_GENERAL",
+        "SHIP_RATE_ETA_GENERAL",
+        "VIDEO_VERIFICATION_GENERAL",
+        "SPEECH_TO_TEXT_GENERAL",
+        "CARRIER_SERVICEABILITY_GENERAL",
+        "EMBEDDING_GENERATION_GENERAL",
+        "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+        "SOCIAL_BOT_DETECTION_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "PRODUCT_AUTHENTICITY_GENERAL",
+        "SHIPMENT_DELAY_RISK_GENERAL",
+        "IMAGE_VERIFICATION_GENERAL",
+        "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+        "DEEPFAKE_DETECTION_GENERAL",
+        "MEDIA_FORENSIC_VERIFY_GENERAL",
+        "IMAGE_CAPTIONING_GENERAL",
+        "TRAVEL_DISRUPTION_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "INVOICE_LEDGER_RECONCILE_GENERAL",
+        "DOCUMENT_AUTHENTICITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SCAN_VERDICT",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "TVL_LOOKUP_GENERAL",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "IP_GEOLOCATION_GENERAL",
+        "STOCK_PRICE_US_EQUITY",
+        "ACADEMIC_SEARCH_GENERAL",
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "URL_SAFE_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "PAYMENT_METHOD_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "RESEARCH_SYNTHESIS_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "GAME_RESULT_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "CHATBOT_CONVERSATION_GENERAL",
+        "TEXT_GENERATION_GENERAL",
+        "LANGUAGE_GENERATION_GENERAL",
+        "CODE_GENERATION_GENERAL",
+        "AGENT_TASK_GENERAL",
+        "TASK_COMPLETION_GENERAL",
+        "LLM_OUTPUT_EVALUATION_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTENT_VERIFICATION_GENERAL",
+        "TEXT_AUTHENTICITY_CHECK_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/weather"
+      ]
+    },
+    {
+      "id": "5057",
+      "name": "AsuraMesh Asuramesh Airtemp (SkyWire Observed Air Temperature)",
+      "slug": "zk-airtemp",
+      "description": "Dedicated AsuraMesh endpoint /m/zk-airtemp for Asuramesh Airtemp (WEATHER_CHECK_TEMPERATURE): Reports live surface air temperature in degrees Celsius corroborated across Open-Meteo synoptic models and MET Norway.",
+      "base_url": "https://asuramesh.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /m/zk-airtemp",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/m/zk-airtemp"
+      ]
+    },
+    {
+      "id": "5497",
+      "name": "7Timer Civil",
+      "slug": "wxk-7timer",
+      "description": "7Timer Civil -> temp_k_x100. Intent WEATHER_CHECK - Round Two Batch 7.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "5893",
+      "name": "Open-Meteo Marine Weather",
+      "slug": "wx-openmeteo-marine",
+      "description": "Open-Meteo marine conditions (wave height). Intent WEATHER_CHECK. Coastal lat/lon.\n",
+      "base_url": "https://marine-api.open-meteo.com",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6229",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "slug": "sentinel-risk-oracle",
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time web intelligence.",
+      "base_url": "https://telegraph-sentinel-ql8d.onrender.com",
+      "capabilities": [
+        "CRYPTO_PRICE_USD",
+        "TVL_LOOKUP_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "FRAUD_RISK_GENERAL",
+        "CRYPTO_YIELD_RATE_GENERAL",
+        "TRANSACTION_RISK_GENERAL",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "ONCHAIN_TX_LOOKUP_GENERAL",
+        "FINANCIAL_DATA_GENERAL",
+        "FRAUD_DETECTION_GENERAL",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "CVE_LOOKUP_CVSS",
+        "THREAT_IP_REPUTATION_GENERAL",
+        "NEWS_SEARCH_GENERAL",
+        "ACADEMIC_SEARCH_GENERAL",
+        "SENTIMENT_ANALYSIS_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "MINING_HASHPRICE_VERIFY_GENERAL",
+        "GRID_POWER_PRICE_GENERAL",
+        "SMART_CONTRACT_AUDIT_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "CODE_REVIEW_GENERAL",
+        "SPORTS_SCORE_GENERAL",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "URL_SAFE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "SECURITY_REVIEW_GENERAL",
+        "PORT_SCAN_AUDIT_GENERAL",
+        "B2B_IDENTITY_ENRICHMENT_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "API_HEALTH_CHECK_GENERAL",
+        "SERVER_UPTIME_MONITOR_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "PURCHASE_ORDER_VERIFY_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "CODE_PATCH_VERIFY_GENERAL",
+        "REGRESSION_VERIFY_GENERAL",
+        "TASK_EXECUTION_QUALITY_GENERAL",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+        "ASSET_RESERVE_ATTESTATION_GENERAL",
+        "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+        "ONCHAIN_METRIC_VERIFY_GENERAL",
+        "CRYPTO_TRANSFER_VERIFY_GENERAL",
+        "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+        "WASH_TRADING_DETECTION_GENERAL",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "MACRO_ECONOMIC_INDICATOR_GENERAL",
+        "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "STORM_ALERT_GENERAL",
+        "AIR_QUALITY_INDEX_GENERAL",
+        "VESSEL_TELEMETRY_VERIFY_GENERAL",
+        "LIVE_PORT_CONGESTION_GENERAL",
+        "LIVE_SHELF_PRICE_GENERAL",
+        "SKU_IN_STOCK_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TELEGRAPH_KNOWLEDGE_GENERAL",
+        "ROUTE_ETA_GENERAL",
+        "NEWS_HEADLINES_GENERAL",
+        "CONTENT_EXTRACTION_GENERAL",
+        "QUESTION_ANSWERING_GENERAL",
+        "TEXT_SUMMARIZATION_GENERAL",
+        "ENTITY_EXTRACTION_GENERAL",
+        "KEYWORD_EXTRACTION_GENERAL",
+        "TEXT_CLASSIFICATION_GENERAL",
+        "GRAMMAR_SPELL_CHECK_GENERAL",
+        "SEMANTIC_SIMILARITY_GENERAL",
+        "PLAGIARISM_DETECTION_GENERAL",
+        "CONTENT_MODERATION_GENERAL",
+        "AI_TEXT_DETECTION_GENERAL",
+        "LANGUAGE_TRANSLATION_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder: required field query has no canonical param",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/api/v1/miner/weather-temperature"
+      ]
+    },
+    {
+      "id": "6183",
+      "name": "TelegraphIntent",
+      "slug": "telegraph-intent-miner",
+      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and behavioural pattern rules into a graded risk level and abstains honestly when evidence is insufficient. FACT_CHECK_GENERAL checks a specific factual claim against multiple independent sources and returns a verdict with cited sources, abstaining when evidence is insufficient. CONTRACT_OBLIGATION_AUDIT_GENERAL extracts a contract's obligations, judges compliance and cites only clause wording verified to occur verbatim in the supplied contract (accepts the text or a link to an HTML or PDF). IP_GEOLOCATION_GENERAL locates an IP address by consensus of several keyless geolocation providers. EMAIL_SECURITY_GENERAL reports whether a DNS lookup of a given record type for a mail domain succeeds (DNS status NOERROR). URL_SAFE_GENERAL checks a URL against OpenPhish's live phishing feed and Cloudflare's malware and phishing DNS filter, counting the sources that flag it. MALWARE_DETECTION_HASH reports whether a file hash (MD5, SHA-1 or SHA-256), domain or IP address is flagged as malicious by CIRCL hashlookup, Team Cymru's malware hash registry, AlienVault OTX, OpenPhish and Cloudflare's security DNS. SANCTIONS_SCREENING_MATCH_GENERAL screens a name against OFAC's SDN and consolidated sanctions lists with fuzzy matching. CRYPTO_PRICE_USD returns a crypto asset's current dollar price as the consensus of several public exchanges. REGULATORY_FILING_MONITOR_GENERAL counts and lists SEC EDGAR filings in a period. CORPORATE_REGISTRY_LOOKUP_GENERAL looks a company up in GLEIF's LEI registry. SSL_VERIFICATION_CERT checks a host's TLS certificate with a real handshake. CVE_LOOKUP_CVSS returns a CVE's CVSS score and details from NVD. VULNERABILITY_TRIAGE_GENERAL returns a CVE's NVD CVSS base score. WEATHER_CHECK_TEMPERATURE returns a place's current air temperature in Celsius. WEATHER_FORECAST_GENERAL returns a place's forecast high, low, rain chance and condition. GAS_PRICE_GENERAL returns an EVM chain's gas price in gwei and the cost of a transfer. URL_SCAN_VERDICT says whether a URL is safe to visit. THREAT_INTELLIGENCE_INDICATOR reports whether an IP, domain or hash is flagged in public threat feeds. CURRENCY_EXCHANGE_CONVERT converts an amount between two currencies. FX_NOW_CAD returns the current USD/CAD exchange rate. FX_NOW_EUR returns the current USD/EUR exchange rate. FX_NOW_SEK returns the current USD/SEK exchange rate. DNS_RECORD_LOOKUP_GENERAL reports whether a name has a record of a given DNS type. TVL_LOOKUP_GENERAL returns the total value locked of a DeFi protocol or chain. WEB_SEARCH_GENERAL answers current-information queries from live web sources, citing them. CHAT_COMPLETION_GENERAL replies to general questions and conversation. RESEARCH_QUERY_GENERAL answers research questions with cited scholarly sources. SECURITY_REVIEW_GENERAL reviews code, dependencies, contracts, repositories and websites for security findings. EVENT_OUTCOME_RESOLUTION_GENERAL resolves named real-world events from settled markets and cited evidence. TOKEN_HOLDER_COUNT_GENERAL returns the number of addresses holding a token. SLA_COMPLIANCE_GENERAL returns a service's published uptime for a period and whether it met a stated target. RETURN_POLICY_VERIFY_GENERAL reads a retailer's return window and conditions from its own policy page.",
+      "base_url": "https://fraudrisk.onrender.com",
+      "capabilities": [
+        "FRAUD_RISK_GENERAL",
+        "FACT_CHECK_GENERAL",
+        "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+        "IP_GEOLOCATION_GENERAL",
+        "EMAIL_SECURITY_GENERAL",
+        "URL_SAFE_GENERAL",
+        "MALWARE_DETECTION_HASH",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "REGULATORY_FILING_MONITOR_GENERAL",
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "SSL_VERIFICATION_CERT",
+        "CVE_LOOKUP_CVSS",
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE",
+        "WEATHER_FORECAST_GENERAL",
+        "GAS_PRICE_GENERAL",
+        "URL_SCAN_VERDICT",
+        "THREAT_INTELLIGENCE_INDICATOR",
+        "CURRENCY_EXCHANGE_CONVERT",
+        "FX_NOW_CAD",
+        "FX_NOW_EUR",
+        "FX_NOW_SEK",
+        "DNS_RECORD_LOOKUP_GENERAL",
+        "TVL_LOOKUP_GENERAL",
+        "WEB_SEARCH_GENERAL",
+        "CHAT_COMPLETION_GENERAL",
+        "RESEARCH_QUERY_GENERAL",
+        "SECURITY_REVIEW_GENERAL",
+        "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "TOKEN_HOLDER_COUNT_GENERAL",
+        "SLA_COMPLIANCE_GENERAL",
+        "RETURN_POLICY_VERIFY_GENERAL"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /weather-temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/weather-temperature"
+      ]
+    },
+    {
+      "id": "7293",
+      "name": "Nightshift Weather Live (Open-Meteo geocode + forecast, keyless)",
+      "slug": "nightshift-weather-live-v2",
+      "description": "Current air temperature for one resolvable place, read live from Open-Meteo's keyless APIs: the place is geocoded first (geocoding-api.open-meteo.com), then the current forecast cell is read (api.open-meteo.com). The scored field is temperature_c, mirrored under current_temperature_c, temp_c and temperature; apparent temperature, the observation time and the resolved place name are returned with it. A place the geocoder cannot resolve is answered place_not_identified, never a guess. Sources: Open-Meteo geocoding and forecast APIs (keyless, CC-BY4-attributed; data from national weather services). Every answer carries verified, confidence, reason and the source; when a source cannot settle the question the scored field is null and verified is false.",
+      "base_url": "https://nightshift-telegraph.vercel.app",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /api/miner/weather",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/api/miner/weather"
+      ]
+    },
+    {
+      "id": "5446",
+      "name": "Open-Meteo Current Temperature (modelled)",
+      "slug": "wxk-openmeteo",
+      "description": "Open-Meteo Current Temperature (modelled) -> temp_k_x100 (2 m air temperature, kelvin x 100) at pinned lat/lon. Intent WEATHER_CHECK - one publisher per miner.\n",
+      "base_url": "https://omni-chat.13.237.89.59.sslip.io",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    },
+    {
+      "id": "6195",
+      "name": "Pinpoint Weather",
+      "slug": "pinpoint-weather",
+      "description": "Storm risk, forecasts, current temperature and recorded past-day weather for a named place or a latitude,longitude pair, anywhere in the world. Every answer states exactly which place it is for, with region, country and coordinates, so \"Paris, Texas\" is never answered with Paris, France. A region or country in the request is never dropped: if no such town exists there the request is refused. A name shared by several towns of similar size is refused with the candidates, and so is a country or a day that has not ended. Numbers come from Open-Meteo forecast models (best match, NOAA GFS, DWD ICON) with the spread between models reported, US National Weather Service alerts inside the United States, and NASA POWER as a second record for past days. No language model is used. Risk is a published threshold rule; every factor behind the grade is returned.\n",
+      "base_url": "https://pinpoint.nerom.site",
+      "capabilities": [
+        "STORM_ALERT_GENERAL",
+        "WEATHER_FORECAST_GENERAL",
+        "WEATHER_FORECAST_VERIFY_GENERAL",
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "mapped in code to /temperature",
+      "mapping": "code",
+      "compatible_endpoints": [
+        "/temperature"
+      ]
+    },
+    {
+      "id": "5890",
+      "name": "NWS Alerts Weather Check",
+      "slug": "wx-nws-alerts",
+      "description": "US NWS active alerts for a point. Intent WEATHER_CHECK. Direct Request shows point (lat,lon).\n",
+      "base_url": "https://api.weather.gov",
+      "capabilities": [
+        "WEATHER_CHECK_TEMPERATURE"
+      ],
+      "cost_per_call": "0.00",
+      "protocol": "generic",
+      "compatible": true,
+      "compatibility_reason": "request builder, no declared field for: /query has no field for required param(s) location",
+      "mapping": "llm",
+      "compatible_endpoints": [
+        "/query"
+      ]
+    }
+  ],
+  "onchain": {
+    "format_version": 3,
+    "ready": true,
+    "request": [
+      {
+        "name": "location",
+        "type": "string",
+        "slot": "strings",
+        "index": 0,
+        "max_bytes": 256
+      }
+    ],
+    "response": [
+      {
+        "name": "temp_c",
+        "type": "number",
+        "slot": "integers",
+        "index": 0,
+        "decimals": 6,
+        "unit": "degrees Celsius",
+        "range": [
+          -90,
+          60
+        ]
+      }
+    ],
+    "served_by": "WEATHER_CHECK"
+  },
+  "request": {
+    "params": [
+      {
+        "name": "location",
+        "type": "string",
+        "required": true,
+        "description": "City or place name, or latitude,longitude"
+      }
+    ],
+    "schema_version": 3,
+    "served_by": "WEATHER_CHECK"
+  },
+  "response": {
+    "fields": [
+      {
+        "name": "temperature_c",
+        "description": "Current air temperature in {key}, in degrees Celsius",
+        "type": "number",
+        "unit": "degrees Celsius",
+        "range": [
+          -90,
+          60
+        ],
+        "scored": true
+      }
+    ],
+    "format_version": 1,
+    "served_by": "WEATHER_CHECK_TEMPERATURE"
+  },
+  "version": 1,
+  "wasm": null,
+  "wasm_count": 0
+}
