@@ -1,0 +1,36 @@
+# Cascade data, weekly: the backtest of past ASX cyber disclosures (tools/cascade_history.py) and
+# where listed companies operate, from OpenStreetMap (tools/build_sites.py, new companies only;
+# the full refresh is a manual run). Free: no key, nothing bought. Commits site/data/ when changed.
+name: cascade-data
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      full_sites:
+        description: "Rebuild every company's sites (slow)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: cascade-watch
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Backtest
+        run: python -u tools/cascade_history.py --top 150 | tail -n 30
+      - name: Sites
+        run: python -u tools/build_sites.py --top 120 ${{ inputs.full_sites && ' ' || '--only-missing' }} | tail -n 40
+      - name: Publish
+        run: |
+          git config user.name "cascade-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/cascade/history.json site/data/sites
+          git commit -m "Cascade data: weekly backtest and site footprints" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

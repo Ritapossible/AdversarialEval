@@ -230,9 +230,13 @@ def _reaction(body: dict, f: Fetcher) -> Answer:
         co = A.directory(f).get(code)
     except (SourceError, ValueError):
         co = None
+    try:  # the head office the company gives the ASX: places it on a map when no register address is known
+        office = ((A.company(code, "about", f).get("addressContact") or {}).get("address") or "").strip() or None
+    except (SourceError, ValueError):
+        office = None
     listing = {"asx_code": code, "found_by": how, "company": co.name if co else None,
                "industry": co.industry if co else None,
-               "market_cap_aud": co.market_cap if co else None}
+               "market_cap_aud": co.market_cap if co else None, "head_office": office}
     raw = str(body.get("date") or "").strip()[:10]
     if not raw:  # who is listed and how large, without a date to measure from
         ans = unverified(empty, f"{code} ({listing['company'] or 'ASX-listed'}) is listed; give a date to measure a reaction.",

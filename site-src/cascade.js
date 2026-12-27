@@ -874,7 +874,7 @@ async function runOrg(ev){
   const org=$('org').value.trim(),dom=$('dom').value.trim().toLowerCase(),per=$('per').value.trim(),mine=$('me').value.trim().toLowerCase(),cty=$('cty').value.trim()||'Australia',when=$('when').value;
   if(!org)return;
   setHash({tab:'org',org,dom,per,...(cty?{cty}:{}),...(mine?{me:mine}:{}),...(when?{when}:{})});
-  G.when=/^\d{4}-\d{2}-\d{2}$/.test(when)?when:'';G.asof=null;MQ.length=0;
+  G.when=/^\d{4}-\d{2}-\d{2}$/.test(when)?when:'';G.asof=null;MQ.length=0;FP.code=null;FP.data=null;drawSites();
   $('c-org').innerHTML='';$('go-org').disabled=true;$('g-wrap').hidden=false;$('g-replay').disabled=true;
   ASKED.clear();ALIAS.clear();ALIAS.set('o:'+norm(org),'origin');gReset();G.budget=60;G.maxDepth=5;
   const root=addNode({id:'origin',label:org,kind:'origin',status:'attention',by:'you named it'});
@@ -1018,19 +1018,25 @@ function drawMap(){
   $('m-edges').innerHTML=es.map(([a,b,e])=>{const [x1,y1]=pos.get(a),[x2,y2]=pos.get(b),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,bend=Math.min(80,len*.25);
     const cx=mx-dy/len*bend,cy=my+dx/len*bend,cls='me'+(a==='origin'?' from-origin':'')+(on.has(a)&&on.has(b)?' on':'')+(!inReach(G.nodes.get(b))?' out':'');
     return `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#m-arrow)"><title>${esc(G.nodes.get(a).label)} → ${esc(G.nodes.get(b).label)}${e.label?': '+esc(e.label):''}</title></path>`}).join('');
-  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=n.kind==='origin'?11:7,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label;
+  // On a narrow screen the 1000-unit map is drawn small: dots and labels grow so they stay readable.
+  const K=mapK();
+  const boxes=[],showLbl=new Set();
+  placed.slice().sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.id===G.sel)-(a.id===G.sel)||(b.money?1:0)-(a.money?1:0)).forEach(n=>{
+    const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,t=Math.min(n.label.length,22),w=t*14*K*.56,h=16*K,left=x>700,x0=left?x-r-5-w:x+r+5,bx=[x0,y-h*.7,x0+w,y+h*.3];
+    if(n.kind==='origin'||n.id===G.sel||!boxes.some(o=>bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1])){boxes.push(bx);showLbl.add(n.id)}});
+  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label,left=x>700;
     const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''} ${inReach(n)?'':'out'} ${n.money&&n.money.relative_pct!=null&&n.money.relative_pct<=-2?'down':''}`;
     return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
       (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
-      `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/><text x="${(x+r+5).toFixed(1)}" y="${(y+5).toFixed(1)}">${esc(lbl)}</text>`+
+      `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${(left?x-r-5:x+r+5).toFixed(1)}" y="${(y+5*K).toFixed(1)}" style="font-size:${(14*K).toFixed(1)}px;stroke-width:${(4*K).toFixed(1)}px"${left?' text-anchor="end"':''}${showLbl.has(n.id)?'':' class="hid"'}>${esc(lbl)}</text>`+
       `<title>${esc(n.label)}: registered office ${esc(n.addr||'')} (${esc(n.loc.label)})</title></g>`}).join('');
   $('m-nodes').querySelectorAll('.mn').forEach(g=>{const go=()=>{G.userSel=true;select(g.dataset.id)};g.onclick=go;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
   const btn=n=>`<button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button>`;
   const byCc={};abroad.forEach(n=>{const c=((n.loc&&n.loc.abroad)||n.country||'?').toUpperCase().slice(0,2);(byCc[c]=byCc[c]||[]).push(n)});
   $('m-abroad').innerHTML=abroad.length?Object.keys(byCc).sort().map(c=>`<div class="cc">${esc(c)}</div>${byCc[c].map(btn).join(', ')}`).join(''):'None found yet.';
   $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} with no registered office in the answers yet (not asked within the question budget, or not found in the register): ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
-  renderReach(orgs);renderMoney(orgs);asofRange();
-  document.querySelectorAll('#m-abroad button,#m-unplaced button,#m-money button').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
+  renderReach(orgs);renderMoney(orgs);asofRange();renderFoot(orgs);
+  document.querySelectorAll('#m-abroad button,#m-unplaced button,#m-money button,#m-foot button[data-id]').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
 }
 
 // ---- Order, scenario and look-back.
@@ -1080,6 +1086,8 @@ function pumpMoney(){while(M.active<4&&MQ.length){const n=MQ.shift();M.active++;
   const q=G.when?`Is ${n.label} listed on the ASX, and how did its shares move after ${G.when}?`:`Is ${n.label} listed on the ASX, and how large is it?`;
   const li=logQ(q,'asx-share-price · /reaction (AdversarialEval), asked directly: no Telegraph intent covers it','wait','asking…'),t0=performance.now();
   ask('asx-share-price','/reaction',{company:n.label,...(G.when?{date:G.when,days:10}:{})}).then(r=>{const b=r.body||{};
+    if(b.asx_code&&!n.addr&&b.head_office){n.addr=b.head_office;n.loc=locate(b.head_office,'Australia');n.facts.push(`Head office given to the ASX: ${esc(b.head_office)}`)}
+    if(b.asx_code&&FP.index&&FP.index[b.asx_code]){n.sites=b.asx_code;if(!FP.code||n.kind==='origin')showSites(b.asx_code)}
     if(b.asx_code){n.money=b;n.facts.push(`Listed on the ASX as <strong>${esc(b.asx_code)}</strong> (${esc(b.company||'')}), ${esc(b.industry||'')}${b.market_cap_aud?`, ${bn(b.market_cap_aud)} market value`:''}${b.move_pct!=null?`; ${esc(b.answer)}`:''}`);
       setLog(li,'ok',`${Math.round(performance.now()-t0)} ms · ${b.asx_code}`)}else setLog(li,'skip','not listed')}).catch(e=>setLog(li,'bad',String(e)))
    .finally(()=>{M.active--;scheduleMap();pumpMoney()})}
@@ -1110,4 +1118,54 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
     box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.w);show('org');$('org').value=x.org;$('dom').value='';$('per').value='last 24 months';$('cty').value='Australia';$('me').value='';$('when').value=x.when;runOrg();$('g-wrap').scrollIntoView({behavior:'smooth'})});
     localStorage.setItem('cascade-seen',w.updated);
   }catch(e){$('w-upd').textContent='The watch feed could not be read.'}})();
+
+// ---- Where it operates: the affected company's sites in Australia, from OpenStreetMap (built by
+// tools/build_sites.py into /data/sites/<CODE>.json). States are shaded by their share of the sites.
+// A site is where exposure is, not a measured impact.
+const FP={index:null,code:null,data:null,cache:{}};
+function mapK(){const w=($('m-svg')&&$('m-svg').clientWidth)||1000;return Math.max(1,Math.min(2.6,640/w))}
+let MK=0;addEventListener('resize',()=>{const k=mapK();if(Math.abs(k-MK)>.15){MK=k;drawSites();scheduleMap()}});
+fetch('/data/sites/index.json').then(r=>r.json()).then(j=>{FP.index=j.companies||{};G.nodes.forEach(n=>{if(n.money&&FP.index[n.money.asx_code]){n.sites=n.money.asx_code;if(!FP.code)showSites(n.sites)}})}).catch(()=>{FP.index={}});
+async function showSites(code){FP.code=code;
+  try{FP.data=FP.cache[code]||(FP.cache[code]=await fetch(`/data/sites/${code}.json`).then(r=>r.json()))}catch(e){FP.data=null}
+  if(FP.code===code){drawSites();scheduleMap()}}
+function drawSites(){const g=$('m-sites'),st=$('m-states');if(!g||!st)return;mapStates();
+  const paths=[...st.querySelectorAll('path.st')],d=FP.data;
+  paths.forEach(p=>{p.classList.remove('sh');p.style.fill='';p.removeAttribute('data-share')});
+  if(!d||!d.sites||!d.sites.length){g.innerHTML='';FP.by=null;return}
+  const by=new Array(paths.length).fill(0),pt=$('m-svg').createSVGPoint(),q=(2.6*Math.min(mapK(),1.8)).toFixed(1);let dots='';
+  d.sites.forEach(([la,lo])=>{const [x,y]=MP(la,lo);dots+=`M${x.toFixed(1)} ${y.toFixed(1)}h${q}v${q}h-${q}z`;pt.x=x;pt.y=y;
+    const i=paths.findIndex(p=>p.isPointInFill(pt));if(i>=0)by[i]++});
+  const tot=by.reduce((a,b)=>a+b,0)||1,mx=Math.max(...by)||1;
+  paths.forEach((p,i)=>{if(by[i]){p.classList.add('sh');p.style.fill=`rgba(232,85,39,${(.08+.42*by[i]/mx).toFixed(3)})`;
+    p.querySelector('title').textContent=`${AU_MAP.states[i].name}: ${by[i]} of ${d.total} mapped sites of ${d.company} (${Math.round(100*by[i]/tot)}%)`}});
+  g.innerHTML=`<path class="sites" d="${dots}"/>`;FP.by=AU_MAP.states.map((s,i)=>[s.code,s.name,by[i]]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2])}
+function renderFoot(orgs){const el=$('m-foot');if(!el)return;
+  const L=orgs.filter(n=>n.sites);const seen=new Set(),U=L.filter(n=>!seen.has(n.sites)&&seen.add(n.sites));
+  if(!U.length){el.innerHTML=FP.index&&Object.keys(FP.index).length?'No listed company in this cascade has mapped sites yet.':'Loading site data…';return}
+  const d=FP.data,tot=(FP.by||[]).reduce((a,x)=>a+x[2],0)||1;
+  el.innerHTML=`<div class="fpick">${U.map(n=>`<button type="button" data-site="${esc(n.sites)}" aria-pressed="${n.sites===FP.code}">${esc(n.label)} (${FP.index[n.sites].total})</button>`).join('')}</div>`+
+    (d&&d.code===FP.code?`<p style="margin:0 0 6px"><b>${esc(d.company)}</b>: ${d.total.toLocaleString()} mapped sites in Australia${d.brands.length?` (${d.brands.slice(0,4).map(b=>`${esc(b)} ${d.counts[b]}`).join(', ')}${d.brands.length>4?', …':''})`:''}.</p>`+
+      (FP.by||[]).map(([c,nm,v])=>`<div class="fbar"><span>${esc(c)}</span><i style="width:${(100*v/tot).toFixed(1)}%" title="${esc(nm)}"></i><span>${Math.round(100*v/tot)}%</span></div>`).join('')+
+      `<p class="muted" style="font-size:12.5px;margin-top:6px">Sites © OpenStreetMap contributors (ODbL), read ${esc(String(d.osm_base||d.read_at).slice(0,10))}; brands from Wikidata. Where its sites are is where a disruption's exposure falls: not a measured impact, and volunteer mapping varies by region.</p>`:'');
+  el.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>showSites(b.dataset.site))}
+
+// ---- Track record: the backtest of the base-rate forecasts on past ASX cyber disclosures
+// (tools/cascade_history.py) and the live forecasts the watcher logs before outcomes are known.
+(async()=>{const el=$('w-score');if(!el)return;
+  const get=x=>fetch('/data/cascade/'+x,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [h,p]=await Promise.all([get('history.json'),get('predictions.json')]);
+  if(!h&&!p){el.textContent='No forecasts yet.';return}
+  const sc=h&&h.scores||{},Q={underperform:'Shares fall more than 2 points vs the ASX 200 within 5 trading days',follow_up:'Another cyber announcement within 30 days'};
+  const pctx=v=>v==null?'–':Math.round(v*100)+'%',b=v=>v==null?'–':v.toFixed(3);
+  let html='';
+  if(h)html+=`<p style="margin:4px 0">Backtest on <b>${h.incidents.length}</b> cyber disclosures by ${h.companies_read} large ASX companies since ${h.since}. Each forecast uses only the incidents disclosed before it. Lower Brier is better; a coin flip scores 0.250.</p>`+
+    `<div class="tscroll"><table class="stab"><thead><tr><th>Question</th><th>Resolved</th><th>Happened</th><th>Brier</th><th>vs coin flip</th><th>Forecast now</th></tr></thead><tbody>`+
+    Object.keys(Q).map(q=>{const s=sc[q]||{};return `<tr><td data-label="Question">${esc(Q[q])}</td><td class="n" data-label="Resolved">${s.resolved??'–'}</td><td class="n" data-label="Happened">${s.resolved?Math.round(100*s.yes/s.resolved)+'%':'–'}</td><td class="n" data-label="Brier (coin flip 0.250)">${b(s.brier)}</td><td class="n" data-label="Better than a coin flip by">${s.skill_vs_coin==null?'–':(s.skill_vs_coin>0?'+':'')+Math.round(100*s.skill_vs_coin)+'%'}</td><td class="n" data-label="Forecast now">${pctx(s.next_forecast)}</td></tr>`}).join('')+`</tbody></table></div>`;
+  const L=(p&&p.predictions)||[];
+  if(L.length){const ps=p.scores||{};html+=`<p style="margin:10px 0 4px"><b>Live forecasts</b>: ${ps.open||0} open, ${ps.resolved||0} resolved${ps.brier!=null?`, Brier ${b(ps.brier)}`:''}. Each was committed to the repository by the scheduled job before its outcome, so the git history shows it came first.</p>`+
+    `<div class="tscroll"><table class="stab"><thead><tr><th>Incident</th><th>Question</th><th>Forecast</th><th>Logged</th><th>Outcome</th></tr></thead><tbody>`+
+    L.slice().reverse().slice(0,12).map(x=>`<tr><td data-label="Incident">${esc(x.company)} <span class="muted">${esc(x.code)} · ${esc(x.date)}</span></td><td data-label="Question">${esc(Q[x.question]||x.question)}</td><td class="n" data-label="Forecast">${pctx(x.p)}</td><td class="n" data-label="Logged">${esc(String(x.made_at).slice(0,10))}${x.days_known_at_logging?` <span class="muted">(${x.days_known_at_logging} of 5 days closed)</span>`:''}</td><td class="n" data-label="Outcome">${x.outcome==null?'open':(x.outcome?'yes':'no')+` · Brier ${b(x.brier)}`}</td></tr>`).join('')+`</tbody></table></div>`}
+  html+=`<p class="muted" style="font-size:12.5px">The forecast is a base rate that learns in time order, (1 + yes) / (2 + n): simple on purpose, so its score is easy to check. <a href="/data/cascade/history.json">Backtest data</a> · <a href="/data/cascade/predictions.json">forecast log</a>. ${h?esc((h.limits||[])[0]||''):''}</p>`;
+  el.innerHTML=html;el.classList.remove('muted')})();
 })();

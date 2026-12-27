@@ -49,3 +49,8 @@ and revised by each author).
 The Cascade map of Australia (`site-src/au-map.js`, built by `tools/build_au_map.py`) is drawn from
 Natural Earth 1:50m admin-1 states and provinces, which is in the public domain
 (https://www.naturalearthdata.com/about/terms-of-use/).
+
+Where listed companies operate (`site/data/sites/*.json`, built by `tools/build_sites.py`): the
+sites are © OpenStreetMap contributors and that data is made available under the Open Database
+Licence 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); the files in `site/data/sites/` are
+a derived database under the same licence. Company and brand identifiers come from Wikidata (CC0).
