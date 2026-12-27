@@ -172,7 +172,15 @@ def handle(body: dict, f: Fetcher) -> Answer:
                   verified=cap_usd is not None, label="asx-company-facts", confidence=1.0 if cap_usd else 0.5,
                   answer=sent, reason=f"Read from the ASX's company quote and key statistics for {comp.code} ({how}).",
                   evidence=ev, limitations=lim,
-                  extra={"asx_code": comp.code, "industry": comp.industry or None})
+                  extra={"asx_code": comp.code, "industry": comp.industry or None, **_revenue_for(comp.code, body, f)})
+
+
+def _revenue_for(code: str, body: dict, f: Fetcher) -> dict:
+    """Reported annual revenue, for callers that size an outage (Cascade's Follow the money). With
+    `on` (YYYY-MM-DD) the last financial year that ended before that day is used, for replay."""
+    from .asxquote import _revenue
+    on = str(body.get("on") or body.get("as_of_date") or "")[:10]
+    return _revenue(code, on if re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) else "", f)
 
 
 SERVICE = Service(
