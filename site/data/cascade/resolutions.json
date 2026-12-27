@@ -6,11 +6,147 @@
    "incident": "MOVEit/CL0P breach, 2023",
    "proposition": "Did the 2023 MOVEit data breach compromise more than 2,000 organizations?",
    "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "confirmed",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
+     "routed": false,
+     "miner": {
+      "id": "6309",
+      "name": "fourcast-sports-intelligence",
+      "rank": null
+     },
+     "receipt": {},
+     "cost_usd": 0,
+     "duration_ms": 1213,
+     "outcome": "yes",
+     "accepted": true,
+     "why": "yes, quote verified verbatim in the source",
+     "evidence": {
+      "title": "2023 MOVEit data breach",
+      "quote": "The discovery of this vulnerability triggered a wave of cyberattacks and data breaches. Exploited by the ransomware group CL0P, the flaw enabled unauthorized access to sensitive databases, leading to the compromise of over 2,700 organizations and exposing the personal data of approximately 93.3 million individuals.",
+      "quote_verified": true,
+      "coverage": 1,
+      "source": "wikipedia"
+     }
+    }
+   ],
+   "confirmed_at": "2026-12-27T04:33:13Z"
+  },
+  {
+   "id": "medibank-2022-exfiltration",
+   "incident_id": null,
+   "incident": "Medibank cyber incident, 13 Oct 2022",
+   "proposition": "Did the 2022 Medibank cyberattack exfiltrate personal and health information?",
+   "origin": "seed",
+   "created": "2026-12-27T04:33:13Z",
+   "status": "confirmed",
+   "checks": [
+    {
+     "at": "2026-12-27T04:33:13Z",
+     "routed": false,
+     "miner": {
+      "id": "6309",
+      "name": "fourcast-sports-intelligence",
+      "rank": null
+     },
+     "receipt": {},
+     "cost_usd": 0,
+     "duration_ms": 3489,
+     "outcome": "yes",
+     "accepted": true,
+     "why": "yes, quote verified verbatim in the source",
+     "evidence": {
+      "title": "Medibank",
+      "quote": "Approximately 520 GB of data was exfiltrated between late August and 13 October 2022, including personal and health information later published on the dark web in November–December 2022.",
+      "quote_verified": true,
+      "coverage": 1,
+      "source": "wikipedia"
+     }
+    }
+   ],
+   "confirmed_at": "2026-12-27T04:33:13Z"
+  },
+  {
+   "id": "medibank-2022-darkweb",
+   "incident_id": null,
+   "incident": "Medibank cyber incident, 13 Oct 2022",
+   "proposition": "Did the Medibank attackers publish stolen data on the dark web?",
+   "origin": "seed",
+   "created": "2026-12-27T04:33:13Z",
+   "status": "confirmed",
+   "checks": [
+    {
+     "at": "2026-12-27T04:33:13Z",
+     "routed": false,
+     "miner": {
+      "id": "6309",
+      "name": "fourcast-sports-intelligence",
+      "rank": null
+     },
+     "receipt": {},
+     "cost_usd": 0,
+     "duration_ms": 1453,
+     "outcome": "yes",
+     "accepted": true,
+     "why": "yes, quote verified verbatim in the source",
+     "evidence": {
+      "title": "Medibank",
+      "quote": "An attack gained access to Medibanks records using stolen credentials associated with a third-party contractor (remote access to Medibank's GlobalProtect VPN did not require multi-factor authentication (MFA) during the relevant period). Approximately 520 GB of data was exfiltrated between late August and 13 October 2022, including personal and health information later published on the dark web in November–December 2022.",
+      "quote_verified": true,
+      "coverage": 1,
+      "source": "wikipedia"
+     }
+    }
+   ],
+   "confirmed_at": "2026-12-27T04:33:13Z"
+  },
+  {
+   "id": "dpworld-2023-ports",
+   "incident_id": null,
+   "incident": "DP World cyberattack, Nov 2023",
+   "proposition": "Did the November 2023 DP World cyberattack disrupt Australian port operations?",
+   "origin": "seed",
+   "created": "2026-12-27T04:33:13Z",
+   "status": "confirmed",
+   "checks": [
+    {
+     "at": "2026-12-27T04:33:13Z",
+     "routed": false,
+     "miner": {
+      "id": "6309",
+      "name": "fourcast-sports-intelligence",
+      "rank": null
+     },
+     "receipt": {},
+     "cost_usd": 0,
+     "duration_ms": 2159,
+     "outcome": "yes",
+     "accepted": true,
+     "why": "yes, quote verified verbatim in the source",
+     "evidence": {
+      "title": "DP World",
+      "quote": "In November 2023, a cyberattack on DP World paralysed imports and exports in Australia for several days.",
+      "quote_verified": true,
+      "coverage": 1,
+      "source": "wikipedia"
+     }
+    }
+   ],
+   "confirmed_at": "2026-12-27T04:33:13Z"
+  },
+  {
+   "id": "crowdstrike-2024-impact",
+   "incident_id": null,
+   "incident": "CrowdStrike outage, 19 Jul 2024",
+   "proposition": "Did the July 2024 CrowdStrike outage disrupt airlines and hospitals?",
+   "origin": "seed",
+   "created": "2026-12-27T04:33:13Z",
+   "status": "confirmed",
+   "checks": [
+    {
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -24,142 +160,6 @@
      "accepted": true,
      "why": "yes, quote verified verbatim in the source",
      "evidence": {
-      "title": "2023 MOVEit data breach",
-      "quote": "The discovery of this vulnerability triggered a wave of cyberattacks and data breaches. Exploited by the ransomware group CL0P, the flaw enabled unauthorized access to sensitive databases, leading to the compromise of over 2,700 organizations and exposing the personal data of approximately 93.3 million individuals.",
-      "quote_verified": true,
-      "coverage": 1,
-      "source": "wikipedia"
-     }
-    }
-   ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
-  },
-  {
-   "id": "medibank-2022-exfiltration",
-   "incident_id": null,
-   "incident": "Medibank cyber incident, 13 Oct 2022",
-   "proposition": "Did the 2022 Medibank cyberattack exfiltrate personal and health information?",
-   "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
-   "status": "confirmed",
-   "checks": [
-    {
-     "at": "2026-12-27T03:36:56Z",
-     "routed": false,
-     "miner": {
-      "id": "6309",
-      "name": "fourcast-sports-intelligence",
-      "rank": null
-     },
-     "receipt": {},
-     "cost_usd": 0,
-     "duration_ms": 1239,
-     "outcome": "yes",
-     "accepted": true,
-     "why": "yes, quote verified verbatim in the source",
-     "evidence": {
-      "title": "Medibank",
-      "quote": "An attack gained access to Medibanks records using stolen credentials associated with a third-party contractor (remote access to Medibank's GlobalProtect VPN did not require multi-factor authentication (MFA) during the relevant period). Approximately 520 GB of data was exfiltrated between late August and 13 October 2022, including personal and health information later published on the dark web in November–December 2022.",
-      "quote_verified": true,
-      "coverage": 1,
-      "source": "wikipedia"
-     }
-    }
-   ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
-  },
-  {
-   "id": "medibank-2022-darkweb",
-   "incident_id": null,
-   "incident": "Medibank cyber incident, 13 Oct 2022",
-   "proposition": "Did the Medibank attackers publish stolen data on the dark web?",
-   "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
-   "status": "confirmed",
-   "checks": [
-    {
-     "at": "2026-12-27T03:36:56Z",
-     "routed": false,
-     "miner": {
-      "id": "6309",
-      "name": "fourcast-sports-intelligence",
-      "rank": null
-     },
-     "receipt": {},
-     "cost_usd": 0,
-     "duration_ms": 1074,
-     "outcome": "yes",
-     "accepted": true,
-     "why": "yes, quote verified verbatim in the source",
-     "evidence": {
-      "title": "Medibank",
-      "quote": "An attack gained access to Medibanks records using stolen credentials associated with a third-party contractor (remote access to Medibank's GlobalProtect VPN did not require multi-factor authentication (MFA) during the relevant period). Approximately 520 GB of data was exfiltrated between late August and 13 October 2022, including personal and health information later published on the dark web in November–December 2022.",
-      "quote_verified": true,
-      "coverage": 1,
-      "source": "wikipedia"
-     }
-    }
-   ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
-  },
-  {
-   "id": "dpworld-2023-ports",
-   "incident_id": null,
-   "incident": "DP World cyberattack, Nov 2023",
-   "proposition": "Did the November 2023 DP World cyberattack disrupt Australian port operations?",
-   "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
-   "status": "confirmed",
-   "checks": [
-    {
-     "at": "2026-12-27T03:36:56Z",
-     "routed": false,
-     "miner": {
-      "id": "6309",
-      "name": "fourcast-sports-intelligence",
-      "rank": null
-     },
-     "receipt": {},
-     "cost_usd": 0,
-     "duration_ms": 1061,
-     "outcome": "yes",
-     "accepted": true,
-     "why": "yes, quote verified verbatim in the source",
-     "evidence": {
-      "title": "DP World",
-      "quote": "In March 2023, sold its shares in Le Havre terminals and consolidate its operations in Marseille-Fos Port by maintaining a 50:50 ownership. In November 2023, a cyberattack on DP World paralysed imports and exports in Australia for several days.",
-      "quote_verified": true,
-      "coverage": 1,
-      "source": "wikipedia"
-     }
-    }
-   ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
-  },
-  {
-   "id": "crowdstrike-2024-impact",
-   "incident_id": null,
-   "incident": "CrowdStrike outage, 19 Jul 2024",
-   "proposition": "Did the July 2024 CrowdStrike outage disrupt airlines and hospitals?",
-   "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
-   "status": "confirmed",
-   "checks": [
-    {
-     "at": "2026-12-27T03:36:56Z",
-     "routed": false,
-     "miner": {
-      "id": "6309",
-      "name": "fourcast-sports-intelligence",
-      "rank": null
-     },
-     "receipt": {},
-     "cost_usd": 0,
-     "duration_ms": 1127,
-     "outcome": "yes",
-     "accepted": true,
-     "why": "yes, quote verified verbatim in the source",
-     "evidence": {
       "title": "2024 CrowdStrike-related IT outages",
       "quote": "The outage disrupted daily life, businesses, and governments around the world. Many industries were affected—airlines, airports, banks, hotels, hospitals, manufacturing, stock markets, broadcasting, gas stations, retail stores, and governmental services, such as emergency services and websites.",
       "quote_verified": true,
@@ -168,7 +168,7 @@
      }
     }
    ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
+   "confirmed_at": "2026-12-27T04:33:13Z"
   },
   {
    "id": "crowdstrike-2024-ransomware-control",
@@ -176,11 +176,11 @@
    "incident": "CrowdStrike outage, 19 Jul 2024",
    "proposition": "Was the 2024 CrowdStrike outage caused by a ransomware attack?",
    "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -189,7 +189,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1683,
+     "duration_ms": 1605,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -203,11 +203,11 @@
    "incident": "Romanian Waters ransomware attack, Dec 2025",
    "proposition": "Did the December 2025 ransomware attack on Romania water utilities disrupt operations?",
    "origin": "seed",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "confirmed",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -216,7 +216,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1649,
+     "duration_ms": 1783,
      "outcome": "yes",
      "accepted": true,
      "why": "yes, quote verified verbatim in the source",
@@ -231,7 +231,7 @@
      }
     }
    ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
+   "confirmed_at": "2026-12-27T04:33:13Z"
   },
   {
    "id": "watch-pps-2026-12-24",
@@ -239,11 +239,11 @@
    "incident": "Praemium Limited, disclosed 2026-12-24",
    "proposition": "Did the cyber incident disclosed by Praemium Limited in December 2026 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "confirmed",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -252,7 +252,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1610,
+     "duration_ms": 1519,
      "outcome": "yes",
      "accepted": true,
      "why": "yes, quote verified verbatim in the source",
@@ -260,14 +260,14 @@
       "title": "Praemium Powerwrap security incident: timeline, AWS access and what to check | Breach Response",
       "url": "https://breachresponse.com.au/breach-breakdowns/praemium-powerwrap-security-incident",
       "publish_date": "2026-12-25",
-      "quote": "General information only, not legal advice. TL;DR * What happened: Praemium Limited (ASX: PPS) disclosed on 24 December 2026 unauthorised access via compromised access credentials to a secondary AWS data environment for its Powerwrap solution.",
+      "quote": "TL;DR * What happened: Praemium Limited (ASX: PPS) disclosed on 24 December 2026 unauthorised access via compromised access credentials to a secondary AWS data environment for its Powerwrap solution.",
       "quote_verified": true,
       "coverage": 0.875,
       "source": "parallel"
      }
     }
    ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
+   "confirmed_at": "2026-12-27T04:33:13Z"
   },
   {
    "id": "watch-nhf-2026-12-22",
@@ -275,11 +275,11 @@
    "incident": "NIB Holdings Limited, disclosed 2026-12-22",
    "proposition": "Did the cyber incident disclosed by NIB Holdings Limited in December 2026 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -288,7 +288,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1486,
+     "duration_ms": 1388,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -302,11 +302,11 @@
    "incident": "Qantas Airways Limited, disclosed 2025-07-02",
    "proposition": "Did the cyber incident disclosed by Qantas Airways Limited in July 2025 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -315,7 +315,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1590,
+     "duration_ms": 1905,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -329,11 +329,11 @@
    "incident": "Latitude Group Holdings Limited, disclosed 2023-03-16",
    "proposition": "Did the cyber incident disclosed by Latitude Group Holdings Limited in March 2023 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "confirmed",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -342,7 +342,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 2212,
+     "duration_ms": 1572,
      "outcome": "yes",
      "accepted": true,
      "why": "yes, quote verified verbatim in the source",
@@ -350,14 +350,14 @@
       "title": "Latitude Cybercrime Update",
       "url": "https://investors.latitudefinancial.com.au/DownloadFile.axd?file=/Report/ComNews/20230526/02669910.pdf",
       "publish_date": "2023-05-25",
-      "quote": "Any further information will be provided subject to the terms and conditions contained in this Important Notice and Disclaimer. # **Bob Belan Managing Director & CEO** # **Paul Varro Chief Financial Officer** # **Go forward:** • Forensic review of the incident continues • Incident response plan focused on: • **REBOUND** to surpass previous business momentum • **REMEDIATE** affected customers, past customers and applicants via our comprehensive Customer Care Program • **REBUILD** trust through new strategic plan to reach full potential • Continue to fully cooperate with regulator investigations and law enforcement • We are still assessing the anticipated total cost of this incident, including the cost of the support and remediation provided to customers # **March-23 Cyber Attack…Recap and Update** # **What happened:** • Unusual activity was detected in our IT systems • Threat actor obtained privileged credentials via a third-party vendor to access our systems • Personal information of approximately 7.9m customers, past customers and applicants was exfiltrated, including: • ~7.9m driver licence numbers • Personal details such as name, address, telephone and date of birth • Income and expense information used to assess ~900,000 loan applications, including ~308,000 bank account numbers ( _but not passwords_ ) and ~143,000 credit card and credit card account numbers ( _but not card expiry or CVC_ ), the majority of which are expired or closed • A further ~6.1m partial records compromised • A ransom demand was received and declined # **How we responded:** • Immediate action taken to contain the attack • IT platforms taken offline • Enterprise-wide password resets • External cyber-security experts engaged to work alongside our own teams • Relevant authorities notified, including the Australian Cyber Security Centre, Australian Federal Police and regulators • Cyber-insurers notified • Contacting all affected individuals • Dedicated support offered to affected individuals via our comprehensive Customer Care Program • Completed extensive platform assurance reviews before regular business operations were gradually restored over 5-6 weeks • No suspicious activity has been observed in our systems since Thursday 16 March 2023 • Commercial operations now fully restored 5 Cybercrime Update May 2023 # **Key metric trends** 6 Cybercrime Update May 2023 ### **Monthly group volume…** $m ### **Monthly group net interest margin…** % of average gross receivables (AGR) ### **Monthly group delinquencies (** **_90+ days past due_** **)…** % Accounts 90+ days past due ### **Monthly group repayment rate…** Excluding credit cards & BNPL, expressed as annualised rate 0 100 200 300 400 500 600 700 800 900 Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 Run rate 8\\.5% 9\\.0% 9\\.5% 10\\.0% 10\\.5% 11\\.0% 11\\.5% 12\\.0% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 0\\.00% 0\\.20% 0\\.40% 0\\.60% 0\\.80% 1\\.00% 1\\.20% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 80% 85% 90% 95% 100% 105% 110% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 Source: Company Data ...",
+      "quote": "# **Bob Belan Managing Director & CEO** # **Paul Varro Chief Financial Officer** # **Go forward:** • Forensic review of the incident continues • Incident response plan focused on: • **REBOUND** to surpass previous business momentum • **REMEDIATE** affected customers, past customers and applicants via our comprehensive Customer Care Program • **REBUILD** trust through new strategic plan to reach full potential • Continue to fully cooperate with regulator investigations and law enforcement • We are still assessing the anticipated total cost of this incident, including the cost of the support and remediation provided to customers # **March-23 Cyber Attack…Recap and Update** # **What happened:** • Unusual activity was detected in our IT systems • Threat actor obtained privileged credentials via a third-party vendor to access our systems • Personal information of approximately 7.9m customers, past customers and applicants was exfiltrated, including: • ~7.9m driver licence numbers • Personal details such as name, address, telephone and date of birth • Income and expense information used to assess ~900,000 loan applications, including ~308,000 bank account numbers ( _but not passwords_ ) and ~143,000 credit card and credit card account numbers ( _but not card expiry or CVC_ ), the majority of which are expired or closed • A further ~6.1m partial records compromised • A ransom demand was received and declined # **How we responded:** • Immediate action taken to contain the attack • IT platforms taken offline • Enterprise-wide password resets • External cyber-security experts engaged to work alongside our own teams • Relevant authorities notified, including the Australian Cyber Security Centre, Australian Federal Police and regulators • Cyber-insurers notified • Contacting all affected individuals • Dedicated support offered to affected individuals via our comprehensive Customer Care Program • Completed extensive platform assurance reviews before regular business operations were gradually restored over 5-6 weeks • No suspicious activity has been observed in our systems since Thursday 16 March 2023 • Commercial operations now fully restored 5 Cybercrime Update May 2023 # **Key metric trends** 6 Cybercrime Update May 2023 ### **Monthly group volume…** $m ### **Monthly group net interest margin…** % of average gross receivables (AGR) ### **Monthly group delinquencies (** **_90+ days past due_** **)…** % Accounts 90+ days past due ### **Monthly group repayment rate…** Excluding credit cards & BNPL, expressed as annualised rate 0 100 200 300 400 500 600 700 800 900 Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 Run rate 8\\.5% 9\\.0% 9\\.5% 10\\.0% 10\\.5% 11\\.0% 11\\.5% 12\\.0% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 0\\.00% 0\\.20% 0\\.40% 0\\.60% 0\\.80% 1\\.00% 1\\.20% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 80% 85% 90% 95% 100% 105% 110% Jan 22 Mar 22 May 22 Jul 22 Sep 22 Nov 22 Jan 23 Mar 23 Source: Company Data ...",
       "quote_verified": true,
       "coverage": 0.9,
       "source": "parallel"
      }
     }
    ],
-   "confirmed_at": "2026-12-27T03:36:56Z"
+   "confirmed_at": "2026-12-27T04:33:13Z"
   },
   {
    "id": "watch-tpg-2022-12-14",
@@ -365,11 +365,11 @@
    "incident": "TPG Telecom Limited, disclosed 2022-12-14",
    "proposition": "Did the cyber incident disclosed by TPG Telecom Limited in December 2022 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -378,7 +378,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1808,
+     "duration_ms": 1753,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -392,11 +392,11 @@
    "incident": "Woolworths Group Limited, disclosed 2022-10-14",
    "proposition": "Did the cyber incident disclosed by Woolworths Group Limited in October 2022 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -405,7 +405,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 2374,
+     "duration_ms": 1578,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -419,11 +419,11 @@
    "incident": "Medibank Private Limited, disclosed 2022-10-13",
    "proposition": "Did the cyber incident disclosed by Medibank Private Limited in October 2022 expose customer data?",
    "origin": "watch",
-   "created": "2026-12-27T03:36:56Z",
+   "created": "2026-12-27T04:33:13Z",
    "status": "open",
    "checks": [
     {
-     "at": "2026-12-27T03:36:56Z",
+     "at": "2026-12-27T04:33:13Z",
      "routed": false,
      "miner": {
       "id": "6309",
@@ -432,7 +432,7 @@
      },
      "receipt": {},
      "cost_usd": 0,
-     "duration_ms": 1525,
+     "duration_ms": 1071,
      "outcome": "unresolved",
      "accepted": false,
      "why": "unresolved: the record does not explicitly confirm it",
@@ -441,7 +441,7 @@
    ]
   }
  ],
- "updated": "2026-12-27T03:36:56Z",
+ "updated": "2026-12-27T04:33:13Z",
  "rule": "A proposition is confirmed or refuted only on evidence verified verbatim in its source. Unresolved is never a no: absence of evidence is not evidence of absence.",
  "summary": {
   "total": 14,
