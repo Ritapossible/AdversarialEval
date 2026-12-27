@@ -759,6 +759,11 @@ function setLog(li,cls,txt){const c=li.querySelector('.chip');c.className='chip 
 const HUBS={own:'Ownership',links:'Suppliers & customers',infra:'Shared providers',checks:'Checks & disclosures'};
 function hub(k){return addNode({id:'hub:'+k,label:HUBS[k],kind:'hub',status:'confirmed',parent:'origin'}).id}
 
+// Asked about a company in Australia, a register answer for an entity registered elsewhere is likely a
+// namesake (IGA, Foodland), so it is kept as a fact but not used to place the company on the map.
+function foreignAnswer(b,juris){if(!/^(au|australia)$/i.test(String(juris||'')))return false;
+  const cc=(String(b.registered_address||'').match(/,\s*([A-Z]{2})\s*$/)||[])[1],j=String(b.jurisdiction||'');
+  return (!!cc&&cc!=='AU')||(!!j&&!/^(au|australia)\b/i.test(j)&&!/^AU-/i.test(j))}
 function qRegistry(n,juris){
   juris=juris||n.country||'';
   if(!juris){logQ(`Who is ${n.label}? (company register)`,'skipped: its country is not known, and Telegraph needs one','skip','skipped');return Promise.resolve()}
@@ -774,7 +779,8 @@ function qRegistry(n,juris){
     // Telegraph's answer named the company but gave no address: the registered office is read from GLEIF directly.
     const g=await ask('company-register-check','/company',{company:n.label,jurisdiction:juris});
     if(g.ok&&g.body.registered_address&&norm(g.body.legal_name)===norm(b.legal_name)){b.registered_address=g.body.registered_address;b.address_from='GLEIF via company-register-check, asked directly (the Telegraph answer had no address)'}}
-  if(b.registered_address){const m=G.nodes.get(n.id);if(m){m.addr=b.registered_address;m.loc=locate(b.registered_address,b.jurisdiction||juris);m.facts.push(`Registered office: ${esc(b.registered_address)}${m.loc&&m.loc.label?` (on the map: ${esc(m.loc.label)})`:''}${b.address_from?` <span class="muted">(${esc(b.address_from)})</span>`:''}`);scheduleMap()}}
+  if(b.registered_address&&foreignAnswer(b,juris)){const m=G.nodes.get(n.id);if(m)m.facts.push(`The register answer named an entity outside ${esc(juris)} (${esc(b.registered_address)}): a possible namesake, so it is not used for the map.`)}
+  else if(b.registered_address){const m=G.nodes.get(n.id);if(m){m.addr=b.registered_address;m.loc=locate(b.registered_address,b.jurisdiction||juris);m.facts.push(`Registered office: ${esc(b.registered_address)}${m.loc&&m.loc.label?` (on the map: ${esc(m.loc.label)})`:''}${b.address_from?` <span class="muted">(${esc(b.address_from)})</span>`:''}`);scheduleMap()}}
   if(b.legal_name)addNode({id:n.id,facts:[`Registered as <strong>${esc(b.legal_name)}</strong>${b.jurisdiction?` (${esc(b.jurisdiction)})`:''}, ${b.active===true?'active':b.active===false?'<strong>not active</strong>':'status unknown'}${b.lei?`, LEI ${esc(b.lei)}`:''}${who}`],status:b.active===false?'attention':n.status});
   if(r.ok&&b.legal_name)qOwnership(n,b.lei,b.legal_name,juris);
   return r})}
@@ -1052,7 +1058,7 @@ function drawMap(){
   const btn=n=>`<button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button>`;
   const byCc={};abroad.forEach(n=>{const c=((n.loc&&n.loc.abroad)||n.country||'?').toUpperCase().slice(0,2);(byCc[c]=byCc[c]||[]).push(n)});
   $('m-abroad').innerHTML=abroad.length?Object.keys(byCc).sort().map(c=>`<div class="cc">${esc(c)}</div>${byCc[c].map(btn).join(', ')}`).join(''):'None found yet.';
-  $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} with no registered office in the answers yet (not asked within the question budget, or not found in the register): ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
+  $('m-unplaced').innerHTML=unplaced.length?`${unplaced.length} organisation${unplaced.length===1?'':'s'} not placed: no registered office (register answers, GLEIF) and no headquarters on record (Wikidata), so nothing is guessed: ${unplaced.slice(0,30).map(btn).join(', ')}${unplaced.length>30?' …':''}`:'Every organisation found is placed.';
   renderReach(orgs);renderMoney(orgs);asofRange();renderFoot(orgs);
   document.querySelectorAll('#m-abroad button,#m-unplaced button,#m-money button,#m-foot button[data-id]').forEach(b=>b.onclick=()=>{G.userSel=true;select(b.dataset.id)});
 }
@@ -1125,7 +1131,7 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
   const q=todo.slice(0,40);q.forEach(n=>n.located=true);const one=()=>{const n=q.shift();if(!n)return Promise.resolve();LOC++;const juris=n.country||'Australia';
     const li=logQ(`Where is ${n.label} registered? (${juris})`,'company-register-check (GLEIF), asked directly for the map: outside the Telegraph question budget','wait','asking…');
     ask('company-register-check','/company',{company:n.label,jurisdiction:juris}).then(r=>{const b=r.body||{};
-      if(r.ok&&b.registered_address){n.addr=b.registered_address;n.loc=locate(b.registered_address,b.jurisdiction||juris);
+      if(r.ok&&b.registered_address&&!foreignAnswer(b,juris)){n.addr=b.registered_address;n.loc=locate(b.registered_address,b.jurisdiction||juris);
         n.facts.push(`Registered office: ${esc(b.registered_address)} <span class="muted">(GLEIF, asked directly for the map${b.legal_name?`: ${esc(b.legal_name)}`:''})</span>`);setLog(li,'ok',(n.loc&&n.loc.label)||'found')}
       else return hqLocate(n,juris).then(ok=>setLog(li,ok?'ok':'skip',ok?(n.loc.label||('abroad: '+n.loc.abroad)):'not found'))}).catch(e=>setLog(li,'bad',String(e))).finally(()=>scheduleMap()).then(one)};
   LOCRUN++;Promise.all([0,1,2,3].map(()=>one())).finally(()=>{LOCRUN--;if(!LOCRUN)placeRest()})}
