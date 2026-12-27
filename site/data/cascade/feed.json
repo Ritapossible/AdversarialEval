@@ -1,6 +1,96 @@
 {
- "updated": "2026-12-26T22:51:13Z",
+ "updated": "2026-12-27T07:05:01Z",
  "changes": [
+  {
+   "type": "forecast",
+   "incident": "WOW-2026-12-04",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Woolworths Group Limited (WOW): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "MP1-2026-12-09",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Megaport Limited (MP1): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "EDV-2026-12-10",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Endeavour Group Limited (EDV): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "WES-2026-12-10",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Wesfarmers Limited (WES): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "ORG-2026-12-14",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Origin Energy Limited (ORG): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "NHF-2026-12-22",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "NIB Holdings Limited (NHF): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "NHF-2026-12-22",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "NIB Holdings Limited (NHF): forecast 36% that its shares fall more than 2 points against the S&P/ASX 200 within 5 trading days"
+  },
+  {
+   "type": "forecast",
+   "incident": "PPS-2026-12-24",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Praemium Limited (PPS): forecast 29% that it makes another cyber announcement within 30 days"
+  },
+  {
+   "type": "forecast",
+   "incident": "PPS-2026-12-24",
+   "at": "2026-12-27T07:05:49Z",
+   "text": "Praemium Limited (PPS): forecast 36% that its shares fall more than 2 points against the S&P/ASX 200 within 5 trading days"
+  },
+  {
+   "type": "new_incident",
+   "incident": "COL-2026-11-16",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Coles Group Limited (COL) disclosed on 2026-11-16: Coles Investigating Cyber Security Incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "WOW-2026-12-04",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Woolworths Group Limited (WOW) disclosed on 2026-12-04: Woolworths Group investigating cyber security incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "MP1-2026-12-09",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Megaport Limited (MP1) disclosed on 2026-12-09: Cyber Security Incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "EDV-2026-12-10",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Endeavour Group Limited (EDV) disclosed on 2026-12-10: Third Party Service Provider Cyber Incident"
+  },
+  {
+   "type": "new_incident",
+   "incident": "WES-2026-12-10",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Wesfarmers Limited (WES) disclosed on 2026-12-10: Wesfarmers cyber security update"
+  },
+  {
+   "type": "new_incident",
+   "incident": "ORG-2026-12-14",
+   "at": "2026-12-27T07:05:01Z",
+   "text": "Origin Energy Limited (ORG) disclosed on 2026-12-14: 1Bill investigating cyber security incident"
+  },
   {
    "type": "new_incident",
    "incident": "PPS-2026-12-24",

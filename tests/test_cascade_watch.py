@@ -35,7 +35,8 @@ class Watch(unittest.TestCase):
                   "Unauthorised access to Hosted Exchange service", "Ransomware attack on systems"):
             self.assertTrue(W.is_incident(h), h)
         for h in ("Acquisition of cyber security business", "Quarterly activities report", "Cyber security investor presentation",
-                  "Change of director's interest notice", "Hackett appointed as director"):
+                  "Change of director's interest notice", "Hackett appointed as director",
+                  "2022 cybercrime event - consumer class action", "Medibank cybercrime event - AIC files proceedings"):
             self.assertFalse(W.is_incident(h), h)
 
     def test_names(self):
@@ -63,8 +64,57 @@ class Watch(unittest.TestCase):
         self.assertEqual(sorted(c["type"] for c in c3), ["market_move", "update"])
         self.assertIn("(was -3.00)", next(c["text"] for c in c3 if c["type"] == "market_move"))
         self.assertEqual(len(s3["incidents"]), 1)  # the update did not become a second incident
+        W.todays = lambda f: [{"code": "PPS", "date": "2027-06-01", "time": "9:00 am", "price_sensitive": True,
+                               "headline": "Cyber incident", "url": "https://www.asx.com.au/c"}]
+        s4, c4 = W.run(s3, None, seed=False)  # five months on: a new incident, not an update
+        self.assertEqual(len(s4["incidents"]), 2)
+        self.assertIn("new_incident", [c["type"] for c in c4])
         self.assertIn("<entry>", W.atom(c3, s3["updated"]))
         json.dumps(s3)
+
+
+class Forecasts(unittest.TestCase):
+    def test_logged_before_outcome_then_resolved_and_scored(self):
+        import datetime as dt
+        history = {"incidents": [{"code": "AAA", "date": "2023-01-01", "outcomes": {"underperform": True, "follow_up": False}},
+                                 {"code": "BBB", "date": "2024-01-01", "outcomes": {"underperform": False, "follow_up": True}},
+                                 {"code": "CCC", "date": "2024-06-01", "outcomes": {"underperform": True, "follow_up": None}}]}
+        state = {"incidents": [{"id": "PPS-2026-12-24", "code": "PPS", "company": "Praemium Limited", "date": "2026-12-24",
+                                "updates": [{"date": "2026-12-24"}]},
+                               {"id": "AAA-2023-01-01", "code": "AAA", "company": "A", "date": "2023-01-01", "updates": []}]}
+        move = {"trading_days": 1, "relative_pct": -3.0}
+        W.five_day = lambda code, date, f: dict(move)
+        preds = {}
+        c1 = W.forecast(state, preds, history, None, today=dt.date(2026, 12, 27))
+        got = {p["question"]: p for p in preds["predictions"]}
+        self.assertEqual(set(got), {"underperform", "follow_up"})  # AAA is decided in the history: no forecast
+        self.assertEqual(got["underperform"]["p"], round((1 + 2) / (2 + 3), 4))  # 2 yes of 3
+        self.assertEqual(got["follow_up"]["p"], 0.5)  # 1 yes of 2
+        self.assertEqual(got["underperform"]["days_known_at_logging"], 1)
+        self.assertEqual([c["type"] for c in c1], ["forecast", "forecast"])
+        self.assertEqual(W.forecast(state, preds, history, None, today=dt.date(2026, 12, 28)), [])  # nothing due
+        move.update(trading_days=5, relative_pct=-4.5)
+        state["incidents"][0]["updates"].append({"date": "2027-01-10"})
+        c3 = W.forecast(state, preds, history, None, today=dt.date(2027, 1, 30))
+        self.assertEqual(sorted(c["type"] for c in c3), ["resolved", "resolved"])
+        got = {p["question"]: p for p in preds["predictions"]}
+        self.assertEqual((got["underperform"]["outcome"], got["underperform"]["brier"]), (True, round((0.6 - 1) ** 2, 4)))
+        self.assertEqual((got["follow_up"]["outcome"], got["follow_up"]["brier"]), (True, 0.25))
+        self.assertEqual(preds["scores"]["resolved"], 2)
+
+
+class Backtest(unittest.TestCase):
+    def test_time_ordered_base_rate_uses_only_earlier_incidents(self):
+        import cascade_history as H
+        incs = [{"date": "2020-01-01", "outcomes": {"underperform": True, "follow_up": None}},
+                {"date": "2021-01-01", "outcomes": {"underperform": False, "follow_up": True}},
+                {"date": "2022-01-01", "outcomes": {"underperform": True, "follow_up": False}}]
+        sc = H.score(incs)
+        self.assertEqual([i["forecasts"]["underperform"] for i in incs], [0.5, round(2 / 3, 4), 0.5])
+        brier = round(((0.5 - 1) ** 2 + (2 / 3 - 0) ** 2 + (0.5 - 1) ** 2) / 3, 4)
+        self.assertEqual((sc["underperform"]["resolved"], sc["underperform"]["brier"]), (3, brier))
+        self.assertEqual(sc["follow_up"]["resolved"], 2)  # an open outcome is not scored
+        self.assertEqual(sc["underperform"]["next_forecast"], 0.6)
 
 
 if __name__ == "__main__":

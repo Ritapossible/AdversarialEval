@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T22:51:13Z",
+ "updated": "2026-12-27T07:05:01Z",
  "rule": "A headline is a disclosure, never a finding of cause.",
  "incidents": [
   {
@@ -34,7 +34,7 @@
     "answer": "PPS closed at 0.625 AUD on 2026-12-23; -2.40% on 2026-12-24 and -2.40% after 1 trading day(s) (to 2026-12-24), -3.05 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Praemium%20Limited&cty=Australia&when=2026-12-24",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "NHF-2026-12-22",
@@ -68,7 +68,241 @@
     "answer": "NHF closed at 7.06 AUD on 2026-12-21; +0.71% on 2026-12-22 and +2.12% after 3 trading day(s) (to 2026-12-24), +0.41 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=NIB%20Holdings%20Limited&cty=Australia&when=2026-12-22",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "ORG-2026-12-14",
+   "code": "ORG",
+   "company": "Origin Energy Limited",
+   "date": "2026-12-14",
+   "headline": "1Bill investigating cyber security incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178265",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-12-14",
+     "headline": "1Bill investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178265",
+     "price_sensitive": false
+    },
+    {
+     "date": "2026-12-16",
+     "headline": "Origin investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179412",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "ORIGIN ENERGY LIMITED",
+    "industry": "Utilities",
+    "market_cap_aud": 21413753551.0,
+    "base_date": "2026-12-11",
+    "base_close": 12.69,
+    "end_date": "2026-12-24",
+    "trading_days": 9,
+    "day_pct": -2.6,
+    "move_pct": -1.89,
+    "index_move_pct": 1.71,
+    "relative_pct": -3.6,
+    "answer": "ORG closed at 12.69 AUD on 2026-12-11; -2.60% on 2026-12-14 and -1.89% after 9 trading day(s) (to 2026-12-24), -3.60 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Origin%20Energy%20Limited&cty=Australia&when=2026-12-14",
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "WES-2026-12-10",
+   "code": "WES",
+   "company": "Wesfarmers Limited",
+   "date": "2026-12-10",
+   "headline": "Wesfarmers cyber security update",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177547",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-12-10",
+     "headline": "Wesfarmers cyber security update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177547",
+     "price_sensitive": false
+    },
+    {
+     "date": "2026-12-14",
+     "headline": "Wesfarmers cyber security update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178464",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "WESFARMERS LIMITED",
+    "industry": "Consumer Discretionary Distribution & Retail",
+    "market_cap_aud": 85302930587.0,
+    "base_date": "2026-12-09",
+    "base_close": 75.33,
+    "end_date": "2026-12-23",
+    "trading_days": 10,
+    "day_pct": -0.6,
+    "move_pct": -0.28,
+    "index_move_pct": -1.28,
+    "relative_pct": 1.0,
+    "answer": "WES closed at 75.33 AUD on 2026-12-09; -0.60% on 2026-12-10 and -0.28% after 10 trading day(s) (to 2026-12-23), +1.00 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Wesfarmers%20Limited&cty=Australia&when=2026-12-10",
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "EDV-2026-12-10",
+   "code": "EDV",
+   "company": "Endeavour Group Limited",
+   "date": "2026-12-10",
+   "headline": "Third Party Service Provider Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177290",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-12-10",
+     "headline": "Third Party Service Provider Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177290",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "ENDEAVOUR GROUP LIMITED",
+    "industry": "Consumer Staples Distribution & Retail",
+    "market_cap_aud": 5746322154.0,
+    "base_date": "2026-12-09",
+    "base_close": 3.26,
+    "end_date": "2026-12-23",
+    "trading_days": 10,
+    "day_pct": -1.53,
+    "move_pct": -1.84,
+    "index_move_pct": -1.28,
+    "relative_pct": -0.56,
+    "answer": "EDV closed at 3.26 AUD on 2026-12-09; -1.53% on 2026-12-10 and -1.84% after 10 trading day(s) (to 2026-12-23), -0.56 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Endeavour%20Group%20Limited&cty=Australia&when=2026-12-10",
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "MP1-2026-12-09",
+   "code": "MP1",
+   "company": "Megaport Limited",
+   "date": "2026-12-09",
+   "headline": "Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176805",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-12-09",
+     "headline": "Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176805",
+     "price_sensitive": true
+    }
+   ],
+   "reaction": {
+    "company": "MEGAPORT LIMITED",
+    "industry": "Software & Services",
+    "market_cap_aud": 3950628181.0,
+    "base_date": "2026-12-08",
+    "base_close": 12.09,
+    "end_date": "2026-12-22",
+    "trading_days": 10,
+    "day_pct": 12.74,
+    "move_pct": 30.93,
+    "index_move_pct": -2.68,
+    "relative_pct": 33.61,
+    "answer": "MP1 closed at 12.09 AUD on 2026-12-08; +12.74% on 2026-12-09 and +30.93% after 10 trading day(s) (to 2026-12-22), +33.61 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Megaport%20Limited&cty=Australia&when=2026-12-09",
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "WOW-2026-12-04",
+   "code": "WOW",
+   "company": "Woolworths Group Limited",
+   "date": "2026-12-04",
+   "headline": "Woolworths Group investigating cyber security incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-12-04",
+     "headline": "Woolworths Group investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164",
+     "price_sensitive": false
+    },
+    {
+     "date": "2026-12-08",
+     "headline": "Woolworths investigating further cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176388",
+     "price_sensitive": true
+    },
+    {
+     "date": "2026-12-14",
+     "headline": "Further update on criminal cyber incidents",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178295",
+     "price_sensitive": true
+    },
+    {
+     "date": "2026-12-16",
+     "headline": "Further update on criminal cyber incidents",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179588",
+     "price_sensitive": true
+    }
+   ],
+   "reaction": {
+    "company": "WOOLWORTHS GROUP LIMITED",
+    "industry": "Consumer Staples Distribution & Retail",
+    "market_cap_aud": 44576154516.0,
+    "base_date": "2026-12-03",
+    "base_close": 42.0,
+    "end_date": "2026-12-17",
+    "trading_days": 10,
+    "day_pct": 0.0,
+    "move_pct": -14.86,
+    "index_move_pct": -4.35,
+    "relative_pct": -10.51,
+    "answer": "WOW closed at 42.0 AUD on 2026-12-03; +0.00% on 2026-12-04 and -14.86% after 10 trading day(s) (to 2026-12-17), -10.51 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Woolworths%20Group%20Limited&cty=Australia&when=2026-12-04",
+   "checked": "2026-12-27T07:05:01Z"
+  },
+  {
+   "id": "COL-2026-11-16",
+   "code": "COL",
+   "company": "Coles Group Limited",
+   "date": "2026-11-16",
+   "headline": "Coles Investigating Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03165825",
+   "found_by": "company announcement list",
+   "first_seen": "2026-12-27T07:05:01Z",
+   "updates": [
+    {
+     "date": "2026-11-16",
+     "headline": "Coles Investigating Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03165825",
+     "price_sensitive": false
+    }
+   ],
+   "reaction": {
+    "company": "COLES GROUP LIMITED",
+    "industry": "Consumer Staples Distribution & Retail",
+    "market_cap_aud": 32284135766.0,
+    "base_date": "2026-11-13",
+    "base_close": 22.24,
+    "end_date": "2026-11-27",
+    "trading_days": 10,
+    "day_pct": -0.09,
+    "move_pct": -1.48,
+    "index_move_pct": -2.74,
+    "relative_pct": 1.26,
+    "answer": "COL closed at 22.24 AUD on 2026-11-13; -0.09% on 2026-11-16 and -1.48% after 10 trading day(s) (to 2026-11-27), +1.26 points against the S&P/ASX 200."
+   },
+   "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Coles%20Group%20Limited&cty=Australia&when=2026-11-16",
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "QAN-2025-07-02",
@@ -102,7 +336,7 @@
     "answer": "QAN closed at 10.76 AUD on 2025-07-01; -2.23% on 2025-07-02 and +1.30% after 10 trading day(s) (to 2025-07-15), +0.26 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Qantas%20Airways%20Limited&cty=Australia&when=2025-07-02",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "LFS-2023-03-16",
@@ -172,7 +406,7 @@
     "answer": "LFS closed at 1.205 AUD on 2023-03-15; +0.00% on 2023-03-16 and -3.73% after 10 trading day(s) (to 2023-03-29), -3.47 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Latitude%20Group%20Holdings%20Limited&cty=Australia&when=2023-03-16",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "TPG-2022-12-14",
@@ -206,7 +440,7 @@
     "answer": "TPG closed at 5.07 AUD on 2022-12-13; -2.76% on 2022-12-14 and -3.75% after 10 trading day(s) (to 2022-12-29), -1.21 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=TPG%20Telecom%20Limited&cty=Australia&when=2022-12-14",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "WOW-2022-10-14",
@@ -240,7 +474,7 @@
     "answer": "WOW closed at 32.91 AUD on 2022-10-13; +2.58% on 2022-10-14 and -1.06% after 10 trading day(s) (to 2022-10-27), -4.11 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Woolworths%20Group%20Limited&cty=Australia&when=2022-10-14",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   },
   {
    "id": "MPL-2022-10-13",
@@ -319,39 +553,9 @@
      "price_sensitive": false
     },
     {
-     "date": "2023-02-07",
-     "headline": "Cybercrime - class action",
-     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02629063",
-     "price_sensitive": false
-    },
-    {
-     "date": "2023-03-29",
-     "headline": "Cybercrime - shareholder class action",
-     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02648994",
-     "price_sensitive": false
-    },
-    {
      "date": "2023-04-28",
      "headline": "Cybercrime update - Deloitte incident review",
      "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02659173",
-     "price_sensitive": false
-    },
-    {
-     "date": "2023-05-05",
-     "headline": "Cybercrime - consumer class action",
-     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02662746",
-     "price_sensitive": false
-    },
-    {
-     "date": "2023-06-29",
-     "headline": "Cybercrime - shareholder class action",
-     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02681192",
-     "price_sensitive": false
-    },
-    {
-     "date": "2024-06-05",
-     "headline": "Medibank cybercrime event - AIC files proceedings",
-     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02815029",
      "price_sensitive": false
     }
    ],
@@ -370,7 +574,7 @@
     "answer": "MPL closed at 3.52 AUD on 2022-10-12; +0.00% on 2022-10-13 and -18.47% after 10 trading day(s) (to 2022-10-26), -20.93 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Medibank%20Private%20Limited&cty=Australia&when=2022-10-13",
-   "checked": "2026-12-26T22:51:13Z"
+   "checked": "2026-12-27T07:05:01Z"
   }
  ]
 }

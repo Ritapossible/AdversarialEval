@@ -1,0 +1,689 @@
+{
+ "updated": "2026-12-27T07:02:02Z",
+ "method": "Backtest: each forecast is the base rate of the incidents disclosed before it, p = (1 + yes) / (2 + n), scored with the Brier score against what happened. A coin flip scores 0.25; lower is better.",
+ "companies_read": 151,
+ "since": 2019,
+ "questions": {
+  "underperform": {
+   "text": "Will the shares fall more than 2 points against the S&P/ASX 200 over the 5 trading days from the disclosure?",
+   "horizon_trading_days": 5,
+   "threshold_points": -2.0
+  },
+  "follow_up": {
+   "text": "Will the company make another cyber announcement within 30 days?",
+   "horizon_days": 30
+  }
+ },
+ "scores": {
+  "underperform": {
+   "question": "Will the shares fall more than 2 points against the S&P/ASX 200 over the 5 trading days from the disclosure?",
+   "resolved": 20,
+   "yes": 7,
+   "brier": 0.2588,
+   "brier_coin_flip": 0.25,
+   "skill_vs_coin": -0.035,
+   "next_forecast": 0.3636
+  },
+  "follow_up": {
+   "question": "Will the company make another cyber announcement within 30 days?",
+   "resolved": 15,
+   "yes": 4,
+   "brier": 0.2338,
+   "brier_coin_flip": 0.25,
+   "skill_vs_coin": 0.065,
+   "next_forecast": 0.2941
+  }
+ },
+ "limits": [
+  "Companies are today's largest by market value: those that shrank or delisted are missing (survivorship).",
+  "A headline with cyber words is a disclosure, not a measured breach.",
+  "Share moves are market facts, not evidence of cause."
+ ],
+ "incidents": [
+  {
+   "code": "NHF",
+   "date": "2026-12-22",
+   "headline": "Cyber Update",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03181912",
+   "last": "2026-12-22",
+   "announcements": [
+    {
+     "date": "2026-12-22",
+     "headline": "Cyber Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03181912"
+    }
+   ],
+   "company": "NIB Holdings Limited",
+   "outcomes": {
+    "underperform": null,
+    "follow_up": null,
+    "relative_pct_5d": 0.41,
+    "relative_pct_10d": 0.41
+   },
+   "forecasts": {
+    "underperform": 0.3636,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "ORG",
+   "date": "2026-12-14",
+   "headline": "1Bill investigating cyber security incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178265",
+   "last": "2026-12-16",
+   "announcements": [
+    {
+     "date": "2026-12-14",
+     "headline": "1Bill investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178265"
+    },
+    {
+     "date": "2026-12-16",
+     "headline": "Origin investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179412"
+    }
+   ],
+   "company": "Origin Energy Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": null,
+    "relative_pct_5d": -2.34,
+    "relative_pct_10d": -3.6
+   },
+   "forecasts": {
+    "underperform": 0.3333,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "WES",
+   "date": "2026-12-10",
+   "headline": "Wesfarmers cyber security update",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177547",
+   "last": "2026-12-14",
+   "announcements": [
+    {
+     "date": "2026-12-10",
+     "headline": "Wesfarmers cyber security update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177547"
+    },
+    {
+     "date": "2026-12-14",
+     "headline": "Wesfarmers cyber security update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178464"
+    }
+   ],
+   "company": "Wesfarmers Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": null,
+    "relative_pct_5d": -0.46,
+    "relative_pct_10d": 1.0
+   },
+   "forecasts": {
+    "underperform": 0.3684,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "EDV",
+   "date": "2026-12-10",
+   "headline": "Third Party Service Provider Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177290",
+   "last": "2026-12-10",
+   "announcements": [
+    {
+     "date": "2026-12-10",
+     "headline": "Third Party Service Provider Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03177290"
+    }
+   ],
+   "company": "Endeavour Group Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": null,
+    "relative_pct_5d": -1.84,
+    "relative_pct_10d": -0.56
+   },
+   "forecasts": {
+    "underperform": 0.35,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "MP1",
+   "date": "2026-12-09",
+   "headline": "Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176805",
+   "last": "2026-12-09",
+   "announcements": [
+    {
+     "date": "2026-12-09",
+     "headline": "Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176805"
+    }
+   ],
+   "company": "Megaport Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": null,
+    "relative_pct_5d": 11.7,
+    "relative_pct_10d": 33.61
+   },
+   "forecasts": {
+    "underperform": 0.3889,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "WOW",
+   "date": "2026-12-04",
+   "headline": "Woolworths Group investigating cyber security incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164",
+   "last": "2026-12-16",
+   "announcements": [
+    {
+     "date": "2026-12-04",
+     "headline": "Woolworths Group investigating cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164"
+    },
+    {
+     "date": "2026-12-08",
+     "headline": "Woolworths investigating further cyber security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176388"
+    },
+    {
+     "date": "2026-12-14",
+     "headline": "Further update on criminal cyber incidents",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178295"
+    },
+    {
+     "date": "2026-12-16",
+     "headline": "Further update on criminal cyber incidents",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179588"
+    }
+   ],
+   "company": "Woolworths Group Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": null,
+    "relative_pct_5d": -6.77,
+    "relative_pct_10d": -10.51
+   },
+   "forecasts": {
+    "underperform": 0.3529,
+    "follow_up": 0.2941
+   }
+  },
+  {
+   "code": "COL",
+   "date": "2026-11-16",
+   "headline": "Coles Investigating Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03165825",
+   "last": "2026-11-16",
+   "announcements": [
+    {
+     "date": "2026-11-16",
+     "headline": "Coles Investigating Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03165825"
+    }
+   ],
+   "company": "Coles Group Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 2.78,
+    "relative_pct_10d": 1.26
+   },
+   "forecasts": {
+    "underperform": 0.375,
+    "follow_up": 0.3125
+   }
+  },
+  {
+   "code": "FPH",
+   "date": "2026-10-22",
+   "headline": "F&P Healthcare statement regarding cyber incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03155420",
+   "last": "2026-10-22",
+   "announcements": [
+    {
+     "date": "2026-10-22",
+     "headline": "F&P Healthcare statement regarding cyber incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03155420"
+    }
+   ],
+   "company": "Fisher & Paykel Healthcare Corporation Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": false,
+    "relative_pct_5d": -5.3,
+    "relative_pct_10d": -6.51
+   },
+   "forecasts": {
+    "underperform": 0.3333,
+    "follow_up": 0.3333
+   }
+  },
+  {
+   "code": "ORG",
+   "date": "2026-07-22",
+   "headline": "Origin investigating potential security incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03117225",
+   "last": "2026-07-23",
+   "announcements": [
+    {
+     "date": "2026-07-22",
+     "headline": "Origin investigating potential security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03117225"
+    },
+    {
+     "date": "2026-07-23",
+     "headline": "Update on data security incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03117632"
+    }
+   ],
+   "company": "Origin Energy Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": true,
+    "relative_pct_5d": -1.57,
+    "relative_pct_10d": -0.34
+   },
+   "forecasts": {
+    "underperform": 0.3571,
+    "follow_up": 0.2857
+   }
+  },
+  {
+   "code": "ALQ",
+   "date": "2026-05-05",
+   "headline": "Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03090344",
+   "last": "2026-05-05",
+   "announcements": [
+    {
+     "date": "2026-05-05",
+     "headline": "Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03090344"
+    }
+   ],
+   "company": "ALS Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 3.3,
+    "relative_pct_10d": 3.89
+   },
+   "forecasts": {
+    "underperform": 0.3846,
+    "follow_up": 0.3077
+   }
+  },
+  {
+   "code": "TPG",
+   "date": "2025-08-19",
+   "headline": "Investigation into iiNet cyber incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02981905",
+   "last": "2025-08-19",
+   "announcements": [
+    {
+     "date": "2025-08-19",
+     "headline": "Investigation into iiNet cyber incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02981905"
+    }
+   ],
+   "company": "TPG Telecom Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": -1.09,
+    "relative_pct_10d": -1.34
+   },
+   "forecasts": {
+    "underperform": 0.4167,
+    "follow_up": 0.3333
+   }
+  },
+  {
+   "code": "QAN",
+   "date": "2025-07-02",
+   "headline": "Qantas Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02964869",
+   "last": "2025-07-02",
+   "announcements": [
+    {
+     "date": "2025-07-02",
+     "headline": "Qantas Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02964869"
+    }
+   ],
+   "company": "Qantas Airways Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": -0.21,
+    "relative_pct_10d": 0.26
+   },
+   "forecasts": {
+    "underperform": 0.4545,
+    "follow_up": 0.3636
+   }
+  },
+  {
+   "code": "EVN",
+   "date": "2024-08-12",
+   "headline": "Cyber Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02838611",
+   "last": "2024-08-12",
+   "announcements": [
+    {
+     "date": "2024-08-12",
+     "headline": "Cyber Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02838611"
+    }
+   ],
+   "company": "Evolution Mining Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 6.26,
+    "relative_pct_10d": 11.68
+   },
+   "forecasts": {
+    "underperform": 0.5,
+    "follow_up": 0.4
+   }
+  },
+  {
+   "code": "APE",
+   "date": "2023-12-29",
+   "headline": "Response to Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02759320",
+   "last": "2024-02-16",
+   "announcements": [
+    {
+     "date": "2023-12-29",
+     "headline": "Response to Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02759320"
+    },
+    {
+     "date": "2024-01-02",
+     "headline": "Cyber Incident Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02759664"
+    },
+    {
+     "date": "2024-02-16",
+     "headline": "Cyber Incident Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02773830"
+    }
+   ],
+   "company": "Eagers Automotive Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": true,
+    "relative_pct_5d": -3.27,
+    "relative_pct_10d": 0.09
+   },
+   "forecasts": {
+    "underperform": 0.4444,
+    "follow_up": 0.3333
+   }
+  },
+  {
+   "code": "MPL",
+   "date": "2023-04-28",
+   "headline": "Cybercrime update - Deloitte incident review",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02659173",
+   "last": "2023-04-28",
+   "announcements": [
+    {
+     "date": "2023-04-28",
+     "headline": "Cybercrime update - Deloitte incident review",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02659173"
+    }
+   ],
+   "company": "Medibank Private Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 2.22,
+    "relative_pct_10d": 0.0
+   },
+   "forecasts": {
+    "underperform": 0.5,
+    "follow_up": 0.375
+   }
+  },
+  {
+   "code": "LFS",
+   "date": "2023-03-16",
+   "headline": "Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02644401",
+   "last": "2023-05-26",
+   "announcements": [
+    {
+     "date": "2023-03-16",
+     "headline": "Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02644401"
+    },
+    {
+     "date": "2023-03-20",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02645651"
+    },
+    {
+     "date": "2023-03-22",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02646507"
+    },
+    {
+     "date": "2023-03-27",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02647908"
+    },
+    {
+     "date": "2023-04-11",
+     "headline": "Cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02652931"
+    },
+    {
+     "date": "2023-05-26",
+     "headline": "Half and Full Year Guidance and Cyber Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02669960"
+    },
+    {
+     "date": "2023-05-26",
+     "headline": "Latitude Cybercrime Update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02669964"
+    }
+   ],
+   "company": "Latitude Group Holdings Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": true,
+    "relative_pct_5d": -6.3,
+    "relative_pct_10d": -3.47
+   },
+   "forecasts": {
+    "underperform": 0.4286,
+    "follow_up": 0.2857
+   }
+  },
+  {
+   "code": "TPG",
+   "date": "2022-12-14",
+   "headline": "Unauthorised access to Hosted Exchange service",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612242",
+   "last": "2022-12-14",
+   "announcements": [
+    {
+     "date": "2022-12-14",
+     "headline": "Unauthorised access to Hosted Exchange service",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612242"
+    }
+   ],
+   "company": "TPG Telecom Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": false,
+    "relative_pct_5d": -3.44,
+    "relative_pct_10d": -1.21
+   },
+   "forecasts": {
+    "underperform": 0.3333,
+    "follow_up": 0.3333
+   }
+  },
+  {
+   "code": "WOW",
+   "date": "2022-10-14",
+   "headline": "MyDeal data breach notification",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02582836",
+   "last": "2022-10-14",
+   "announcements": [
+    {
+     "date": "2022-10-14",
+     "headline": "MyDeal data breach notification",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02582836"
+    }
+   ],
+   "company": "Woolworths Group Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 0.1,
+    "relative_pct_10d": -4.11
+   },
+   "forecasts": {
+    "underperform": 0.4,
+    "follow_up": 0.4
+   }
+  },
+  {
+   "code": "MPL",
+   "date": "2022-10-13",
+   "headline": "Medibank cyber incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02581779",
+   "last": "2022-12-19",
+   "announcements": [
+    {
+     "date": "2022-10-13",
+     "headline": "Medibank cyber incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02581779"
+    },
+    {
+     "date": "2022-10-17",
+     "headline": "Medibank cyber incident and trading update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02583044"
+    },
+    {
+     "date": "2022-10-19",
+     "headline": "Medibank cyber incident update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02584682"
+    },
+    {
+     "date": "2022-10-20",
+     "headline": "Medibank cyber incident update response",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02585188"
+    },
+    {
+     "date": "2022-10-25",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02587199"
+    },
+    {
+     "date": "2022-10-26",
+     "headline": "Medibank cybercrime, business and FY23 outlook update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02588105"
+    },
+    {
+     "date": "2022-11-07",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02594458"
+    },
+    {
+     "date": "2022-11-09",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02595839"
+    },
+    {
+     "date": "2022-12-01",
+     "headline": "Medibank cybercrime update",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02607274"
+    },
+    {
+     "date": "2022-12-14",
+     "headline": "Cybercrime - OAIC representative complaint",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02612189"
+    },
+    {
+     "date": "2022-12-19",
+     "headline": "Cybercrime - Bannister Law OAIC representative complaint",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02614352"
+    }
+   ],
+   "company": "Medibank Private Limited",
+   "outcomes": {
+    "underperform": true,
+    "follow_up": true,
+    "relative_pct_5d": -2.73,
+    "relative_pct_10d": -20.93
+   },
+   "forecasts": {
+    "underperform": 0.25,
+    "follow_up": 0.25
+   }
+  },
+  {
+   "code": "TPG",
+   "date": "2021-05-24",
+   "headline": "TrustedCloud Security Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02377230",
+   "last": "2021-05-24",
+   "announcements": [
+    {
+     "date": "2021-05-24",
+     "headline": "TrustedCloud Security Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02377230"
+    }
+   ],
+   "company": "TPG Telecom Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 2.44,
+    "relative_pct_10d": -0.2
+   },
+   "forecasts": {
+    "underperform": 0.3333,
+    "follow_up": 0.3333
+   }
+  },
+  {
+   "code": "BSL",
+   "date": "2020-05-15",
+   "headline": "BlueScope Response to Cyber Incident",
+   "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02235652",
+   "last": "2020-05-15",
+   "announcements": [
+    {
+     "date": "2020-05-15",
+     "headline": "BlueScope Response to Cyber Incident",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=02235652"
+    }
+   ],
+   "company": "Bluescope Steel Limited",
+   "outcomes": {
+    "underperform": false,
+    "follow_up": false,
+    "relative_pct_5d": 0.33,
+    "relative_pct_10d": 8.57
+   },
+   "forecasts": {
+    "underperform": 0.5,
+    "follow_up": 0.5
+   }
+  }
+ ]
+}

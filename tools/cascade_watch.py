@@ -50,7 +50,8 @@ CYBER = re.compile(r"\bcyber|data breach|unauthori[sz]ed access|ransomware|secur
                    r"cybercrime|malicious (?:activity|actor)|threat actor", re.I)
 # Words that make a cyber headline routine rather than an incident (an investment, a product).
 ROUTINE = re.compile(r"acquisition|investor presentation|contract award|partnership|product launch|"
-                     r"capital raising|placement|appendix|quarterly|half[- ]year|annual report", re.I)
+                     r"capital raising|placement|appendix|quarterly|half[- ]year|annual report|"
+                     r"class action|proceedings|court|settlement|penalt|litigation|lawsuit", re.I)  # legal follow-ups of an old incident
 # Incidents disclosed before the watcher ran, from each company's own ASX announcement list.
 SEED = [("MPL", "2022-10-13", "Medibank cyber incident"),
         ("WOW", "2022-10-14", "MyDeal data breach notification"),
@@ -58,6 +59,7 @@ SEED = [("MPL", "2022-10-13", "Medibank cyber incident"),
         ("LFS", "2023-03-16", "Cyber Incident"),
         ("QAN", "2025-07-02", "Qantas Cyber Incident"),
         ("NHF", "2026-12-22", "Cyber Update")]
+GAP = 90  # days: a cyber headline this long after the last one is a new incident
 MAX_FEED = 200
 MOVE_STEP = 2.0  # points: a reaction that grows this much is reported again
 
@@ -123,18 +125,22 @@ def key(code: str, date: str) -> str:
     return f"{code}-{date}"
 
 
-def run(state: dict, f: Fetcher, seed: bool) -> tuple[dict, list[dict]]:
+def run(state: dict, f: Fetcher, seed: bool, recent: list[tuple[str, str, str]] = ()) -> tuple[dict, list[dict]]:
     inc = {i["id"]: i for i in state.get("incidents", [])}
     changes, t = [], now()
     names = A.directory(f)
     found = [dict(code=c, date=d, headline=h, url=None, price_sensitive=None, how="seed") for c, d, h in SEED] if seed else []
+    # Recent incidents the history scan found on companies' own lists (before the watcher saw them).
+    found += [dict(code=c, date=d, headline=h, url=None, price_sensitive=None, how="company announcement list")
+              for c, d, h in recent]
     try:
         found += [dict(a, how="ASX announcement list") for a in todays(f) if is_incident(a["headline"])]
     except SourceError as e:
         print("discovery skipped:", e, file=sys.stderr)
     for a in found:
-        # An update of an incident already watched is not a new incident.
-        if any(i["code"] == a["code"] and i["date"] <= a["date"] for i in inc.values()):
+        # An update of an incident already watched (within GAP days of it) is not a new incident.
+        if any(i["code"] == a["code"] and 0 <= (dt.date.fromisoformat(a["date"]) - dt.date.fromisoformat(i["date"])).days <= GAP
+               for i in inc.values()):
             continue
         co = names.get(a["code"])
         i = {"id": key(a["code"], a["date"]), "code": a["code"], "company": nice(co.name) if co else a["code"],
@@ -144,7 +150,8 @@ def run(state: dict, f: Fetcher, seed: bool) -> tuple[dict, list[dict]]:
         changes.append({"type": "new_incident", "incident": i["id"], "at": t,
                         "text": f"{i['company']} ({i['code']}) disclosed on {i['date']}: {i['headline']}"})
     for i in inc.values():
-        ups = updates(i["code"], i["date"], f)
+        nxt = min((j["date"] for j in inc.values() if j["code"] == i["code"] and j["date"] > i["date"]), default="9999")
+        ups = [u for u in updates(i["code"], i["date"], f) if u["date"] < nxt]
         if ups and not i.get("url"):
             first = next((u for u in ups if u["date"] <= (dt.date.fromisoformat(i["date"]) + dt.timedelta(days=3)).isoformat()), None)
             if first:
@@ -206,6 +213,88 @@ def notify(changes: list[dict]) -> list[str]:
     return sent
 
 
+# ---------------------------------------------------------------- forecasts, logged before they resolve
+# For each watched incident whose outcome is still open, Cascade logs a forecast for the two questions
+# in tools/cascade_history.py: the time-ordered base rate of every incident resolved so far (the
+# history plus earlier live forecasts). The log is committed by the scheduled job, so git history
+# shows each forecast existed before its outcome. When the horizon passes, it is resolved from
+# public data and scored with the Brier score.
+QUESTIONS = {
+    "underperform": "Will the shares fall more than 2 points against the S&P/ASX 200 over the 5 trading days from the disclosure?",
+    "follow_up": "Will the company make another cyber announcement within 30 days?",
+}
+
+STATEMENT = {"underperform": "its shares fall more than 2 points against the S&P/ASX 200 within 5 trading days",
+             "follow_up": "it makes another cyber announcement within 30 days"}
+
+
+def base_rate(history: dict, live: list[dict], q: str) -> tuple[float, int, int]:
+    rows = [i["outcomes"][q] for i in history.get("incidents", []) if i.get("outcomes", {}).get(q) is not None]
+    rows += [p["outcome"] for p in live if p["question"] == q and p.get("outcome") is not None]
+    yes, n = sum(1 for r in rows if r), len(rows)
+    return round((1 + yes) / (2 + n), 4), yes, n
+
+
+def five_day(code: str, date: str, f: Fetcher) -> dict:
+    st, b = REGISTRY["asx-share-price"].handle(
+        "/reaction", json.dumps({"ticker": code, "date": date, "days": 5}).encode(), f)
+    return b if st == 200 else {}
+
+
+def forecast(state: dict, preds: dict, history: dict, f: Fetcher, today: dt.date | None = None) -> list[dict]:
+    """Log forecasts for open outcomes and resolve the ones that are due. Returns feed changes."""
+    today, t, changes = today or dt.date.today(), now(), []
+    live = preds.setdefault("predictions", [])
+    have = {(p["incident"], p["question"]) for p in live}
+    hist_out = {f"{h['code']}-{h['date']}": h.get("outcomes", {}) for h in history.get("incidents", [])}
+    for i in state.get("incidents", []):
+        d0 = dt.date.fromisoformat(i["date"])
+        for q in QUESTIONS:
+            if (i["id"], q) in have or hist_out.get(i["id"], {}).get(q) is not None:
+                continue  # already forecast, or already decided in the history
+            if q == "follow_up" and (today - d0).days > 30:
+                continue  # already decided: not a forecast
+            known = None
+            if q == "underperform":
+                r = five_day(i["code"], i["date"], f)
+                known = r.get("trading_days") if r.get("relative_pct") is not None else 0
+                if known is not None and known >= 5:
+                    continue
+            p, yes, n = base_rate(history, live, q)
+            rec = {"id": f"{i['id']}:{q}", "incident": i["id"], "code": i["code"], "company": i["company"],
+                   "date": i["date"], "question": q, "text": QUESTIONS[q], "p": p, "made_at": t,
+                   "basis": f"base rate of {n} resolved incidents ({yes} yes), (1 + yes) / (2 + n)",
+                   "days_known_at_logging": known, "outcome": None, "resolved_at": None, "brier": None}
+            live.append(rec)
+            changes.append({"type": "forecast", "incident": i["id"], "at": t,
+                            "text": f"{i['company']} ({i['code']}): forecast {round(p * 100)}% that {STATEMENT[q]}"})
+    for p in live:
+        if p["outcome"] is not None:
+            continue
+        d0 = dt.date.fromisoformat(p["date"])
+        out = None
+        if p["question"] == "underperform":
+            r = five_day(p["code"], p["date"], f)
+            if r.get("trading_days") == 5 and r.get("relative_pct") is not None:
+                out, p["observed"] = r["relative_pct"] < -2.0, r["relative_pct"]
+        elif (today - d0).days > 30:
+            inc = next((i for i in state.get("incidents", []) if i["id"] == p["incident"]), {})
+            out = any(d0 < dt.date.fromisoformat(u["date"]) <= d0 + dt.timedelta(days=30) for u in inc.get("updates", []))
+        if out is not None:
+            p.update(outcome=out, resolved_at=t, brier=round((p["p"] - (1 if out else 0)) ** 2, 4))
+            changes.append({"type": "resolved", "incident": p["incident"], "at": t,
+                            "text": f"{p['company']} ({p['code']}): forecast {round(p['p'] * 100)}%, outcome {'yes' if out else 'no'}, Brier {p['brier']}"})
+    done = [p for p in live if p["brier"] is not None]
+    preds["scores"] = {"resolved": len(done), "open": len(live) - len(done),
+                       "brier": round(sum(p["brier"] for p in done) / len(done), 4) if done else None,
+                       "brier_coin_flip": 0.25}
+    preds["updated"] = t
+    preds["method"] = ("Each forecast is the base rate of every incident resolved before it, logged before its outcome "
+                       "is known and committed to git by the scheduled job; resolved from public data and scored with "
+                       "the Brier score (a coin flip scores 0.25; lower is better).")
+    return changes
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -215,7 +304,14 @@ def main() -> int:
     sp, fp = OUT / "watch.json", OUT / "feed.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     feed = json.loads(fp.read_text()).get("changes", []) if fp.exists() else []
-    new, changes = run(state, HttpFetcher(), a.seed or not state)
+    f = HttpFetcher()
+    pp, hp = OUT / "predictions.json", OUT / "history.json"
+    preds = json.loads(pp.read_text()) if pp.exists() else {}
+    history = json.loads(hp.read_text()) if hp.exists() else {}
+    cut = (dt.date.today() - dt.timedelta(days=45)).isoformat()
+    recent = [(i["code"], i["date"], i["headline"]) for i in history.get("incidents", []) if i["date"] >= cut]
+    new, changes = run(state, f, a.seed or not state, recent)
+    changes += forecast(new, preds, history, f)
     for c in changes:
         print(f"{c['type']:12} {c['text']}")
     if a.dry_run:
@@ -223,6 +319,7 @@ def main() -> int:
         return 0
     feed = (changes[::-1] + feed)[:MAX_FEED]
     sp.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n")
+    pp.write_text(json.dumps(preds, indent=1, ensure_ascii=False) + "\n")
     fp.write_text(json.dumps({"updated": new["updated"], "changes": feed}, indent=1, ensure_ascii=False) + "\n")
     (OUT / "feed.xml").write_text(atom(feed, new["updated"]))
     if changes:
