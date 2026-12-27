@@ -1,0 +1,77 @@
+{
+  "service": "us-share-price",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/us-share-price",
+  "ran_at": "2026-12-27T17:51:21Z",
+  "passed": 8,
+  "total": 8,
+  "skipped": [],
+  "p50_ms": 226,
+  "max_ms": 249,
+  "results": [
+    {
+      "id": "aapl",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 186,
+      "reason": "AAPL 345.67 USD: tradingview and yahoo agree, read 2026-12-27 17:51:20 UTC."
+    },
+    {
+      "id": "msft-question",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 249,
+      "reason": "MSFT 466.63 USD: tradingview and yahoo agree, read 2026-12-27 17:51:20 UTC."
+    },
+    {
+      "id": "googl",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 248,
+      "reason": "GOOGL 292.91 USD: tradingview and yahoo agree, read 2026-12-27 17:51:20 UTC."
+    },
+    {
+      "id": "amzn",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 226,
+      "reason": "AMZN 274.21 USD: tradingview and yahoo agree, read 2026-12-27 17:51:20 UTC."
+    },
+    {
+      "id": "nvda",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 224,
+      "reason": "NVDA 141.83 USD: tradingview and yahoo agree, read 2026-12-27 17:51:21 UTC."
+    },
+    {
+      "id": "nyse-class-share",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 213,
+      "reason": "BRK.B 587.84 USD: tradingview and yahoo agree, read 2026-12-27 17:51:21 UTC."
+    },
+    {
+      "id": "company-name",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 230,
+      "reason": "TSLA 393.52 USD: tradingview and yahoo agree, read 2026-12-27 17:51:21 UTC."
+    },
+    {
+      "id": "unknown-ticker",
+      "endpoint": "/price",
+      "ok": true,
+      "problems": [],
+      "ms": 222,
+      "reason": "Neither feed lists a US dollar price for ZZZQX. Nothing was guessed."
+    }
+  ]
+}

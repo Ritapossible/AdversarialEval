@@ -1,0 +1,101 @@
+{
+  "service": "threat-intel-feeds",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/threat-intel-feeds",
+  "ran_at": "2026-12-27T17:51:26Z",
+  "passed": 11,
+  "total": 11,
+  "skipped": [],
+  "p50_ms": 159,
+  "max_ms": 562,
+  "results": [
+    {
+      "id": "google-dns",
+      "endpoint": "/indicator",
+      "ok": true,
+      "problems": [],
+      "ms": 156,
+      "reason": "8.8.8.8 is not reported as malicious in the feeds checked."
+    },
+    {
+      "id": "cloudflare-dns",
+      "endpoint": "/indicator",
+      "ok": true,
+      "problems": [],
+      "ms": 144,
+      "reason": "1.1.1.1 is not reported as malicious in the feeds checked."
+    },
+    {
+      "id": "tor-exit-listed",
+      "endpoint": "/indicator",
+      "ok": true,
+      "problems": [],
+      "ms": 157,
+      "reason": "185.220.101.4 is reported as malicious (IPsum: 2 blocklists)."
+    },
+    {
+      "id": "wicar-domain",
+      "endpoint": "/indicator",
+      "ok": true,
+      "problems": [],
+      "ms": 562,
+      "reason": "malware.wicar.org is reported as malicious (Cloudflare 1.1.1.2 malware filter, Control D malware filter)."
+    },
+    {
+      "id": "feodo-c2-question",
+      "endpoint": "/indicator",
+      "ok": true,
+      "problems": [],
+      "ms": 137,
+      "reason": "162.243.103.246 is reported as malicious (Feodo Tracker: Emotet C2)."
+    },
+    {
+      "id": "url-google",
+      "endpoint": "/url",
+      "ok": true,
+      "problems": [],
+      "ms": 159,
+      "reason": "https://www.google.com/ is not reported as malicious in the feeds checked."
+    },
+    {
+      "id": "url-example",
+      "endpoint": "/url",
+      "ok": true,
+      "problems": [],
+      "ms": 165,
+      "reason": "https://example.com/ is not reported as malicious in the feeds checked."
+    },
+    {
+      "id": "url-eicar",
+      "endpoint": "/url",
+      "ok": true,
+      "problems": [],
+      "ms": 148,
+      "reason": "http://malware.wicar.org/data/eicar.com is reported as malicious (Cloudflare 1.1.1.2 malware filter, Control D malware filter)."
+    },
+    {
+      "id": "hash-eicar",
+      "endpoint": "/hash",
+      "ok": true,
+      "problems": [],
+      "ms": 513,
+      "reason": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f is reported as malicious (malshare.com)."
+    },
+    {
+      "id": "hash-empty-file",
+      "endpoint": "/hash",
+      "ok": true,
+      "problems": [],
+      "ms": 460,
+      "reason": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 is not reported as malicious in the feeds checked."
+    },
+    {
+      "id": "hash-unknown",
+      "endpoint": "/hash",
+      "ok": true,
+      "problems": [],
+      "ms": 454,
+      "reason": "No source could judge aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa just now, so no verdict is given."
+    }
+  ]
+}

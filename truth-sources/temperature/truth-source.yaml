@@ -1,0 +1,42 @@
+version: '1'
+kind: miner
+id: 0
+slug: truth-metar-temperature
+protocol: generic
+name: Observed air temperature (nearest airport METAR, one fixed rule)
+description: >-
+  Free, public, no-key API. For a city or a latitude,longitude, returns the latest measured air
+  temperature in degrees Celsius at the nearest airport weather station that reported in the
+  last 2 hours, from NOAA's Aviation Weather Center (US government METAR data, public domain).
+  An observation, not a model forecast or a blend. The place is geocoded with Open-Meteo's
+  geocoding API (GeoNames data). Tenths of a degree are used where the METAR carries them.
+  Answers 404 when the place is unknown or no station within 60 km reported. Operated by the
+  contributor; no model output.
+base_url: https://adversarialeval.vercel.app
+auth:
+  type: none
+endpoints:
+  - path: /api/truth_temp
+    external_path: /api/truth_temp
+    method: GET
+    description: >-
+      The current observed air temperature in degrees Celsius at a place. USE THIS for WEATHER_CHECK_TEMPERATURE.
+    intents:
+      - WEATHER_CHECK_TEMPERATURE
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ['*']
+            description: City or place name, or latitude,longitude, e.g. London or 51.5,-0.12.
+intent_mapping:
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /api/truth_temp
+    input:
+      location: { from: location, how: "The city or place exactly as asked, e.g. London." }
+    output:
+      temperature_c: { path: temperature_c }
+semantics:
+  supported_intents:
+    - WEATHER_CHECK_TEMPERATURE

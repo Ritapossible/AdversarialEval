@@ -1,0 +1,69 @@
+{
+  "service": "gas-price-rpc",
+  "version": "1.0.0",
+  "target": "https://adversarialeval.vercel.app/p/gas-price-rpc",
+  "ran_at": "2026-12-27T17:51:23Z",
+  "passed": 7,
+  "total": 7,
+  "skipped": [],
+  "p50_ms": 176,
+  "max_ms": 206,
+  "results": [
+    {
+      "id": "ethereum",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 176,
+      "reason": "ethereum gas 0.0576099 gwei: median of eth_gasPrice from 2 RPC nodes, 2026-12-27T17:51:22Z."
+    },
+    {
+      "id": "ethereum-question",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 138,
+      "reason": "ethereum gas 0.0576099 gwei: median of eth_gasPrice from 2 RPC nodes, 2026-12-27T17:51:22Z."
+    },
+    {
+      "id": "base",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 172,
+      "reason": "base gas 0.006 gwei: median of eth_gasPrice from 2 RPC nodes, 2026-12-27T17:51:22Z."
+    },
+    {
+      "id": "arbitrum-alias",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 192,
+      "reason": "arbitrum gas 0.020021 gwei: median of eth_gasPrice from 2 RPC nodes, 2026-12-27T17:51:22Z."
+    },
+    {
+      "id": "polygon",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 206,
+      "reason": "polygon gas 276.65 gwei: median of eth_gasPrice from 1 RPC node, 2026-12-27T17:51:22Z."
+    },
+    {
+      "id": "bnb-alias",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 186,
+      "reason": "bsc gas 0.05 gwei: median of eth_gasPrice from 2 RPC nodes, 2026-12-27T17:51:23Z."
+    },
+    {
+      "id": "unknown-chain",
+      "endpoint": "/gas",
+      "ok": true,
+      "problems": [],
+      "ms": 176,
+      "reason": "No supported chain found in the request. Supported: ethereum, base, arbitrum, optimism, polygon, bsc, avalanche."
+    }
+  ]
+}
