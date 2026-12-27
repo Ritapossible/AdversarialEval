@@ -132,9 +132,16 @@ The ASX data comes from the ASX's public delayed pages, used with the Telegraph 
 **What it answers.** Give it an organisation that has had an incident (and optionally your own
 domain). Cascade investigates who else is exposed, and how.
 
+![Cascade's map for the Woolworths (MyDeal) incident: states shaded by Woolworths Group's share of its 1,060 mapped sites (NSW 28%, VIC 26%, QLD 23%), each site drawn as a small square, and the organisations the Miners found placed at their registered offices. Beside it, the Where it operates panel with per-state bars and the start of Follow the money](docs/assets/screens/cascade-map-desktop.jpg)
+
+*The map for the Woolworths (MyDeal) example, live on the site. States are shaded by the company's share
+of its mapped sites (OpenStreetMap, ODbL), and dots are the organisations the Miners found, at their
+registered offices. It reflows to one column on phones.*
+
 | Part | What it does |
 |---|---|
 | **Exposure graph** | A left-to-right graph in four bands: suppliers and customers (another builder's Footing Miner, 7039), shared infrastructure providers, ownership (GLEIF Level 2 parents and subsidiaries), and checks (sanctions, regulatory filings, DMARC). Each organisation it finds is asked the same questions in turn, up to 4 links out, within a 24-question budget |
+| **Map** | Where the cascade reaches: each organisation at its registered office (GLEIF, or the head office it gives the ASX). For a listed company, **Where it operates** shades each state by its share of the company's sites, read from OpenStreetMap for every brand the company owns on Wikidata (Woolworths: 1,060 sites; Coles: 1,421; Telstra: 5,621). Former subsidiaries and sites another company now runs are left out |
 | **Your exposure** | Add your own domain, and the graph draws the path from the incident to you through every provider you share with it |
 | **Verification** | Every node is marked confirmed, modelled or unknown. Select one to see the quote, source and date behind each link. A link is evidence of exposure, never of cause |
 | **Asked through Telegraph** | A question with a registered intent goes to Telegraph, and Telegraph's ranking picks the Miner. Each card shows the Miner, its rank, the payment receipt and the signal hash. The details are below |
