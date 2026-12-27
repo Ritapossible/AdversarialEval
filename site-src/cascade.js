@@ -250,13 +250,23 @@ async function runGrid(){
 // (evidence, LEI, DMARC text) only when that Miner gives them. If Telegraph does not answer, the
 // question goes to a Miner's own endpoint instead and the card says so.
 const TG={asked:0,reused:0,usd:0,direct:0,receipts:[],down:null};
+const TGW=[];  // start times of recent Telegraph asks, for the 30-a-minute limit
+async function tgSlot(){for(;;){const now=Date.now();while(TGW.length&&now-TGW[0]>61000)TGW.shift();
+  if(TGW.length<26){TGW.push(now);return}await new Promise(res=>setTimeout(res,61000-(now-TGW[0])+50))}}
 const short=h=>h?String(h).slice(0,10)+'…'+String(h).slice(-6):'';
 async function tg(intent,params,fallback){
   const t0=performance.now();let r=null,j=null;
   // Once Telegraph refuses payment in a run, the rest of the run goes direct instead of waiting on each question.
   if(TG.down){TG.direct++;if(fallback){const d=await fallback();d.tgFail=TG.down;d.tgSkip=true;return d}return {ok:false,status:402,ms:0,body:{error:TG.down.error},request:{intent,params},url:'Telegraph ask · '+intent}}
-  try{r=await fetch('/api/telegraph',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({intent,params}),signal:AbortSignal.timeout(30000)});j=await r.json()}
-  catch(e){j={ok:false,error:String(e)}}
+  // The paying key allows 30 asks a minute: keep under it, and if Telegraph still says the minute is
+  // used up, wait and ask again (up to 3 times) instead of leaving Telegraph for the Miner's endpoint.
+  for(let attempt=0;attempt<4;attempt++){
+    await tgSlot();
+    try{r=await fetch('/api/telegraph',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({intent,params}),signal:AbortSignal.timeout(30000)});j=await r.json()}
+    catch(e){j={ok:false,error:String(e)}}
+    if(j&&j.ok||!/requests a minute|rate limit|too many/i.test((j&&j.error)||''))break;
+    await new Promise(res=>setTimeout(res,15000+attempt*5000));
+  }
   const ms=Math.round(performance.now()-t0);
   if(j&&j.ok){
     TG.asked++;if(j.cached)TG.reused++;else TG.usd+=j.receipt.amount_usd||0;

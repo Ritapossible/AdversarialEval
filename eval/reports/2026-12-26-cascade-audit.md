@@ -148,9 +148,8 @@ Defects found while testing, and fixed:
 
 ## Known limitations
 
-- **Paying account empty (27 Dec).** Telegraph refuses routed questions once the paying account's free escrow runs out: on 27 Dec it read `Insufficient escrow balance: you have $0.000000 effective, this call costs $0.010000`. The app then asks each Miner's own endpoint directly, unpaid, and every card says so. Routing through Telegraph resumes when the account is topped up with test USDC.
-- **Burst throttling.** During a burst of 40 or more new questions, a few get the per-minute limit
-  (6 in the first run, 0 in the 27 Dec re-run). Those are asked from the Miner directly and labelled; none is lost.
+- **Paying account empty (27 Dec, fixed the same day).** Telegraph refused routed questions once the paying account's free escrow ran out (`Insufficient escrow balance: you have $0.000000 effective`), and the app asked each Miner directly, labelled. The owner deposited 10 test USDC at about 17:00 UTC; Telegraph's payment engine took about 5 minutes to see it. The app now also stays under the paying key's 30-asks-a-minute limit and retries a rate-limited question instead of leaving Telegraph: a Woolworths re-run then had 57 of 60 questions answered through Telegraph and no fallbacks.
+- **Burst throttling.** The paying key allows 30 asks a minute. Since 27 Dec the app paces its asks and retries a rate-limited one, so a large run takes a little longer instead of falling back.
 - **Partial locations.** In the first run, 29 of 47 organisations had no registered office in their answers. Either
   the question budget ran out, or Telegraph's register Miner returned no address.
 - **Register answers can name another country's entity.** For example, "Google Cloud" asked in
