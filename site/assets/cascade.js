@@ -1023,15 +1023,23 @@ function drawMap(){
     return `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#m-arrow)"><title>${esc(G.nodes.get(a).label)} → ${esc(G.nodes.get(b).label)}${e.label?': '+esc(e.label):''}</title></path>`}).join('');
   // On a narrow screen the 1000-unit map is drawn small: dots and labels grow so they stay readable.
   const K=mapK();
-  const boxes=[],showLbl=new Set();
+  // Labels go right of their dot, or left if that side is blocked or runs off the map. A label is hidden
+  // (shown on hover) if both sides would cover another label or another organisation's dot.
+  const boxes=[],showLbl=new Set(),side=new Map(),hit=(a,o)=>a[0]<o[2]&&a[2]>o[0]&&a[1]<o[3]&&a[3]>o[1];
+  const dots=placed.map(n=>{const [x,y]=pos.get(n.id),r=((n.kind==='origin'?11:7)+2)*K;return [x-r,y-r,x+r,y+r,n.id]});
   placed.slice().sort((a,b)=>(b.kind==='origin')-(a.kind==='origin')||(b.id===G.sel)-(a.id===G.sel)||(b.money?1:0)-(a.money?1:0)).forEach(n=>{
-    const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,t=Math.min(n.label.length,22),w=t*14*K*.62+4*K,h=18*K,left=x+r+5+w>995,x0=left?x-r-5-w:x+r+5,bx=[Math.min(x0,x-r),y-h*.75,Math.max(x0+w,x+r),y+h*.35];
-    if(n.kind==='origin'||n.id===G.sel||!boxes.some(o=>bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1])){boxes.push(bx);showLbl.add(n.id)}});
-  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label,left=x+r+5+Math.min(n.label.length,22)*14*K*.62+4*K>995;
+    const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,w=Math.min(n.label.length,22)*14*K*.62+4*K,h=18*K;
+    const box=([left,dy])=>{const x0=left?x-r-5-w:x+r+5;return [x0,y+dy-h*.75,x0+w,y+dy+h*.35]};
+    const bad=b=>(b[0]<5||b[2]>995?9:0)+boxes.filter(o=>hit(b,o)).length+dots.filter(d=>d[4]!==n.id&&hit(b,d)).length;
+    const prefer=x+r+5+w>995,c=[[prefer,0],[!prefer,0],[prefer,-h],[prefer,h],[!prefer,-h],[!prefer,h]];
+    const score=c.map(k=>bad(box(k))),best=score.indexOf(Math.min(...score)),forced=n.kind==='origin'||n.id===G.sel;
+    side.set(n.id,c[best]);
+    if(score[best]===0||forced){boxes.push(box(c[best]));showLbl.add(n.id)}});
+  $('m-nodes').innerHTML=placed.slice().sort((a,b)=>showLbl.has(a.id)-showLbl.has(b.id)||(a.kind==='origin')-(b.kind==='origin')).map(n=>{const [x,y]=pos.get(n.id),r=(n.kind==='origin'?11:7)*K,lbl=n.label.length>22?n.label.slice(0,21)+'…':n.label,[left,dy]=side.get(n.id);
     const cls=`mn ${n.loc.precision} ${n.kind==='origin'?'origin':''} ${n.status==='attention'?'attention':''} ${G.sel===n.id?'sel':''} ${inReach(n)?'':'out'} ${n.money&&n.money.relative_pct!=null&&n.money.relative_pct<=-2?'down':''}`;
     return `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}, registered in ${esc(n.loc.label)}">`+
       (n.kind==='origin'?`<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`:'')+
-      `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${(left?x-r-5:x+r+5).toFixed(1)}" y="${(y+5*K).toFixed(1)}" style="font-size:${(14*K).toFixed(1)}px;stroke-width:${(4*K).toFixed(1)}px"${left?' text-anchor="end"':''}${showLbl.has(n.id)?'':' class="hid"'}>${esc(lbl)}</text>`+
+      `<circle class="d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${(left?x-r-5:x+r+5).toFixed(1)}" y="${(y+dy+5*K).toFixed(1)}" style="font-size:${(14*K).toFixed(1)}px;stroke-width:${(4*K).toFixed(1)}px"${left?' text-anchor="end"':''}${showLbl.has(n.id)?'':' class="hid"'}>${esc(lbl)}</text>`+
       `<title>${esc(n.label)}: registered office ${esc(n.addr||'')} (${esc(n.loc.label)})</title></g>`}).join('');
   $('m-nodes').querySelectorAll('.mn').forEach(g=>{const go=()=>{G.userSel=true;select(g.dataset.id)};g.onclick=go;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
   const btn=n=>`<button type="button" data-id="${esc(n.id)}">${esc(n.label)}</button>`;

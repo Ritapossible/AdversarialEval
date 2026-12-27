@@ -132,11 +132,15 @@ The ASX data comes from the ASX's public delayed pages, used with the Telegraph 
 **What it answers.** Give it an organisation that has had an incident (and optionally your own
 domain). Cascade investigates who else is exposed, and how.
 
-![Cascade's map for the Woolworths (MyDeal) incident: states shaded by Woolworths Group's share of its 1,060 mapped sites (NSW 28%, VIC 26%, QLD 23%), each site drawn as a small square, and the organisations the Miners found placed at their registered offices. Beside it, the Where it operates panel with per-state bars and the start of Follow the money](docs/assets/screens/cascade-map-desktop.jpg)
+![Cascade's map on desktop for the Woolworths (MyDeal) incident: states shaded by Woolworths Group's share of its 1,060 mapped sites (NSW 28%, VIC 26%, QLD 23%), each site drawn as a small square, and the organisations the Miners found (Metcash, Amcor, Visy, Asahi, Treasury Wine Estates, SPAR Australia and others) placed at their registered offices. Beside it, the Where it operates panel with per-state bars and the start of Follow the money](docs/assets/screens/cascade-map-desktop.jpg)
 
-*The map for the Woolworths (MyDeal) example, live on the site. States are shaded by the company's share
-of its mapped sites (OpenStreetMap, ODbL), and dots are the organisations the Miners found, at their
-registered offices. It reflows to one column on phones.*
+![The same map on an iPhone: the map, then the Where it operates panel with the per-state bars, stacked in one column. Labels move left, right, up or down to stay clear of each other and of other dots](docs/assets/screens/cascade-map-phone.jpg)
+
+*The map for the Woolworths (MyDeal) example, live on the site, on desktop (top) and on an iPhone
+(bottom; the phone shows the map and the panel one above the other). States are shaded by the company's
+share of its mapped sites (OpenStreetMap, ODbL), and dots are the organisations the Miners found, at
+their registered offices. Labels never cover each other or another dot; a label with no free space is
+shown on hover or tap.*
 
 | Part | What it does |
 |---|---|
