@@ -584,7 +584,7 @@ const sameOrg=(a,b)=>{const x=norm(a),y=norm(b);if(!x||!y)return false;if(x===y)
 const ALIAS=new Map(),nid=name=>{const id='o:'+norm(name);return ALIAS.get(id)||id};
 const G={nodes:new Map(),edges:[],log:[],events:[],t0:0,seq:0,sel:null,budget:0,used:0,active:0,done:null};
 
-function gReset(){G.nodes.clear();G.edges=[];G.log=[];G.events=[];G.t0=performance.now();G.sel=null;G.used=0;G.active=0;
+function gReset(){G.run=(G.run||0)+1;G.nodes.clear();G.edges=[];G.log=[];G.events=[];G.t0=performance.now();G.sel=null;G.used=0;G.active=0;
   $('g-edges').innerHTML='';$('g-nodes').innerHTML='';$('g-bands').innerHTML='';G.anim&&cancelAnimationFrame(G.anim);G.anim=null;$('g-log').innerHTML='';$('g-sel').innerHTML='<p class="muted">Select a node on the graph to see why it is there and where that comes from.</p>';}
 function rec(type,data){G.events.push({t:Math.round(performance.now()-G.t0),type,data})}
 
@@ -731,9 +731,9 @@ function summary(){
   $('g-sum').innerHTML=tile(orgs.length,'linked organisations')+tile(deep,`link${deep===1?'':'s'} deep`)+
     tile(c('confirmed')+c('attention'),'confirmed findings','t-ok')+tile(c('attention'),'need attention','t-attn')+tile(c('unknown'),'unknown','t-unk')+
     (you?tile(viaYou||'none',viaYou?'shared providers reach you':'shared provider seen',viaYou?'t-you':''):'')+
-    tile(G.used+(G.active?` <small>(${G.active} running)</small>`:''),'questions asked')+
-    (TG.asked?tile(TG.asked,`answered through Telegraph${TG.usd?`, $${TG.usd.toFixed(2)} test USDC`:''}${TG.reused?`, ${TG.reused} reused`:''}`,'t-tg'):'')+
-    (TG.down?tile('paused','Telegraph not taking payment: asked Miners directly','t-unk'):'');
+    tile(G.used+(G.active>0?` <small>(${G.active} running)</small>`:''),'questions asked')+
+    (TG.asked?tile(TG.asked,`answered through Telegraph${TG.usd?`, $${TG.usd.toFixed(2)} test USDC`:''}${TG.reused?`, ${TG.reused} reused`:''}`,'t-tg t-wide'):'')+
+    (TG.down?tile('paused','Telegraph is not taking payment, so the Miners were asked directly','t-unk t-wide'):'');
 }
 
 // The question queue: each task is logged, deduplicated and run within the budget.
@@ -741,9 +741,9 @@ const ASKED=new Set();
 function askQ(key,question,by,run){
   if(ASKED.has(key))return Promise.resolve();
   if(G.used>=G.budget){logQ(question,by,'skip','budget reached');return Promise.resolve()}
-  ASKED.add(key);G.used++;G.active++;const li=logQ(question,by,'wait','asking…'),t0=performance.now();
+  ASKED.add(key);G.used++;G.active++;const runId=G.run;const li=logQ(question,by,'wait','asking…'),t0=performance.now();
   return run().then(r=>{setLog(li,r&&r.ok===false?'bad':'ok',`${Math.round(performance.now()-t0)} ms${r&&r.note?' · '+r.note:''}`)},
-    e=>setLog(li,'bad',String(e))).finally(()=>{G.active--;summary();if(!G.active&&G.done)G.done()});
+    e=>setLog(li,'bad',String(e))).finally(()=>{if(runId!==G.run)return;G.active=Math.max(0,G.active-1);summary();if(!G.active&&G.done)G.done()});
 }
 function logQ(q,by,cls,txt){const li=document.createElement('li');li.innerHTML=`<span class="chip ${cls}">${esc(txt)}</span> ${esc(q)}<br><span class="muted">${esc(by)}</span>`;
   $('g-log').appendChild(li);G.log.push({q,by,status:txt});return li}
@@ -1122,10 +1122,13 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
     const last=localStorage.getItem('cascade-seen')||'',fresh=(f.changes||[]).filter(c=>c.at>last);
     $('w-upd').textContent=`Checked ${String(w.updated).replace('T',' ').slice(0,16)} UTC · ${w.incidents.length} incidents watched`;
     $('w-new').innerHTML=last?(fresh.length?`<b>${fresh.length} change${fresh.length===1?'':'s'} since your last visit:</b><ul>${fresh.slice(0,8).map(c=>`<li><span class="chip ${c.type==='new_incident'?'bad':'ok'}">${esc(c.type.replace('_',' '))}</span> ${esc(c.text)}</li>`).join('')}</ul>`:'Nothing new since your last visit.'):'';
-    box.innerHTML=w.incidents.slice(0,8).map(i=>{const r=i.reaction||{},u=safeUrl(i.url);return `<li><b>${esc(i.company)}</b> <span class="muted">${esc(i.code)} · ${esc(i.date)}</span><br>`+
-      `${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.headline)}</a>`:esc(i.headline)}`+
-      `${i.updates&&i.updates.length>1?` · ${i.updates.length} updates`:''}${r.relative_pct!=null?` · shares ${pc(r.relative_pct).replace('%','')} pts vs ASX 200 over ${r.trading_days} days`:''}`+
-      ` <button type="button" class="ex" data-w="${esc(JSON.stringify({org:i.company,when:i.date}))}">Investigate</button></li>`}).join('');
+    box.innerHTML=w.incidents.slice(0,8).map(i=>{const r=i.reaction||{},u=safeUrl(i.url),meta=[];
+      if(i.updates&&i.updates.length>1)meta.push(`${i.updates.length} updates`);
+      if(r.relative_pct!=null)meta.push(`shares ${pc(r.relative_pct).replace('%','')} pts vs ASX 200 over ${r.trading_days} day${r.trading_days===1?'':'s'}`);
+      return `<li><div class="wh"><b>${esc(i.company)}</b><span class="muted">${esc(i.code)} · ${esc(i.date)}</span></div>`+
+      `<div class="whl">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.headline)}</a>`:esc(i.headline)}</div>`+
+      (meta.length?`<div class="wm">${meta.join(' · ')}</div>`:'')+
+      `<div><button type="button" class="ex" data-w="${esc(JSON.stringify({org:i.company,when:i.date}))}">Investigate</button></div></li>`}).join('');
     box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.w);show('org');$('org').value=x.org;$('dom').value='';$('per').value='last 24 months';$('cty').value='Australia';$('me').value='';$('when').value=x.when;runOrg();$('g-wrap').scrollIntoView({behavior:'smooth'})});
     localStorage.setItem('cascade-seen',w.updated);
   }catch(e){$('w-upd').textContent='The watch feed could not be read.'}})();

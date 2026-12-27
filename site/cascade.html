@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=521cf7e9bd">
+<link rel="stylesheet" href="/assets/site.css?v=ca251cf86e">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -188,7 +188,7 @@
 .cx .mbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 8px}
 .cx .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cx .segl{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-right:4px}
 .cx .seg button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font:500 13px var(--mono);cursor:pointer;color:var(--ink-2)}
-.cx .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cx .seg button .scs{font:inherit}.cx .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .cx .asof{display:flex;align-items:center;gap:8px;flex:1 1 320px}.cx .asof input{flex:1}.cx .asof output{font:500 13px var(--mono);min-width:96px}
 .cx .mreach{margin:0 0 12px;font-size:14px;line-height:1.5;max-width:120ch}.cx .mreach b{font-family:var(--mono)}
 .cx #m-svg .mn.out{opacity:.22}.cx #m-svg .me.out{opacity:.12}.cx #g-svg .n.out .dot{opacity:.35}
@@ -208,6 +208,23 @@
 @media(max-width:700px){.cx .mbar{gap:10px}.cx .seg button{padding:7px 10px;font-size:12.5px}.cx .asof{flex:1 1 100%}.cx .mreach{font-size:13.5px}
 .cx .mside{max-height:none}.cx .mcap{font-size:13px}.cx .watch{padding:10px 12px}.cx .wlist{grid-template-columns:minmax(0,1fr)}.cx .stab{font-size:12.5px}.cx .stab th,.cx .stab td{padding:5px 6px}}
 .cx #m-svg .mn text.hid{opacity:0;transition:opacity .15s}.cx #m-svg .mn:hover text.hid,.cx #m-svg .mn:focus text.hid{opacity:1}
+
+/* spacing: summary tiles, scenario control, watched incidents */
+.cx .wlist li{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--paper)}
+.cx .wlist .wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cx .wlist .wh .muted{font:500 12.5px var(--mono)}
+.cx .wlist .whl{line-height:1.45}.cx .wlist .wm{font-size:13.5px;color:var(--ink-2)}.cx .wlist .ex{margin-top:2px}
+.cx #w-new ul{list-style:none;padding:0}.cx #w-new li{margin:0 0 10px;line-height:1.5}
+.cx .mbar{margin:18px 0 10px;row-gap:14px}.cx .mreach{margin:12px 0 18px}
+@media(max-width:700px){
+.cx .gsum{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.cx .tile{padding:12px 14px!important;gap:4px}.cx .tile b{font-size:22px!important}.cx .tile span{font-size:12.5px!important;line-height:1.35}
+.cx .tile.t-wide{grid-column:1/-1}.cx .tile b small{display:block;margin-top:2px}
+.cx .seg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 100%;width:100%}.cx .seg .segl{grid-column:1/-1;margin:0}
+.cx .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;padding:9px 4px!important;line-height:1.2}
+.cx .seg button .scs{font:400 11.5px var(--mono);opacity:.8}.cx .seg button .dot{display:none}
+.cx .asof{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.cx .wlist{gap:12px}.cx .watch{padding:14px 14px!important}
+}
 </style>
 <div class="cx">
   <div class="page-hero">
@@ -255,9 +272,9 @@
       <div class="mbar" id="m-bar">
         <div class="seg" role="group" aria-label="Scenario: how long the disruption lasts">
           <span class="segl">Scenario</span>
-          <button type="button" data-sc="1" aria-pressed="false">24 hours · best case</button>
-          <button type="button" data-sc="2" aria-pressed="true">7 days · baseline</button>
-          <button type="button" data-sc="99" aria-pressed="false">30 days · worst case</button>
+          <button type="button" data-sc="1" aria-pressed="false">24 hours<span class="scs"><span class="dot"> · </span>best case</span></button>
+          <button type="button" data-sc="2" aria-pressed="true">7 days<span class="scs"><span class="dot"> · </span>baseline</span></button>
+          <button type="button" data-sc="99" aria-pressed="false">30 days<span class="scs"><span class="dot"> · </span>worst case</span></button>
         </div>
         <label class="asof"><span class="segl">Known by</span><input type="range" id="m-asof" min="0" max="0" value="0" step="1" aria-label="Show only what had been published by this date"><output id="m-asof-v">today</output></label>
       </div>
@@ -478,7 +495,7 @@
   </div>
   <p class="copyright">&copy; 2026 AdversarialEval</p>
 </footer>
-<script src="/assets/nav.js?v=521cf7e9bd" defer></script>
-<script src="/assets/cascade.js?v=521cf7e9bd" defer></script>
+<script src="/assets/nav.js?v=ca251cf86e" defer></script>
+<script src="/assets/cascade.js?v=ca251cf86e" defer></script>
 </body>
 </html>
