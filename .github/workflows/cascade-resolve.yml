@@ -1,0 +1,35 @@
+# Cascade resolve: every 6 hours, re-ask the open resolution propositions through Telegraph
+# (EVENT_OUTCOME_RESOLUTION_GENERAL, routed by ranking, one paid question each) and publish the
+# log to site/data/cascade/resolutions.json. Spending: at most CASCADE_RESOLVE_PER_RUN questions
+# a run, capped at $0.01 each. Requires the ANJOMAN_API_KEY secret (the same key the site's
+# /api/telegraph uses); without it every ask is recorded as not asked and nothing is spent.
+# The commit redeploys the site, so the Accuracy tab shows the new state.
+name: cascade-resolve
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: cascade-resolve
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Resolve
+        env:
+          ANJOMAN_API_KEY: ${{ secrets.ANJOMAN_API_KEY }}
+        run: python tools/cascade_resolve.py | tee resolve.txt
+      - name: Publish changes
+        run: |
+          { echo '### Cascade resolve'; echo '```'; cat resolve.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q ' 0 event(s)' resolve.txt; then echo "nothing changed"; exit 0; fi
+          git config user.name "cascade-resolve"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/cascade/resolutions.json
+          git commit -m "Cascade resolve: $(tail -n1 resolve.txt | head -c 110)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

@@ -936,8 +936,8 @@ async function runCve(ev){
   $('go-cve').disabled=false;
 }
 
-function show(tab){['org','fp','cve','vf'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
-['org','fp','cve','vf'].forEach(t=>$('t-'+t).onclick=()=>show(t));
+function show(tab){['org','fp','cve','vf','acc'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab})}
+['org','fp','cve','vf','acc'].forEach(t=>$('t-'+t).onclick=()=>show(t));
 $('f-org').onsubmit=runOrg;$('f-fp').onsubmit=runFp;$('f-cve').onsubmit=runCve;$('go-past').onclick=runPast;$('go-port').onclick=runPort;$('go-grid').onclick=runGrid;$('go-storm').onclick=runStorm;$('storm-place').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runStorm()}};$('go-wi').onclick=runWhatIf;$('go-cost').onclick=runCost;
 $('go-night-fp').onclick=runNightFp;$('go-night-pkg').onclick=runNightPkg;
 $('f-vf').onsubmit=runVf;
@@ -959,6 +959,7 @@ if(h.get('tab')==='org'&&h.get('org')){$('org').value=h.get('org');$('dom').valu
 else if(h.get('tab')==='fp'){show('fp');if(h.get('mine')){$('mine').value=h.get('mine');$('theirs').value=h.get('theirs')||'';runFp()}if(h.get('nfp')){$('nfp').value=h.get('nfp');runNightFp()}if(h.get('npkg')){$('npkg').value=h.get('npkg');runNightPkg()}}
 else if(h.get('tab')==='cve'&&h.get('cves')){show('cve');$('cves').value=h.get('cves');runCve()}
 else if(h.get('tab')==='vf'){show('vf');if(h.get('claim')){$('claim').value=h.get('claim');runVf()}}
+else if(h.get('tab')==='acc'){show('acc')}
 
 // ---- The map: where each organisation in the cascade is registered.
 // A place comes only from a registered office in a company-register answer (GLEIF): the postcode
@@ -1098,6 +1099,29 @@ function locateRest(){const todo=[...G.nodes.values()].filter(n=>n.kind==='org'&
         n.facts.push(`Registered office: ${esc(b.registered_address)} <span class="muted">(GLEIF, asked directly for the map${b.legal_name?`: ${esc(b.legal_name)}`:''})</span>`);setLog(li,'ok',(n.loc&&n.loc.label)||'found')}
       else setLog(li,'skip','not found')}).catch(e=>setLog(li,'bad',String(e))).finally(()=>scheduleMap()).then(one)};
   for(let i=0;i<4;i++)one()}
+
+// ---- Accuracy: the resolution log (tools/cascade_resolve.py). Every proposition about a watched
+// incident, what the network answered, and whether the evidence was verified verbatim in its source.
+// Confirmed is a strong word here: it means the quote is in the source, never that the source is true.
+(async()=>{const sum=$('acc-sum');if(!sum)return;
+  try{const d=await fetch('/data/cascade/resolutions.json',{cache:'no-store'}).then(r=>r.json());
+    const sm=d.summary||{},props=d.propositions||[];
+    sum.innerHTML=`<b>${sm.total||props.length} propositions tracked</b> · <span class="chip ok">${sm.confirmed||0} confirmed</span>`+
+      `<span class="chip wait">${sm.open||0} open</span>${sm.refuted?`<span class="chip bad">${sm.refuted} refuted</span>`:''}`+
+      ` <span class="muted">· ${sm.checks||0} checks${sm.receipted_checks?`, ${sm.receipted_checks} receipted through Telegraph`:''}${sm.spent_usd?` · $${sm.spent_usd} test USDC spent`:''}</span>`;
+    const rank={confirmed:0,refuted:1,open:2};
+    const rows=props.slice().sort((a,b)=>(rank[a.status]??3)-(rank[b.status]??3)).map(p=>{
+      const c=(p.checks||[]).slice(-1)[0]||{},ev=c.evidence||{},u=safeUrl(ev.url);
+      const chip=p.status==='confirmed'?'<span class="chip ok">confirmed</span>':p.status==='refuted'?'<span class="chip bad">refuted</span>':'<span class="chip wait">open</span>';
+      const quote=ev.quote?`\u201c${esc(ev.quote.length>220?ev.quote.slice(0,217)+'\u2026':ev.quote)}\u201d`:'';
+      const evHtml=p.status!=='open'&&ev.quote?`${quote} ${u?`\u2014 <a href="${esc(u)}" target="_blank" rel="noopener">${esc(ev.title||u)}</a>`:''}${ev.publish_date?` <span class="muted">${esc(ev.publish_date)}</span>`:''}${ev.quote_verified?` <span class="chip ok">verbatim in source</span>`:''}`
+        :(c.why?`<span class="muted">${esc(c.why)}</span>`:'<span class="muted">not asked yet</span>');
+      const asked=c.at?`${esc(String(c.at).slice(0,10))}${c.miner&&c.miner.id?` · Miner ${esc(c.miner.id)}${c.miner.rank!=null?` rank ${esc(c.miner.rank)}`:''}`:''}${c.routed===false?' · asked directly, unpaid':''}${c.receipt&&c.receipt.hash?` · receipt <code title="${esc(c.receipt.hash)}">${esc(short(c.receipt.hash))}</code>${c.receipt.epoch!=null?` epoch ${esc(c.receipt.epoch)}`:''}`:''}${c.cost_usd!=null&&c.routed!==false?` · $${esc(c.cost_usd)}`:''}`:'';
+      return `<tr><td data-label="Proposition"><b>${esc(p.proposition)}</b><br><span class="muted">${esc(p.incident||'')}${p.origin==='watch'?' · spawned by the watcher':''}</span></td>`+
+        `<td data-label="Status">${chip}</td><td data-label="Evidence">${evHtml}</td><td data-label="Asked">${asked}</td></tr>`}).join('');
+    $('acc-table').innerHTML=`<table><thead><tr><th>Proposition</th><th>Status</th><th>Evidence</th><th>Asked</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $('acc-meta').textContent=(d.rule||'')+' Updated '+String(d.updated||'').replace('T',' ').slice(0,16)+' UTC by the scheduled resolver.';
+  }catch(e){sum.textContent='The resolution log could not be read.'}})();
 
 // ---- Watching now: what the scheduled watcher (tools/cascade_watch.py) found, and what changed
 // since this browser's last visit. Read from the static feed the watcher publishes.

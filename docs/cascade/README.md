@@ -25,6 +25,17 @@ Base URL: `https://adversarialeval.vercel.app/p/<slug>/<endpoint>`. Source: `pro
 Node status is read from `https://devnode.telegraphprotocol.com/api/miners` (ranks) and
 `/api/miners/<id>/validation`.
 
+## The Accuracy log: whether the claims turn out to be confirmed
+
+`tools/cascade_resolve.py` keeps `site/data/cascade/resolutions.json`: yes/no propositions about
+watched incidents — seeded from the canon incidents, and one spawned automatically for every incident
+the watcher discovers — re-asked through Telegraph on `EVENT_OUTCOME_RESOLUTION_GENERAL` while they
+are open, on a schedule (.github/workflows/cascade-resolve.yml), routed by ranking, one paid question
+per proposition per run. Every check records the Miner, its rank, the payment receipt and the evidence.
+A proposition is confirmed or refuted only when the answer's quote is verified verbatim in its source;
+a bare yes from any Miner is recorded but changes nothing. The Accuracy tab on the site reads the same
+file. The key is the `ANJOMAN_API_KEY` GitHub secret; without it nothing is asked and nothing is spent.
+
 ## How the app asks: through Telegraph
 
 In the app, a question with a registered intent is not sent to our endpoints above. It goes to
