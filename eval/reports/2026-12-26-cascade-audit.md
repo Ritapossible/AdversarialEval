@@ -157,3 +157,21 @@ Defects found while testing, and fixed:
   says so.
 - **Partner coverage.** Footing knows links for a limited set of organisations: many lookups return
   0 new organisations.
+
+## Update, 27 Dec (evening): revenue at stake, map placement
+
+Fixed and verified live (commits 86a4b7f to b524701):
+
+| Gap | Before | After | Evidence |
+|---|---|---|---|
+| Follow the money: no revenue figure | Market value and share moves only | Reported annual revenue from the ASX's key statistics, and the share of it that falls in the 24h / 7d / 30d window, labelled a modelled upper bound ("if every sale stopped"). Listed companies in reach are shown as exposure, not loss. In replay the last year that ended before the incident is used, and flagged when none is on file | Woolworths: A$176 m, A$1.2 bn, A$5.3 bn at stake for 24h, 7d, 30d |
+| Map: many organisations unplaced | 18 of 47 located (first run) | 28 of 43 located: 17 on the Australian map, 11 abroad | Live Woolworths run, 0 page errors |
+
+How placement now works, in order: the register answer (Telegraph), GLEIF, then the headquarters city from
+Wikidata (`company-register-check /headquarters`, unregistered), labelled as a headquarters city, never a
+registered office. Guards added after testing: a register answer naming an entity in another country is a
+possible namesake and is not used for the map (IGA in Germany, Foodland in Finland); a foreign namesake is
+never used when one exists in the country asked about (Nigeria's NEMA); dissolved organisations are skipped
+(the 1901 Department of Home Affairs in Melbourne); a short acronym with no home namesake stays unknown (IGA
+was matched to a Guatemalan institute); a Wikidata refusal is reported as "lookup failed", not "not found".
+The 16 still unplaced have no register address and no headquarters on record, so nothing is guessed.
