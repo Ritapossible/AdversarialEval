@@ -203,7 +203,8 @@ def answer(body: dict, f: Fetcher) -> Answer:
     # Base fee, tip, block and each node's reading stay in the structured fields and the evidence.
     sent = f"The current gas price on {name} is {_g(gwei)} gwei"
     if fee is not None:
-        sent += f"; a standard 21,000-gas {coin} transfer costs about ${fee:.2g}"
+        sent += (f"; a standard 21,000-gas {coin} transfer costs about ${fee:.2g}" if fee >= 0.0001
+                 else f"; a standard 21,000-gas {coin} transfer costs under $0.0001")
     elif coin is None:
         sent += "; its coin is a testnet coin with no market price, so no dollar cost is given"
     sent += f" (as of {now})."
