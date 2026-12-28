@@ -3,7 +3,7 @@ kind: "miner"
 slug: "gas-price-rpc"
 protocol: "generic"
 name: "Gas Price from the chain (multi-node RPC) by AdversarialEval"
-description: "The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, median taken, with the latest block's base fee and the suggested priority tip, each node's reading and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no chain named, Ethereum mainnet is answered and the answer says so. Answers in one sentence with the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or silent nodes, give null, never a guess. Sources: Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints (public JSON-RPC endpoints); Coinbase spot prices API (public API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+description: "The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, Scroll, zkSync Era, Unichain, Gnosis, Celo, Mantle, opBNB, Cronos, Sonic, Fantom and the Sepolia, Hoodi and other public testnets, read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, median taken, with the latest block's base fee and the suggested priority tip, each node's reading and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no chain named, Ethereum mainnet is answered and the answer says so. Bitcoin (sat/vB, mempool.space and Blockstream) and Solana (lamports, two RPC nodes) are answered in their own fee units. Answers in one sentence with the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or silent nodes, give null, never a guess. Sources: Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints (public JSON-RPC endpoints); Coinbase spot prices API (public API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 15
@@ -34,7 +34,7 @@ endpoints:
             type: "string"
             intents:
               - "GAS_PRICE_GENERAL"
-            description: "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche"
+            description: "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, linea, sepolia, bitcoin, solana"
 input_schema:
   type: "object"
   required:

@@ -27,11 +27,41 @@ CHAINS = {  # name: (native coin, RPC nodes, explorer)
     "polygon": ("POL", ("https://polygon-bor-rpc.publicnode.com",), "https://polygonscan.com/gastracker"),
     "bsc": ("BNB", ("https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"), "https://bscscan.com/gastracker"),
     "avalanche": ("AVAX", ("https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com"), "https://snowtrace.io"),
+    "linea": ("ETH", ("https://rpc.linea.build", "https://linea-rpc.publicnode.com"), "https://lineascan.build"),
+    "scroll": ("ETH", ("https://rpc.scroll.io", "https://scroll-rpc.publicnode.com"), "https://scrollscan.com"),
+    "zksync": ("ETH", ("https://mainnet.era.zksync.io",), "https://era.zksync.network"),
+    "unichain": ("ETH", ("https://mainnet.unichain.org", "https://unichain-rpc.publicnode.com"), "https://uniscan.xyz"),
+    "gnosis": ("DAI", ("https://rpc.gnosischain.com", "https://gnosis-rpc.publicnode.com"), "https://gnosisscan.io"),
+    "celo": ("CELO", ("https://forno.celo.org", "https://celo-rpc.publicnode.com"), "https://celoscan.io"),
+    "mantle": ("MNT", ("https://rpc.mantle.xyz", "https://mantle-rpc.publicnode.com"), "https://mantlescan.xyz"),
+    "opbnb": ("BNB", ("https://opbnb-mainnet-rpc.bnbchain.org", "https://opbnb-rpc.publicnode.com"), "https://opbnbscan.com"),
+    "cronos": ("CRO", ("https://evm.cronos.org", "https://cronos-evm-rpc.publicnode.com"), "https://cronoscan.com"),
+    "sonic": ("S", ("https://rpc.soniclabs.com", "https://sonic-rpc.publicnode.com"), "https://sonicscan.org"),
+    "fantom": ("FTM", ("https://rpcapi.fantom.network",), "https://ftmscan.com"),
+    # testnets: their coins have no market price, so no dollar cost is given
+    "sepolia": (None, ("https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org"), "https://sepolia.etherscan.io"),
+    "hoodi": (None, ("https://ethereum-hoodi-rpc.publicnode.com", "https://rpc.hoodi.ethpandaops.io"), "https://hoodi.etherscan.io"),
+    "base-sepolia": (None, ("https://sepolia.base.org", "https://base-sepolia-rpc.publicnode.com"), "https://sepolia.basescan.org"),
+    "arbitrum-sepolia": (None, ("https://sepolia-rollup.arbitrum.io/rpc", "https://arbitrum-sepolia-rpc.publicnode.com"), "https://sepolia.arbiscan.io"),
+    "optimism-sepolia": (None, ("https://sepolia.optimism.io", "https://optimism-sepolia-rpc.publicnode.com"), "https://sepolia-optimism.etherscan.io"),
+    "polygon-amoy": (None, ("https://polygon-amoy-bor-rpc.publicnode.com",), "https://amoy.polygonscan.com"),
+    "avalanche-fuji": (None, ("https://api.avax-test.network/ext/bc/C/rpc", "https://avalanche-fuji-c-chain-rpc.publicnode.com"), "https://testnet.snowtrace.io"),
+    "bsc-testnet": (None, ("https://bsc-testnet-rpc.publicnode.com",), "https://testnet.bscscan.com"),
 }
+NON_EVM = ("bitcoin", "solana")
 ALIASES = {"eth": "ethereum", "mainnet": "ethereum", "ethereum mainnet": "ethereum", "arbitrum one": "arbitrum",
            "arb": "arbitrum", "op": "optimism", "op mainnet": "optimism", "matic": "polygon", "polygon pos": "polygon",
            "bnb": "bsc", "bnb chain": "bsc", "bnb smart chain": "bsc", "binance smart chain": "bsc",
-           "avax": "avalanche", "avalanche c-chain": "avalanche", "base mainnet": "base"}
+           "avax": "avalanche", "avalanche c-chain": "avalanche", "base mainnet": "base",
+           "linea mainnet": "linea", "scroll mainnet": "scroll", "zksync era": "zksync", "zk sync": "zksync", "zksync-era": "zksync",
+           "gnosis chain": "gnosis", "xdai": "gnosis", "celo mainnet": "celo", "mantle network": "mantle", "op bnb": "opbnb",
+           "cronos evm": "cronos", "fantom opera": "fantom", "ftm": "fantom", "sonic mainnet": "sonic",
+           "sepolia testnet": "sepolia", "ethereum sepolia": "sepolia", "eth sepolia": "sepolia", "hoodi testnet": "hoodi",
+           "ethereum hoodi": "hoodi", "base sepolia": "base-sepolia", "arbitrum sepolia": "arbitrum-sepolia",
+           "optimism sepolia": "optimism-sepolia", "op sepolia": "optimism-sepolia", "polygon amoy": "polygon-amoy",
+           "amoy": "polygon-amoy", "avalanche fuji": "avalanche-fuji", "fuji": "avalanche-fuji", "bsc testnet": "bsc-testnet",
+           "bnb testnet": "bsc-testnet", "bnb smart chain testnet": "bsc-testnet",
+           "btc": "bitcoin", "bitcoin mainnet": "bitcoin", "sol": "solana", "solana mainnet": "solana"}
 SPOT = "https://api.coinbase.com/v2/prices/{}-USD/spot"
 OUTLIER = 0.25
 TRANSFER_GAS = 21_000
@@ -43,19 +73,26 @@ def chain(body: dict) -> str | None:
         if isinstance(v, str) and v.strip():
             n = v.strip().lower()
             n = ALIASES.get(n, n)
-            if n in CHAINS:
+            if n in CHAINS or n in NON_EVM:
                 return n
     text = " ".join(str(v) for v in body.values() if isinstance(v, str)).lower()
-    for name in sorted(list(CHAINS) + list(ALIASES), key=len, reverse=True):
+    names = list(CHAINS) + list(NON_EVM) + list(ALIASES)
+    for name in sorted(names + [n.replace("-", " ") for n in CHAINS if "-" in n], key=len, reverse=True):
         if re.search(rf"\b{re.escape(name)}\b", text):
-            return ALIASES.get(name, name)
+            name = ALIASES.get(name, name)
+            return name if name in CHAINS or name in NON_EVM else name.replace(" ", "-")
     return None
 
 
 NAMES = {"ethereum": "Ethereum mainnet", "base": "Base", "arbitrum": "Arbitrum One", "optimism": "Optimism",
-         "polygon": "Polygon PoS", "bsc": "BNB Chain", "avalanche": "Avalanche C-Chain"}
-_OTHER = re.compile(r"\b(solana|bitcoin|btc|tron|sui|aptos|near|cosmos|ton|cardano|zksync|linea|scroll|starknet|"
-                    r"mantle|blast|fantom|gnosis|celo|sepolia|holesky|goerli)\b", re.I)
+         "polygon": "Polygon PoS", "bsc": "BNB Chain", "avalanche": "Avalanche C-Chain", "linea": "Linea",
+         "scroll": "Scroll", "zksync": "zkSync Era", "unichain": "Unichain", "gnosis": "Gnosis Chain", "celo": "Celo",
+         "mantle": "Mantle", "opbnb": "opBNB", "cronos": "Cronos", "sonic": "Sonic", "fantom": "Fantom Opera",
+         "sepolia": "the Sepolia testnet", "hoodi": "the Hoodi testnet", "base-sepolia": "Base Sepolia (testnet)",
+         "arbitrum-sepolia": "Arbitrum Sepolia (testnet)", "optimism-sepolia": "OP Sepolia (testnet)",
+         "polygon-amoy": "Polygon Amoy (testnet)", "avalanche-fuji": "Avalanche Fuji (testnet)",
+         "bsc-testnet": "BNB Chain testnet"}
+_OTHER = re.compile(r"\b(tron|sui|aptos|near|cosmos|ton|cardano|starknet|blast|holesky|goerli|moonbeam|polkadot)\b", re.I)
 
 
 def _names_other_chain(body: dict) -> bool:
@@ -66,8 +103,8 @@ def _names_other_chain(body: dict) -> bool:
 def _g(x: float) -> str:
     if x == 0:
         return "0"
-    if x < 0.0001:
-        return "under 0.0001"
+    if x < 0.001:   # write tiny prices out in full, never as "under" or 4.3e-08
+        return f"{x:.12f}".rstrip("0")
     return f"{x:.4g}" if x < 1000 else f"{x:,.0f}"
 
 
@@ -128,11 +165,13 @@ def answer(body: dict, f: Fetcher) -> Answer:
         a = unverified(empty, "No supported chain found in the request. Supported: " + ", ".join(CHAINS) + ".")
         a.extra = {"supported_chains": list(CHAINS)}
         return a
+    if c in NON_EVM:
+        return (bitcoin if c == "bitcoin" else solana)(f)
     coin, nodes, explorer = CHAINS[c]
     with ThreadPoolExecutor(len(nodes) + 1) as ex:
-        fut_spot = ex.submit(spot, coin, f)
+        fut_spot = ex.submit(spot, coin, f) if coin else None
         got = list(ex.map(lambda u: _try(u, f), nodes))
-        px, pev = fut_spot.result()
+        px, pev = fut_spot.result() if fut_spot else (None, None)
     ev = [e for _, e in got]
     vals = {e.url: g for g, e in got if g is not None and g >= 0}
     lim = ["The price a node suggests for the next block (base fee plus a typical tip); busy blocks can cost more.",
@@ -164,6 +203,8 @@ def answer(body: dict, f: Fetcher) -> Answer:
     sent = f"The current gas price on {name} is {_g(gwei)} gwei"
     if fee is not None:
         sent += f"; a standard 21,000-gas {coin} transfer costs about ${fee:.2g}"
+    elif coin is None:
+        sent += "; its coin is a testnet coin with no market price, so no dollar cost is given"
     sent += f" (as of {now})."
     if assumed:
         sent += " No chain was named, so this is Ethereum mainnet."
@@ -178,20 +219,94 @@ def answer(body: dict, f: Fetcher) -> Answer:
                          "explorer": explorer})
 
 
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def bitcoin(f: Fetcher) -> Answer:
+    """Bitcoin has no gas price in gwei: its fee is priced in satoshis per virtual byte."""
+    now, ev, rates = _now(), [], {}
+    try:
+        d = f.get("https://mempool.space/api/v1/fees/recommended", ttl=30).json()
+        rates["mempool.space"] = float(d["fastestFee"])
+        ev.append(Evidence("mempool.space recommended fees", "https://mempool.space/api/v1/fees/recommended",
+                           f"next block {d['fastestFee']} sat/vB, half hour {d['halfHourFee']}, hour {d['hourFee']}"))
+    except (SourceError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    try:
+        d = f.get("https://blockstream.info/api/fee-estimates", ttl=30).json()
+        rates["blockstream.info"] = round(float(d["1"]), 3)
+        ev.append(Evidence("Blockstream fee estimates", "https://blockstream.info/api/fee-estimates",
+                           f"next block {rates['blockstream.info']} sat/vB"))
+    except (SourceError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    if not rates:
+        a = unverified({"gas_price_gwei": None}, "No Bitcoin fee source answered just now. Nothing was guessed.", evidence=ev)
+        a.extra = {"chain": "bitcoin", "as_of": now}
+        return a
+    rate = round(statistics.median(rates.values()), 3)
+    px, pev = spot("BTC", f)
+    if pev:
+        ev.append(pev)
+    fee = round(rate * 140 * 1e-8 * px, 4) if px else None   # a typical one-input, two-output transfer is about 140 vB
+    sent = (f"Bitcoin has no gas price in gwei; the network fee for the next block is about {rate:g} sat/vB"
+            + (f", so a typical 140-vB transfer costs about ${fee:.2g}" if fee is not None else "") + f" (as of {now}).")
+    return Answer(fields={"gas_price_gwei": None}, verified=False, label="gas_price", confidence=0.9, answer=sent,
+                  reason=sent, evidence=ev,
+                  limitations=["Bitcoin fees are priced in sat/vB, not gwei, so gas_price_gwei is null."],
+                  extra={"chain": "bitcoin", "fee_rate_sat_per_vb": rate, "transfer_fee_usd": fee, "as_of": now,
+                         "native_coin": "BTC", "native_usd": px, "sources_sat_per_vb": rates})
+
+
+def solana(f: Fetcher) -> Answer:
+    """Solana has no gas price in gwei: 5,000 lamports per signature plus an optional priority fee."""
+    now, ev, prios = _now(), [], []
+    for url in ("https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"):
+        try:
+            r = f.post_json(url, {"jsonrpc": "2.0", "id": 1, "method": "getRecentPrioritizationFees", "params": []}, ttl=15)
+            xs = [x["prioritizationFee"] for x in r.json()["result"]]
+            if xs:
+                prios.append(statistics.median(xs))
+                ev.append(Evidence(f"getRecentPrioritizationFees from {url.split('/')[2]}", url,
+                                   f"median priority fee {statistics.median(xs):g} micro-lamports per compute unit over {len(xs)} slots"))
+        except (SourceError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    if not prios:
+        a = unverified({"gas_price_gwei": None}, "No Solana RPC node answered just now. Nothing was guessed.", evidence=ev)
+        a.extra = {"chain": "solana", "as_of": now}
+        return a
+    prio = statistics.median(prios)
+    px, pev = spot("SOL", f)
+    if pev:
+        ev.append(pev)
+    fee = round(5000 * 1e-9 * px, 6) if px else None
+    sent = (f"Solana has no gas price in gwei; a transaction pays a base fee of 5,000 lamports (0.000005 SOL) per signature"
+            + (f", about ${fee:.2g} for a simple transfer" if fee is not None else "")
+            + f", plus an optional priority fee, now a median of {prio:g} micro-lamports per compute unit (as of {now}).")
+    return Answer(fields={"gas_price_gwei": None}, verified=False, label="gas_price", confidence=0.9, answer=sent,
+                  reason=sent, evidence=ev,
+                  limitations=["Solana fees are priced in lamports, not gwei, so gas_price_gwei is null."],
+                  extra={"chain": "solana", "base_fee_lamports": 5000, "priority_fee_micro_lamports_per_cu": prio,
+                         "transfer_fee_usd": fee, "as_of": now, "native_coin": "SOL", "native_usd": px})
+
+
 SERVICE = Service(
     slug="gas-price-rpc",
     name="Gas Price from the chain (multi-node RPC) by AdversarialEval",
-    version="1.2.0",
-    description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, "
+    version="1.3.0",
+    description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, "
+                 "Scroll, zkSync Era, Unichain, Gnosis, Celo, Mantle, opBNB, Cronos, Sonic, Fantom and the Sepolia, Hoodi "
+                 "and other public testnets, "
                  "read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, "
                  "median taken, with the latest block's base fee and the suggested priority tip, each node's reading "
                  "and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no "
-                 "chain named, Ethereum mainnet is answered and the answer says so. Answers in one sentence with "
+                 "chain named, Ethereum mainnet is answered and the answer says so. Bitcoin (sat/vB, mempool.space and "
+                 "Blockstream) and Solana (lamports, two RPC nodes) are answered in their own fee units. Answers in one sentence with "
                  "the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or "
                  "silent nodes, give null, never a guess."),
     endpoints=[Endpoint(path="/gas", intent="GAS_PRICE_GENERAL",
                         description="Current gas price in gwei (Ethereum mainnet unless another EVM chain is named), with base fee and tip, from two RPC nodes, plus transfer cost in USD.",
-                        params=[Param("chain", "string", "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche")],
+                        params=[Param("chain", "string", "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, linea, sepolia, bitcoin, solana")],
                         handler=answer, output={"gas_price_gwei": "gas_price_gwei"}, units={"gas_price_gwei": "gwei"},
                         empty={"gas_price_gwei": None})],
     sources=[Source("Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints",
