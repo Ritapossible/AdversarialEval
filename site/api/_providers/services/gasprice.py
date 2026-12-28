@@ -160,23 +160,18 @@ def answer(body: dict, f: Fetcher) -> Answer:
     base = round(statistics.median(bases), 9) if bases else None
     tip = round(statistics.median(tips), 9) if tips else None
     name = NAMES.get(c, c.title())
-    parts = [f"The current gas price on {name} is {_g(gwei)} gwei ({gwei * 1e9:,.0f} wei)"]
-    if base is not None and tip is not None:
-        parts.append(f"; the latest block's base fee is {_g(base)} gwei and the suggested priority tip {_g(tip)} gwei")
-    elif base is not None:
-        parts.append(f"; the latest block's base fee is {_g(base)} gwei")
-    sent = "".join(parts) + "."
+    # One plain sentence, as the intent's own fields read: chain, gas price, transfer cost, time.
+    # Base fee, tip, block and each node's reading stay in the structured fields and the evidence.
+    sent = f"The current gas price on {name} is {_g(gwei)} gwei"
     if fee is not None:
-        sent += f" A standard 21,000-gas {coin} transfer costs about ${fee:.4g} at {coin} = ${px:,.2f}."
-    sent += (f" Median of eth_gasPrice from {len(kept)} independent RPC node{'s' if len(kept) > 1 else ''}"
-             f"{f' at block {max(blocks):,}' if blocks else ''}, read {now}.")
+        sent += f"; a standard 21,000-gas {coin} transfer costs about ${fee:.2g}"
+    sent += f" (as of {now})."
     if assumed:
         sent += " No chain was named, so this is Ethereum mainnet."
         lim.append("No chain was named in the question, so Ethereum mainnet was assumed.")
     return Answer(fields={"gas_price_gwei": gwei}, verified=True, label="gas_price", confidence=conf,
                   answer=sent,
-                  reason=f"{c} gas {gwei:g} gwei: median of eth_gasPrice from {len(kept)} RPC node"
-                         f"{'s' if len(kept) > 1 else ''}, {now}.",
+                  reason=sent,
                   evidence=ev, limitations=lim,
                   extra={"chain": c, "chain_assumed": assumed, "base_fee_gwei": base, "priority_fee_gwei": tip,
                          "block": max(blocks) if blocks else None, "transfer_fee_usd": fee, "as_of": now, "native_coin": coin,
@@ -187,17 +182,20 @@ def answer(body: dict, f: Fetcher) -> Answer:
 SERVICE = Service(
     slug="gas-price-rpc",
     name="Gas Price from the chain (multi-node RPC) by AdversarialEval",
-    version="1.1.0",
+    version="1.2.0",
     description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, "
                  "read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, "
                  "median taken, with the latest block's base fee and the suggested priority tip, each node's reading "
                  "and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no "
-                 "chain named, Ethereum mainnet is answered and the answer says so. A chain it does not read, or "
+                 "chain named, Ethereum mainnet is answered and the answer says so. Answers in one sentence with "
+                 "the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or "
                  "silent nodes, give null, never a guess."),
     endpoints=[Endpoint(path="/gas", intent="GAS_PRICE_GENERAL",
                         description="Current gas price in gwei (Ethereum mainnet unless another EVM chain is named), with base fee and tip, from two RPC nodes, plus transfer cost in USD.",
                         params=[Param("chain", "string", "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche")],
-                        handler=answer, output={"gas_price_gwei": "gas_price_gwei"}, units={"gas_price_gwei": "gwei"},
+                        handler=answer, output={"chain": "chain", "gas_price_gwei": "gas_price_gwei",
+                                                "transfer_fee_usd": "transfer_fee_usd", "as_of": "as_of"},
+                        units={"gas_price_gwei": "gwei", "transfer_fee_usd": "USD"},
                         empty={"gas_price_gwei": None})],
     sources=[Source("Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints",
                     "https://ethereum.org/en/developers/docs/apis/json-rpc/", "public JSON-RPC endpoints"),
