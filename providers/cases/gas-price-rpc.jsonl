@@ -16,3 +16,7 @@
 {"id": "zksync-alias", "endpoint": "/gas", "body": {"chain": "zkSync Era"}, "expect": {"chain": "zksync"}, "verified": true, "source": "https://era.zksync.network"}
 {"id": "bitcoin", "endpoint": "/gas", "body": {"chain": "bitcoin"}, "expect": {"chain": "bitcoin", "gas_price_gwei": null}, "verified": false, "source": "https://mempool.space", "note": "no gwei price: answered in sat/vB"}
 {"id": "solana", "endpoint": "/gas", "body": {"chain": "solana"}, "expect": {"chain": "solana", "gas_price_gwei": null}, "verified": false, "source": "https://solana.com/docs/core/fees", "note": "no gwei price: answered in lamports"}
+{"id": "chain-id-base", "endpoint": "/gas", "body": {"chain": "8453"}, "expect": {"chain": "base"}, "verified": true, "source": "https://basescan.org", "note": "chain given by number"}
+{"id": "chain-id-caip", "endpoint": "/gas", "body": {"chain": "eip155:137"}, "expect": {"chain": "polygon", "native_coin": "POL"}, "verified": true, "source": "https://polygonscan.com/gastracker"}
+{"id": "chain-id-question", "endpoint": "/gas", "body": {"query": "What is the gas price on chain id 42161?"}, "expect": {"chain": "arbitrum"}, "verified": true, "source": "https://arbiscan.io"}
+{"id": "chain-id-unknown", "endpoint": "/gas", "body": {"chain": "999999"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "a chain number we do not read: null, never Ethereum"}

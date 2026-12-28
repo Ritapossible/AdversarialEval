@@ -68,7 +68,32 @@ OUTLIER = 0.25
 TRANSFER_GAS = 21_000
 
 
+CHAIN_IDS = {1: "ethereum", 8453: "base", 42161: "arbitrum", 10: "optimism", 137: "polygon", 56: "bsc", 43114: "avalanche",
+             59144: "linea", 534352: "scroll", 324: "zksync", 130: "unichain", 100: "gnosis", 42220: "celo", 5000: "mantle",
+             204: "opbnb", 25: "cronos", 146: "sonic", 250: "fantom", 11155111: "sepolia", 560048: "hoodi",
+             84532: "base-sepolia", 421614: "arbitrum-sepolia", 11155420: "optimism-sepolia", 80002: "polygon-amoy",
+             43113: "avalanche-fuji", 97: "bsc-testnet"}
+_ID_ALONE = re.compile(r"^\s*(?:eip155:)?(0x[0-9a-f]+|\d+)\s*$", re.I)
+_ID_IN_TEXT = re.compile(r"(?:\beip155:|\bchain[\s_-]*id\s*[:#=]?\s*|\bchain\s*[:#]\s*|\bchain\s+(?=\d))(0x[0-9a-f]+|\d+)\b", re.I)
+
+
+def _chain_id(body: dict) -> int | None:
+    """A chain given by its number: "8453", "eip155:8453", "0x2105", or "chain id 8453" in a question."""
+    for k in ("chain", "network", "blockchain", "key", "chain_id", "chainId"):
+        v = body.get(k)
+        if isinstance(v, int) and not isinstance(v, bool):
+            return v
+        if isinstance(v, str) and (m := _ID_ALONE.match(v)):
+            return int(m.group(1), 0)
+    text = " ".join(str(v) for v in body.values() if isinstance(v, str))
+    m = _ID_IN_TEXT.search(text)
+    return int(m.group(1), 0) if m else None
+
+
 def chain(body: dict) -> str | None:
+    cid = _chain_id(body)
+    if cid is not None:
+        return CHAIN_IDS.get(cid)  # a number we do not read is unknown, never Ethereum
     for k in ("chain", "network", "blockchain", "key"):
         v = body.get(k)
         if isinstance(v, str) and v.strip():
@@ -98,6 +123,8 @@ _OTHER = re.compile(r"\b(tron|sui|aptos|near|cosmos|ton|cardano|starknet|blast|h
 
 def _names_other_chain(body: dict) -> bool:
     """A chain we do not serve is named: answer unknown, never Ethereum instead."""
+    if _chain_id(body) is not None:
+        return True
     return bool(_OTHER.search(" ".join(str(v) for v in body.values() if isinstance(v, (str, int, float)))))
 
 
@@ -106,7 +133,7 @@ def _g(x: float) -> str:
         return "0"
     if x < 0.001:   # write tiny prices out in full, never as "under" or 4.3e-08
         return f"{x:.12f}".rstrip("0")
-    return f"{x:.4g}" if x < 1000 else f"{x:,.0f}"
+    return f"{x:.9f}".rstrip("0").rstrip(".") if x < 1000 else f"{x:,.0f}"  # the same figure as gas_price_gwei
 
 
 def rpc_gas(url: str, f: Fetcher) -> tuple[float | None, Evidence]:
@@ -295,20 +322,20 @@ def solana(f: Fetcher) -> Answer:
 SERVICE = Service(
     slug="gas-price-rpc",
     name="Gas Price from the chain (multi-node RPC) by AdversarialEval",
-    version="1.3.0",
+    version="1.4.0",
     description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, "
                  "Scroll, zkSync Era, Unichain, Gnosis, Celo, Mantle, opBNB, Cronos, Sonic, Fantom and the Sepolia, Hoodi "
                  "and other public testnets, "
                  "read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, "
                  "median taken, with the latest block's base fee and the suggested priority tip, each node's reading "
                  "and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no "
-                 "chain named, Ethereum mainnet is answered and the answer says so. Bitcoin (sat/vB, mempool.space and "
+                 "chain named, Ethereum mainnet is answered and the answer says so. A chain can be named or given by its chain number (8453, eip155:8453); a number it does not read gives null. Bitcoin (sat/vB, mempool.space and "
                  "Blockstream) and Solana (lamports, two RPC nodes) are answered in their own fee units. Answers in one sentence with "
                  "the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or "
                  "silent nodes, give null, never a guess."),
     endpoints=[Endpoint(path="/gas", intent="GAS_PRICE_GENERAL",
                         description="Current gas price in gwei (Ethereum mainnet unless another EVM chain is named), with base fee and tip, from two RPC nodes, plus transfer cost in USD.",
-                        params=[Param("chain", "string", "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, linea, sepolia, bitcoin, solana")],
+                        params=[Param("chain", "string", "Blockchain network by name or chain number, e.g. ethereum, base, 8453, eip155:137, arbitrum, optimism, polygon, bsc, avalanche, linea, sepolia, bitcoin, solana")],
                         handler=answer, output={"gas_price_gwei": "gas_price_gwei"}, units={"gas_price_gwei": "gwei"},
                         empty={"gas_price_gwei": None})],
     sources=[Source("Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints",
