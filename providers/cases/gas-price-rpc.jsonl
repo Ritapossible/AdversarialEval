@@ -7,3 +7,4 @@
 {"id": "polygon", "endpoint": "/gas", "body": {"chain": "polygon"}, "expect": {"chain": "polygon", "native_coin": "POL"}, "verified": true, "source": "https://polygonscan.com/gastracker"}
 {"id": "bnb-alias", "endpoint": "/gas", "body": {"network": "BNB Chain"}, "expect": {"chain": "bsc", "native_coin": "BNB"}, "verified": true, "source": "https://bscscan.com/gastracker"}
 {"id": "unknown-chain", "endpoint": "/gas", "body": {"chain": "solana"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "not an EVM chain we read: nothing guessed"}
+{"id": "no-chain-named", "endpoint": "/gas", "body": {"question": "What is the current gas price?"}, "expect": {"chain": "ethereum", "chain_assumed": true}, "verified": true, "source": "https://etherscan.io/gastracker", "note": "no chain named: Ethereum mainnet, said so in the answer"}

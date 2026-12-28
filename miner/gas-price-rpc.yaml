@@ -3,7 +3,7 @@ kind: "miner"
 slug: "gas-price-rpc"
 protocol: "generic"
 name: "Gas Price from the chain (multi-node RPC) by AdversarialEval"
-description: "The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, median taken, with each node's reading and block number returned. Also gives the US dollar cost of a standard 21,000-gas transfer. An unknown chain or silent nodes give null, never a guess. Sources: Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints (public JSON-RPC endpoints); Coinbase spot prices API (public API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
+description: "The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, median taken, with the latest block's base fee and the suggested priority tip, each node's reading and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no chain named, Ethereum mainnet is answered and the answer says so. A chain it does not read, or silent nodes, give null, never a guess. Sources: Chain JSON-RPC (eth_gasPrice) from operator and PublicNode/Cloudflare public endpoints (public JSON-RPC endpoints); Coinbase spot prices API (public API). Every answer carries verified, evidence (source URL and fetch time) and limitations; when a source cannot settle the question the scored field is null and verified is false, never a guess."
 base_url: "https://adversarialeval.vercel.app"
 rate_limit_per_sec: 2
 cache_ttl_sec: 15
@@ -24,7 +24,7 @@ endpoints:
     external_path: "/p/gas-price-rpc/gas"
     method: "POST"
     content_type: "application/json"
-    description: "Current gas price in gwei on a named EVM chain, from two RPC nodes, plus transfer cost in USD."
+    description: "Current gas price in gwei (Ethereum mainnet unless another EVM chain is named), with base fee and tip, from two RPC nodes, plus transfer cost in USD."
     intents:
       - "GAS_PRICE_GENERAL"
     params:

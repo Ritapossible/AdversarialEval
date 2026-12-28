@@ -52,9 +52,30 @@ def chain(body: dict) -> str | None:
     return None
 
 
+NAMES = {"ethereum": "Ethereum mainnet", "base": "Base", "arbitrum": "Arbitrum One", "optimism": "Optimism",
+         "polygon": "Polygon PoS", "bsc": "BNB Chain", "avalanche": "Avalanche C-Chain"}
+_OTHER = re.compile(r"\b(solana|bitcoin|btc|tron|sui|aptos|near|cosmos|ton|cardano|zksync|linea|scroll|starknet|"
+                    r"mantle|blast|fantom|gnosis|celo|sepolia|holesky|goerli)\b", re.I)
+
+
+def _names_other_chain(body: dict) -> bool:
+    """A chain we do not serve is named: answer unknown, never Ethereum instead."""
+    return bool(_OTHER.search(" ".join(str(v) for v in body.values() if isinstance(v, (str, int, float)))))
+
+
+def _g(x: float) -> str:
+    if x == 0:
+        return "0"
+    if x < 0.0001:
+        return "under 0.0001"
+    return f"{x:.4g}" if x < 1000 else f"{x:,.0f}"
+
+
 def rpc_gas(url: str, f: Fetcher) -> tuple[float | None, Evidence]:
     r = f.post_json(url, [{"jsonrpc": "2.0", "id": 1, "method": "eth_gasPrice", "params": []},
-                          {"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []}], ttl=10)
+                          {"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []},
+                          {"jsonrpc": "2.0", "id": 3, "method": "eth_getBlockByNumber", "params": ["latest", False]},
+                          {"jsonrpc": "2.0", "id": 4, "method": "eth_maxPriorityFeePerGas", "params": []}], ttl=10)
     if r.status != 200:
         raise SourceError(f"HTTP {r.status}")
     d = r.json()
@@ -65,7 +86,20 @@ def rpc_gas(url: str, f: Fetcher) -> tuple[float | None, Evidence]:
         raise SourceError("no eth_gasPrice result")
     gwei = int(by[1], 16) / 1e9
     blk = int(by[2], 16) if by.get(2) else None
-    return gwei, Evidence(f"eth_gasPrice from {url.split('/')[2]}", url, f"{gwei:.9g} gwei at block {blk}")
+    base = tip = None
+    try:
+        b = by.get(3) or {}
+        base = int(b["baseFeePerGas"], 16) / 1e9 if isinstance(b, dict) and b.get("baseFeePerGas") else None
+        tip = int(by[4], 16) / 1e9 if isinstance(by.get(4), str) else None
+    except (ValueError, TypeError, KeyError):
+        pass
+    _FEES[url] = (base, tip, blk)
+    return gwei, Evidence(f"eth_gasPrice from {url.split('/')[2]}", url,
+                          f"{gwei:.9g} gwei at block {blk}" + (f"; base fee {base:.9g} gwei" if base is not None else "")
+                          + (f"; suggested tip {tip:.9g} gwei" if tip is not None else ""))
+
+
+_FEES: dict = {}  # url -> (base fee gwei, suggested tip gwei, block) from the last read
 
 
 def _try(url, f):
@@ -87,6 +121,9 @@ def spot(coin: str, f: Fetcher) -> tuple[float | None, Evidence | None]:
 def answer(body: dict, f: Fetcher) -> Answer:
     c = chain(body)
     empty = {"gas_price_gwei": None}
+    assumed = False
+    if not c and not _names_other_chain(body):
+        c, assumed = "ethereum", True  # "the gas price" with no chain named means Ethereum mainnet
     if not c:
         a = unverified(empty, "No supported chain found in the request. Supported: " + ", ".join(CHAINS) + ".")
         a.extra = {"supported_chains": list(CHAINS)}
@@ -115,13 +152,33 @@ def answer(body: dict, f: Fetcher) -> Answer:
     if pev:
         ev.append(pev)
     conf = 1.0 if len(kept) >= 2 and max(kept.values()) - min(kept.values()) <= 0.05 * max(gwei, 1e-9) else 0.9 if len(kept) >= 2 else 0.75
-    fee_txt = f"; a standard 21,000-gas transfer costs about ${fee:.6f}" if fee is not None else ""
+    fees = [_FEES.get(u) for u in kept if _FEES.get(u)]
+    bases = [x[0] for x in fees if x[0] is not None]
+    tips = [x[1] for x in fees if x[1] is not None]
+    blocks = [x[2] for x in fees if x[2]]
+    base = round(statistics.median(bases), 9) if bases else None
+    tip = round(statistics.median(tips), 9) if tips else None
+    name = NAMES.get(c, c.title())
+    parts = [f"The current gas price on {name} is {_g(gwei)} gwei ({gwei * 1e9:,.0f} wei)"]
+    if base is not None and tip is not None:
+        parts.append(f"; the latest block's base fee is {_g(base)} gwei and the suggested priority tip {_g(tip)} gwei")
+    elif base is not None:
+        parts.append(f"; the latest block's base fee is {_g(base)} gwei")
+    sent = "".join(parts) + "."
+    if fee is not None:
+        sent += f" A standard 21,000-gas {coin} transfer costs about ${fee:.4g} at {coin} = ${px:,.2f}."
+    sent += (f" Median of eth_gasPrice from {len(kept)} independent RPC node{'s' if len(kept) > 1 else ''}"
+             f"{f' at block {max(blocks):,}' if blocks else ''}, read {now}.")
+    if assumed:
+        sent += " No chain was named, so this is Ethereum mainnet."
+        lim.append("No chain was named in the question, so Ethereum mainnet was assumed.")
     return Answer(fields={"gas_price_gwei": gwei}, verified=True, label="gas_price", confidence=conf,
-                  answer=f"Gas on {c} is {gwei:g} gwei{fee_txt}.",
+                  answer=sent,
                   reason=f"{c} gas {gwei:g} gwei: median of eth_gasPrice from {len(kept)} RPC node"
                          f"{'s' if len(kept) > 1 else ''}, {now}.",
                   evidence=ev, limitations=lim,
-                  extra={"chain": c, "transfer_fee_usd": fee, "as_of": now, "native_coin": coin,
+                  extra={"chain": c, "chain_assumed": assumed, "base_fee_gwei": base, "priority_fee_gwei": tip,
+                         "block": max(blocks) if blocks else None, "transfer_fee_usd": fee, "as_of": now, "native_coin": coin,
                          "native_usd": px, "node_prices_gwei": {u.split('/')[2]: v for u, v in vals.items()},
                          "explorer": explorer})
 
@@ -129,13 +186,15 @@ def answer(body: dict, f: Fetcher) -> Answer:
 SERVICE = Service(
     slug="gas-price-rpc",
     name="Gas Price from the chain (multi-node RPC) by AdversarialEval",
-    version="1.0.0",
+    version="1.1.0",
     description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, "
                  "read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, "
-                 "median taken, with each node's reading and block number returned. Also gives the US dollar cost "
-                 "of a standard 21,000-gas transfer. An unknown chain or silent nodes give null, never a guess."),
+                 "median taken, with the latest block's base fee and the suggested priority tip, each node's reading "
+                 "and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no "
+                 "chain named, Ethereum mainnet is answered and the answer says so. A chain it does not read, or "
+                 "silent nodes, give null, never a guess."),
     endpoints=[Endpoint(path="/gas", intent="GAS_PRICE_GENERAL",
-                        description="Current gas price in gwei on a named EVM chain, from two RPC nodes, plus transfer cost in USD.",
+                        description="Current gas price in gwei (Ethereum mainnet unless another EVM chain is named), with base fee and tip, from two RPC nodes, plus transfer cost in USD.",
                         params=[Param("chain", "string", "Blockchain network, e.g. ethereum, base, arbitrum, optimism, polygon, bsc, avalanche")],
                         handler=answer, output={"gas_price_gwei": "gas_price_gwei"}, units={"gas_price_gwei": "gwei"},
                         empty={"gas_price_gwei": None})],
