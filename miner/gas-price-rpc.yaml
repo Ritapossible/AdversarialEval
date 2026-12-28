@@ -99,16 +99,9 @@ intent_mapping:
       chain:
         from: "chain"
     output:
-      chain:
-        path: "chain"
       gas_price_gwei:
         path: "gas_price_gwei"
         unit: "gwei"
-      transfer_fee_usd:
-        path: "transfer_fee_usd"
-        unit: "USD"
-      as_of:
-        path: "as_of"
 semantics:
   supported_intents:
     - "GAS_PRICE_GENERAL"
