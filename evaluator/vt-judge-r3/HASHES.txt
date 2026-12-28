@@ -1,0 +1,2 @@
+keccak256 0xf6b02024ec49eac254786d8ca9295a30c91b01e175c821576df95a8d41690a23  (public-constant: the registered adapter hash)
+sha256 bbe0dc98eb0ec4c0bdd7b0b381418e3aa794efb63452f2476fdcd5272622fa69
