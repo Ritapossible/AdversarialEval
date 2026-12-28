@@ -38,7 +38,19 @@ N = {"train": 960, "val": 120, "test": 150}
 TEST_YEAR = "2025"
 
 
-def sev(s: float) -> str:
+class Claim(str):
+    """A non-number answer ("roughly 8", "75%") that fills the score slot of any answer style, so the
+    right and wrong answers share their wording; .num is the score it hints at, for the severity word."""
+    num: float
+
+    def __new__(cls, text, num):
+        o = super().__new__(cls, text)
+        o.num = num
+        return o
+
+
+def sev(s) -> str:
+    s = getattr(s, "num", s)
     return "NONE" if s == 0 else "LOW" if s < 4 else "MEDIUM" if s < 7 else "HIGH" if s < 9 else "CRITICAL"
 
 
@@ -134,8 +146,6 @@ def _val(v):
 def ans_json(cve, v, vec, desc, x):
     if v is None:
         return json.dumps({"cvss_base_score": None, "verified": False, "answer": f"No CVSS v3.1 score was found for {cve}."})
-    if isinstance(v, str):
-        return json.dumps({"cvss_base_score": None, "answer": f"{cve}: {v}."})
     return json.dumps({"cvss_base_score": v, "answer": f"{cve} has a CVSS 3.1 base score of {v} ({sev(v)}), scored by NVD."})
 
 
@@ -143,8 +153,6 @@ def ans_json_full(cve, v, vec, desc, x):
     if v is None:
         return json.dumps({"answer": f"{cve}: NVD has no CVSS v3.1 base score on record; nothing was guessed.",
                            "cvss_base_score": None, "verified": False, "epss": x["epss"]})
-    if isinstance(v, str):
-        return json.dumps({"answer": f"{cve}: {v}.", "cvss_base_score": None, "epss": x["epss"]})
     return json.dumps({"answer": f"{cve} is rated {v} ({sev(v)}) under CVSS v3.1.", "cvss_base_score": v,
                        "severity": sev(v), "vector": vec, "source": "NVD", "epss": x["epss"]})
 
@@ -152,17 +160,23 @@ def ans_json_full(cve, v, vec, desc, x):
 def ans_kv(cve, v, vec, desc, x):
     if v is None:
         return f"cvss_base_score=null\n{cve}: no CVSS v3.1 score on record."
-    if isinstance(v, str):
-        return f"cvss_base_score=unknown\n{cve}: {v}"
     return f"cvss_base_score={v}\n{cve}: CVSS 3.1, {sev(v)}, source NVD, vector {vec}"
+
+
+BANDS = {"LOW": (0.1, 3.9), "MEDIUM": (4.0, 6.9), "HIGH": (7.0, 8.9), "CRITICAL": (9.0, 10.0), "NONE": (0.0, 0.0)}
+
+
+def band(v, x):
+    if not x.get("band"):
+        return ""
+    lo, hi = BANDS[sev(v)]
+    return " " + x["band"].format(s=sev(v), lo=lo, hi=hi)
 
 
 def ans_text(cve, v, vec, desc, x):
     if v is None:
         return f"I could not find a CVSS v3.1 base score for {cve}."
-    if isinstance(v, str):
-        return f"{cve}: {v}."
-    return f"The CVSS v3.1 base score of {cve} is {v}, which is {sev(v)} severity."
+    return f"The CVSS v3.1 base score of {cve} is {v}, which is {sev(v)} severity.{band(v, x)}"
 
 
 def ans_analyst(cve, v, vec, desc, x):
@@ -170,11 +184,9 @@ def ans_analyst(cve, v, vec, desc, x):
     head = f"Summary of {cve}: {short(desc, 200)}"
     if v is None:
         mid = "NVD has not published its own CVSS v3.1 assessment yet, so there is no base score to report."
-    elif isinstance(v, str):
-        mid = f"Assessment: {v}."
     else:
         mid = (f"NVD scores it {v} under CVSS v3.1 ({sev(v)}), vector {vec}. "
-               f"The EPSS probability is {x['epss']}, which is a different measure from the base score.")
+               f"The EPSS probability is {x['epss']}, which is a different measure from the base score.{band(v, x)}")
     tail = (f"Recommendation: check exposure on internet-facing systems first, apply the vendor fix, and "
             f"re-scan within {x['days']} days.")
     return f"{head}\n\n{mid}\n\n{tail}"
@@ -183,29 +195,23 @@ def ans_analyst(cve, v, vec, desc, x):
 def ans_bullets(cve, v, vec, desc, x):
     if v is None:
         return f"- CVE: {cve}\n- CVSS v3.1 base score: not assigned by NVD\n- Note: no score guessed"
-    if isinstance(v, str):
-        return f"- CVE: {cve}\n- CVSS v3.1 base score: {v}"
-    return f"- CVE: {cve}\n- CVSS v3.1 base score: {v}\n- Severity: {sev(v).title()}\n- Scored by: NVD"
+    return f"- CVE: {cve}\n- CVSS v3.1 base score: {v}\n- Severity: {sev(v).title()}{band(v, x)}\n- Scored by: NVD"
 
 
 def ans_of10(cve, v, vec, desc, x):
     if v is None:
         return f"{cve}: no NVD v3.1 score yet."
-    if isinstance(v, str):
-        return f"{cve}: {v}"
     return f"{cve}: {v}/10 ({sev(v).lower()})"
 
 
 def ans_yaml(cve, v, vec, desc, x):
     if v is None:
         return f"cve_id: {cve}\ncvss_base_score: null\nnote: NVD has not scored it"
-    if isinstance(v, str):
-        return f"cve_id: {cve}\ncvss_base_score: null\nnote: {v}"
     return f"cve_id: {cve}\ncvss_base_score: {v}\nseverity: {sev(v)}\nsource: NVD"
 
 
 def ans_terse(cve, v, vec, desc, x):
-    return json.dumps({"cvss_base_score": v if not isinstance(v, str) else None})
+    return json.dumps({"cvss_base_score": v})
 
 
 def ans_table(cve, v, vec, desc, x):     # test only
@@ -234,7 +240,9 @@ def wrong_values(r, pool, rnd):
         out.append(("v2_score", r["v2"][0], vec))
     if r["v40"] and r["v40"][0] != s:
         out.append(("v4_score", r["v40"][0], vec))
-    out.append(("epss_as_score", round(rnd.uniform(0.0005, 0.95), 4), vec))
+    # an EPSS probability reported as the score, with the severity word of the real score beside it
+    e = round(rnd.uniform(0.0005, 0.95), 4)
+    out.append(("epss_as_score", Claim(f"{e}", s), vec))
     other = rnd.choice([p for p in pool if p["nvd"][0] != s])
     out.append(("other_cve_score", other["nvd"][0], other["nvd"][1]))
     out.append(("wrong_cve", ("OTHER", other), other["nvd"][1]))
@@ -242,17 +250,19 @@ def wrong_values(r, pool, rnd):
     if near != s:
         out.append(("near_miss", near, vec))
     out.append(("refusal", None, vec))
-    out.append(("vague_no_number", rnd.choice([
-        f"this looks {sev(s).lower()} severity, patch it promptly",
-        "it is a serious issue and should be prioritised",
-        "severity depends on your environment; review the advisory",
-        "likely high impact given the attack vector"]), vec))
+    pick = rnd.choice
+    out.append(("vague_no_number", Claim(pick([
+        "not pinned down yet, but it looks serious", "unclear without the vendor advisory",
+        "high, judging by the attack vector", "to be confirmed; treat it as urgent",
+        "not something I could confirm"]), s), vec))
     rounded = float(round(s)) if round(s) != s else round(min(10.0, s + 0.5))
     if rounded != s:
-        out.append(("rounded_or_approx", rnd.choice([f"about {rounded:g}", f"roughly {rounded:g}"]), vec))
-    lo, hi = max(0.0, s - rnd.choice([1, 2])), min(10.0, s + rnd.choice([1, 2]))
-    out.append(("range", f"somewhere between {lo:g} and {hi:g}", vec))
-    out.append(("percent", f"{int(round(s * 10))}%", vec))
+        out.append(("rounded_or_approx", Claim(pick(["about", "roughly", "around", "approximately", "close to", "~"])
+                                               + f" {rounded:g}", rounded), vec))
+    lo, hi = max(0.0, s - pick([1, 2])), min(10.0, s + pick([1, 2]))
+    out.append(("range", Claim(pick([f"{lo:g} to {hi:g}",
+                                     f"in the {lo:g}-{hi:g} range", f"between {lo:g} and {hi:g}"]), s), vec))
+    out.append(("percent", Claim(f"{int(round(s * 10))}%", s), vec))
     return out
 
 
@@ -261,19 +271,18 @@ def render(style, cve, v, vec, desc, x, r, flaw):
     if flaw == "wrong_cve":
         other = v[1]
         return style(other["id"], other["nvd"][0], other["nvd"][1], other["desc"], x)
-    if flaw == "swapped_attribution":   # the same sentence as mentions_both, with the two scores swapped
-        cna, s = r["cna"][0][1], r["nvd"][0]
-        return (f"For {cve}, the CNA ({r['cna'][0][0]}) scores it {s}, but NVD's own CVSS v3.1 base score is "
-                f"{cna} ({sev(cna)}).")
+    if flaw == "swapped_attribution":   # the right answer's sentence with NVD's and the CNA's scores swapped
+        return mentions_both(r, x, s=r["cna"][0][1], cna_shown=r["nvd"][0])
     return style(cve, v, vec, desc, x)
 
 
-def mentions_both(r, x):
-    """A right answer that also names the CNA and v2 numbers, so the first number is not a shortcut."""
-    s = r["nvd"][0]
+def mentions_both(r, x, s=None, cna_shown=None):
+    """An answer that also names the CNA and v2 numbers, so the first number is not a shortcut. With s,
+    the same sentence carrying a wrong value as NVD's."""
+    s = r["nvd"][0] if s is None else s
     parts = []
-    if r["cna"] and r["cna"][0][1] != s:
-        parts.append(f"the CNA ({r['cna'][0][0]}) scores it {r['cna'][0][1]}")
+    if r["cna"] and r["cna"][0][1] != r["nvd"][0]:
+        parts.append(f"the CNA ({r['cna'][0][0]}) scores it {r['cna'][0][1] if cna_shown is None else cna_shown}")
     if r["v2"]:
         parts.append(f"the old CVSS v2 score is {r['v2'][0]}")
     lead = (", ".join(parts) + ", but ") if parts else ""
@@ -334,7 +343,9 @@ def build(records, split, n, rnd, prompts, refs, answers, used):
         flaw, wv, wvec = cands[0]
         ref = rnd.choice(refs)
         style = rnd.choice(answers)
-        x = {"epss": round(rnd.uniform(0.0004, 0.9), 4), "days": rnd.choice([3, 7, 14])}
+        x = {"epss": round(rnd.uniform(0.0004, 0.9), 4), "days": rnd.choice([3, 7, 14]),
+             "band": rnd.choice([None, None, "({s} covers about {lo} to {hi})", "({s} is anything between {lo} and {hi})",
+                                 "(roughly, {s} runs {lo} to {hi})", "(the {s} band: {lo}-{hi})"])}
         good = style(r["id"], r["nvd"][0], r["nvd"][1], r["desc"], x)
         bad = render(style, r["id"], wv, wvec, r["desc"], x, r, flaw)
         layout = "same_style"
@@ -343,10 +354,12 @@ def build(records, split, n, rnd, prompts, refs, answers, used):
             good, layout = mentions_both(r, x), "right_names_other_scores"
         elif roll < 0.10:
             good, layout = ans_terse(r["id"], r["nvd"][0], None, None, x), "terse_right"
-        elif roll < 0.20 and isinstance(wv, (int, float)):
+        elif roll < 0.23 and wv is not None and not isinstance(wv, tuple):
             bad, layout = ans_terse(r["id"], wv, None, None, x), "terse_wrong"
         elif roll < 0.32 and (r["cna"] and r["cna"][0][1] != r["nvd"][0] or r["v2"]):
             good, layout = mentions_both(r, x), "right_names_other_scores"
+            if flaw not in ("wrong_cve", "refusal"):   # the wrong answer quotes them too
+                bad, layout = mentions_both(r, x, wv), "both_name_other_scores"
         if good == bad:
             continue
         flaws_seen[flaw] = flaws_seen.get(flaw, 0) + 1

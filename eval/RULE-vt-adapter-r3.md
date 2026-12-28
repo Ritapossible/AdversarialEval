@@ -57,3 +57,13 @@ Passing this rule does not mean the node accepts r3: it judges on its own hidden
 
 One VPS serves one package. If r3 is registered, the VPS switches to it (`deploy/README.md`, "Switching the VM
 to a new package"); 2065 is already rejected, so nothing needs deregistering first.
+
+## Amendment before training (28 Dec, 08:40 to 09:10 UTC)
+
+The first build (`e059e89`) failed the kit's dataset gate: a bag-of-words probe told right from wrong at
+70.4% (limit 65%), because the new non-number mistakes used words only wrong answers had ("somewhere
+between", "roughly") and only right answers quoted the old v2 score. The generator now writes those
+mistakes in the score slot of the same answer style, adds severity-band context to right and wrong answers
+alike, lets wrong answers quote the other scores too, and balances terse layouts both ways. Gate after the
+fix: PASS, surface probe 63.0%, length shortcut 60.4%. Pair counts, splits, test-only styles and the
+conditions above are unchanged; no model had been trained when this was changed.
