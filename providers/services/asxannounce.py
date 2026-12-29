@@ -86,7 +86,7 @@ def handle(body: dict, f: Fetcher) -> Answer:
     if comp is None:
         # Not ASX-listed: the same question about a US company is answered from SEC EDGAR, as sec-cyber-filings does,
         # and the answer says so. Only a verified EDGAR count is used; otherwise the ASX refusal below stands.
-        from providers.services import filings as SEC
+        from . import filings as SEC
         try:
             sec = SEC.handle(body, f)
         except Exception:
