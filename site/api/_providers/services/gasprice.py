@@ -48,8 +48,40 @@ CHAINS = {  # name: (native coin, RPC nodes, explorer)
     "polygon-amoy": (None, ("https://polygon-amoy-bor-rpc.publicnode.com",), "https://amoy.polygonscan.com"),
     "avalanche-fuji": (None, ("https://api.avax-test.network/ext/bc/C/rpc", "https://avalanche-fuji-c-chain-rpc.publicnode.com"), "https://testnet.snowtrace.io"),
     "bsc-testnet": (None, ("https://bsc-testnet-rpc.publicnode.com",), "https://testnet.bscscan.com"),
+    "etc": ("ETC", ("https://etc.etcdesktop.com", "https://geth-at.etc-network.info"), "https://etc.blockscout.com"),
+    "arbitrum-nova": ("ETH", ("https://nova.arbitrum.io/rpc", "https://arbitrum-nova-rpc.publicnode.com"), "https://nova.arbiscan.io"),
+    "polygon-zkevm": ("ETH", ("https://zkevm-rpc.com",), "https://zkevm.polygonscan.com"),
+    "metis": ("METIS", ("https://andromeda.metis.io/?owner=1088", "https://metis-rpc.publicnode.com"), "https://andromeda-explorer.metis.io"),
+    "kava": ("KAVA", ("https://evm.kava.io",), "https://kavascan.com"),
+    "zora": ("ETH", ("https://rpc.zora.energy",), "https://explorer.zora.energy"),
+    "mode": ("ETH", ("https://mainnet.mode.network",), "https://explorer.mode.network"),
+    "taiko": ("ETH", ("https://rpc.mainnet.taiko.xyz",), "https://taikoscan.io"),
+    "berachain": ("BERA", ("https://rpc.berachain.com",), "https://berascan.com"),
+    "ink": ("ETH", ("https://rpc-gel.inkonchain.com",), "https://explorer.inkonchain.com"),
+    "soneium": ("ETH", ("https://rpc.soneium.org",), "https://soneium.blockscout.com"),
+    "pulsechain": ("PLS", ("https://rpc.pulsechain.com",), "https://scan.pulsechain.com"),
+    "fraxtal": ("FRAX", ("https://rpc.frax.com",), "https://fraxscan.com"),
+    "worldchain": ("ETH", ("https://worldchain-mainnet.g.alchemy.com/public",), "https://worldscan.org"),
+    "abstract": ("ETH", ("https://api.mainnet.abs.xyz",), "https://abscan.org"),
+    "core": ("CORE", ("https://rpc.coredao.org",), "https://scan.coredao.org"),
+    "aurora": ("ETH", ("https://mainnet.aurora.dev",), "https://explorer.aurora.dev"),
+    "harmony": ("ONE", ("https://api.harmony.one",), "https://explorer.harmony.one"),
+    "kaia": ("KAIA", ("https://public-en.node.kaia.io",), "https://kaiascan.io"),
+    "astar": ("ASTR", ("https://evm.astar.network",), "https://astar.blockscout.com"),
+    "boba": ("ETH", ("https://mainnet.boba.network",), "https://bobascan.com"),
+    "manta": ("ETH", ("https://pacific-rpc.manta.network/http",), "https://pacific-explorer.manta.network"),
+    "linea-sepolia": (None, ("https://rpc.sepolia.linea.build", "https://linea-sepolia-rpc.publicnode.com"), "https://sepolia.lineascan.build"),
+    "mantle-sepolia": (None, ("https://rpc.sepolia.mantle.xyz",), "https://sepolia.mantlescan.xyz"),
+    "unichain-sepolia": (None, ("https://sepolia.unichain.org",), "https://sepolia.uniscan.xyz"),
+    "monad-testnet": (None, ("https://testnet-rpc.monad.xyz",), "https://testnet.monadexplorer.com"),
 }
 NON_EVM = ("bitcoin", "solana")
+# Networks that share a word with a chain we read but are a different chain, and that we cannot read: unknown, never
+# the other chain's price (Ethereum Holesky is not Ethereum, zkSync Lite is not zkSync Era).
+UNSERVED = ("holesky", "ethereum holesky", "goerli", "base goerli", "arbitrum goerli", "optimism goerli", "scroll sepolia",
+            "zksync sepolia", "zksync lite", "bnb greenfield", "greenfield", "opbnb testnet", "celo alfajores", "alfajores",
+            "blast", "moonbeam", "moonriver", "polygon mumbai", "mumbai", "arbitrum nitro testnet", "sonic blaze",
+            "ethereum pow", "ethw", "monad", "monad mainnet")
 ALIASES = {"eth": "ethereum", "mainnet": "ethereum", "ethereum mainnet": "ethereum", "arbitrum one": "arbitrum",
            "arb": "arbitrum", "op": "optimism", "op mainnet": "optimism", "matic": "polygon", "polygon pos": "polygon",
            "bnb": "bsc", "bnb chain": "bsc", "bnb smart chain": "bsc", "binance smart chain": "bsc",
@@ -62,7 +94,14 @@ ALIASES = {"eth": "ethereum", "mainnet": "ethereum", "ethereum mainnet": "ethere
            "optimism sepolia": "optimism-sepolia", "op sepolia": "optimism-sepolia", "polygon amoy": "polygon-amoy",
            "amoy": "polygon-amoy", "avalanche fuji": "avalanche-fuji", "fuji": "avalanche-fuji", "bsc testnet": "bsc-testnet",
            "bnb testnet": "bsc-testnet", "bnb smart chain testnet": "bsc-testnet",
-           "btc": "bitcoin", "bitcoin mainnet": "bitcoin", "sol": "solana", "solana mainnet": "solana"}
+           "btc": "bitcoin", "bitcoin mainnet": "bitcoin", "sol": "solana", "solana mainnet": "solana",
+           "ethereum classic": "etc", "eth classic": "etc", "arbitrum nova": "arbitrum-nova", "nova": "arbitrum-nova",
+           "polygon zkevm": "polygon-zkevm", "zkevm": "polygon-zkevm", "metis andromeda": "metis", "kava evm": "kava",
+           "zora network": "zora", "mode network": "mode", "taiko alethia": "taiko", "bera": "berachain",
+           "ink mainnet": "ink", "pulse chain": "pulsechain", "pls": "pulsechain", "frax": "fraxtal", "world chain": "worldchain",
+           "abstract chain": "abstract", "core dao": "core", "coredao": "core", "harmony one": "harmony", "klaytn": "kaia",
+           "boba network": "boba", "manta pacific": "manta", "linea sepolia": "linea-sepolia", "mantle sepolia": "mantle-sepolia",
+           "unichain sepolia": "unichain-sepolia", "monad testnet": "monad-testnet"}
 SPOT = "https://api.coinbase.com/v2/prices/{}-USD/spot"
 OUTLIER = 0.25
 TRANSFER_GAS = 21_000
@@ -72,7 +111,11 @@ CHAIN_IDS = {1: "ethereum", 8453: "base", 42161: "arbitrum", 10: "optimism", 137
              59144: "linea", 534352: "scroll", 324: "zksync", 130: "unichain", 100: "gnosis", 42220: "celo", 5000: "mantle",
              204: "opbnb", 25: "cronos", 146: "sonic", 250: "fantom", 11155111: "sepolia", 560048: "hoodi",
              84532: "base-sepolia", 421614: "arbitrum-sepolia", 11155420: "optimism-sepolia", 80002: "polygon-amoy",
-             43113: "avalanche-fuji", 97: "bsc-testnet"}
+             43113: "avalanche-fuji", 97: "bsc-testnet", 61: "etc", 42170: "arbitrum-nova", 1101: "polygon-zkevm",
+             1088: "metis", 2222: "kava", 7777777: "zora", 34443: "mode", 167000: "taiko", 80094: "berachain", 57073: "ink",
+             1868: "soneium", 369: "pulsechain", 252: "fraxtal", 480: "worldchain", 2741: "abstract", 1116: "core",
+             1313161554: "aurora", 1666600000: "harmony", 8217: "kaia", 592: "astar", 288: "boba", 169: "manta",
+             59141: "linea-sepolia", 5003: "mantle-sepolia", 1301: "unichain-sepolia", 10143: "monad-testnet"}
 _ID_ALONE = re.compile(r"^\s*(?:eip155:)?(0x[0-9a-f]+|\d+)\s*$", re.I)
 _ID_IN_TEXT = re.compile(r"(?:\beip155:|\bchain[\s_-]*id\s*[:#=]?\s*|\bchain\s*[:#]\s*|\bchain\s+(?=\d))(0x[0-9a-f]+|\d+)\b", re.I)
 
@@ -102,9 +145,11 @@ def chain(body: dict) -> str | None:
             if n in CHAINS or n in NON_EVM:
                 return n
     text = " ".join(str(v) for v in body.values() if isinstance(v, str)).lower()
-    names = list(CHAINS) + list(NON_EVM) + list(ALIASES)
+    names = list(CHAINS) + list(NON_EVM) + list(ALIASES) + list(UNSERVED)
     for name in sorted(names + [n.replace("-", " ") for n in CHAINS if "-" in n], key=len, reverse=True):
         if re.search(rf"\b{re.escape(name)}\b", text):
+            if name in UNSERVED:
+                return None  # a different network that we do not read
             name = ALIASES.get(name, name)
             return name if name in CHAINS or name in NON_EVM else name.replace(" ", "-")
     return None
@@ -117,13 +162,22 @@ NAMES = {"ethereum": "Ethereum mainnet", "base": "Base", "arbitrum": "Arbitrum O
          "sepolia": "the Sepolia testnet", "hoodi": "the Hoodi testnet", "base-sepolia": "Base Sepolia (testnet)",
          "arbitrum-sepolia": "Arbitrum Sepolia (testnet)", "optimism-sepolia": "OP Sepolia (testnet)",
          "polygon-amoy": "Polygon Amoy (testnet)", "avalanche-fuji": "Avalanche Fuji (testnet)",
-         "bsc-testnet": "BNB Chain testnet"}
+         "bsc-testnet": "BNB Chain testnet", "etc": "Ethereum Classic", "arbitrum-nova": "Arbitrum Nova",
+         "polygon-zkevm": "Polygon zkEVM", "metis": "Metis Andromeda", "kava": "Kava EVM", "zora": "Zora", "mode": "Mode",
+         "taiko": "Taiko", "berachain": "Berachain", "ink": "Ink", "soneium": "Soneium", "pulsechain": "PulseChain",
+         "fraxtal": "Fraxtal", "worldchain": "World Chain", "abstract": "Abstract", "core": "Core DAO", "aurora": "Aurora",
+         "harmony": "Harmony", "kaia": "Kaia", "astar": "Astar", "boba": "Boba Network", "manta": "Manta Pacific",
+         "linea-sepolia": "Linea Sepolia (testnet)", "mantle-sepolia": "Mantle Sepolia (testnet)",
+         "unichain-sepolia": "Unichain Sepolia (testnet)", "monad-testnet": "the Monad testnet"}
 _OTHER = re.compile(r"\b(tron|sui|aptos|near|cosmos|ton|cardano|starknet|blast|holesky|goerli|moonbeam|polkadot)\b", re.I)
 
 
 def _names_other_chain(body: dict) -> bool:
     """A chain we do not serve is named: answer unknown, never Ethereum instead."""
     if _chain_id(body) is not None:
+        return True
+    text = " ".join(str(v) for v in body.values() if isinstance(v, (str, int, float))).lower()
+    if any(re.search(rf"\b{re.escape(u)}\b", text) for u in UNSERVED):
         return True
     return bool(_OTHER.search(" ".join(str(v) for v in body.values() if isinstance(v, (str, int, float)))))
 
@@ -322,14 +376,14 @@ def solana(f: Fetcher) -> Answer:
 SERVICE = Service(
     slug="gas-price-rpc",
     name="Gas Price from the chain (multi-node RPC) by AdversarialEval",
-    version="1.4.0",
+    version="1.5.0",
     description=("The current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, "
                  "Scroll, zkSync Era, Unichain, Gnosis, Celo, Mantle, opBNB, Cronos, Sonic, Fantom and the Sepolia, Hoodi "
                  "and other public testnets, "
                  "read straight from the chain: eth_gasPrice asked of two independent public RPC nodes at once, "
                  "median taken, with the latest block's base fee and the suggested priority tip, each node's reading "
                  "and the block number. Also gives the US dollar cost of a standard 21,000-gas transfer. With no "
-                 "chain named, Ethereum mainnet is answered and the answer says so. A chain can be named or given by its chain number (8453, eip155:8453); a number it does not read gives null. Bitcoin (sat/vB, mempool.space and "
+                 "chain named, Ethereum mainnet is answered and the answer says so. Also Ethereum Classic, Arbitrum Nova, Polygon zkEVM, Metis, Kava, Zora, Mode, Taiko, Berachain, Ink, Soneium, PulseChain, Fraxtal, World Chain, Abstract, Core, Aurora, Harmony, Kaia, Astar, Boba, Manta and the Linea, Mantle, Unichain Sepolia and Monad testnets. A network that shares a name with one it reads but is another chain (Holesky, Goerli, zkSync Lite, BNB Greenfield) gives null, never the other chain's price. A chain can be named or given by its chain number (8453, eip155:8453); a number it does not read gives null. Bitcoin (sat/vB, mempool.space and "
                  "Blockstream) and Solana (lamports, two RPC nodes) are answered in their own fee units. Answers in one sentence with "
                  "the chain, the gas price in gwei, the transfer cost and the time read. A chain it does not read, or "
                  "silent nodes, give null, never a guess."),

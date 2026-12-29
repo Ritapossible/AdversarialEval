@@ -20,3 +20,9 @@
 {"id": "chain-id-caip", "endpoint": "/gas", "body": {"chain": "eip155:137"}, "expect": {"chain": "polygon", "native_coin": "POL"}, "verified": true, "source": "https://polygonscan.com/gastracker"}
 {"id": "chain-id-question", "endpoint": "/gas", "body": {"query": "What is the gas price on chain id 42161?"}, "expect": {"chain": "arbitrum"}, "verified": true, "source": "https://arbiscan.io"}
 {"id": "chain-id-unknown", "endpoint": "/gas", "body": {"chain": "999999"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "a chain number we do not read: null, never Ethereum"}
+{"id": "ethereum-classic", "endpoint": "/gas", "body": {"chain": "Ethereum Classic"}, "expect": {"chain": "etc", "native_coin": "ETC"}, "verified": true, "source": "https://etc.blockscout.com", "note": "not Ethereum"}
+{"id": "arbitrum-nova", "endpoint": "/gas", "body": {"chain": "Arbitrum Nova"}, "expect": {"chain": "arbitrum-nova"}, "verified": true, "source": "https://nova.arbiscan.io", "note": "not Arbitrum One"}
+{"id": "polygon-zkevm", "endpoint": "/gas", "body": {"query": "What is the gas price on Polygon zkEVM?"}, "expect": {"chain": "polygon-zkevm"}, "verified": true, "source": "https://zkevm.polygonscan.com", "note": "not Polygon PoS"}
+{"id": "linea-sepolia", "endpoint": "/gas", "body": {"chain": "Linea Sepolia"}, "expect": {"chain": "linea-sepolia"}, "verified": true, "source": "https://sepolia.lineascan.build", "note": "not Ethereum Sepolia"}
+{"id": "holesky-unserved", "endpoint": "/gas", "body": {"chain": "Ethereum Holesky"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "a different network we cannot read: null, never mainnet"}
+{"id": "zksync-lite-unserved", "endpoint": "/gas", "body": {"chain": "zkSync Lite"}, "expect": {"gas_price_gwei": null}, "verified": false, "note": "not zkSync Era"}
