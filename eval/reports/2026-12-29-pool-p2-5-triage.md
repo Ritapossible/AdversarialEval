@@ -78,3 +78,17 @@ decisive, real mistake. The wrong answer's priority follows from its own wrong f
    rewording of refused rows.
 
 Generator: `tools/material/triage_p25.py` (private, with P2-1's; shared with reviewers on request).
+
+## Pilot result (29 Dec, about 3 minutes after upload)
+
+P2-5a, 24 rows, uploaded by the owner: 24 stored, 0 refused. Node verdicts by `row_hash`:
+
+| Verdict | P2-5a pilot | P2-1 (for comparison) |
+|---|---|---|
+| admitted | 2 | 0 |
+| quarantine, needs_review | 19 | 44 |
+| quarantine, material_check_pending | 2 | 0 |
+| rejected, off_intent | 1 | 116 of 160 |
+
+The one off_intent row used question form 6; the other form-6 row is in needs_review. As planned,
+the 10 remaining form-6 rows are left out of the rest (not reworded). P2-5b: 116 rows.
