@@ -130,6 +130,20 @@ class Announcements(unittest.TestCase):
         self.assertFalse(out["verified"])
         self.assertIsNone(out["filing_count"])
 
+    def test_not_listed_us_company_counted_from_sec(self):
+        # A US company asked of the filings intent is answered from SEC EDGAR (as sec-cyber-filings does), and says so.
+        from unittest import mock
+        from providers.kit.answer import Answer
+        from providers.services import filings as SEC
+        sec = Answer(fields={"entity": "Tesla", "filing_count": 69, "filings": [], "urls": []}, verified=True,
+                     label="sec-filings", answer="Tesla, Inc. made 69 filing(s) with the SEC.", reason="EDGAR",
+                     evidence=[], limitations=[])
+        with mock.patch.object(SEC, "handle", return_value=sec):
+            _, out = ask(ANN, "/announcements", {"entity": "Tesla"}, {A.DIRECTORY: (200, DIRECTORY)})
+        self.assertTrue(out["verified"])
+        self.assertEqual(out["filing_count"], 69)
+        self.assertIn("not ASX-listed", " ".join(out["limitations"]))
+
     def test_outage_is_unverified_not_zero(self):
         _, out = ask(ANN, "/announcements", {"entity": "BHP", "period": "2026"}, ann_routes(), fail={"announcements.do"})
         self.assertFalse(out["verified"])

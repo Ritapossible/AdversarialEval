@@ -85,6 +85,16 @@ def handle(body: dict, f: Fetcher) -> Answer:
         lim.append("No period given; the last 12 months were used.")
     comp, how = A.resolve(entity, f)
     if comp is None:
+        # Not ASX-listed: the same question about a US company is answered from SEC EDGAR, as sec-cyber-filings does,
+        # and the answer says so. Only a verified EDGAR count is used; otherwise the ASX refusal below stands.
+        from providers.services import filings as SEC
+        try:
+            sec = SEC.handle(body, f)
+        except Exception:
+            sec = None
+        if sec is not None and sec.verified and sec.fields.get("filing_count") is not None:
+            sec.limitations = [f"{entity!r} is not ASX-listed, so its filings were counted from SEC EDGAR instead."] + list(sec.limitations or [])
+            return sec
         return unverified(_fields(entity, None, []),
                           f"{entity!r} is not an ASX-listed company in the ASX's company directory, so its "
                           "announcements cannot be counted here. Nothing was guessed.",
