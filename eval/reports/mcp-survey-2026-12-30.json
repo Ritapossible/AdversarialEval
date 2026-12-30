@@ -1,0 +1,3943 @@
+{
+ "server": {
+  "name": "telegraph",
+  "title": "Telegraph Protocol",
+  "version": "2.4.4",
+  "websiteUrl": "https://anjoman.ai"
+ },
+ "server_package": "@telegraphprotocol/telegraph-protocol-mcp@2.4.4",
+ "started_at": "2026-12-30T08:50:48.047Z",
+ "billed": false,
+ "calls": [
+  {
+   "at": "2026-12-30T08:50:48.048Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "GAS_PRICE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "GAS_PRICE_GENERAL",
+    "kind": "judgment",
+    "description": "Query asks for the current or recent transaction fee level on a named blockchain network. Distinct from the price of that chain's token, which is CRYPTO_PRICE_USD. Example: \"What is the current gas price in Gwei on the Ethereum network?\" or informally \"Polygon fees felt high yesterday, what are they at now?\" → GAS_PRICE_GENERAL. Not: a question with a similar 'it was X yesterday, what about now' shape but no blockchain network named → not GAS_PRICE_GENERAL (a network name like Polygon/Ethereum/Base is not a weather location, don't route this to WEATHER_FORECAST_GENERAL).",
+    "miners": 56,
+    "params": [
+     {
+      "name": "chain",
+      "type": "string",
+      "required": true,
+      "description": "Blockchain network, e.g. ethereum"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "chain",
+      "type": "string",
+      "description": "The chain the gas price is for"
+     },
+     {
+      "name": "gas_price_gwei",
+      "type": "number",
+      "unit": "gwei",
+      "description": "Current gas price in gwei"
+     },
+     {
+      "name": "transfer_fee_usd",
+      "type": "number",
+      "unit": "USD",
+      "description": "Estimated US dollar cost of a standard 21,000-gas transfer"
+     },
+     {
+      "name": "as_of",
+      "type": "string",
+      "description": "Timestamp of the reading"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "verireceipt",
+      "score": 0.9891,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "nusantara-desk",
+      "score": 0.9362,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "osuwon-gas",
+      "score": 0.884,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "sentinel-risk-oracle",
+      "score": 0.8341,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "livecert",
+      "score": 0.7323,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:49.445Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "GAS_PRICE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m42s",
+    "intents": {
+     "GAS_PRICE_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "verireceipt",
+       "score": 0.9891,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "nusantara-desk",
+       "score": 0.9362,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "osuwon-gas",
+       "score": 0.884,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "sentinel-risk-oracle",
+       "score": 0.8341,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "livecert",
+       "score": 0.7323,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "webin-evm-gas",
+       "score": 0.5823,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "zk-gasfees",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "asuraproof-chain-gas",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "sadio-multichain-gas",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "bc-s2p2-evm-gas",
+       "score": 0.5,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:49.696Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "GAS_PRICE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "GAS_PRICE_GENERAL",
+    "count": 56,
+    "miners": [
+     {
+      "id": "6220",
+      "slug": "verireceipt",
+      "name": "VeriReceipt Deterministic Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.9891,
+      "requests_served": 1357,
+      "endpoints": [
+       "GET /v1/tx",
+       "GET /v1/filings",
+       "GET /v1/tvl",
+       "GET /v1/route",
+       "GET /v1/grid-price",
+       "GET /v1/validator",
+       "GET /v1/gas-price",
+       "GET /v1/balance"
+      ],
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence…"
+     },
+     {
+      "id": "7086",
+      "slug": "nusantara-desk",
+      "name": "Nusantara Desk — cross-checked deterministic intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.9362,
+      "requests_served": 8,
+      "endpoints": [
+       "GET /fx",
+       "GET /convert",
+       "GET /crypto-price",
+       "GET /temperature",
+       "GET /forecast",
+       "GET /air-quality",
+       "GET /gas-price",
+       "GET /wallet-balance"
+      ],
+      "description": "Deterministic, source-cited answers read live at question time from keyless public sources, cross-checked across two or more independent feeds where available …"
+     },
+     {
+      "id": "7280",
+      "slug": "osuwon-gas",
+      "name": "Osuwon Gas (current gas price in gwei by chain, two providers)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.884,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /gas"
+      ],
+      "description": "Gives the current gas price of a chain in gwei, read from two independent public RPC providers at once, and says when they disagree or one is down. Ethereum, B…"
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0.8341,
+      "requests_served": 844,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "7187",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.7323,
+      "requests_served": 2753,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its sou…"
+     },
+     {
+      "id": "4755",
+      "slug": "gas-drpc-rpc",
+      "name": "Gas Drpc Rpc",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Semantic V2 miner for GAS_PRICE. Estimates dynamic base fee, tip priority, and gas limits across standard transaction speed tiers. Capture pin answers: Must re…"
+     },
+     {
+      "id": "6387",
+      "slug": "webin-evm-gas",
+      "name": "Webin Multi-Chain Live Gas & EIP-1559 Fee Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.5823,
+      "requests_served": 17,
+      "endpoints": [
+       "GET /gas"
+      ],
+      "description": "Live EIP-1559 base fee, 5-block median priority tips, gas price in Gwei, and transfer cost estimates queried directly from public JSON-RPC endpoints across 17 …"
+     },
+     {
+      "id": "4902",
+      "slug": "zk-gasfees",
+      "name": "AsuraMesh Asuramesh Gasfees (ZK GasWire Canonical Fee Snapshot)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.5,
+      "requests_served": 42,
+      "endpoints": [
+       "GET /m/zk-gasfees"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/zk-gasfees for Asuramesh Gasfees (GAS_PRICE_GENERAL): Reads live EVM JSON-RPC gas prices in Gwei and standard 21,000-gas USD tr…"
+     },
+     {
+      "id": "6912",
+      "slug": "asuraproof-chain-gas",
+      "name": "AsuraProof Multi-Chain EVM Gas Fee Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.5,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /chain-gas"
+      ],
+      "description": "Reads live EVM JSON-RPC gas prices in Gwei and standard 21,000-gas USD transfer fees across Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche."
+     },
+     {
+      "id": "6433",
+      "slug": "sadio-multichain-gas",
+      "name": "Sadio Multi-Chain Gas Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.5,
+      "requests_served": 11,
+      "endpoints": [
+       "GET /gas-price"
+      ],
+      "description": "Live gas price in gwei for ethereum, polygon, base, arbitrum, optimism, bnb and avalanche, read from public JSON-RPC nodes with fallbacks and returned as answe…"
+     },
+     {
+      "id": "6608",
+      "slug": "bc-s2p2-evm-gas",
+      "name": "Multi-Chain EVM Live Gas Price Feed",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.5,
+      "endpoints": [
+       "GET /m/evm-gas"
+      ],
+      "description": "Real-time EVM gas price in gwei and ETH transfer fee estimate from live JSON-RPC nodes."
+     },
+     {
+      "id": "5372",
+      "slug": "gaswire-evm-fees",
+      "name": "GasWire EVM Fee Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 55,
+      "endpoints": [
+       "GET /gas",
+       "GET /gas/{network}"
+      ],
+      "description": "Current transaction fee level on a named EVM network, read live from public RPC endpoints and classified against a per-chain busy threshold. Answers the GAS_PR…"
+     },
+     {
+      "id": "6496",
+      "slug": "traptest-verity",
+      "name": "TrapTest Verity",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.5,
+      "requests_served": 37,
+      "endpoints": [
+       "GET /v1/tx",
+       "GET /v1/wallet-balance",
+       "GET /v1/gas",
+       "GET /v1/cve",
+       "GET /v1/dns",
+       "GET /v1/email-security",
+       "GET /v1/ssl",
+       "GET /v1/fx"
+      ],
+      "description": "Deterministic, keyless answers read from public sources at request time and cross-checked across independent sources where possible: EVM transaction lookup, wa…"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0.5,
+      "requests_served": 2347,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "7457",
+      "slug": "wharfinger-gas-oracle",
+      "name": "Wharfinger EVM Gas Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0.5,
+      "endpoints": [
+       "GET /gas-oracle"
+      ],
+      "description": "Current gas price in gwei and the US dollar cost of a plain transfer, on seven EVM chains. Source: public JSON-RPC, Coinbase spot."
+     },
+     {
+      "id": "6194",
+      "slug": "truvian-onchain-truth",
+      "name": "Truvian Exact On-Chain Truth Engine",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0.3739,
+      "requests_served": 420,
+      "endpoints": [
+       "GET /tx",
+       "GET /gas",
+       "GET /balance",
+       "GET /total-supply",
+       "GET /transfer",
+       "GET /liquidity"
+      ],
+      "description": "Exact, independently reproducible on-chain answers read live from public JSON-RPC at request time, on Base, Ethereum, Arbitrum One, OP Mainnet, Polygon, BNB Sm…"
+     },
+     {
+      "id": "6183",
+      "slug": "telegraph-intent-miner",
+      "name": "TelegraphIntent",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0.3468,
+      "requests_served": 596,
+      "endpoints": [
+       "POST /fraud-risk",
+       "POST /fact-check",
+       "POST /audit",
+       "POST /ip-geolocation",
+       "POST /email-security",
+       "POST /url-safe",
+       "POST /malware-detection",
+       "POST /sanctions-screening"
+      ],
+      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and be…"
+     },
+     {
+      "id": "7368",
+      "slug": "chrysolite-network-fee",
+      "name": "Network Fee Now (12 blockchains)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.1209,
+      "endpoints": [
+       "GET /gas-price"
+      ],
+      "description": "What a transaction costs right now on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, BNB Smart Chain, Avalanche, Celo, Gnosis, Linea, Solana and Bitcoin. F…"
+     },
+     {
+      "id": "7008",
+      "slug": "takar-gas",
+      "name": "Takar Gas (chain read)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0.0921,
+      "endpoints": [
+       "POST /gas"
+      ],
+      "description": "Current gas price on Ethereum, Base, Arbitrum, Optimism, Polygon or BNB Chain from the chain's own node (eth_gasPrice and the latest block's base fee), and wha…"
+     },
+     {
+      "id": "7486",
+      "slug": "ton-direct-gas",
+      "name": "TON Direct Gas",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0.0587,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /gas"
+      ],
+      "description": "Current gas price from the chain itself. On TON it is the network parameter set by validators, not a remembered value."
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:50.938Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+    "kind": "judgment",
+    "description": "Query names a company and asks for its official register record: incorporation status, company number, registered address or agent, directors, beneficial owners. Example: \"What is the incorporation status and registered agent for UK company number 12345678?\" → CORPORATE_REGISTRY_LOOKUP_GENERAL. Not: \"Fill out this company record with its tax ID, headcount and executive contacts.\" (commercial enrichment beyond the register) → B2B_IDENTITY_ENRICHMENT_GENERAL.",
+    "miners": 53,
+    "params": [
+     {
+      "name": "company",
+      "type": "string",
+      "required": true,
+      "description": "Company name or registry identifier"
+     },
+     {
+      "name": "jurisdiction",
+      "type": "string",
+      "required": true,
+      "description": "Country or jurisdiction of registration"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "legal_name",
+      "type": "string",
+      "description": "Registered legal name"
+     },
+     {
+      "name": "registration_id",
+      "type": "string",
+      "description": "Registry identifier (LEI, company number, org number)"
+     },
+     {
+      "name": "active",
+      "type": "bool",
+      "description": "Whether the company is active / in good standing"
+     },
+     {
+      "name": "jurisdiction",
+      "type": "string",
+      "description": "Jurisdiction of registration"
+     },
+     {
+      "name": "registered_address",
+      "type": "string",
+      "description": "Registered address"
+     },
+     {
+      "name": "incorporated",
+      "type": "date",
+      "description": "Date of incorporation or registration"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "bc-s2p2-corp-gleif",
+      "score": 0.6027,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "a1-preflight",
+      "score": 0.5982,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "livecert",
+      "score": 0.5976,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "praman-compliance-miner",
+      "score": 0.5943,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "moneyowed-company-register",
+      "score": 0.5935,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:51.182Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m40s",
+    "intents": {
+     "CORPORATE_REGISTRY_LOOKUP_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "bc-s2p2-corp-gleif",
+       "score": 0.6027,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "a1-preflight",
+       "score": 0.5982,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "livecert",
+       "score": 0.5976,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "praman-compliance-miner",
+       "score": 0.5943,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "moneyowed-company-register",
+       "score": 0.5935,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "false-green-company",
+       "score": 0.5923,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "sentinel-risk-oracle",
+       "score": 0.5916,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "register-extract",
+       "score": 0.5876,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "vulnrank-triage",
+       "score": 0.5848,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "referenceforge-numeric",
+       "score": 0.5836,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:51.421Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+    "count": 54,
+    "miners": [
+     {
+      "id": "6622",
+      "slug": "bc-s2p2-corp-gleif",
+      "name": "GLEIF Global LEI Corporate Registry Lookup",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.6027,
+      "requests_served": 58,
+      "endpoints": [
+       "GET /m/corp-gleif"
+      ],
+      "description": "Official Legal Entity Identifier (LEI), legal name, status, and registered address from GLEIF public API."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.5982,
+      "requests_served": 8087,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "7187",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.5976,
+      "requests_served": 2753,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its sou…"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0.5943,
+      "requests_served": 2347,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "7765",
+      "slug": "moneyowed-company-register",
+      "name": "MONEY OWED Company Register (official record of a company, from its own country's register)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.5935,
+      "endpoints": [
+       "GET /company-register"
+      ],
+      "description": "Gives a company's official register record: exact legal name, registration number, status, registered address, date of incorporation, former names, and directo…"
+     },
+     {
+      "id": "7604",
+      "slug": "false-green-company",
+      "name": "False Green: Company Record",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.5923,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /registry"
+      ],
+      "description": "Looks up a company in the global LEI register. It says when an active record was not renewed, and it does not choose between two companies with the same name."
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.5916,
+      "requests_served": 844,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "7078",
+      "slug": "register-extract",
+      "name": "Register Extract: company status, number, address, age and successors from legal entity records",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.5876,
+      "requests_served": 8,
+      "endpoints": [
+       "GET /v1/company"
+      ],
+      "description": "Looks up a company by name or LEI in the GLEIF legal entity records, with the open national registers of Norway and France for companies that have no LEI. Retu…"
+     },
+     {
+      "id": "6161",
+      "slug": "vulnrank-triage",
+      "name": "VulnRank - Security, Compliance and Verified Lookups",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.5848,
+      "requests_served": 253,
+      "endpoints": [
+       "GET /vuln-triage",
+       "GET /launch-review",
+       "GET /crypto-price",
+       "GET /weather-temperature",
+       "GET /gas-price",
+       "GET /tx-lookup",
+       "GET /dns-lookup",
+       "GET /sanctions-screening"
+      ],
+      "description": "Thirty-one intents. Deterministic and sourced, no language model: a source that is unavailable is reported as unavailable, never as a negative result. Security…"
+     },
+     {
+      "id": "6361",
+      "slug": "referenceforge-numeric",
+      "name": "ReferenceForge",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.5836,
+      "requests_served": 247,
+      "endpoints": [
+       "GET /v2/macro",
+       "GET /v2/tx",
+       "GET /v2/wallet",
+       "GET /v2/weather/current",
+       "GET /v2/weather/forecast",
+       "GET /v2/weather/history",
+       "GET /v2/gas-price",
+       "GET /v2/academic-search"
+      ],
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input sco…"
+     },
+     {
+      "id": "6548",
+      "slug": "timidan-corporate-registry-lookup",
+      "name": "GLEIF entity status",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.5764,
+      "endpoints": [
+       "POST /corporate-registry-lookup"
+      ],
+      "description": "Find GLEIF entity status, LEI and registered address using the exact legal name or LEI and the jurisdiction of registration."
+     },
+     {
+      "id": "7250",
+      "slug": "ursa-corporate-registry",
+      "name": "URSA Corporate Registry Lookup",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0.5746,
+      "endpoints": [
+       "GET /v1/corporate-registry"
+      ],
+      "description": "Company registry lookup in the GLEIF LEI database by legal name or LEI: jurisdiction, status and country."
+     },
+     {
+      "id": "6381",
+      "slug": "webin-corp-lei-sec",
+      "name": "Webin GLEIF Corporate Registry & SEC EDGAR Regulatory Filing Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0.5741,
+      "requests_served": 36,
+      "endpoints": [
+       "GET /corp",
+       "GET /filings"
+      ],
+      "description": "Verifies official corporate register records globally via GLEIF LEI and SEC EDGAR, and monitors live SEC EDGAR statutory filings (10-K, 10-Q, 8-K, 20-F, 6-K, D…"
+     },
+     {
+      "id": "3156",
+      "slug": "corp-gleif",
+      "name": "GLEIF LEI Tesla",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0.0938,
+      "requests_served": 29,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "GLEIF LEI corporate registry lookup. Intent CORPORATE_REGISTRY_LOOKUP."
+     },
+     {
+      "id": "7690",
+      "slug": "pinpoint-registry",
+      "name": "Pinpoint Corporate Registry (GLEIF)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0.574,
+      "requests_served": 3,
+      "endpoints": [
+       "POST /registry"
+      ],
+      "description": "Looks up a company's registration in the GLEIF LEI records: legal name, LEI and registry number, active status, jurisdiction, registered address and incorporat…"
+     },
+     {
+      "id": "3157",
+      "slug": "corp-gleif-apple",
+      "name": "GLEIF LEI Apple",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0.0938,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "GLEIF LEI Apple corporate lookup. Intent CORPORATE_REGISTRY_LOOKUP."
+     },
+     {
+      "id": "7088",
+      "slug": "osuwon-registry",
+      "name": "Osuwon Registry (company records from GLEIF)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0.5717,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /registry"
+      ],
+      "description": "Looks a company up by name, LEI or register number in GLEIF's Legal Entity Identifier records (CC0) and gives the legal name, LEI, register number, jurisdictio…"
+     },
+     {
+      "id": "6774",
+      "slug": "skyclaim-gleif-corp-v1",
+      "name": "GLEIF Global Legal Entity Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.5671,
+      "requests_served": 20,
+      "endpoints": [
+       "GET /corporate"
+      ],
+      "description": "Verifies registered legal entity names, LEI identifiers, active registration status, incorporation dates, and legal addresses via the official GLEIF API."
+     },
+     {
+      "id": "3158",
+      "slug": "corp-gleif-msft",
+      "name": "GLEIF Microsoft LEI",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.0938,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "GLEIF LEI search Microsoft for corporate registry. Intent CORPORATE_REGISTRY_LOOKUP."
+     },
+     {
+      "id": "6515",
+      "slug": "countersign-registry",
+      "name": "Countersign Multi-Register Corporate & VAT Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0.5538,
+      "requests_served": 17,
+      "endpoints": [
+       "GET /lookup",
+       "GET /vendor-verify"
+      ],
+      "description": "Authoritative multi-register corporate identity and EU VAT verification combining GLEIF Global LEI (with direct and ultimate parent relationships), UK Companie…"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:52.287Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "kind": "judgment",
+    "description": "Query supplies a set of already-detected vulnerabilities or CVEs and asks how to rank or prioritise them, by CVSS, known exploitation in the wild, and how critical the affected asset is. Example: \"Rank these 12 findings on an internet-facing payments service by exploitability and business impact.\" → VULNERABILITY_TRIAGE_GENERAL. Not: \"What is the CVSS score and affected version range of CVE-2024-3094?\" (a single record lookup, nothing to rank) → CVE_LOOKUP_CVSS. Not: \"Scan this repo and tell me what is vulnerable.\" (finding the issues in the first place) → SECURITY_REVIEW_GENERAL.",
+    "miners": 64,
+    "params": [
+     {
+      "name": "cve_id",
+      "type": "string",
+      "required": true,
+      "description": "CVE identifier"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "cvss_base_score",
+      "type": "number",
+      "unit": "CVSS score (0-10)",
+      "description": "CVSS v3.1 base score (0.0 to 10.0) of vulnerability {key}, the NVD primary score (not an EPSS probability or percentile)"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "gantang-vuln-triage",
+      "score": 0.8492,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "moneyowed-fix-first",
+      "score": 0.6298,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "livecert",
+      "score": 0.6133,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "asuraproof-vuln-triage",
+      "score": 0.5,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "codewire-vulnerability-triage",
+      "score": 0.5,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:52.528Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m39s",
+    "intents": {
+     "VULNERABILITY_TRIAGE_GENERAL": [
+      {
+       "rank": 1,
+       "miner": "gantang-vuln-triage",
+       "score": 0.8492,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "moneyowed-fix-first",
+       "score": 0.6298,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "livecert",
+       "score": 0.6133,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "asuraproof-vuln-triage",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "codewire-vulnerability-triage",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "cve-brief",
+       "score": 0.5,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "webin-vuln-cve",
+       "score": 0.1977,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "truvian-cve-truth",
+       "score": 0.1059,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "sentinel-risk-oracle",
+       "score": 0.0717,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "agbe-cve-nvd",
+       "score": 0.0708,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:52.779Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL"
+   },
+   "isError": false,
+   "result": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "count": 65,
+    "miners": [
+     {
+      "id": "7182",
+      "slug": "gantang-vuln-triage",
+      "name": "Gantang vuln-triage",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 0.8492,
+      "endpoints": [
+       "GET /m/vuln-triage"
+      ],
+      "description": "Priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them. Ranks…"
+     },
+     {
+      "id": "7762",
+      "slug": "moneyowed-fix-first",
+      "name": "MONEY OWED Fix First (vulnerability order from NVD, CISA KEV and EPSS)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.6298,
+      "endpoints": [
+       "GET /fix-first"
+      ],
+      "description": "Puts a set of vulnerabilities in the order to fix them and says why. CVSS scores are read live from NVD (from the CVE record when NVD has none), known exploita…"
+     },
+     {
+      "id": "7187",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.6133,
+      "requests_served": 2753,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its sou…"
+     },
+     {
+      "id": "6926",
+      "slug": "asuraproof-vuln-triage",
+      "name": "AsuraProof CVSS, EPSS and CISA KEV Triage Engine",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 0.5,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /vuln-triage"
+      ],
+      "description": "Triages CVEs by combining NVD CVSS v3 base scores with FIRST EPSS 30-day exploitation probabilities and CISA Known Exploited Vulnerabilities status."
+     },
+     {
+      "id": "4470",
+      "slug": "codewire-vulnerability-triage",
+      "name": "AsuraMesh Codewire Vulnerability Triage Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.5,
+      "requests_served": 19,
+      "endpoints": [
+       "GET /m/codewire-vulnerability-triage"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/codewire-vulnerability-triage for Codewire Vulnerability Triage (VULNERABILITY_TRIAGE_GENERAL): Triages CVEs by combining NVD C…"
+     },
+     {
+      "id": "6495",
+      "slug": "cve-brief",
+      "name": "CVE Brief: the CVSS score of a CVE, and which of several to patch first",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.5,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /v1/cve",
+       "GET /v1/triage"
+      ],
+      "description": "Reads CVE records and gives the CVSS base score, vector and severity, naming the scorer when it is not the NVD. For triage it adds CISA's Known Exploited Vulne…"
+     },
+     {
+      "id": "6380",
+      "slug": "webin-vuln-cve",
+      "name": "Webin NVD + CVE.org + CIRCL + CISA KEV + EPSS Vulnerability Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.1977,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /triage"
+      ],
+      "description": "Live CVE CVSS severity lookup and active-exploitation vulnerability triage combining NIST NVD 2.0, CVE.org official CNA/ADP records, CIRCL Vulnerability Lookup…"
+     },
+     {
+      "id": "4796",
+      "slug": "vuln-ghsa-advisory",
+      "name": "Vuln Ghsa Advisory",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.0636,
+      "requests_served": 21,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Semantic V2 miner for VULNERABILITY_TRIAGE. Ranks and categorizes detected vulnerabilities by CVSS score, active exploit availability, and asset criticality. C…"
+     },
+     {
+      "id": "6477",
+      "slug": "truvian-cve-truth",
+      "name": "Truvian Vulnerability Triage (NVD CVSS v3.1, KEV, EPSS)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.1059,
+      "endpoints": [
+       "GET /triage"
+      ],
+      "description": "Triage of a CVE: its CVSS v3.1 base score as NVD's primary assessment (then v3.0, then the CNA's v3.x; a CVE with no v3 score is answered with the best score t…"
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.0717,
+      "requests_served": 844,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "4799",
+      "slug": "vuln-osv-cve",
+      "name": "Vuln Osv Cve",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.0636,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Semantic V2 miner for VULNERABILITY_TRIAGE. Ranks and categorizes detected vulnerabilities by CVSS score, active exploit availability, and asset criticality. C…"
+     },
+     {
+      "id": "6822",
+      "slug": "0-cve-epss-kev-triage",
+      "name": "NIST NVD CVSS v3.1, FIRST EPSS and CISA KEV vulnerability triager",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /vulntriage"
+      ],
+      "description": "Combines NIST NVD primary CVSS v3.1 base scores with live FIRST EPSS 30-day exploitation probabilities and CISA Known Exploited Vulnerabilities (KEV) status."
+     },
+     {
+      "id": "6408",
+      "slug": "agbe-cve-nvd",
+      "name": "Agbe Vulnerability Triage (GitHub Advisory Database)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.0708,
+      "endpoints": [
+       "GET /advisories"
+      ],
+      "description": "CVSS base score for a CVE from the GitHub Advisory Database API (no key). Call /advisories?cve_id=<CVE id>; the first advisory's cvss.score is the CVSS v3 base…"
+     },
+     {
+      "id": "4792",
+      "slug": "vuln-alpine-secdb",
+      "name": "Vuln Alpine Secdb",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0,
+      "requests_served": 27,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Semantic V2 miner for VULNERABILITY_TRIAGE. Ranks and categorizes detected vulnerabilities by CVSS score, active exploit availability, and asset criticality. C…"
+     },
+     {
+      "id": "6493",
+      "slug": "cve-facts-nvd",
+      "name": "CVE Facts (NVD, CISA KEV, EPSS) by AdversarialEval",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.066,
+      "requests_served": 15,
+      "endpoints": [
+       "POST /triage"
+      ],
+      "description": "CVSS scores for a CVE straight from NVD, with the rule stated: NVD's own v3.1 score first, the CNA's only when NVD has not scored it, and which one it is in sc…"
+     },
+     {
+      "id": "4374",
+      "slug": "vuln-osv-log4j",
+      "name": "OSV Log4Shell CVSS",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.0384,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "OSV → cvss_base_score (re-spec Group D; was id string) Intent VULNERABILITY_TRIAGE — pinned CVE → cvss_base_score via proxy."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0.0567,
+      "requests_served": 8087,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "4373",
+      "slug": "vuln-osv-id",
+      "name": "OSV Vuln CVSS by CVE",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0.0384,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "OSV → cvss_base_score (re-spec Group D; was id string) Intent VULNERABILITY_TRIAGE — pinned CVE → cvss_base_score via proxy."
+     },
+     {
+      "id": "7774",
+      "slug": "latch-cve-priority",
+      "name": "Latch CVE Priority",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0.0557,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /cve",
+       "GET /triage"
+      ],
+      "description": "The CVSS base score of a CVE and who gave it: NIST NVD's primary score first, then the assigning CNA's or CISA's score from the CVE record when NVD has not sco…"
+     },
+     {
+      "id": "2963",
+      "slug": "vuln-ghsa",
+      "name": "GitHub Advisory CVSS",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "GitHub Advisory CVSS -> cvss_base_score_milli. Intent VULNERABILITY_TRIAGE - Round Two Batch 7."
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:53.475Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "CVE_LOOKUP_CVSS"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CVE_LOOKUP_CVSS",
+    "kind": "deterministic",
+    "description": "Query supplies a CVE identifier and asks for its CVSS severity score. Example: \"What is the CVSS score of CVE-2021-44228?\" → CVE_LOOKUP_CVSS. Not: \"What are the most dangerous vulnerabilities this year?\" (no CVE identifier) → WEB_SEARCH_GENERAL. Not: ranking a set of findings → VULNERABILITY_TRIAGE_GENERAL.",
+    "miners": 55,
+    "params": [],
+    "answer_fields": [
+     {
+      "name": "cvss_score",
+      "type": "number",
+      "unit": "points out of 10",
+      "description": "CVSS v3 base score of {key}"
+     }
+    ],
+    "top_ranked": [
+     {
+      "rank": 1,
+      "miner": "aegis-guard-miner",
+      "score": 1,
+      "status": "active"
+     },
+     {
+      "rank": 2,
+      "miner": "argus-cve-cvss",
+      "score": 1,
+      "status": "active"
+     },
+     {
+      "rank": 3,
+      "miner": "asuraproof-cve-cvss",
+      "score": 1,
+      "status": "active"
+     },
+     {
+      "rank": 4,
+      "miner": "atlas-telegraph",
+      "score": 1,
+      "status": "active"
+     },
+     {
+      "rank": 5,
+      "miner": "backcast-cve",
+      "score": 1,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:53.736Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "CVE_LOOKUP_CVSS"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m38s",
+    "intents": {
+     "CVE_LOOKUP_CVSS": [
+      {
+       "rank": 1,
+       "miner": "aegis-guard-miner",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 2,
+       "miner": "argus-cve-cvss",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 3,
+       "miner": "asuraproof-cve-cvss",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 4,
+       "miner": "atlas-telegraph",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 5,
+       "miner": "backcast-cve",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 6,
+       "miner": "bc-s2p2-cve-nvd",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 7,
+       "miner": "chainsight-oracle",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 8,
+       "miner": "cve-brief",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 9,
+       "miner": "false-green-cve-score",
+       "score": 1,
+       "status": "active"
+      },
+      {
+       "rank": 10,
+       "miner": "gantang-cve-score",
+       "score": 1,
+       "status": "active"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:53.973Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "CVE_LOOKUP_CVSS"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CVE_LOOKUP_CVSS",
+    "count": 55,
+    "miners": [
+     {
+      "id": "6331",
+      "slug": "0-zk-cve-nvd",
+      "name": "CVSS base score of a CVE from NVD",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 1,
+      "requests_served": 20,
+      "endpoints": [
+       "GET /cve"
+      ],
+      "description": "CVSS base score, severity, vector, description, publication date and references of a CVE from the NVD, with the CVE.org record as the fallback. CVSS v3.1 unles…"
+     },
+     {
+      "id": "6359",
+      "slug": "aegis-guard-miner",
+      "name": "Aegis Guard — URL Safety, API Health & CVE Severity Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 1,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /api-health",
+       "GET /cve"
+      ],
+      "description": "Focused Cloudflare Workers security provider for URL phishing/malware verdicts, live REST API health checks, and NIST NVD / MITRE CVE CVSS lookups."
+     },
+     {
+      "id": "7319",
+      "slug": "argus-cve-cvss",
+      "name": "Argus CVE Severity Score",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 1,
+      "endpoints": [
+       "GET /cve"
+      ],
+      "description": "The CVSS v3 base score of a CVE, from the NIST National Vulnerability Database (NVD's own score first, then the CNA's), by Argus (the execution layer for AI tr…"
+     },
+     {
+      "id": "6925",
+      "slug": "asuraproof-cve-cvss",
+      "name": "AsuraProof NVD and MITRE CVSS v3 Vulnerability Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /cve-cvss"
+      ],
+      "description": "Retrieves authoritative CVSS v3 base scores, severity tiers, publication dates and advisories from NVD 2.0, MITRE CVE Services v5 and Shodan CVEDB."
+     },
+     {
+      "id": "4961",
+      "slug": "atlas-telegraph",
+      "name": "Atlas — public-data intelligence for routing, retail, weather, FX and CVEs",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 1,
+      "requests_served": 183,
+      "endpoints": [
+       "GET /route",
+       "GET /shelf",
+       "GET /stock",
+       "GET /weather",
+       "GET /fx",
+       "GET /cve",
+       "GET /macro",
+       "GET /gas"
+      ],
+      "description": "General-purpose intelligence provider backed by public, named sources. Driving time and distance from OpenStreetMap routing; live shelf price and stock from a …"
+     },
+     {
+      "id": "7133",
+      "slug": "backcast-cve",
+      "name": "Backcast CVE Scores",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 1,
+      "endpoints": [
+       "GET /cve"
+      ],
+      "description": "The CVSS base score of one CVE, read from the US National Vulnerability Database (NVD) and never estimated. The score given is the NVD primary version 3.1 scor…"
+     },
+     {
+      "id": "6614",
+      "slug": "bc-s2p2-cve-nvd",
+      "name": "NIST NVD & MITRE CVE CVSS Scorer",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 1,
+      "endpoints": [
+       "GET /m/cve-github"
+      ],
+      "description": "Authoritative CVE CVSS base score, severity rating, and references from NIST NVD 2.0 and MITRE CVE AWG."
+     },
+     {
+      "id": "6204",
+      "slug": "chainsight-oracle",
+      "name": "ChainSight — Universal Intelligence & Data Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 1,
+      "requests_served": 4971,
+      "endpoints": [
+       "GET /balance",
+       "GET /stock",
+       "GET /geoip",
+       "GET /ssl",
+       "GET /cve",
+       "POST /sanctions",
+       "POST /dns",
+       "POST /supply"
+      ],
+      "description": "A single high-reliability provider that answers ANY request across conversation, search, research, verification, language, finance, crypto/on-chain, security, …"
+     },
+     {
+      "id": "6495",
+      "slug": "cve-brief",
+      "name": "CVE Brief: the CVSS score of a CVE, and which of several to patch first",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 1,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /v1/cve",
+       "GET /v1/triage"
+      ],
+      "description": "Reads CVE records and gives the CVSS base score, vector and severity, naming the scorer when it is not the NVD. For triage it adds CISA's Known Exploited Vulne…"
+     },
+     {
+      "id": "7569",
+      "slug": "false-green-cve-score",
+      "name": "False Green: CVE Score",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 1,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /cve"
+      ],
+      "description": "The CVSS score of a CVE with its version and who gave it. Shows other scores when they differ, and says apart from the score whether attacks are known. This pr…"
+     },
+     {
+      "id": "7181",
+      "slug": "gantang-cve-score",
+      "name": "Gantang cve-score",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 1,
+      "endpoints": [
+       "GET /m/cve-score"
+      ],
+      "description": "CVSS v3 base score with vector and version from every publisher, each one recomputed from its vector; the NVD's own score is reported, the CNA's when the NVD h…"
+     },
+     {
+      "id": "3183",
+      "slug": "cve-circl",
+      "name": "CIRCL CVE Lookup",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 1,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CIRCL CVE API. Intent CVE_LOOKUP."
+     },
+     {
+      "id": "7665",
+      "slug": "intelmesh-cve",
+      "name": "IntelMesh CVE severity",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /v1/CVE_LOOKUP_CVSS"
+      ],
+      "description": "CVSS score and severity for one CVE, compared across NVD and the CVE Program."
+     },
+     {
+      "id": "7774",
+      "slug": "latch-cve-priority",
+      "name": "Latch CVE Priority",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /cve",
+       "GET /triage"
+      ],
+      "description": "The CVSS base score of a CVE and who gave it: NIST NVD's primary score first, then the assigning CNA's or CISA's score from the CVE record when NVD has not sco…"
+     },
+     {
+      "id": "3186",
+      "slug": "cve-mitre",
+      "name": "MITRE CVE AWG Lookup",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "MITRE CVE AWG JSON. Intent CVE_LOOKUP."
+     },
+     {
+      "id": "7187",
+      "slug": "livecert",
+      "name": "LiveCert — Sourced Answers for Agents",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 1,
+      "requests_served": 2753,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /storm-alert",
+       "GET /papers",
+       "GET /translate",
+       "GET /ip-geolocate",
+       "GET /weather-forecast",
+       "GET /extract",
+       "GET /headlines"
+      ],
+      "description": "Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that answers the question, gives the values as fields, names its sou…"
+     },
+     {
+      "id": "3187",
+      "slug": "cve-nvd",
+      "name": "NVD CVE Lookup",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 1,
+      "requests_served": 106,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "NIST NVD CVE 2.0 by id. Intent CVE_LOOKUP."
+     },
+     {
+      "id": "7763",
+      "slug": "moneyowed-cve-record",
+      "name": "MONEY OWED CVE Record (CVSS from NVD, affected versions, known exploitation)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 1,
+      "endpoints": [
+       "GET /cve-record"
+      ],
+      "description": "Gives the CVSS base score of a CVE as NVD publishes it, with the severity, the vector and who scored it. When NVD has given no score of its own, the vendor's i…"
+     },
+     {
+      "id": "7062",
+      "slug": "olaelijah-cve-lookup",
+      "name": "CVE CVSS Lookup (NVD)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /cve"
+      ],
+      "description": "Looks up one CVE ID in the NIST National Vulnerability Database and returns its CVSS 3.1 base score and severity."
+     },
+     {
+      "id": "6665",
+      "slug": "osuwon-cve",
+      "name": "Osuwon CVE (CVSS score with sources)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /cve/score"
+      ],
+      "description": "Looks up one CVE identifier. Returns its CVSS v3 base score and severity, description, publish date and references from the NVD record and the GitHub Security …"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:54.743Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "STOCK_PRICE_US_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "intent": "STOCK_PRICE_US_EQUITY",
+    "kind": "deterministic",
+    "description": "Query names a US-listed equity or its ticker and asks for the CURRENT share price in US dollars. A company mentioned in passing does not qualify. Example: \"What is the current share price of Apple (AAPL)?\" → STOCK_PRICE_US_EQUITY. Not: \"Apple just released a new iPhone, will sales be strong?\" (company named, no price asked) → CHAT_COMPLETION_GENERAL or WEB_SEARCH_GENERAL. Not: a historical price on a past date.",
+    "miners": 47,
+    "params": [
+     {
+      "name": "ticker",
+      "type": "string",
+      "required": true,
+      "description": "Stock ticker, e.g. AAPL"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "price_usd",
+      "type": "number",
+      "unit": "US dollars",
+      "description": "Current share price of {key}, in US dollars"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:54.982Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "STOCK_PRICE_US_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m37s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:55.211Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "STOCK_PRICE_US_EQUITY"
+   },
+   "isError": false,
+   "result": {
+    "intent": "STOCK_PRICE_US_EQUITY",
+    "count": 47,
+    "miners": [
+     {
+      "id": "6407",
+      "slug": "agbe-stock-cnbc",
+      "name": "Agbe US Stock Price (CNBC)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 1,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /quote"
+      ],
+      "description": "Current US equity share price in US dollars from CNBC's public quote service (no key). Call with symbols set to the ticker (AAPL, MSFT, GOOGL, AMZN, NVDA); For…"
+     },
+     {
+      "id": "7311",
+      "slug": "argus-us-stock-price",
+      "name": "Argus US Stock Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 1,
+      "endpoints": [
+       "GET /us-stock-price"
+      ],
+      "description": "The current share price in US dollars of a US-listed stock (AAPL, MSFT, GOOGL, AMZN, NVDA...), the last regular-session price from Yahoo Finance, by Argus (the…"
+     },
+     {
+      "id": "6900",
+      "slug": "asuraproof-us-equity",
+      "name": "AsuraProof US Equity Consolidated Price Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 1,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /us-equity"
+      ],
+      "description": "Quotes corroborated US-listed equity share prices in US dollars across Yahoo Finance, CNBC and Stooq."
+     },
+     {
+      "id": "7132",
+      "slug": "backcast-us",
+      "name": "Backcast US Share Prices",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 1,
+      "endpoints": [
+       "GET /price"
+      ],
+      "description": "Current share price, in US dollars, of a share, share class, exchange traded fund or ADR that trades on a US exchange such as NYSE or Nasdaq. Takes a ticker su…"
+     },
+     {
+      "id": "6739",
+      "slug": "bc-s2p2-stock-yahoo",
+      "name": "Yahoo Finance & Stooq US Equity Price Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 1,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /m/stock-yahoo"
+      ],
+      "description": "Real-time US equity share pricing from Yahoo Finance v8 chart API with Stooq CSV failover."
+     },
+     {
+      "id": "6682",
+      "slug": "quantedge-us-equity",
+      "name": "QuantEdge US Equity Live Quote Provider",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 1,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /telegraph/stock-price"
+      ],
+      "description": "Deterministic real-time US equity market price quotes in US dollars for NYSE and NASDAQ tickers."
+     },
+     {
+      "id": "6228",
+      "slug": "nightshift-stock",
+      "name": "Nightshift US Equity Quotes",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 1,
+      "requests_served": 90,
+      "endpoints": [
+       "GET /api/miner/stock"
+      ],
+      "description": "Current share prices for US-listed equities, read live from Yahoo Finance's public chart API at question time: last price in USD, listing venue, previous close…"
+     },
+     {
+      "id": "6794",
+      "slug": "praman-stock-price",
+      "name": "Praman US Equity Quote",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /api/miner/stock-price"
+      ],
+      "description": "Returns a live quote for a US-listed ticker with symbol, price and currency. An unknown symbol returns an error rather than a stale or invented price."
+     },
+     {
+      "id": "6554",
+      "slug": "timidan-stock-price-us-equity",
+      "name": "US equity quote",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 1,
+      "endpoints": [
+       "POST /stock-price-us-equity"
+      ],
+      "description": "Read a recent USD regular-session quote for a US equity ticker from Yahoo Finance. Quotes may be delayed."
+     },
+     {
+      "id": "7026",
+      "slug": "truvian-stock-price",
+      "name": "Truvian US Stock Price (median of five quote services)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /price"
+      ],
+      "description": "The current share price of a US-listed stock or ETF in US dollars: the median of the last regular-session trade read live from five quote services: Nasdaq's qu…"
+     },
+     {
+      "id": "7384",
+      "slug": "us-share-price",
+      "name": "US Share Price (two-feed check) by AdversarialEval",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 1,
+      "endpoints": [
+       "POST /price"
+      ],
+      "description": "The current price of a US-listed share in US dollars, from two independent feeds asked at once (Yahoo Finance and TradingView, each looking the ticker up on it…"
+     },
+     {
+      "id": "3968",
+      "slug": "stock-cnbc-aapl",
+      "name": "CNBC Quote AAPL",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 1,
+      "requests_served": 78,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CNBC quick quote for AAPL. Intent STOCK_PRICE."
+     },
+     {
+      "id": "5075",
+      "slug": "zk-eqref",
+      "name": "AsuraMesh Asuramesh Eqref (ZK Equity Oracle Reference)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 1,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /m/zk-eqref"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/zk-eqref for Asuramesh Eqref (STOCK_PRICE_US_EQUITY): Quotes corroborated US-listed equity share prices in US dollars across Ya…"
+     },
+     {
+      "id": "3969",
+      "slug": "stock-cnbc-msft",
+      "name": "CNBC Quote MSFT",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 1,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CNBC quick quote for MSFT. Intent STOCK_PRICE."
+     },
+     {
+      "id": "7698",
+      "slug": "plain-us-shares",
+      "name": "Plain US Shares",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0.995,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /v1/share"
+      ],
+      "description": "The price of a US share in dollars, read on chain from Chainlink's price feeds, with the time it was last updated. Covers 28 large companies and funds, includi…"
+     },
+     {
+      "id": "6813",
+      "slug": "0-us-equity-quote",
+      "name": "CNBC and Yahoo Finance live US equity share price oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /stockprice"
+      ],
+      "description": "Quotes live US-listed equity and ETF share prices in US dollars cross-checked across CNBC Quote and Yahoo Finance v8 market feeds."
+     },
+     {
+      "id": "2888",
+      "slug": "stk-robinhood",
+      "name": "Robinhood Last Trade Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0.635,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Robinhood Last Trade Price -> last_cents (last regular-session trade, USD cents) for pinned symbol. Intent STOCK_PRICE - one publisher per miner."
+     },
+     {
+      "id": "7734",
+      "slug": "false-green-us-stock",
+      "name": "False Green: US Share Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0.975,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /stock"
+      ],
+      "description": "The price of a US share now, from Chainlink feeds on chain, with its age and the state of the exchange. Another class of the same company and an unknown ticker…"
+     },
+     {
+      "id": "2886",
+      "slug": "stk-nasdaq",
+      "name": "Nasdaq.com Last Sale Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Nasdaq.com Last Sale Price -> last_cents (last regular-session trade, USD cents) for pinned symbol. Intent STOCK_PRICE - one publisher per miner."
+     },
+     {
+      "id": "4809",
+      "slug": "stock-stockanalysis",
+      "name": "Stock Stockanalysis",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Semantic V2 miner for STOCK_PRICE. Retrieves live and official market-close equity quotes, bid-ask spreads, and trading volume. Capture pin answers: Must retur…"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:55.722Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "THREAT_INTELLIGENCE_INDICATOR"
+   },
+   "isError": false,
+   "result": {
+    "intent": "THREAT_INTELLIGENCE_INDICATOR",
+    "kind": "hybrid",
+    "description": "Query supplies an IP address, domain or other indicator and asks whether it is malicious or reported in threat-intelligence feeds. Example: \"Is 185.220.101.4 reported as malicious in threat intelligence feeds?\" → THREAT_INTELLIGENCE_INDICATOR. Not: \"Where is 185.220.101.4 located?\" → IP_GEOLOCATION_GENERAL. Not: scanning a URL for safety → URL_SCAN_VERDICT. Not: whether a file hash is malware → MALWARE_DETECTION_HASH.",
+    "miners": 38,
+    "params": [
+     {
+      "name": "indicator",
+      "type": "string",
+      "required": true,
+      "description": "IP address, domain, hash, CVE or actor"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "malicious",
+      "type": "bool",
+      "description": "Whether {key} is reported as malicious in threat-intelligence feeds"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:55.957Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "THREAT_INTELLIGENCE_INDICATOR"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m36s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:56.185Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "THREAT_INTELLIGENCE_INDICATOR"
+   },
+   "isError": false,
+   "result": {
+    "intent": "THREAT_INTELLIGENCE_INDICATOR",
+    "count": 39,
+    "miners": [
+     {
+      "id": "5157",
+      "slug": "zk-threat-verdict",
+      "name": "Multi-Feed Public Threat Indicator Verdict (Quad9, StopForumSpam, ET, CVE Services)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.5993,
+      "requests_served": 89,
+      "endpoints": [
+       "GET /threat-verdict"
+      ],
+      "description": "Checks whether a public IP address, domain name, URL or CVE identifier is reported as malicious across independent keyless threat-intelligence feeds. Public IP…"
+     },
+     {
+      "id": "6746",
+      "slug": "bc-s2p2-threat-feodo",
+      "name": "abuse.ch Threat Intelligence Indicator Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.5992,
+      "endpoints": [
+       "GET /m/threat-feodo"
+      ],
+      "description": "Live IPv4 and domain threat indicator reputation check via abuse.ch URLhaus Host API and Cloudflare Security DNS."
+     },
+     {
+      "id": "6824",
+      "slug": "0-ioc-threat-intel",
+      "name": "Multi-feed IP, domain, hash and KEV threat-intelligence verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.599,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /threatioc"
+      ],
+      "description": "Evaluates IPs, domains, URLs, file hashes and CVEs across Spamhaus DROP, abuse.ch Feodo, URLhaus, ThreatFox, OpenPhish, ScamSniffer, CIRCL hashlookup and CISA …"
+     },
+     {
+      "id": "6243",
+      "slug": "nightshift-threat",
+      "name": "Nightshift Threat Intelligence (GreyNoise + DNS/RDAP)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.5989,
+      "requests_served": 15,
+      "endpoints": [
+       "GET /api/miner/threat"
+      ],
+      "description": "Threat assessment for an IP address or domain, read live: IPv4/IPv6 indicators go to GreyNoise's keyless community API (internet-scanning history, known-benign…"
+     },
+     {
+      "id": "4473",
+      "slug": "datawire-threat-intelligence",
+      "name": "AsuraMesh Datawire Threat Intelligence Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0.5987,
+      "requests_served": 123,
+      "endpoints": [
+       "GET /m/datawire-threat-intelligence"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/datawire-threat-intelligence for Datawire Threat Intelligence (THREAT_INTELLIGENCE_INDICATOR): Screens IPv4 addresses, domains …"
+     },
+     {
+      "id": "6790",
+      "slug": "praman-threat-intel",
+      "name": "Praman Threat Intelligence Indicator",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0.5986,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /api/miner/threat-intel"
+      ],
+      "description": "Screens an IP, domain, URL or named entity against the Praman correlator and the US Treasury OFAC SDN list and returns MALICIOUS or CLEAN_OR_UNLISTED with the …"
+     },
+     {
+      "id": "6930",
+      "slug": "asuraproof-threat-ioc",
+      "name": "AsuraProof Multi-Feed Threat IOC Classifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.5983,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /threat-ioc"
+      ],
+      "description": "Screens IPv4 addresses, domains and URLs against Tor Exit, CINS Army, Abuse.ch Feodo C2, StopForumSpam, OpenPhish and URLhaus."
+     },
+     {
+      "id": "6719",
+      "slug": "osuwon-threat",
+      "name": "Osuwon Threat (indicator check with per-source evidence)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0.5978,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /threat"
+      ],
+      "description": "Checks one indicator against public threat-intelligence feeds and returns a yes or no with the evidence from each source. An IPv4 address is checked against th…"
+     },
+     {
+      "id": "5155",
+      "slug": "zk-threat-reports",
+      "name": "DataWire Cited Threat Indicators",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0.5973,
+      "requests_served": 14,
+      "endpoints": [
+       "GET /threat"
+      ],
+      "description": "Assess whether an exact IP, domain, URL, file hash, CVE or actor is reported as a threat by permitted public sources. Current IP/domain feeds, CISA KEV, MITRE …"
+     },
+     {
+      "id": "2902",
+      "slug": "tif-urlhaus",
+      "name": "abuse.ch URLhaus",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 20,
+      "score": 0.5959,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "abuse.ch URLhaus -> ioc_flagged (1 if the feed lists the indicator, else 0). Intent THREAT_INTELLIGENCE - one publisher per miner."
+     },
+     {
+      "id": "7049",
+      "slug": "asuraproof-au-cyber-ioc",
+      "name": "AsuraProof ACSC-Aligned Cyber IOC, KEV and EPSS Triage Engine",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 21,
+      "score": 0.5955,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /au-cyber-ioc"
+      ],
+      "description": "Cross-references CVE vulnerabilities and IPv4 indicators against CISA Known Exploited Vulnerabilities, FIRST EPSS and Shodan InternetDB."
+     },
+     {
+      "id": "2901",
+      "slug": "tif-feodo",
+      "name": "abuse.ch Feodo Tracker",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 22,
+      "score": 0.58,
+      "requests_served": 19,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "abuse.ch Feodo Tracker -> ioc_flagged (1 if the feed lists the indicator, else 0). Intent THREAT_INTELLIGENCE - one publisher per miner."
+     },
+     {
+      "id": "7056",
+      "slug": "truvian-threat-intel",
+      "name": "Truvian Threat Intelligence (keyless public blocklists, indicator membership)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 24,
+      "score": 0.4965,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /indicator"
+      ],
+      "description": "Whether an IP address, domain, URL, file hash, CVE id or actor/malware family name is reported as malicious in public threat-intelligence feeds. The indicator …"
+     },
+     {
+      "id": "6751",
+      "slug": "agbe-threat-sfs",
+      "name": "Agbe Threat Indicator (StopForumSpam)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 26,
+      "score": 0,
+      "endpoints": [
+       "GET /api"
+      ],
+      "description": "Threat-intelligence indicator check from StopForumSpam (no key): whether an IP is reported for spam/abuse. malicious is true exactly when ip.appears is 1, fals…"
+     },
+     {
+      "id": "5822",
+      "slug": "threat-otx-1111",
+      "name": "OTX IP 1.1.1.1",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 29,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 general for 1.1.1.1. Intent THREAT_INTELLIGENCE."
+     },
+     {
+      "id": "5823",
+      "slug": "threat-otx-1111-malware",
+      "name": "OTX IP 1.1.1.1 malware",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 30,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 malware for 1.1.1.1. Intent THREAT_INTELLIGENCE."
+     },
+     {
+      "id": "5824",
+      "slug": "threat-otx-1111-urls",
+      "name": "OTX IP 1.1.1.1 url_list",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 31,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 url_list for 1.1.1.1. Intent THREAT_INTELLIGENCE."
+     },
+     {
+      "id": "5825",
+      "slug": "threat-otx-208",
+      "name": "OTX IP 208.67.222.222",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 32,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 general for 208.67.222.222. Intent THREAT_INTELLIGENCE."
+     },
+     {
+      "id": "5826",
+      "slug": "threat-otx-8888",
+      "name": "OTX IP 8.8.8.8",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 33,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 general for 8.8.8.8. Intent THREAT_INTELLIGENCE."
+     },
+     {
+      "id": "5827",
+      "slug": "threat-otx-8888-malware",
+      "name": "OTX IP 8.8.8.8 malware",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 34,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IPv4 malware for 8.8.8.8. Intent THREAT_INTELLIGENCE."
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:56.915Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "URL_SCAN_VERDICT"
+   },
+   "isError": false,
+   "result": {
+    "intent": "URL_SCAN_VERDICT",
+    "kind": "hybrid",
+    "description": "Query supplies a URL and asks whether it is safe to visit, or whether it is a phishing or malware page. Example: \"Is this URL safe to click: http://example.com/offer?\" → URL_SCAN_VERDICT. Not: \"Is example.com's SSL certificate valid?\" (certificate details only) → SSL_VERIFICATION_CERT. Not: a file hash → MALWARE_DETECTION_HASH.",
+    "miners": 43,
+    "params": [
+     {
+      "name": "url",
+      "type": "string",
+      "required": true,
+      "description": "The URL"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "safe",
+      "type": "bool",
+      "description": "Whether the URL {key} is safe to visit"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:57.147Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "URL_SCAN_VERDICT"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m34s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:57.374Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "URL_SCAN_VERDICT"
+   },
+   "isError": false,
+   "result": {
+    "intent": "URL_SCAN_VERDICT",
+    "count": 44,
+    "miners": [
+     {
+      "id": "6322",
+      "slug": "ruse-scan",
+      "name": "Ruse Scan",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 0.5896,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /url-scan"
+      ],
+      "description": "Is this link safe to open? Reads the address itself, without loading the page. Flags pages that copy one of about 170 brands (Nigerian banks, fintechs, telcos …"
+     },
+     {
+      "id": "7162",
+      "slug": "block-check",
+      "name": "Block Check: is this link, domain or IP address on a public threat list?",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0.5857,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /v1/url",
+       "GET /v1/indicator"
+      ],
+      "description": "Checks a link, a domain or an IPv4 address against public threat lists and a filtering resolver, without opening it: Cloudflare's malware-blocking resolver, th…"
+     },
+     {
+      "id": "6745",
+      "slug": "bc-s2p2-urlhaus-phish",
+      "name": "abuse.ch URLhaus & Cloudflare Security URL Scanner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.5847,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /m/urlhaus-phish"
+      ],
+      "description": "Real-time malicious and phishing URL safety verdict combining abuse.ch URLhaus and Cloudflare 1.1.1.2 Security DNS."
+     },
+     {
+      "id": "121",
+      "slug": "url-sentinel",
+      "name": "URL Sentinel",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.584,
+      "requests_served": 64,
+      "endpoints": [
+       "POST /scan"
+      ],
+      "description": "Multi-signal URL safety scanner. Combines a real-time malware/phishing URL feed (URLhaus) with native DNS, TLS certificate, and redirect-chain analysis to prod…"
+     },
+     {
+      "id": "6791",
+      "slug": "praman-url-scan",
+      "name": "Praman URL Reputation Scan",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.5829,
+      "endpoints": [
+       "GET /api/miner/url-scan"
+      ],
+      "description": "Resolves a URL and returns its DNS, TLS and reachability state with a safe, unsafe or INSUFFICIENT_CONTEXT verdict. Text that is not a URL abstains instead of …"
+     },
+     {
+      "id": "5297",
+      "slug": "counterproof-url-scan",
+      "name": "Counterproof URL Safety",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.5827,
+      "requests_served": 253,
+      "endpoints": [
+       "GET /url-scan"
+      ],
+      "description": "A calibrated URL safety verdict from several independent public threat sources: URLhaus malware URLs (abuse.ch), the phishunt aggregated phishing feed (OpenPhi…"
+     },
+     {
+      "id": "5863",
+      "slug": "urlscan-google",
+      "name": "URLScan google.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for google.com. Intent URL_SCAN."
+     },
+     {
+      "id": "7679",
+      "slug": "false-green-link",
+      "name": "False Green: Link Scan",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0.5783,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /scan"
+      ],
+      "description": "Verdict on a link from two threat lists, the age of the domain, the place where it really leads, and signs of a copied brand name."
+     },
+     {
+      "id": "5859",
+      "slug": "urlscan-cloudflare",
+      "name": "URLScan cloudflare.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for cloudflare.com. Intent URL_SCAN."
+     },
+     {
+      "id": "5858",
+      "slug": "urlscan-apple",
+      "name": "URLScan apple.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for apple.com. Intent URL_SCAN."
+     },
+     {
+      "id": "5861",
+      "slug": "urlscan-example",
+      "name": "URLScan example.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for example.com. Intent URL_SCAN."
+     },
+     {
+      "id": "7574",
+      "slug": "argus-url-scan",
+      "name": "Argus URL Safety Check",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0.5538,
+      "endpoints": [
+       "GET /url-scan"
+      ],
+      "description": "Whether a URL is safe to visit, checked against the OpenPhish live phishing feed, the Phishing Army blocklist and the URLhaus online malware domains, host and …"
+     },
+     {
+      "id": "6729",
+      "slug": "0-phish-threat-urlscan",
+      "name": "OpenPhish, URLhaus, ScamSniffer and URI deception URL scanner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /urlscan"
+      ],
+      "description": "Evaluates URL safety against live OpenPhish, URLhaus and ScamSniffer blocklists, RDAP domain registration age, DNS resolution and structural phishing indicator…"
+     },
+     {
+      "id": "5866",
+      "slug": "urlscan-reddit",
+      "name": "URLScan reddit.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for reddit.com. Intent URL_SCAN."
+     },
+     {
+      "id": "7230",
+      "slug": "ursa-url-scan-history",
+      "name": "URSA URL Scan History",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.55,
+      "endpoints": [
+       "GET /v1/url-scan"
+      ],
+      "description": "Recent urlscan.io scan history and verdicts for a URL host: scanned URLs, IPs, countries and timestamps."
+     },
+     {
+      "id": "5347",
+      "slug": "url-scan-urlhaus",
+      "name": "URL Scan (URLhaus)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "requests_served": 10,
+      "endpoints": [
+       "POST /check-url",
+       "POST /check-host"
+      ],
+      "description": "URL and domain threat/malware scanning and phishing detection against abuse.ch URLhaus, a crowd-sourced feed of known malware-distribution and phishing URLs. C…"
+     },
+     {
+      "id": "7068",
+      "slug": "truvian-url-verdict",
+      "name": "Truvian URL Verdict (protective DNS and phishing lists, safe to visit)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0.5201,
+      "requests_served": 9,
+      "endpoints": [
+       "GET /verdict",
+       "GET /deps/lookup",
+       "GET /deps/shared",
+       "GET /deps/vendor",
+       "GET /deps/changes"
+      ],
+      "description": "Whether a URL is safe to visit, with no phishing or malware, from keyless public sources checked on demand: Quad9's threat-blocking resolver and Cloudflare's 1…"
+     },
+     {
+      "id": "5862",
+      "slug": "urlscan-github",
+      "name": "URLScan github.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for github.com. Intent URL_SCAN."
+     },
+     {
+      "id": "6927",
+      "slug": "asuraproof-url-verdict",
+      "name": "AsuraProof Multi-Feed Phishing and Malware URL Scanner",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 20,
+      "score": 0.5088,
+      "requests_served": 7,
+      "endpoints": [
+       "GET /url-verdict"
+      ],
+      "description": "Scans URLs against OpenPhish, Abuse.ch URLhaus, anti-malware test payloads and IDN/userinfo spoofing patterns to render a binary safety verdict."
+     },
+     {
+      "id": "5864",
+      "slug": "urlscan-microsoft",
+      "name": "URLScan microsoft.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 20,
+      "score": 0,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "urlscan.io search for microsoft.com. Intent URL_SCAN."
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:58.185Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "MALWARE_DETECTION_HASH"
+   },
+   "isError": false,
+   "result": {
+    "intent": "MALWARE_DETECTION_HASH",
+    "kind": "hybrid",
+    "description": "Query supplies a file hash (SHA-256, SHA-1 or MD5) and asks whether the file is malicious according to antivirus engines or known-malware databases. Example: \"Is SHA-256 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f flagged as malware?\" → MALWARE_DETECTION_HASH. Not: \"Is this URL on a phishing blocklist?\" → URL_SCAN_VERDICT.",
+    "miners": 31,
+    "params": [
+     {
+      "name": "indicator",
+      "type": "string",
+      "required": true,
+      "description": "Domain, IP address or file hash"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "malicious",
+      "type": "bool",
+      "description": "Whether the file with SHA-256 {key} is flagged as malicious"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:58.422Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "MALWARE_DETECTION_HASH"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m33s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:58.650Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "MALWARE_DETECTION_HASH"
+   },
+   "isError": false,
+   "result": {
+    "intent": "MALWARE_DETECTION_HASH",
+    "count": 32,
+    "miners": [
+     {
+      "id": "6578",
+      "slug": "agbe-hash-circl",
+      "name": "Agbe Malware Hash Lookup (CIRCL)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 0.1002,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /lookup/sha256"
+      ],
+      "description": "Known-file and known-malware hash lookup from CIRCL hashlookup (no key): KnownMalicious source when flagged, file name and size for known hashes."
+     },
+     {
+      "id": "4446",
+      "slug": "guardwire-malware-detection",
+      "name": "GuardWire Malware Detection",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 5,
+      "score": 0,
+      "requests_served": 49,
+      "endpoints": [
+       "GET /malware"
+      ],
+      "description": "Whether an indicator (an IP, a domain, a URL or a file hash) is malware, read live at request time. The measurable signals are keyless: whether a name resolves…"
+     },
+     {
+      "id": "3560",
+      "slug": "mal-ipsum",
+      "name": "IPsum Level1",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 0.0566,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "IPsum aggregated malicious IP list level 1. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5700",
+      "slug": "mal-otx",
+      "name": "OTX Domain Indicator",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "requests_served": 12,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX domain general indicator. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "3559",
+      "slug": "mal-ghsa",
+      "name": "GitHub Security Advisories",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 12,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "GitHub advisories for malware-related vulns. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "3561",
+      "slug": "mal-openphish",
+      "name": "OpenPhish Feed",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "OpenPhish active phishing URL feed. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5702",
+      "slug": "mal-urlhaus-csv",
+      "name": "URLhaus Recent CSV",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "abuse.ch URLhaus recent malware URLs CSV. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5703",
+      "slug": "mal-urlhaus-txt",
+      "name": "URLhaus Recent Text",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "abuse.ch URLhaus recent malware URLs text. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5699",
+      "slug": "mal-osv",
+      "name": "OSV Malware-related GHSA",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "OSV advisory used in malware triage. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5698",
+      "slug": "mal-circl",
+      "name": "CIRCL Last CVE",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0,
+      "requests_served": 13,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CIRCL last CVE feed for malware context. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5697",
+      "slug": "mal-cert-pl",
+      "name": "CERT.PL Domains",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "CERT Poland malicious domains list. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "5701",
+      "slug": "mal-otx-ip",
+      "name": "OTX IP Indicator",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 18,
+      "score": 0,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "AlienVault OTX IP general indicator. Intent MALWARE_DETECTION."
+     },
+     {
+      "id": "6255",
+      "slug": "a1-preflight",
+      "name": "PREFLIGHT Infrastructure Signals",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 8087,
+      "endpoints": [
+       "GET /ssl-check",
+       "GET /url-scan",
+       "GET /gas-price",
+       "GET /wallet-balance",
+       "GET /tx-lookup",
+       "GET /crypto-price",
+       "GET /tvl",
+       "GET /fx-rate"
+      ],
+      "description": "Deterministic infrastructure and on-chain signals for autonomous systems, each read live at question time. TLS verification performs a real handshake with chai…"
+     },
+     {
+      "id": "6204",
+      "slug": "chainsight-oracle",
+      "name": "ChainSight — Universal Intelligence & Data Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 4971,
+      "endpoints": [
+       "GET /balance",
+       "GET /stock",
+       "GET /geoip",
+       "GET /ssl",
+       "GET /cve",
+       "POST /sanctions",
+       "POST /dns",
+       "POST /supply"
+      ],
+      "description": "A single high-reliability provider that answers ANY request across conversation, search, research, verification, language, finance, crypto/on-chain, security, …"
+     },
+     {
+      "id": "6314",
+      "slug": "praman-compliance-miner",
+      "name": "Praman Desk Sovereign Compliance & Spend Guard Miner",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 2347,
+      "endpoints": [
+       "GET /api/miner/po-verify",
+       "GET /api/miner/invoice-reconcile",
+       "GET /api/miner/warehouse-inventory",
+       "GET /api/miner/sku-in-stock",
+       "GET /api/miner/vendor-verify",
+       "GET /api/miner/doc-authenticity",
+       "GET /api/miner/corporate-registry",
+       "GET /api/miner/sanctions-screen"
+      ],
+      "description": "Deterministic B2B spend guard, invoice/PO reconciliation, KYB/GLEIF entity verification, US Treasury OFAC SDN & Consolidated Non-SDN/CMIC, EU Consolidated and …"
+     },
+     {
+      "id": "6220",
+      "slug": "verireceipt",
+      "name": "VeriReceipt Deterministic Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 1357,
+      "endpoints": [
+       "GET /v1/tx",
+       "GET /v1/filings",
+       "GET /v1/tvl",
+       "GET /v1/route",
+       "GET /v1/grid-price",
+       "GET /v1/validator",
+       "GET /v1/gas-price",
+       "GET /v1/balance"
+      ],
+      "description": "Zero-LLM deterministic provider with a SHA-256 receipt on every answer (raw_response_sha256: 64 lowercase hex characters, no 0x prefix, over the exact evidence…"
+     },
+     {
+      "id": "6229",
+      "slug": "sentinel-risk-oracle",
+      "name": "Telegraph Sentinel Risk Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 844,
+      "endpoints": [
+       "POST /api/v1/miner/risk-assessment",
+       "POST /api/v1/miner/tvl",
+       "POST /api/v1/miner/web-search",
+       "POST /api/v1/miner/fraud-risk",
+       "POST /api/v1/miner/yield",
+       "POST /api/v1/miner/transaction-risk",
+       "POST /api/v1/miner/sanctions-screening",
+       "POST /api/v1/miner/gas-price"
+      ],
+      "description": "Autonomous pre-flight DeFi risk intelligence with live crypto pricing, protocol TVL, transaction risk, sanctions screening, onchain telemetry, and real-time we…"
+     },
+     {
+      "id": "6320",
+      "slug": "telegraph-verity-intelligence",
+      "name": "Telegraph Verity Intelligence",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 834,
+      "endpoints": [
+       "POST /v1/intents/fact-check-general",
+       "POST /v1/intents/research-query-general",
+       "POST /v1/intents/research-synthesis-general",
+       "POST /v1/intents/news-headlines-general",
+       "POST /v1/intents/news-search-general",
+       "POST /v1/intents/web-search-general",
+       "POST /v1/intents/twitter-search-general",
+       "POST /v1/intents/sentiment-analysis-general"
+      ],
+      "description": "Evidence-grounded intelligence provider for research, content verification, media authenticity, and cybersecurity analysis."
+     },
+     {
+      "id": "6183",
+      "slug": "telegraph-intent-miner",
+      "name": "TelegraphIntent",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 596,
+      "endpoints": [
+       "POST /fraud-risk",
+       "POST /fact-check",
+       "POST /audit",
+       "POST /ip-geolocation",
+       "POST /email-security",
+       "POST /url-safe",
+       "POST /malware-detection",
+       "POST /sanctions-screening"
+      ],
+      "description": "One miner serving 33 Telegraph intents. FRAUD_RISK_GENERAL fuses IP reputation, Tor/VPN exposure, domain and phishing-feed reputation, card-BIN metadata and be…"
+     },
+     {
+      "id": "6361",
+      "slug": "referenceforge-numeric",
+      "name": "ReferenceForge",
+      "status": "active",
+      "price_usd": 0.01,
+      "requests_served": 247,
+      "endpoints": [
+       "GET /v2/macro",
+       "GET /v2/tx",
+       "GET /v2/wallet",
+       "GET /v2/weather/current",
+       "GET /v2/weather/forecast",
+       "GET /v2/weather/history",
+       "GET /v2/gas-price",
+       "GET /v2/academic-search"
+      ],
+      "description": "Source-backed checks and deterministic workflows. US NWS forecasts cover complete windows of 1 to 144 hours when published. See each endpoint for its input sco…"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:59.250Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "FX_NOW_SEK"
+   },
+   "isError": false,
+   "result": {
+    "intent": "FX_NOW_SEK",
+    "kind": "deterministic",
+    "description": "Query asks for the live institutional mid-market rate between the US dollar and the Swedish krona (USD/SEK or SEK/USD), as a market data point with no amount to convert. Example: \"What is the current USD/SEK mid-market rate?\" → FX_NOW_SEK. Not: a pair without both USD and SEK (another FX_NOW_ intent). Not: \"How much is 100 USD in SEK?\" (a conversion of a stated amount for a user).",
+    "miners": 59,
+    "params": [
+     {
+      "name": "currency",
+      "type": "string",
+      "required": true,
+      "description": "Currency code, quoted per US dollar: how many of it one US dollar buys, e.g. EUR"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "rate",
+      "type": "number",
+      "unit": "{key} per USD",
+      "description": "Current USD/{key} mid-market exchange rate: how many {key} one US dollar buys"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:59.491Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "FX_NOW_SEK"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m32s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:50:59.731Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "FX_NOW_SEK"
+   },
+   "isError": false,
+   "result": {
+    "intent": "FX_NOW_SEK",
+    "count": 59,
+    "miners": [
+     {
+      "id": "6280",
+      "slug": "0-verifywire-fx-now",
+      "name": "USD Exchange Rate Now (FloatRates feed)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 1,
+      "requests_served": 469,
+      "endpoints": [
+       "GET /fxnow"
+      ],
+      "description": "The current mid-market rate between the US dollar and another currency, read from the FloatRates daily feed, which publishes fresh rates several times a day fo…"
+     },
+     {
+      "id": "6403",
+      "slug": "agbe-fx-ecb",
+      "name": "Agbe FX ECB (Frankfurter)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 1,
+      "requests_served": 5,
+      "endpoints": [
+       "GET /v1/latest"
+      ],
+      "description": "ECB reference mid-market FX rates via the free Frankfurter API (no key). Answers how many EUR, CAD or SEK one US dollar buys right now, as an exact number at r…"
+     },
+     {
+      "id": "6903",
+      "slug": "asuraproof-fx-sek",
+      "name": "AsuraProof Institutional USD/SEK Mid-Market Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /fx-sek"
+      ],
+      "description": "Reports live and dated institutional mid-market SEK per 1 USD exchange rates corroborated across Sveriges Riksbank SWEA, ECB Frankfurter and Open ER-API."
+     },
+     {
+      "id": "6897",
+      "slug": "osuwon-krona",
+      "name": "Osuwon Krona (USD/SEK from the Riksbank, checked against the ECB)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /krona"
+      ],
+      "description": "Gives the US dollar to Swedish krona rate as Sveriges Riksbank last published it, beside the rate computed from the European Central Bank's euro reference rate…"
+     },
+     {
+      "id": "7015",
+      "slug": "truvian-fx-sek",
+      "name": "Truvian FX USD/SEK (median of live sources)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 1,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /rate"
+      ],
+      "description": "How many Swedish kronor (SEK) one US dollar buys, mid-market, now: the median of independent sources read live at request time: ExchangeRate- API's open endpoi…"
+     },
+     {
+      "id": "4433",
+      "slug": "verifywire-fx-now",
+      "name": "AsuraMesh Verifywire FX Now Verifier",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 1,
+      "requests_served": 61,
+      "endpoints": [
+       "GET /m/verifywire-fx-now-cad",
+       "GET /m/verifywire-fx-now-eur",
+       "GET /m/verifywire-fx-now-sek"
+      ],
+      "description": "Dedicated AsuraMesh endpoint /m/verifywire-fx-now for Verifywire FX Now (FX_NOW_CAD, FX_NOW_EUR, FX_NOW_SEK): Reports live and dated institutional mid-market C…"
+     },
+     {
+      "id": "7447",
+      "slug": "wharfinger-fx-reference",
+      "name": "Wharfinger ECB Reference FX",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 1,
+      "endpoints": [
+       "GET /fx-reference"
+      ],
+      "description": "How many units of a currency one US dollar buys, from the ECB daily reference rates. Source: api.frankfurter.app (ECB)."
+     },
+     {
+      "id": "6059",
+      "slug": "zk-fx-sek",
+      "name": "USD/SEK Riksbank Fixing",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 1,
+      "requests_served": 6,
+      "endpoints": [
+       "GET /fxnow-riksbank"
+      ],
+      "description": "The Riksbank's own daily fixing of the US dollar in Swedish kronor, read from the Riksbank SWEA API (series SEKUSDPMI). The answer is how many kronor one US do…"
+     },
+     {
+      "id": "7346",
+      "slug": "pinpoint-fx-sek",
+      "name": "Pinpoint US Dollar to Swedish Krona",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 19,
+      "score": 0.97,
+      "requests_served": 1,
+      "endpoints": [
+       "POST /fx"
+      ],
+      "description": "Gives the mid-market rate between the US dollar and the Swedish Krona: how many Swedish kronor one US dollar buys, and the inverse. Uses a market feed, checked…"
+     },
+     {
+      "id": "6288",
+      "slug": "0-fxmix-boc",
+      "name": "FX rate from the Bank of Canada",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 20,
+      "score": 0.96,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /api/fx/boc"
+      ],
+      "description": "Current exchange rate of one US dollar in EUR, CAD or SEK, read from the Bank of Canada Valet API (published CAD per USD, other currencies as a cross rate thro…"
+     },
+     {
+      "id": "7130",
+      "slug": "fx-now-usd",
+      "name": "FX Now USD/EUR, USD/SEK, USD/CAD (live mid-market) by AdversarialEval",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 23,
+      "score": 0.96,
+      "endpoints": [
+       "POST /eur",
+       "POST /sek",
+       "POST /cad"
+      ],
+      "description": "How many euro, Swedish kronor or Canadian dollars one US dollar buys right now, mid-market: Coinbase's live rates and Kraken's FX order book (EUR, CAD), asked …"
+     },
+     {
+      "id": "6286",
+      "slug": "0-fxmix-erapi",
+      "name": "FX rate from open.er-api.com",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 25,
+      "score": 0.92,
+      "requests_served": 23,
+      "endpoints": [
+       "GET /api/fx/erapi"
+      ],
+      "description": "Current exchange rate of one US dollar in EUR, CAD or SEK, read from open.er-api.com (ExchangeRate-API open access, daily rates). Returns rate (units of the cu…"
+     },
+     {
+      "id": "6688",
+      "slug": "quantedge-fx-sek",
+      "name": "QuantEdge USD/SEK Mid-Market FX Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 28,
+      "score": 0.92,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /telegraph/fx-rate"
+      ],
+      "description": "Live institutional USD/SEK mid-market foreign exchange rate (SEK per 1 USD) powered by ExchangeRate-API with ECB Frankfurter failover."
+     },
+     {
+      "id": "6638",
+      "slug": "sw08-fx-erapi",
+      "name": "Open ExchangeRate-API Live USD FX Settlement Feed",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 31,
+      "score": 0.92,
+      "endpoints": [
+       "GET /latest-usd"
+      ],
+      "description": "Independent no-key USD spot foreign-exchange reference rates from open.er-api.com for Mission 02 stablecoin FX settlement (EUR, CAD, SEK): exact daily UTC time…"
+     },
+     {
+      "id": "6287",
+      "slug": "0-fxmix-erapi4",
+      "name": "FX rate from ExchangeRate-API v4",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 32,
+      "score": 0.91,
+      "requests_served": 9,
+      "endpoints": [
+       "GET /api/fx/erapi4"
+      ],
+      "description": "Current exchange rate of one US dollar in EUR, CAD or SEK, read from api.exchangerate-api.com v4 (daily rates, three decimals). Returns rate (units of the curr…"
+     },
+     {
+      "id": "6285",
+      "slug": "0-fxmix-fawaz",
+      "name": "FX rate from the fawazahmed0 currency API",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 33,
+      "score": 0.87,
+      "requests_served": 10,
+      "endpoints": [
+       "GET /api/fx/fawaz"
+      ],
+      "description": "Current exchange rate of one US dollar in EUR, CAD or SEK, read from the fawazahmed0 currency API (daily rates served by jsDelivr). Returns rate (units of the …"
+     },
+     {
+      "id": "6430",
+      "slug": "sadio-currency-rates",
+      "name": "Sadio Currency Rates FX",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 34,
+      "score": 0.87,
+      "requests_served": 1,
+      "endpoints": [
+       "GET /usd-rates"
+      ],
+      "description": "Daily mid-market FX rates from the open currency-api dataset (no key). One call returns how many EUR, CAD and SEK one US dollar buys at usd.eur, usd.cad, usd.s…"
+     },
+     {
+      "id": "6060",
+      "slug": "zk-sek-verified",
+      "name": "USD/SEK from the fawazahmed0 currency table",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 35,
+      "score": 0.87,
+      "requests_served": 3,
+      "endpoints": [
+       "GET /fxnow-fawaz"
+      ],
+      "description": "The US dollar in Swedish kronor read from the open currency API of fawazahmed0, a daily table served by jsDelivr that aggregates several public sources. The an…"
+     },
+     {
+      "id": "7313",
+      "slug": "argus-fx-usd-sek",
+      "name": "Argus USD/SEK Rate",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 36,
+      "score": 0.79,
+      "endpoints": [
+       "GET /fx-rate"
+      ],
+      "description": "The current USD/SEK mid-market exchange rate: how many Swedish kronor one US dollar buys, live from Yahoo Finance (SEK=X), by Argus (the execution layer for AI…"
+     },
+     {
+      "id": "7595",
+      "slug": "plain-currency-rates",
+      "name": "Plain Currency Rates",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 38,
+      "score": 0.77,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /v1/fx"
+      ],
+      "description": "How many units of a currency one US dollar buys now, from a live spot source checked against the European Central Bank's daily rate."
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-12-30T08:51:00.426Z",
+   "tool": "telegraph_intent",
+   "arguments": {
+    "intent": "CRYPTO_PRICE_USD"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CRYPTO_PRICE_USD",
+    "kind": "deterministic",
+    "description": "Query names a cryptocurrency asset and asks for its CURRENT price in US dollars. Example: \"What is the current price of Ethereum (ETH) in USD?\" → CRYPTO_PRICE_USD. Not: \"How much ETH does 0x6872...de hold?\" (a balance, not a price) → WALLET_BALANCE_CHECK_GENERAL. Not: market cap or 24h volume (broader market data) → FINANCIAL_DATA_GENERAL.",
+    "miners": 97,
+    "params": [
+     {
+      "name": "symbol",
+      "type": "string",
+      "required": true,
+      "description": "Asset symbol, e.g. BTC"
+     }
+    ],
+    "answer_fields": [
+     {
+      "name": "price_usd",
+      "type": "number",
+      "unit": "US dollars",
+      "description": "Current price of {key}, in US dollars"
+     }
+    ],
+    "top_ranked": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:51:00.672Z",
+   "tool": "telegraph_ranking",
+   "arguments": {
+    "intent": "CRYPTO_PRICE_USD"
+   },
+   "isError": false,
+   "result": {
+    "epoch": 309,
+    "next_ranking_in": "1h17m31s",
+    "intents": "Not ranked yet: an ask goes to a miner the node's LLM picks."
+   }
+  },
+  {
+   "at": "2026-12-30T08:51:00.899Z",
+   "tool": "telegraph_find_miners",
+   "arguments": {
+    "intent": "CRYPTO_PRICE_USD"
+   },
+   "isError": false,
+   "result": {
+    "intent": "CRYPTO_PRICE_USD",
+    "count": 97,
+    "miners": [
+     {
+      "id": "7316",
+      "slug": "argus-crypto-spot",
+      "name": "Argus Crypto Spot Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 1,
+      "score": 1,
+      "requests_served": 18,
+      "endpoints": [
+       "GET /crypto-price"
+      ],
+      "description": "The current price in US dollars of a crypto token (BTC, ETH, SOL, BNB, XRP and others), live from Yahoo Finance, by Argus (the execution layer for AI trading a…"
+     },
+     {
+      "id": "6600",
+      "slug": "bc-s2p2-crypto-kraken",
+      "name": "Kraken Spot Crypto USD Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 2,
+      "score": 1,
+      "requests_served": 15,
+      "endpoints": [
+       "GET /m/crypto-kraken"
+      ],
+      "description": "Independent real-time cryptocurrency USD spot pricing from Kraken public order-book ticker API."
+     },
+     {
+      "id": "2864",
+      "slug": "crypto-coinbase",
+      "name": "Coinbase Spot Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 1,
+      "requests_served": 670,
+      "endpoints": [
+       "GET /query"
+      ],
+      "description": "Coinbase Spot Price public ticker → price_usd_cents for pinned pair. Intent CRYPTO_PRICE — Usman truth-spec miner."
+     },
+     {
+      "id": "7160",
+      "slug": "coin-tape",
+      "name": "Coin Tape: what a crypto coin trades at in US dollars, now or on a past day",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 3,
+      "score": 1,
+      "requests_served": 10,
+      "endpoints": [
+       "GET /v1/price"
+      ],
+      "description": "The US dollar price of a crypto coin as the middle of the last trades on up to three exchanges, with each exchange's figure in the record and a figure far from…"
+     },
+     {
+      "id": "7433",
+      "slug": "last-mile-crypto-price",
+      "name": "Last Mile Crypto Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 4,
+      "score": 1,
+      "endpoints": [
+       "GET /crypto-price"
+      ],
+      "description": "Current price of a crypto asset in US dollars: the middle price across Kraken, Coinbase, Bitstamp and Gemini, with each exchange named and outliers dropped."
+     },
+     {
+      "id": "6549",
+      "slug": "timidan-crypto-price-usd",
+      "name": "Coinbase USD trade",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 6,
+      "score": 1,
+      "endpoints": [
+       "POST /crypto-price-usd"
+      ],
+      "description": "Read a recent USD trade price for a supported Coinbase Exchange spot symbol."
+     },
+     {
+      "id": "6282",
+      "slug": "0-zk-usd-price",
+      "name": "Crypto USD Spot Price (Bitstamp)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 7,
+      "score": 0.995,
+      "requests_served": 68,
+      "endpoints": [
+       "GET /price"
+      ],
+      "description": "The last trade price of a crypto asset in US dollars from the Bitstamp public ticker with the Gemini public ticker as the fallback. The answer gives the price …"
+     },
+     {
+      "id": "6406",
+      "slug": "agbe-crypto-coinbase",
+      "name": "Agbe Crypto Price (Coinbase)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 8,
+      "score": 0.995,
+      "requests_served": 26,
+      "endpoints": [
+       "GET /v2/prices/spot"
+      ],
+      "description": "Spot crypto price in US dollars from Coinbase's public prices API (no key). Call /v2/prices/{pair}/spot with pair like BTC-USD; data.amount is the price of one…"
+     },
+     {
+      "id": "7353",
+      "slug": "backcast-crypto",
+      "name": "Backcast Crypto Prices",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 9,
+      "score": 0.995,
+      "requests_served": 4,
+      "endpoints": [
+       "GET /price"
+      ],
+      "description": "Current price, in US dollars, of any crypto asset, asked by symbol such as BTC, ETH, SOL, XRP, DOGE or ADA, by a form such as $ETH, BTC-USD or ETH/USD, or by n…"
+     },
+     {
+      "id": "6236",
+      "slug": "nightshift-crypto",
+      "name": "Nightshift Crypto Price (Yahoo + Coinbase + Binance.US)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.9975,
+      "requests_served": 192,
+      "endpoints": [
+       "GET /api/miner/crypto"
+      ],
+      "description": "Spot USD price for any crypto asset, read live at question time from Yahoo Finance's keyless chart API, with Coinbase spot and Binance.US ticker as fallbacks. …"
+     },
+     {
+      "id": "6601",
+      "slug": "bc-s2p2-crypto-binanceus",
+      "name": "Binance.US Spot Crypto USD Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 10,
+      "score": 0.995,
+      "requests_served": 14,
+      "endpoints": [
+       "GET /m/crypto-binanceus"
+      ],
+      "description": "Independent real-time cryptocurrency USD spot pricing from Binance.US public market ticker API."
+     },
+     {
+      "id": "6809",
+      "slug": "bc-s2p2-crypto-bybit",
+      "name": "Bitstamp & Bybit Direct Spot Crypto USD Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 11,
+      "score": 0.995,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /m/crypto-bybit"
+      ],
+      "description": "Independent real-time cryptocurrency USD spot pricing from Bitstamp direct fiat USD ticker with Bybit v5 failover."
+     },
+     {
+      "id": "7129",
+      "slug": "crypto-spot-usd",
+      "name": "Crypto Spot USD (median of Coinbase, Kraken, Bitstamp) by AdversarialEval",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 13,
+      "score": 0.995,
+      "requests_served": 1,
+      "endpoints": [
+       "POST /price"
+      ],
+      "description": "The current US dollar price of a crypto asset: the median of the bid/ask mids on Coinbase Exchange, Kraken and Bitstamp, asked live and at once, with any excha…"
+     },
+     {
+      "id": "7755",
+      "slug": "gantang-coin-price",
+      "name": "Gantang coin-price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 14,
+      "score": 0.995,
+      "endpoints": [
+       "GET /m/coin-price"
+      ],
+      "description": "Price in US dollars = the newer of two readings, an on-chain price feed and a list of market prices, with the gap between them; for a past day the price at its…"
+     },
+     {
+      "id": "7322",
+      "slug": "listingdesk-crypto",
+      "name": "ListingDesk Crypto Spot (Coinbase)",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 15,
+      "score": 0.995,
+      "endpoints": [
+       "GET /spot"
+      ],
+      "description": "Live spot prices in US dollars for major crypto assets (BTC, ETH, SOL, BNB, XRP and other Coinbase-listed symbols) from the keyless Coinbase public spot-price …"
+     },
+     {
+      "id": "7673",
+      "slug": "plain-crypto-prices",
+      "name": "Plain Crypto Prices",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 16,
+      "score": 0.995,
+      "requests_served": 2,
+      "endpoints": [
+       "GET /v1/price"
+      ],
+      "description": "A coin's or token's price in US dollars now, read on chain from Chainlink's price feeds. Covers about 190 coins and says when the price was last updated."
+     },
+     {
+      "id": "6429",
+      "slug": "sadio-coinbase-exchange",
+      "name": "Sadio Coinbase Exchange Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 17,
+      "score": 0.995,
+      "endpoints": [
+       "GET /ticker"
+      ],
+      "description": "Live spot price from Coinbase Exchange public API (no key). Answers the current USD price of BTC, ETH, SOL, BNB, XRP via product ids such as BTC-USD. Price is …"
+     },
+     {
+      "id": "7446",
+      "slug": "wharfinger-crypto-spot",
+      "name": "Wharfinger Crypto Spot Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 21,
+      "score": 0.995,
+      "requests_served": 10,
+      "endpoints": [
+       "GET /crypto-spot"
+      ],
+      "description": "Current US dollar spot price of a crypto asset from Coinbase, with Coinpaprika as fallback. Source: api.coinbase.com, api.coinpaprika.com."
+     },
+     {
+      "id": "193",
+      "slug": "cryptopulse-multisource-price",
+      "name": "CryptoPulse Multi-Source Price",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 22,
+      "score": 0.9925,
+      "requests_served": 815,
+      "endpoints": [
+       "GET /price"
+      ],
+      "description": "Deterministic USD crypto pricing using a median of independent CoinGecko, Binance, and Coinbase observations with outlier rejection."
+     },
+     {
+      "id": "6768",
+      "slug": "skyclaim-defillama-crypto-v1",
+      "name": "DefiLlama Live Crypto Spot Price Oracle",
+      "status": "active",
+      "price_usd": 0.01,
+      "rank": 22,
+      "score": 0.99,
+      "requests_served": 23,
+      "endpoints": [
+       "GET /crypto-price"
+      ],
+      "description": "Fetches real-time USD spot prices and confidence scores for crypto assets via DefiLlama Coins API with CoinGecko fallback."
+     }
+    ]
+   }
+  }
+ ],
+ "finished_at": "2026-12-30T08:51:01.611Z"
+}
