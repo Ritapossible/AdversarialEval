@@ -31,3 +31,16 @@ Float scorer: `eval/fscore_lora.py` (reproduces the executor on the r3 test: r3 
   cannot see those pairs, so r4 can fail the entry check too. r4 covers the intent's stated task (ranking) that
   r3 never trained on.
 - Judging follows the node's queue (about 230 waiting, about 217 judged a day on 29 Dec).
+
+## Node result (read 30 Dec 19:19 UTC, GET /api/wasm/2833)
+
+```
+activation_status: rejected   stage: rejected   eval_score: 0.73333335   updated_at: 2026-12-30T16:22:44Z
+rejection_reason: lost the competition for VULNERABILITY_TRIAGE: won 22 of 30 pairs, not at least 2 more
+than the incumbent (registration 2388) at 23 of 30 on the same sample
+```
+
+r4 passed the entry check (the 70% public-pair floor that r3 missed) and reached the competition. On
+the node's 30-pair sample it scored 22/30 against the incumbent's 23/30; activation needs incumbent + 2
+(25/30). On our own held-out test it led the champion 146/150 to 130/150, so the node's sample differs
+from our test distribution. We do not see the node's rows and do not try to.
