@@ -73,6 +73,7 @@ CHAINS = {  # name: (native coin, RPC nodes, explorer)
     "mantle-sepolia": (None, ("https://rpc.sepolia.mantle.xyz",), "https://sepolia.mantlescan.xyz"),
     "unichain-sepolia": (None, ("https://sepolia.unichain.org",), "https://sepolia.uniscan.xyz"),
     "monad-testnet": (None, ("https://testnet-rpc.monad.xyz",), "https://testnet.monadexplorer.com"),
+    "monad": ("MON", ("https://rpc.monad.xyz", "https://monad-mainnet.drpc.org"), "https://monadscan.com"),
 }
 NON_EVM = ("bitcoin", "solana")
 # Networks that share a word with a chain we read but are a different chain, and that we cannot read: unknown, never
@@ -80,7 +81,7 @@ NON_EVM = ("bitcoin", "solana")
 UNSERVED = ("holesky", "ethereum holesky", "goerli", "base goerli", "arbitrum goerli", "optimism goerli", "scroll sepolia",
             "zksync sepolia", "zksync lite", "bnb greenfield", "greenfield", "opbnb testnet", "celo alfajores", "alfajores",
             "blast", "moonbeam", "moonriver", "polygon mumbai", "mumbai", "arbitrum nitro testnet", "sonic blaze",
-            "ethereum pow", "ethw", "monad", "monad mainnet")
+            "ethereum pow", "ethw")
 ALIASES = {"eth": "ethereum", "mainnet": "ethereum", "ethereum mainnet": "ethereum", "arbitrum one": "arbitrum",
            "arb": "arbitrum", "op": "optimism", "op mainnet": "optimism", "matic": "polygon", "polygon pos": "polygon",
            "bnb": "bsc", "bnb chain": "bsc", "bnb smart chain": "bsc", "binance smart chain": "bsc",
@@ -100,7 +101,8 @@ ALIASES = {"eth": "ethereum", "mainnet": "ethereum", "ethereum mainnet": "ethere
            "ink mainnet": "ink", "pulse chain": "pulsechain", "pls": "pulsechain", "frax": "fraxtal", "world chain": "worldchain",
            "abstract chain": "abstract", "core dao": "core", "coredao": "core", "harmony one": "harmony", "klaytn": "kaia",
            "boba network": "boba", "manta pacific": "manta", "linea sepolia": "linea-sepolia", "mantle sepolia": "mantle-sepolia",
-           "unichain sepolia": "unichain-sepolia", "monad testnet": "monad-testnet"}
+           "unichain sepolia": "unichain-sepolia", "monad testnet": "monad-testnet",
+           "monad mainnet": "monad"}
 SPOT = "https://api.coinbase.com/v2/prices/{}-USD/spot"
 OUTLIER = 0.25
 TRANSFER_GAS = 21_000
@@ -114,7 +116,7 @@ CHAIN_IDS = {1: "ethereum", 8453: "base", 42161: "arbitrum", 10: "optimism", 137
              1088: "metis", 2222: "kava", 7777777: "zora", 34443: "mode", 167000: "taiko", 80094: "berachain", 57073: "ink",
              1868: "soneium", 369: "pulsechain", 252: "fraxtal", 480: "worldchain", 2741: "abstract", 1116: "core",
              1313161554: "aurora", 1666600000: "harmony", 8217: "kaia", 592: "astar", 288: "boba", 169: "manta",
-             59141: "linea-sepolia", 5003: "mantle-sepolia", 1301: "unichain-sepolia", 10143: "monad-testnet"}
+             59141: "linea-sepolia", 5003: "mantle-sepolia", 1301: "unichain-sepolia", 10143: "monad-testnet", 143: "monad"}
 _ID_ALONE = re.compile(r"^\s*(?:eip155:)?(0x[0-9a-f]+|\d+)\s*$", re.I)
 _ID_IN_TEXT = re.compile(r"(?:\beip155:|\bchain[\s_-]*id\s*[:#=]?\s*|\bchain\s*[:#]\s*|\bchain\s+(?=\d))(0x[0-9a-f]+|\d+)\b", re.I)
 
@@ -167,7 +169,7 @@ NAMES = {"ethereum": "Ethereum mainnet", "base": "Base", "arbitrum": "Arbitrum O
          "fraxtal": "Fraxtal", "worldchain": "World Chain", "abstract": "Abstract", "core": "Core DAO", "aurora": "Aurora",
          "harmony": "Harmony", "kaia": "Kaia", "astar": "Astar", "boba": "Boba Network", "manta": "Manta Pacific",
          "linea-sepolia": "Linea Sepolia (testnet)", "mantle-sepolia": "Mantle Sepolia (testnet)",
-         "unichain-sepolia": "Unichain Sepolia (testnet)", "monad-testnet": "the Monad testnet"}
+         "unichain-sepolia": "Unichain Sepolia (testnet)", "monad-testnet": "the Monad testnet", "monad": "Monad"}
 _OTHER = re.compile(r"\b(tron|sui|aptos|near|cosmos|ton|cardano|starknet|blast|holesky|goerli|moonbeam|polkadot)\b", re.I)
 
 

@@ -78,6 +78,26 @@ COUNTRIES = {
     "england and wales": "GB", "wales": "GB", "scotland": "GB", "northern ireland": "GB", "united states": "US",
     "united states of america": "US", "usa": "US", "us": "US", "america": "US", "uruguay": "UY",
     "uzbekistan": "UZ", "venezuela": "VE", "vietnam": "VN", "viet nam": "VN",
+    "andorra": "AD", "angola": "AO", "anguilla": "AI", "antigua and barbuda": "AG", "antigua": "AG", "aruba": "AW",
+    "barbados": "BB", "belize": "BZ", "benin": "BJ", "bhutan": "BT", "botswana": "BW", "brunei": "BN",
+    "burkina faso": "BF", "burundi": "BI", "cambodia": "KH", "cameroon": "CM", "cape verde": "CV", "cabo verde": "CV",
+    "chad": "TD", "comoros": "KM", "congo": "CG", "democratic republic of the congo": "CD", "dr congo": "CD",
+    "cote d'ivoire": "CI", "ivory coast": "CI", "cuba": "CU", "curacao": "CW", "djibouti": "DJ", "dominica": "DM",
+    "dominican republic": "DO", "el salvador": "SV", "equatorial guinea": "GQ", "eritrea": "ER", "eswatini": "SZ",
+    "ethiopia": "ET", "faroe islands": "FO", "fiji": "FJ", "gabon": "GA", "gambia": "GM", "greenland": "GL",
+    "grenada": "GD", "guatemala": "GT", "guinea": "GN", "guyana": "GY", "haiti": "HT", "honduras": "HN",
+    "iran": "IR", "iraq": "IQ", "jamaica": "JM", "kosovo": "XK", "kyrgyzstan": "KG", "laos": "LA", "lesotho": "LS",
+    "liberia": "LR", "libya": "LY", "macao": "MO", "macau": "MO", "madagascar": "MG", "malawi": "MW",
+    "maldives": "MV", "mali": "ML", "marshall islands": "MH", "mauritania": "MR", "mongolia": "MN",
+    "mozambique": "MZ", "myanmar": "MM", "namibia": "NA", "nepal": "NP", "nicaragua": "NI", "niger": "NE",
+    "north korea": "KP", "papua new guinea": "PG", "paraguay": "PY", "puerto rico": "PR", "rwanda": "RW",
+    "saint kitts and nevis": "KN", "saint lucia": "LC", "saint vincent and the grenadines": "VC", "samoa": "WS",
+    "san marino": "SM", "senegal": "SN", "seychelles": "SC", "sierra leone": "SL", "solomon islands": "SB",
+    "somalia": "SO", "south sudan": "SS", "sudan": "SD", "suriname": "SR", "syria": "SY", "tajikistan": "TJ",
+    "tanzania": "TZ", "timor-leste": "TL", "togo": "TG", "tonga": "TO", "trinidad and tobago": "TT",
+    "turkmenistan": "TM", "turks and caicos islands": "TC", "uganda": "UG", "vanuatu": "VU", "yemen": "YE",
+    "zambia": "ZM", "zimbabwe": "ZW", "us virgin islands": "VI", "cook islands": "CK",
+    "republic of korea": "KR", "people's republic of china": "CN", "prc": "CN", "hongkong": "HK",
 }
 US_STATES = {
     "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
@@ -168,7 +188,8 @@ def canon(name: str) -> str:
     for long, short in LONG_FORMS:
         t = t.replace(f" {long} ", f" {short} ")
     t = re.sub(r"\s+", " ", t).strip()
-    return re.sub(r"^the ", "", t)
+    t = re.sub(r"^the ", "", t)
+    return re.sub(r"^(?:aktiebolaget|ab) (.+)$", r"\1 ab", t)  # "Aktiebolaget Volvo", "AB Volvo" -> "volvo ab"
 
 
 def base(name: str) -> str:
@@ -241,6 +262,8 @@ def from_gleif(r: dict) -> Record:
                   e.get("jurisdiction"), line or None, gleif_date(e.get("creationDate")),
                   f"https://search.gleif.org/#/record/{r['id']}", addr.get("country"), r["id"], reg.get("status"),
                   {"other_names": [n["name"] for n in e.get("otherNames") or []][:5],
+                   "previous_names": [n["name"] for n in e.get("otherNames") or []
+                                      if n.get("type") == "PREVIOUS_LEGAL_NAME"][:5],
                    "legal_form": (e.get("legalForm") or {}).get("id"),
                    "lei_renewal_due": (reg.get("nextRenewalDate") or "")[:10] or None})
 
@@ -400,6 +423,9 @@ def pick(cands: list[Record], name: str) -> tuple[list[Record], str]:
     want, want_base = canon(name), base(name)
     exact = [c for c in cands if canon(c.legal_name) == want or any(canon(n) == want for n in c.extra.get("other_names", ()))]
     if exact:
+        if all(canon(c.legal_name) != want and any(canon(n) == want for n in c.extra.get("previous_names", ()))
+               for c in exact):
+            return exact, "previous legal name (the entity has since been renamed)"
         return exact, "exact legal name"
     if has_form(name):  # "Siemens AG" must not become "Siemens GmbH"
         return [], ""
@@ -469,6 +495,9 @@ def lookup(company: str, where: Where | None, f: Fetcher) -> tuple[list[Record],
     long = expand(company)
     if long:
         queries.append({"filter[entity.names]": long, **country})
+    sv = re.fullmatch(r"(.+?)\s+AB(?:\s*\(publ\))?\.?", company.strip(), re.I)
+    if sv:  # Swedish legal names put the form first: "Volvo AB" is registered as "Aktiebolaget Volvo"
+        queries.append({"filter[entity.legalName]": f"Aktiebolaget {sv.group(1)}", **country})
     queries.append({"filter[entity.names]": company, **country})
     if where:
         queries.append({"filter[entity.legalName]": company})  # registered in one place, address in another
@@ -482,6 +511,14 @@ def lookup(company: str, where: Where | None, f: Fetcher) -> tuple[list[Record],
         got = by_word(gleif_search(f, {"filter[fulltext]": company, **country}), company, where)
         if got:
             return [got], asked, "name found inside the registered legal name"
+        # Not in the place asked: many groups are incorporated elsewhere (Tencent, asked as Hong Kong, is a
+        # Cayman Islands company). An exact name match worldwide is answered, with its real jurisdiction stated.
+        world: list[Record] = []
+        for q in () if where.sub else ({"filter[entity.names]": company}, {"filter[entity.legalName]": company}):
+            world += gleif_search(f, q)
+            got, how = pick(world, company)
+            if got and len({home(c) for c in got}) == 1 and home(got[0]) != where.country:
+                return got, asked, f"{how}; registered in {home(got[0])}, not {where.label()} as asked"
     return [], asked, ""
 
 

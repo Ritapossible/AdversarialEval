@@ -187,6 +187,31 @@ class Gleif(unittest.TestCase):
         self.assertIsNone(ask({"company": "Apple Inc.", "jurisdiction": "Delaware"}, Registers([apple]))["active"])
         self.assertTrue(ask({"company": "Apple Inc.", "jurisdiction": "USA"}, Registers([apple]))["active"])
 
+    def test_swedish_form_first(self):
+        volvo = gleif("549300HGV012CNC8JX56", "Aktiebolaget Volvo", juris="SE", country="SE", reg_as="556012-5790")
+        a = ask({"company": "Volvo AB", "jurisdiction": "Sweden"}, Registers([volvo]))
+        self.assertEqual((a["active"], a["legal_name"]), (True, "Aktiebolaget Volvo"))
+
+    def test_incorporated_elsewhere(self):
+        # Tencent is asked as Hong Kong but incorporated in the Cayman Islands under its Chinese name
+        ten = gleif("254900N4SLNRY3AIMS27", "騰訊控股有限公司", juris="KY", country="KY",
+                    other=("Tencent Holdings Limited",))
+        a = ask({"company": "Tencent Holdings Limited", "jurisdiction": "Hong Kong"}, Registers([ten]))
+        self.assertEqual((a["active"], a["jurisdiction"]), (True, "KY"))
+        self.assertIn("not HK as asked", a["reason"])
+
+    def test_previous_legal_name_said(self):
+        row = gleif("549300ZZZZZZZZZZZZ00", "STRIPE, LLC", juris="US-DE", country="US", reg_as="4675506")
+        row["attributes"]["entity"]["otherNames"] = [{"name": "STRIPE, INC.", "type": "PREVIOUS_LEGAL_NAME"}]
+        a = ask({"company": "Stripe, Inc.", "jurisdiction": "Delaware"}, Registers([row]))
+        self.assertTrue(a["active"])
+        self.assertIn("previous legal name", a["reason"])
+
+    def test_more_countries(self):
+        self.assertEqual(R.parse_jurisdiction("Antigua and Barbuda").country, "AG")
+        self.assertEqual(R.parse_jurisdiction("Papua New Guinea").country, "PG")
+        self.assertEqual(R.parse_jurisdiction("Dominican Republic").country, "DO")
+
     def test_namesakes(self):
         a1 = gleif("529900CCCCCCCCCCCC00", "Alpha Ltd", juris="GB", country="GB", reg="LAPSED")
         a2 = gleif("529900DDDDDDDDDDDD00", "Alpha Ltd", juris="GB", country="GB", status="INACTIVE", reg="LAPSED")
