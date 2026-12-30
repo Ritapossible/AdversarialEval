@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-27T07:05:01Z",
+ "updated": "2026-12-30T07:15:29Z",
  "changes": [
+  {
+   "type": "resolved",
+   "incident": "NHF-2026-12-22",
+   "at": "2026-12-30T07:16:08Z",
+   "text": "NIB Holdings Limited (NHF): forecast 36%, outcome no, Brier 0.1322"
+  },
+  {
+   "type": "market_move",
+   "incident": "NHF-2026-12-22",
+   "at": "2026-12-30T07:15:29Z",
+   "text": "NIB Holdings Limited (NHF) shares +2.56 points against the ASX 200 over 5 trading days from 2026-12-22 (was +0.41)"
+  },
   {
    "type": "forecast",
    "incident": "WOW-2026-12-04",

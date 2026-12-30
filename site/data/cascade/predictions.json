@@ -44,9 +44,10 @@
    "made_at": "2026-12-27T07:05:49Z",
    "basis": "base rate of 20 resolved incidents (7 yes), (1 + yes) / (2 + n)",
    "days_known_at_logging": 3,
-   "outcome": null,
-   "resolved_at": null,
-   "brier": null
+   "outcome": false,
+   "resolved_at": "2026-12-30T07:16:08Z",
+   "brier": 0.1322,
+   "observed": 2.56
   },
   {
    "id": "NHF-2026-12-22:follow_up",
@@ -146,11 +147,11 @@
   }
  ],
  "scores": {
-  "resolved": 0,
-  "open": 9,
-  "brier": null,
+  "resolved": 1,
+  "open": 8,
+  "brier": 0.1322,
   "brier_coin_flip": 0.25
  },
- "updated": "2026-12-27T07:05:49Z",
+ "updated": "2026-12-30T07:16:08Z",
  "method": "Each forecast is the base rate of every incident resolved before it, logged before its outcome is known and committed to git by the scheduled job; resolved from public data and scored with the Brier score (a coin flip scores 0.25; lower is better)."
 }
