@@ -262,7 +262,7 @@ def from_gleif(r: dict) -> Record:
     return Record("GLEIF", e["legalName"]["name"], e.get("registeredAs") or r["id"], active, ", ".join(words),
                   e.get("jurisdiction"), line or None, gleif_date(e.get("creationDate")),
                   f"https://search.gleif.org/#/record/{r['id']}", addr.get("country"), r["id"], reg.get("status"),
-                  {"other_names": [n["name"] for n in e.get("otherNames") or []][:5],
+                  {"other_names": [n["name"] for n in (e.get("otherNames") or []) + (e.get("transliteratedOtherNames") or [])][:8],
                    "previous_names": [n["name"] for n in e.get("otherNames") or []
                                       if n.get("type") == "PREVIOUS_LEGAL_NAME"][:5],
                    "legal_form": (e.get("legalForm") or {}).get("id"),

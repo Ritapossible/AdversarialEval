@@ -199,6 +199,11 @@ class Gleif(unittest.TestCase):
         a = ask({"company": "Tencent Holdings Limited", "jurisdiction": "Hong Kong"}, Registers([ten]))
         self.assertEqual((a["active"], a["jurisdiction"]), (True, "KY"))
         self.assertIn("not HK as asked", a["reason"])
+        # GLEIF keeps this English name under transliteratedOtherNames, not otherNames
+        ent = ten["attributes"]["entity"]
+        ent["transliteratedOtherNames"], ent["otherNames"] = ent["otherNames"], []
+        a = ask({"company": "Tencent Holdings Limited", "jurisdiction": "Hong Kong"}, Registers([ten]))
+        self.assertEqual((a["active"], a["jurisdiction"]), (True, "KY"))
 
     def test_previous_legal_name_said(self):
         row = gleif("549300ZZZZZZZZZZZZ00", "STRIPE, LLC", juris="US-DE", country="US", reg_as="4675506")
