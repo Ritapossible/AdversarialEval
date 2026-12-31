@@ -40,11 +40,9 @@ CVE Facts (NVD, CISA KEV, EPSS) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/cve-facts-nvd
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/cve-facts-nvd/triage
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/cve-facts-nvd.yaml
-https://devnode.telegraphprotocol.com/api/miners/6493
+https://adversarialeval.vercel.app/p/cve-facts-nvd/triage?cve_id=CVE-2024-3094
 ```
 
 **Missions** (tick): Consumer Platform, Web3 Native and DeFi, Business & Commerce
@@ -91,13 +89,9 @@ DNS and TLS Facts (two resolvers, live handshake) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/dns-tls-facts
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/dns-tls-facts/dns
-https://adversarialeval.vercel.app/p/dns-tls-facts/email
-https://adversarialeval.vercel.app/p/dns-tls-facts/tls
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/dns-tls-facts.yaml
-https://devnode.telegraphprotocol.com/api/miners/6494
+https://adversarialeval.vercel.app/p/dns-tls-facts/dns?name=example.com&record_type=A
 ```
 
 **Missions** (tick): Consumer Platform, Business & Commerce
@@ -144,11 +138,9 @@ CI Check Verifier (GitHub checks, GitLab pipelines) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/ci-check-verifier
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/ci-check-verifier/patch
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/ci-check-verifier.yaml
-https://devnode.telegraphprotocol.com/api/miners/6499
+https://adversarialeval.vercel.app/p/ci-check-verifier/patch?patch=https%3A%2F%2Fgithub.com%2FRitapossible%2FAdversarialEval%2Fcommit%2Fce117c05dd4c68ae29213b5f4cf41fd847568566
 ```
 
 **Missions** (tick): Web3 Native and DeFi, Business & Commerce
@@ -195,11 +187,9 @@ Sanctions List Screen (OFAC, UN, UK, EU, Canada) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/sanctions-list-screen
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/sanctions-list-screen/screen
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/sanctions-list-screen.yaml
-https://devnode.telegraphprotocol.com/api/miners/6677
+https://adversarialeval.vercel.app/p/sanctions-list-screen/screen?name=Rosneft
 ```
 
 **Missions** (tick): Exchange, Stablecoin, Legal, Business & Commerce
@@ -246,11 +236,9 @@ Company Register Check (Brønnøysund, Sirene, GLEIF) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/company-register-check
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/company-register-check/company
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/company-register-check.yaml
-https://devnode.telegraphprotocol.com/api/miners/6678
+https://adversarialeval.vercel.app/p/company-register-check/company?company=Equinor+ASA&jurisdiction=NO
 ```
 
 **Missions** (tick): Legal, Business & Commerce, Consumer Platform
@@ -297,11 +285,9 @@ Regulatory Filings with Cyber-Incident Disclosures (SEC EDGAR, Federal Register)
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/sec-cyber-filings
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/sec-cyber-filings/filings
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/sec-cyber-filings.yaml
-https://devnode.telegraphprotocol.com/api/miners/6758
+https://adversarialeval.vercel.app/p/sec-cyber-filings/filings?entity=UnitedHealth+Group&period=2024
 ```
 
 **Missions** (tick): Institutional Markets, Asset Management, Consumer Platform
@@ -348,11 +334,9 @@ ASX Share Price (exchange quote, Yahoo cross-check) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/asx-share-price
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/asx-share-price/price
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/asx-share-price.yaml
-https://devnode.telegraphprotocol.com/api/miners/7043
+https://adversarialeval.vercel.app/p/asx-share-price/price?ticker=CBA
 ```
 
 **Missions** (tick): Institutional Markets, Asset Management
@@ -399,11 +383,9 @@ ASX Company Announcements (continuous disclosure, from the ASX's own list) by Ad
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/asx-announcements
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/asx-announcements/announcements
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/asx-announcements.yaml
-https://devnode.telegraphprotocol.com/api/miners/7054
+https://adversarialeval.vercel.app/p/asx-announcements/announcements?entity=Qantas&period=last+30+days
 ```
 
 **Missions** (tick): Institutional Markets, Asset Management, Consumer Platform
@@ -450,11 +432,9 @@ ASX Company Facts (market cap, volume, P/E, dividends, from the ASX) by Adversar
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/asx-company-facts
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/asx-company-facts/facts
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/asx-company-facts.yaml
-https://devnode.telegraphprotocol.com/api/miners/7055
+https://adversarialeval.vercel.app/p/asx-company-facts/facts?asset=BHP
 ```
 
 **Missions** (tick): Institutional Markets, Asset Management
@@ -501,11 +481,9 @@ CVE CVSS Score (NVD's own score, rule stated) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/cve-cvss-nvd
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/cve-cvss-nvd/cvss
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/cve-cvss-nvd.yaml
-https://devnode.telegraphprotocol.com/api/miners/7128
+https://adversarialeval.vercel.app/p/cve-cvss-nvd/cvss?cve_id=CVE-2021-44228
 ```
 
 **Missions** (tick): Web3 Native and DeFi, Business & Commerce
@@ -552,11 +530,9 @@ Crypto Spot USD (median of exchanges and aggregates) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/crypto-spot-usd
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/crypto-spot-usd/price
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/crypto-spot-usd.yaml
-https://devnode.telegraphprotocol.com/api/miners/7129
+https://adversarialeval.vercel.app/p/crypto-spot-usd/price?symbol=BTC
 ```
 
 **Missions** (tick): Exchange, Web3 Native and DeFi
@@ -603,13 +579,9 @@ FX Now USD/EUR, USD/SEK, USD/CAD (live mid-market) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/fx-now-usd
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
 https://adversarialeval.vercel.app/p/fx-now-usd/eur
-https://adversarialeval.vercel.app/p/fx-now-usd/sek
-https://adversarialeval.vercel.app/p/fx-now-usd/cad
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/fx-now-usd.yaml
-https://devnode.telegraphprotocol.com/api/miners/7130
 ```
 
 **Missions** (tick): Exchange, Stablecoin
@@ -656,11 +628,9 @@ US Share Price (two-feed check) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/us-share-price
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/us-share-price/price
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/us-share-price.yaml
-https://devnode.telegraphprotocol.com/api/miners/7384
+https://adversarialeval.vercel.app/p/us-share-price/price?ticker=AAPL
 ```
 
 **Missions** (tick): Institutional Markets, Asset Management
@@ -707,11 +677,9 @@ Gas Price from the chain (multi-node RPC) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/gas-price-rpc
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/gas-price-rpc/gas
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/gas-price-rpc.yaml
-https://devnode.telegraphprotocol.com/api/miners/7385
+https://adversarialeval.vercel.app/p/gas-price-rpc/gas?chain=base
 ```
 
 **Missions** (tick): Web3 Native and DeFi
@@ -758,13 +726,9 @@ Threat Intel Feeds (IP, domain, URL, file hash) by AdversarialEval
 https://github.com/Ritapossible/AdversarialEval/tree/main/miners/threat-intel-feeds
 ```
 
-**Working links and reviewer access**
+**Working links and reviewer access** (one line: the field takes a single link)
 ```
-https://adversarialeval.vercel.app/p/threat-intel-feeds/indicator
-https://adversarialeval.vercel.app/p/threat-intel-feeds/url
-https://adversarialeval.vercel.app/p/threat-intel-feeds/hash
-https://github.com/Ritapossible/AdversarialEval/blob/main/miner/threat-intel-feeds.yaml
-https://devnode.telegraphprotocol.com/api/miners/7386
+https://adversarialeval.vercel.app/p/threat-intel-feeds/indicator?indicator=185.220.101.1
 ```
 
 **Missions** (tick): Business & Commerce, Web3 Native and DeFi, Consumer Platform
