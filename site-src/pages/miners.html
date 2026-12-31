@@ -1,0 +1,62 @@
+  <div class="page-hero">
+    <span class="eyebrow">Miners track · Season II Part 2 · testnet</span>
+    <h1>Fifteen Miners, one rule: show the source or say you don't know.</h1>
+    <p class="lede">Each Miner answers a canonical Telegraph intent from public primary sources. Every answer leads with a plain sentence, carries its sources, and returns null instead of a guess when the facts can't be checked. All fifteen run on one shared provider kit, and none can be registered until it passes its own truth cases.</p>
+    <div class="ctas">
+      <a class="pill" href="/videos#part2-demo">Watch them answer <span aria-hidden="true">→</span></a>
+      <a class="under" href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/README.md" target="_blank" rel="noopener">The provider kit</a>
+    </div>
+  </div>
+
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b>15</b><span>Miners registered in Part 2, all active</span></div>
+    <div class="stat" role="listitem"><b>19 / 21</b><span>Miner-intent pairs approved by the node's graded check; the other 2 were routed without questions</span></div>
+    <div class="stat" role="listitem"><b>4</b><span>ranked in the top 3 in epoch 319: 7055, 6499, 6678, 7043</span></div>
+    <div class="stat" role="listitem"><b>$0.01</b><span>per answer through Telegraph; free when called directly</span></div>
+  </div>
+
+  <section id="list">
+    <div class="sec-head"><h2>Every Miner</h2><span class="label">node API, 31 Dec 2026 · rank in epoch 319 unless stated</span></div>
+    <div class="tablewrap"><table class="evid">
+      <thead><tr><th>Miner</th><th>Answers</th><th>Sources</th><th>Node check</th><th>Rank</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>6493</b><br><span class="label">cve-facts-nvd</span></td><td>Is this CVE serious, and is it being exploited?<br><span class="label"><code>VULNERABILITY_TRIAGE_GENERAL</code></span></td><td>NVD, CVE.org, CISA KEV</td><td>Approved 2/3</td><td>12 of 38</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/cvefacts.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>6494</b><br><span class="label">dns-tls-facts</span></td><td>DNS records, certificate checks, email security<br><span class="label"><code>DNS_RECORD_LOOKUP, SSL_VERIFICATION_CERT, EMAIL_SECURITY</code></span></td><td>Two DNS resolvers, a live TLS handshake, the CA's revocation list</td><td>Approved on all 3</td><td>SSL 11 of 41 · DNS 15 of 44</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/dnstls.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>6499</b><br><span class="label">ci-check-verifier</span></td><td>Did this commit's CI really pass?<br><span class="label"><code>CODE_PATCH_VERIFY_GENERAL</code></span></td><td>GitHub checks and Actions, GitLab pipelines</td><td>Approved 3/5</td><td><b>2 of 19</b></td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/cicheck.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>6677</b><br><span class="label">sanctions-list-screen</span></td><td>Is this person or company sanctioned?<br><span class="label"><code>SANCTIONS_SCREENING_MATCH_GENERAL</code></span></td><td>OFAC, UN, UK, Canada and EU lists, from their publishers</td><td>Approved 5/5</td><td>26 of 46 (1st in epochs 287, 308-309)</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/sanctions.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>6678</b><br><span class="label">company-register-check</span></td><td>Is this company registered, and where?<br><span class="label"><code>CORPORATE_REGISTRY_LOOKUP_GENERAL</code></span></td><td>Brønnøysund, INSEE Sirene, GLEIF</td><td>Approved 3/3</td><td><b>3 of 21</b></td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/registry.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>6758</b><br><span class="label">sec-cyber-filings</span></td><td>Has this company disclosed a cyber incident to the SEC?<br><span class="label"><code>REGULATORY_FILING_MONITOR_GENERAL</code></span></td><td>SEC EDGAR 8-K Item 1.05</td><td>Approved 3/3</td><td>28 of 35</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-21-sec-cyber-filings.md" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7043</b><br><span class="label">asx-share-price</span></td><td>Price of an ASX share (a new intent we proposed)<br><span class="label"><code>STOCK_PRICE_ASX_EQUITY</code></span></td><td>The ASX's own quote, cross-checked with Yahoo</td><td>Approved 5/5</td><td><b>3 of 13</b>, score 1.0</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/asxquote.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7054</b><br><span class="label">asx-announcements</span></td><td>What did an ASX company announce in a period?<br><span class="label"><code>REGULATORY_FILING_MONITOR_GENERAL</code></span></td><td>The ASX's announcement list</td><td>Routed, not yet asked</td><td>29 of 35</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/asxannounce.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7055</b><br><span class="label">asx-company-facts</span></td><td>Market cap, P/E, dividend and franking of an ASX company<br><span class="label"><code>FINANCIAL_DATA_GENERAL</code></span></td><td>The ASX's research service</td><td>Routed, not yet asked</td><td><b>2 of 16</b></td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/asxfacts.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7128</b><br><span class="label">cve-cvss-nvd</span></td><td>NVD's own CVSS v3.1 score for a CVE<br><span class="label"><code>CVE_LOOKUP_CVSS</code></span></td><td>NVD</td><td>Approved 4/4</td><td>not scored this round</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/cvecvss.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7129</b><br><span class="label">crypto-spot-usd</span></td><td>Spot price of a coin in USD<br><span class="label"><code>CRYPTO_PRICE_USD</code></span></td><td>Median of six exchanges and aggregators</td><td>Approved 3/3</td><td>31 of 40, score 0.98</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/cryptoprice.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7130</b><br><span class="label">fx-now-usd</span></td><td>USD to EUR, SEK, CAD now<br><span class="label"><code>FX_NOW_EUR, FX_NOW_SEK, FX_NOW_CAD</code></span></td><td>Median of five feeds including the ECB</td><td>Approved on all 3</td><td><b>SEK 4 of 32</b></td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/fxnow.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7384</b><br><span class="label">us-share-price</span></td><td>Last price of a US share<br><span class="label"><code>STOCK_PRICE_US_EQUITY</code></span></td><td>Two market-data feeds</td><td>Approved 1/1</td><td>21 of 23</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/usprice.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7385</b><br><span class="label">gas-price-rpc</span></td><td>Gas price on an EVM chain, Bitcoin or Solana<br><span class="label"><code>GAS_PRICE_GENERAL</code></span></td><td>Two public RPC nodes per chain; null when it can't read one</td><td>Approved 3/5</td><td>9 of 36</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/gasprice.py" target="_blank" rel="noopener">code</a></td></tr>
+        <tr><td><b>7386</b><br><span class="label">threat-intel-feeds</span></td><td>Is this IP, URL or file hash known bad?<br><span class="label"><code>THREAT_INTELLIGENCE_INDICATOR, URL_SCAN_VERDICT, MALWARE_DETECTION_HASH</code></span></td><td>Public threat feeds, malware-filtering DNS, CIRCL hashlookup</td><td>Approved on all 3</td><td>URL 25 (epoch 303)</td><td><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/providers/services/threatintel.py" target="_blank" rel="noopener">code</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Ranks move every scoring round, because each round asks one question per intent. Miners earn only from paid calls, which the node routes by rank. Our first Miner, 6350 (Nemotron Security Reviewer, Part 1), is still active and ranked 1st of 16 on SECURITY_REVIEW in epoch 319.</p>
+  </section>
+
+  <section id="try">
+    <div class="sec-head"><h2>Try one</h2><span class="label">free, direct to the endpoint</span></div>
+    <div class="two">
+      <div class="prose"><p>Every Miner is a plain HTTPS endpoint under <code>adversarialeval.vercel.app/p/</code>. The answers in the demo video were saved from these endpoints on 31 Dec and are <a href="https://github.com/Ritapossible/AdversarialEval/tree/main/site/videos/part2-live" target="_blank" rel="noopener">in the repository</a>, error cases included.</p></div>
+      <pre class="cmd">curl -X POST https://adversarialeval.vercel.app/p/sanctions-list-screen/screen \
+  -H 'content-type: application/json' \
+  -d '{"name":"Rosneft"}'</pre>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="sec-head"><h2>Limits</h2></div>
+    <ul class="claims">
+      <li>Everything runs on testnet, and ranks change every round.</li>
+      <li>The gas Miner's numbers match the leader's to 6 digits, yet it scores near zero: the judge's preference swings by chain (<a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-28-gas-judge-probe.md" target="_blank" rel="noopener">probe</a>).</li>
+      <li>7054 and 7055 were routed by the node without being asked questions, so they have no graded score yet.</li>
+      <li>The ASX data comes from the ASX's public delayed pages, used with the Telegraph team's go-ahead.</li>
+    </ul>
+  </section>
+  <div class="next"><span>Next: the evaluator that judges CVE answers</span><a href="https://github.com/Ritapossible/AdversarialEval/blob/main/eval/reports/2026-12-31-vt-adapter-r5.md" target="_blank" rel="noopener">r5 report →</a></div>

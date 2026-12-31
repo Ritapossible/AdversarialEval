@@ -11,7 +11,7 @@ it with the official server, configured as the guide says.
 | Config | [`2026-12-31-telegraph-mcp-claude-code.mcp.json`](2026-12-31-telegraph-mcp-claude-code.mcp.json), key redacted |
 | Network | Telegraph testnet node `devnode.telegraphprotocol.com`, asks through `backend.telegraphprotocol.com`, paid from the Anjoman account balance |
 | Spending limit | `TELEGRAPH_MAX_BUDGET_USDC=50000` ($0.05 per ask) and the server's $5 daily limit, both confirmed by `telegraph_account` before any ask |
-| Full transcript | [`2026-12-31-telegraph-mcp-claude-code.transcript.jsonl`](2026-12-31-telegraph-mcp-claude-code.transcript.jsonl) (every tool call and result) |
+| Full transcript | [`2026-12-31-telegraph-mcp-claude-code.transcript.json`](2026-12-31-telegraph-mcp-claude-code.transcript.json) (every tool call and its full result) |
 
 ## Requests and results
 
