@@ -68,7 +68,7 @@ is used under the provider's public terms, and the operator of each source keeps
 | 6499 ci-check-verifier | GitHub REST API (checks, statuses, Actions), GitLab API | GitHub and GitLab API terms; public repositories only |
 | 6677 sanctions-list-screen | OFAC SDN and non-SDN, UN Security Council, UK Sanctions List, Canada Consolidated Autonomous Sanctions List, EU financial sanctions list | Published by each government or body for public screening; UK and Canada under their Open Government Licences |
 | 6678 company-register-check | Brønnøysund Register Centre, INSEE Sirene, GLEIF | NLOD (Norway), Licence Ouverte / Etalab (France), CC0 (GLEIF) |
-| 6758 sec-cyber-filings | SEC EDGAR | Public filings, used under the SEC's fair-access policy (declared User-Agent, rate limited) |
+| 6758 sec-cyber-filings | SEC EDGAR | Public filings, used under the SEC's fair-access policy (requests carry a declared User-Agent) |
 | 7043 asx-share-price, 7054 asx-announcements, 7055 asx-company-facts | The ASX's public delayed pages; Yahoo Finance as a cross-check | Used with the Telegraph team's go-ahead; delayed data, not for trading; ASX and Yahoo keep their rights |
 | 7129 crypto-spot-usd | Coinbase, Kraken, Bitstamp, CoinGecko, Coinpaprika, DefiLlama public APIs | Each provider's public API terms |
 | 7130 fx-now-usd | ECB rates via Frankfurter, Coinbase, Kraken, ExchangeRate-API open endpoint, FloatRates | ECB data free to reuse with the source named; others under their public terms |
