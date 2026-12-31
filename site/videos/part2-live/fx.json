@@ -1,0 +1,56 @@
+{
+ "answer": "One US dollar buys 0.94473 EUR at the mid-market rate.",
+ "rate": 0.94473,
+ "verified": true,
+ "label": "rate",
+ "confidence": 1.0,
+ "reason": "USD/EUR 0.94473: median of 5 feeds (coinbase, ecb, erapi, floatrates, kraken), 2026-12-31 16:37:25 UTC.",
+ "currency": "EUR",
+ "quote": "EUR per USD",
+ "feed_rates": {
+  "coinbase": 0.946996,
+  "kraken": 0.947562,
+  "ecb": 0.94473,
+  "floatrates": 0.943774,
+  "erapi": 0.943107
+ },
+ "rate_source": "median of 5 feeds (coinbase, ecb, erapi, floatrates, kraken)",
+ "evidence": [
+  {
+   "source": "Coinbase exchange rates (live)",
+   "url": "https://www.coinbase.com/converter",
+   "fetched_at": "2026-12-31T16:37:25Z",
+   "detail": "1 USD = 0.9469957457133243 EUR"
+  },
+  {
+   "source": "Kraken FX order book (live)",
+   "url": "https://www.kraken.com/prices",
+   "fetched_at": "2026-12-31T16:37:25Z",
+   "detail": "EURUSD bid 1.05533, ask 1.05535"
+  },
+  {
+   "source": "ECB reference rate via Frankfurter (daily)",
+   "url": "https://frankfurter.dev",
+   "fetched_at": "2026-12-31T16:37:25Z",
+   "detail": "1 USD = 0.94473 EUR, ECB date 2026-12-31"
+  },
+  {
+   "source": "FloatRates daily feed",
+   "url": "https://www.floatrates.com",
+   "fetched_at": "2026-12-31T16:37:25Z",
+   "detail": "1 USD = 0.94377391 EUR, Thu, 31 Dec 2026 15:55:02 GMT"
+  },
+  {
+   "source": "ExchangeRate-API open rates (daily)",
+   "url": "https://www.exchangerate-api.com",
+   "fetched_at": "2026-12-31T16:37:25Z",
+   "detail": "1 USD = 0.943107 EUR, updated Thu, 31 Dec 2026 00:02:31 +0000"
+  }
+ ],
+ "limitations": [
+  "Mid-market rates (live feeds cached up to 30 s, daily feeds up to 30 min); not a dealing rate."
+ ],
+ "service": "fx-now-usd",
+ "service_version": "1.1.0",
+ "answered_at": "2026-12-31T16:37:25Z"
+}

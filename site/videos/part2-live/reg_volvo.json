@@ -1,0 +1,32 @@
+{
+ "answer": "Aktiebolaget Volvo (556012-5790, SE) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name.",
+ "legal_name": "Aktiebolaget Volvo",
+ "registration_id": "556012-5790",
+ "active": true,
+ "jurisdiction": "SE",
+ "registered_address": "Vastra Gotaland, 405 08 Göteborg, SE",
+ "incorporated": "1915-05-05",
+ "verified": true,
+ "label": "active",
+ "confidence": 0.97,
+ "reason": "Aktiebolaget Volvo (556012-5790, SE) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name.",
+ "lei": "549300HGV012CNC8JD22",
+ "register_status": "entity ACTIVE, LEI ISSUED",
+ "matched_by": "exact legal name",
+ "legal_form": "XJHM",
+ "lei_renewal_due": "2027-03-18",
+ "evidence": [
+  {
+   "source": "GLEIF",
+   "url": "https://search.gleif.org/#/record/549300HGV012CNC8JD22",
+   "fetched_at": "2026-12-31T16:37:21Z",
+   "detail": "entity ACTIVE, LEI ISSUED"
+  }
+ ],
+ "limitations": [
+  "Status is the GLEIF entity status reported by the LEI issuer, not a national register's own good-standing certificate."
+ ],
+ "service": "company-register-check",
+ "service_version": "1.0.0",
+ "answered_at": "2026-12-31T16:37:21Z"
+}

@@ -35,7 +35,7 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 | Dataset | [Hugging Face](https://huggingface.co/datasets/Ritapossible/adversarialeval-security-review) · [GitHub release v1.0](https://github.com/Ritapossible/AdversarialEval/releases/tag/dataset-v1.0) (zip with dataset card and checksums) · [`release/`](release/adversarialeval-security-review-v1/): 264 train, 87 validation, 40 independent test pairs |
 | Evidence | every report signed and [anchored on Solana](https://explorer.solana.com/tx/5ribwpAMu4at7bADFMquRwo3XbWqTEznTW7PDnRnPhtR3U6xZr8biuBtDw22r49cMjYZm4FxQfzh2bnLECrqBPVj?cluster=devnet) · [evidence index](docs/SUBMISSION_EVIDENCE.md) |
 
-> **Part 2 judges:** the new work is in [Part 2](#part-2): Miners, an Evaluator adapter, pool material and the [Telegraph Cascade](#telegraph-cascade-app) app. The rest of this page is Part 1.
+> **Season II Part 2 judges, start here:** [Part 2](#part-2) has everything built from 17 Dec to 1 Jan: 15 Miners, the `VULNERABILITY_TRIAGE` evaluator (r5, registered as 3497), 532 pool items, the [Telegraph Cascade](#telegraph-cascade-app) app and a private smart contract report. [3:35 demo video](https://adversarialeval.vercel.app/videos#part2-demo). The rest of this page is Part 1.
 
 > **Disclosure.** This is a hackathon entry, and Season II awards prizes. The contributor wallet
 > named below uploads evaluation material to `SECURITY_REVIEW_GENERAL`. The adapter's registration
@@ -69,18 +69,23 @@ Telegraph Hackathon Season II · **Apps & Agents** (Mission 10, Model Economy), 
 **Season II Part 2 (17 Dec 2026 to 1 Jan 2027).** Everything in this section was built in Part 2.
 The rest of this README is Part 1 work, kept for context and not submitted again.
 
-Every status below was read from the node API (`devnode.telegraphprotocol.com`) on **27 Dec 2026**.
-Ranks change every scoring round, and Miners earn only from paid calls, which the node routes by rank.
+**[Watch the 3:35 Part 2 demo](https://adversarialeval.vercel.app/videos#part2-demo)**: real Miner answers, error cases,
+costs, limits, the evaluator results and the pool status. The answers it shows are saved in
+[`site/videos/part2-live/`](site/videos/part2-live/).
+
+Every status below was read from the node API (`devnode.telegraphprotocol.com`) on **31 Dec 2026**.
+Ranks change every scoring round (each round asks one question per intent), and Miners earn only from
+paid calls, which the node routes by rank.
 
 ### At a glance
 
-| Track | What we built in Part 2 | Where it stands (27 Dec) |
+| Track | What we built in Part 2 | Where it stands (31 Dec) |
 |---|---|---|
-| **Miners** | **12 Miners registered in Part 2**, across 15 intents, all on one shared provider kit, plus a new intent (`STOCK_PRICE_ASX_EQUITY`) | All 12 active. Latest ranks include 1st on sanctions screening (6677), 2nd on ASX prices (7043), 6th on DNS (6494) |
-| **Evaluator Adapters** | A new `VULNERABILITY_TRIAGE` judgment adapter | Registered as **2065**, waiting for the node's next confirmed epoch, as are 143 evaluators network-wide |
-| **Evaluation Pool Material** | 389 reviewed pairs for 3 intents, plus truth sources for the ASX and CVE intents | Sanctions pairs: 61 eligible, 0 rejected. Both truth sources eligible. Most `VULNERABILITY_TRIAGE` pairs rejected as off-intent by the automated check; re-review requested |
+| **Miners** | **15 Miners registered in Part 2**, serving 21 intents, all on one shared provider kit, plus a new intent (`STOCK_PRICE_ASX_EQUITY`) | All 15 active. 19 of 21 Miner-intent pairs approved by the node's graded check; the other 2 were routed without questions. Epoch 319: 2nd on financial data (7055) and code-patch verification (6499), 3rd on company registers (6678) and ASX prices (7043) |
+| **Evaluator Adapters** | A new `VULNERABILITY_TRIAGE` judgment adapter, five versions, each under a rule frozen before training | **r5 registered as 3497** (31 Dec), waiting for judging. It beats the current champion 2851 on every public test we have (265 vs 223 of 267 on our test). Earlier versions: 2065 lost 25 vs 24 (needed +2), 2323 failed the entry check (10 of 15), 2833 lost 22 vs 23 |
+| **Evaluation Pool Material** | 532 items: 529 reviewed pairs for 3 intents, plus truth sources for the ASX, CVE and temperature intents | Sanctions: 61 eligible, 74 in review, 0 rejected. All 3 truth sources eligible. Triage: 15 eligible, 167 in review, 118 rejected as off-intent (re-review asked). Code-patch: 87 in review, 7 rejected |
 | **Smart Contract Security** | A review of the Telegraph Diamond | Reported through the private advisory flow on 23 Dec. No details are published |
-| **App** | **Telegraph Cascade**: an organisation's exposure graph, asked through Telegraph, with a map, a money trail, a 6-hourly watcher and a scored prediction log | Live at [/cascade](https://adversarialeval.vercel.app/cascade). Our [audit against the 13 requirements](eval/reports/2026-12-26-cascade-audit.md): all met, limits stated |
+| **App** | **Telegraph Cascade**: an organisation's exposure graph, asked through Telegraph, with a map, a money trail, a 6-hourly watcher and a scored prediction log. We also tested the community Cascade's final release | Live at [/cascade](https://adversarialeval.vercel.app/cascade). Our [audit against the 13 requirements](eval/reports/2026-12-26-cascade-audit.md): all met, limits stated |
 
 All three Telegraph tracks used the official Telegraph MCP: see [Across tracks](#across-tracks).
 
@@ -91,40 +96,60 @@ All of them are built on one shared provider kit, [`providers/`](providers/READM
 - every answer leads with a plain sentence and carries its sources;
 - when the facts can't be checked, it abstains instead of guessing.
 
-| Miner | Intent and sources | Node status, 27 Dec (latest rank, score, epoch) | Evidence |
+Calling a Miner's endpoint directly is free; through Telegraph each answer costs $0.01 (our price floor).
+
+| Miner | Intent and sources | Node, 31 Dec (validation; rank, score, epoch 319 unless stated) | Evidence |
 |---|---|---|---|
-| **6493 cve-facts-nvd** | `VULNERABILITY_TRIAGE_GENERAL`: NVD, CVE.org, CISA KEV | Active, approved. Rank 13 of 44, score 0.12 (epoch 288) | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
-| **6494 dns-tls-facts** | `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL`: two DNS resolvers, a live TLS handshake, the CA's revocation list | Active, approved. DNS rank 6 of 40, score 1.0 (288). SSL rank 7 of 45, score 1.0 (288). Email: no recent score; record-name and record-type fixes deployed 24 and 26 Dec | [`dnstls.py`](providers/services/dnstls.py) |
-| **6499 ci-check-verifier** | `CODE_PATCH_VERIFY_GENERAL`: GitHub check runs, statuses and Actions runs (the latest re-run wins); GitLab pipelines (allowed failures never fail a patch) | Active, approved. Rank 13 of 19, score 0 (288). The intent is graded by a judgment adapter that rewards reading a diff given as text, which this Miner doesn't do | [`cicheck.py`](providers/services/cicheck.py) |
-| **6677 sanctions-list-screen** | `SANCTIONS_SCREENING_MATCH_GENERAL`: OFAC SDN and non-SDN, UN, UK, Canada and EU lists, read from their publishers | Active, approved 5/5. **Rank 1 of 34** (epoch 287, a hard round: score 0.05) | [`sanctions.py`](providers/services/sanctions.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
-| **6678 company-register-check** | `CORPORATE_REGISTRY_LOOKUP_GENERAL`: Brønnøysund, INSEE Sirene, GLEIF; not found is never read as inactive. Also serves GLEIF Level 2 ownership (`/ownership`, not registered) for Cascade | Active, approved 3/3. Rank 12 of 30, score 0.9997 (287) | [`registry.py`](providers/services/registry.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
-| **6758 sec-cyber-filings** | `REGULATORY_FILING_MONITOR_GENERAL`: SEC EDGAR 8-K Item 1.05 and cyber disclosures | Active, approved 3/3. Rank 25 of 28, score 0 (287) | [report](eval/reports/2026-12-21-sec-cyber-filings.md), [docs](docs/cascade/sec-cyber-filings.md) |
-| **7043 asx-share-price** | New intent `STOCK_PRICE_ASX_EQUITY` (the ASX last price in AUD; the only stock intent before it was US-only): the exchange's own quote, cross-checked with Yahoo. Also serves `/reaction` (share move against the ASX 200, not registered) for Cascade | Active, approved 5/5. **Rank 2 of 8, score 1.0** (288). Intent registered by the owner (Sepolia tx 0xce3d7806…39aa); 5 truth-source contributors, all eligible | [spec](intents/stock_price_asx_equity.json), [code](providers/services/asxquote.py), [truth source](truth-sources/asx-price/) |
-| **7054 asx-announcements** | `REGULATORY_FILING_MONITOR_GENERAL`: an ASX company's market announcements in a period (count, dated headlines, price-sensitive marks, links), from the ASX's own list | Active (entry check inconclusive: no questions were asked, so it was routed as-is). Rank 14 of 28, score 0 (287) | [code](providers/services/asxannounce.py), [YAML](miner/asx-announcements.yaml) |
-| **7055 asx-company-facts** | `FINANCIAL_DATA_GENERAL`: market cap and traded value in USD (ECB rate, stated), P/E, EPS, dividend with franking, 52-week range, ISIN, sector, from the ASX's research service | Active (entry check inconclusive, as 7054). Rank 17, score 0 (epoch 286) | [code](providers/services/asxfacts.py), [YAML](miner/asx-company-facts.yaml) |
-| **7128 cve-cvss-nvd** | `CVE_LOOKUP_CVSS`: NVD's own CVSS v3.1 score first, then v3.0, the CNA's only when NVD has none, never v2; from the NVD API and the CIRCL mirror of the NVD feed | Active, approved 4/4 (registered 24 Dec). Not scored yet | [code](providers/services/cvecvss.py), [YAML](miner/cve-cvss-nvd.yaml) |
-| **7129 crypto-spot-usd** | `CRYPTO_PRICE_USD`: the median of Coinbase, Kraken and Bitstamp mid prices with CoinGecko, CoinPaprika and DefiLlama; any source more than 0.5% from the median is left out | Active, approved 3/3 (registered 24 Dec). Rank 22 of 68, score 0.995 (288); it reached rank 4 in epoch 274 | [code](providers/services/cryptoprice.py), [YAML](miner/crypto-spot-usd.yaml) |
-| **7130 fx-now-usd** | `FX_NOW_EUR`, `FX_NOW_SEK`, `FX_NOW_CAD`: the median of Coinbase, Kraken, the ECB (via Frankfurter), FloatRates and ExchangeRate-API; any rate more than 1% from the median is left out | Active, approved on all three (registered 24 Dec). EUR rank 15 of 50, score 0.99; SEK rank 19 of 50, score 0.94 (288); EUR reached rank 9 at 1.0 in epoch 274. CAD has not been scored since epoch 274 | [code](providers/services/fxnow.py), [YAML](miner/fx-now-usd.yaml) |
-| **infra-footprint** | Shared-provider exposure of a domain (NS, MX, SPF, DMARC, CNAME, ASN) | Live for Cascade. **Not registered**, because no Telegraph intent asks this yet ([proposed intents](docs/cascade/proposed-intents.md)) | [docs](docs/cascade/infra-footprint.md) |
+| **6493 cve-facts-nvd** | `VULNERABILITY_TRIAGE_GENERAL`: NVD, CVE.org, CISA KEV | Approved 2/3. Rank 12 of 38, 0.5 | [`cvefacts.py`](providers/services/cvefacts.py), [rejection and fix](eval/reports/2026-12-18-miner-6493-rejected.md) |
+| **6494 dns-tls-facts** | `DNS_RECORD_LOOKUP_GENERAL`, `SSL_VERIFICATION_CERT`, `EMAIL_SECURITY_GENERAL`: two DNS resolvers, a live TLS handshake, the CA's revocation list | Approved on all 3 (4/4, 3/3, 2/3). SSL rank 11 of 41, 1.0; DNS rank 15 of 44, 0.30; email not scored this round | [`dnstls.py`](providers/services/dnstls.py) |
+| **6499 ci-check-verifier** | `CODE_PATCH_VERIFY_GENERAL`: GitHub check runs, statuses and Actions runs; GitLab pipelines | Approved 3/5. **Rank 2 of 19** (0.0017; the top score is 0.0018) | [`cicheck.py`](providers/services/cicheck.py) |
+| **6677 sanctions-list-screen** | `SANCTIONS_SCREENING_MATCH_GENERAL`: OFAC SDN and non-SDN, UN, UK, Canada and EU lists, read from their publishers | Approved 5/5. Rank 26 of 46, 0 this round; **rank 1** in epochs 287 and 308-309 | [`sanctions.py`](providers/services/sanctions.py), [validation](eval/reports/2026-12-21-miners-6677-6678-validation.md) |
+| **6678 company-register-check** | `CORPORATE_REGISTRY_LOOKUP_GENERAL`: Brønnøysund, INSEE Sirene, GLEIF; says when a company is registered somewhere other than where it was asked, and finds Swedish "Aktiebolaget" and former names | Approved 3/3. **Rank 3 of 21**, 0.5 (top 0.58) | [`registry.py`](providers/services/registry.py) |
+| **6758 sec-cyber-filings** | `REGULATORY_FILING_MONITOR_GENERAL`: SEC EDGAR 8-K Item 1.05 and cyber disclosures | Approved 3/3. Rank 28 of 35, 0 | [report](eval/reports/2026-12-21-sec-cyber-filings.md) |
+| **7043 asx-share-price** | New intent `STOCK_PRICE_ASX_EQUITY`: the exchange's own quote, cross-checked with Yahoo | Approved 5/5. **Rank 3 of 13, 1.0**. Intent registered by the owner; 5 truth-source contributors | [spec](intents/stock_price_asx_equity.json), [code](providers/services/asxquote.py) |
+| **7054 asx-announcements** | `REGULATORY_FILING_MONITOR_GENERAL`: an ASX company's announcements in a period, from the ASX's own list | Routed without questions (inconclusive). Rank 29 of 35, 0 | [code](providers/services/asxannounce.py) |
+| **7055 asx-company-facts** | `FINANCIAL_DATA_GENERAL`: market cap, P/E, EPS, dividend with franking, 52-week range, from the ASX's research service | Routed without questions (inconclusive). **Rank 2 of 16**, 0.50 (top 0.50) | [code](providers/services/asxfacts.py) |
+| **7128 cve-cvss-nvd** | `CVE_LOOKUP_CVSS`: NVD's own CVSS v3.1 score first, never v2 | Approved 4/4. Not scored this round | [code](providers/services/cvecvss.py) |
+| **7129 crypto-spot-usd** | `CRYPTO_PRICE_USD`: median of six exchanges and aggregators, outliers over 0.5% left out | Approved 3/3. Rank 31 of 40, 0.98 (a crowded field of near-perfect scores) | [code](providers/services/cryptoprice.py) |
+| **7130 fx-now-usd** | `FX_NOW_EUR`, `FX_NOW_SEK`, `FX_NOW_CAD`: median of five feeds including the ECB | Approved on all 3. **SEK rank 4 of 32**, 0.99 (epoch 318) | [code](providers/services/fxnow.py) |
+| **7384 us-share-price** | `STOCK_PRICE_US_EQUITY`: last US price from two sources | Approved 1/1. Rank 21 of 23, 0.77 | [code](providers/services/usprice.py) |
+| **7385 gas-price-rpc** | `GAS_PRICE_GENERAL`: `eth_gasPrice` from two public RPC nodes on about 50 EVM networks, plus Bitcoin and Solana fees; null for a network it can't read | Approved 3/5 after two fixes. Rank 9 of 36, 0.002. Its numbers match the leader's to 6 digits; the judge's preference swings by chain ([probe](eval/reports/2026-12-28-gas-judge-probe.md)) | [code](providers/services/gasprice.py) |
+| **7386 threat-intel-feeds** | `THREAT_INTELLIGENCE_INDICATOR`, `URL_SCAN_VERDICT`, `MALWARE_DETECTION_HASH`: public threat feeds, malware-filtering DNS, CIRCL hashlookup | Approved on all 3 (4/4, 3/3, 2/2). URL rank 25, 0.37 (epoch 303) | [code](providers/services/threatintel.py) |
+| **infra-footprint** | Shared-provider exposure of a domain (NS, MX, SPF, DMARC, CNAME, ASN) | Live for Cascade. **Not registered**: no Telegraph intent asks this yet ([proposed intents](docs/cascade/proposed-intents.md)) | [docs](docs/cascade/infra-footprint.md) |
 
 The ASX data comes from the ASX's public delayed pages, used with the Telegraph team's go-ahead.
 
 ### Evaluator Adapters
 
-| What | Status | Evidence |
-|---|---|---|
-| **VULNERABILITY_TRIAGE judgment adapter.** This is a family we had not entered before Part 2. It judges whether an answer gives NVD's own CVSS v3.1 score, and catches the traps: a vendor's score passed off as NVD's, v2 or v4 scores, EPSS, and another CVE's record. It uses public NVD data only, and the rule was frozen before training | **Registered as 2065** (24 Dec). On 27 Dec the node still lists it as waiting for the first confirmed epoch after registration, the normal entry step; 143 evaluators network-wide are at the same stage. On our held-out test it scored 89/90, against 69/90 for champion 1439, with identical bytes and scores when run twice. It is served from our own VPS, and a validator-style health check passed 15/15 again on 27 Dec. The node's entry check needs 70% on 15 public pairs; two other evaluators for this intent failed it this week with 60% and 67% | [rule](eval/RULE-vt-adapter.md), [report](eval/reports/2026-12-22-vt-adapter.md), [package](evaluator/vt-judge-r2/) |
-| First registration of the same adapter, **1944** (22 Dec) | Rejected by a node-side resource error, not on quality: *"adapter RAM budget unavailable … 16 resident adapters still scoring: context deadline exceeded"*. The same error hit 51 evaluators from 6 authors. We re-registered the same weights in a repackaged file (the registry refuses a repeated hash), and deregistered 1944 | [package r1](evaluator/vt-judge/), [r2 hashes](evaluator/vt-judge-r2/HASHES.txt) |
-| Evaluator 1870, a re-registration of the Part 1 SECURITY_REVIEW adapter | Deregistered 22 Dec, so the VPS serves only Part 2 work | [report](eval/reports/2026-12-22-vt-adapter.md) |
-| **`CVE_LOOKUP_CVSS` grading issue.** Since evaluator 1424 took over, only 1 of 15 graded questions passed, although Miners give the correct NVD score | Reported to the Telegraph team. On 26 Dec the intent switched to a deterministic score comparison; our new Miner 7128 answers its four contract CVEs correctly | [first report](eval/reports/2026-12-19-cve-lookup-evaluator.md), [recheck](eval/reports/2026-12-20-cve-lookup-recheck.md) |
+**What it measures.** `VULNERABILITY_TRIAGE` is a judgment family: the judge reads a question, a
+reference answer and a Miner's answer, and must score the right answer above a plausible wrong one.
+Ours targets the mistakes we found Miners making: a vendor's CVSS score passed off as NVD's, v2 or v4
+scores, EPSS, another CVE's record, the wrong fixed version, the wrong KEV status. Public NVD, GHSA,
+OSV and CISA KEV data only.
+
+**How it was built and tested.** Kit `telegraph-wasm-baseline` at its pinned commit, unmodified;
+LoRA rank 8 on the public foundation. Each version has a rule written and committed before training
+(conditions to register, held-out test, baselines under the same conditions), exports twice with
+identical bytes, and is run on the reference executor twice.
+
+| Version | Rule and report | Offline result | Network |
+|---|---|---|---|
+| **r5** (31 Dec) | [rule](eval/RULE-vt-adapter-r5.md), [report](eval/reports/2026-12-31-vt-adapter-r5.md) | r5 test 265/267 (champion 2851: 223); champion's hand set 40/40 (34); its later-dated set 263/300 (220); r4 test 144/150 (139); pool samples 117/120 | **Registered as 3497**, health check 15/15 from our VPS; waiting for judging. It failed one condition of its own rule against the previous champion 2388 (263 on our test, needed +10); 2388 was then replaced by 2851 and the owner chose to register |
+| r4 (29 Dec) | [report](eval/reports/2026-12-29-vt-adapter-r4.md) | All conditions passed | 2833: lost 22 vs 23 against 2388 |
+| r3 (28 Dec) | [report](eval/reports/2026-12-28-vt-adapter-r3.md) | All conditions passed | 2323: failed the entry check, 10 of 15 public pairs (needs 70%) |
+| r2 (24 Dec) | [report](eval/reports/2026-12-22-vt-adapter.md) | 89/90 vs 69/90 for champion 1439 | 2065: lost 25 vs 24 (a challenger needs +2). Its first registration, 1944, hit a node-side RAM error that rejected 51 evaluators from 6 authors |
+
+Packages: [`evaluator/`](evaluator/) (`vt-judge-r2` to `vt-judge-r5`, each with `HASHES.txt`). The
+VPS setup, health check and switch steps are in [`deploy/`](deploy/README.md).
 
 ### Evaluation Pool Material
 
 | What | Status | Evidence |
 |---|---|---|
-| **P2-1: 160 VULNERABILITY_TRIAGE_GENERAL pairs.** NVD's own score is the truth, checked against a second NVD source. The pairs cover 5 real kinds of mistake (a vendor score passed off as NVD's, a v2 score, EPSS, another CVE's record) | Uploaded 22 Dec; all 160 stored and attested. The node's quality rules (v2) rejected **116 as off-intent** and hold 44 for review (unchanged on 27 Dec). Every one of them asks for NVD's CVSS v3.1 base score, the exact field the intent scores, while the docs reject only questions *entirely unrelated* to the intent. The rejections fall evenly across every mistake kind, style and source, so we read them as errors of the automated check and are asking the Telegraph team to re-review them. There is no re-upload: the same questions would count as duplicates | [report](eval/reports/2026-12-20-pool-material-p2.md), [off-intent analysis](eval/reports/2026-12-24-pool-p2-1-off-intent.md) |
-| **P2-3: 94 CODE_PATCH_VERIFY_GENERAL pairs** from public GitLab CI (the wrong pipeline, a green job in a failed pipeline, manual or cancelled jobs) | Uploaded 22 Dec. On 27 Dec: 87 held for review, 7 rejected as off-intent | [report](eval/reports/2026-12-20-pool-material-p2.md) |
-| **P2-4: 135 SANCTIONS_SCREENING_MATCH_GENERAL pairs** built from the publishers' own lists (69 listed, 66 not): listed people asked with one given name and the surname, listed entities with only the legal form removed or a listed alias, and wrong entries; and near-misses that must not match (a shared surname, or a real company sharing a word with a listed one). Reviewed and approved by the owner | Uploaded 24 Dec. On 27 Dec: **61 eligible, 74 held for review, 0 rejected** | rows private |
+| **P2-1: 160 VULNERABILITY_TRIAGE_GENERAL pairs.** NVD's own score is the truth, checked against a second NVD source. The pairs cover 5 real kinds of mistake (a vendor score passed off as NVD's, a v2 score, EPSS, another CVE's record) | Uploaded 22 Dec; all 160 stored and attested. The node's quality rules (v2) rejected **116 as off-intent** and held the rest for review. Every one of them asks for NVD's CVSS v3.1 base score, the exact field the intent scores, while the docs reject only questions *entirely unrelated* to the intent. The rejections fall evenly across every mistake kind, style and source, so we read them as errors of the automated check and are asking the Telegraph team to re-review them. There is no re-upload: the same questions would count as duplicates | [report](eval/reports/2026-12-20-pool-material-p2.md), [off-intent analysis](eval/reports/2026-12-24-pool-p2-1-off-intent.md) |
+| **P2-5: 140 VULNERABILITY_TRIAGE_GENERAL pairs** in the intent's own triage framing (NVD score, CISA KEV status, EPSS and a stated priority rule), 140 CVEs never used before, 7 kinds of mistake. Owner-reviewed; uploaded as a 24-row pilot first, and the one question template the pilot flagged was dropped from the other 116 rather than reworded | Uploaded 29 Dec. Across both triage batches on 31 Dec: **15 eligible, 167 in review, 118 off-intent** (P2-1 had 116 of those before P2-5 was sent) | [report](eval/reports/2026-12-29-pool-p2-5-triage.md) |
+| **P2-3: 94 CODE_PATCH_VERIFY_GENERAL pairs** from public GitLab CI (the wrong pipeline, a green job in a failed pipeline, manual or cancelled jobs) | Uploaded 22 Dec. On 31 Dec: 87 held for review, 7 rejected as off-intent | [report](eval/reports/2026-12-20-pool-material-p2.md) |
+| **P2-4: 135 SANCTIONS_SCREENING_MATCH_GENERAL pairs** built from the publishers' own lists (69 listed, 66 not): listed people asked with one given name and the surname, listed entities with only the legal form removed or a listed alias, and wrong entries; and near-misses that must not match (a shared surname, or a real company sharing a word with a listed one). Reviewed and approved by the owner | Uploaded 24 Dec. On 31 Dec: **61 eligible, 74 held for review, 0 rejected** | rows private |
 | **CVE truth source** for `CVE_LOOKUP_CVSS`, after the intent became deterministic (its pool takes truth sources, not Q&A rows) | Uploaded 26 Dec, now **eligible**. Our own endpoint: NVD's v3.x score, never v2 or v4 | [`truth_cvss.py`](site/api/truth_cvss.py) |
 | **ASX price truth source** for `STOCK_PRICE_ASX_EQUITY` | Eligible. The intent now has 5 contributors, all eligible (it needed 3) | [truth source](truth-sources/asx-price/) |
 | The rows themselves | Kept private (git-ignored), because pool rows can become hidden test questions. The generic checker is public | [`check_batch.py`](tools/material/check_batch.py) |
@@ -188,7 +213,7 @@ shown on hover or tap.*
 | **Uptime and correctness:** a scheduled workflow tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
 | **Evaluator host:** a VPS serving the adapter runnable, with a validator-style health check and a documented switch procedure | Running | [executor report](eval/reports/2026-12-21-executor-servarica.md), [`deploy/`](deploy/README.md) |
 | **Outside audit:** 19 items reviewed; the code items were fixed and tested | Done | [report](eval/reports/2026-12-22-audit-fixes.md) |
-| **Smart contract security review** of the Telegraph Diamond (Sepolia) | In progress. Following Telegraph's rules, any finding is reported only through a private advisory, so no details are published here | n/a |
+| **Smart contract security review** of the Telegraph Diamond (Sepolia) | Reported through a private GitHub Security Advisory on 23 Dec, following Telegraph's rules. No details are published here | n/a |
 | **Bounty missions** [#198](https://github.com/telegraphprotocol/bounties/issues/198), [#195](https://github.com/telegraphprotocol/bounties/issues/195), [#202](https://github.com/telegraphprotocol/bounties/issues/202) | Claimed, progress posted | the issues |
 
 Plan and decisions: [`docs/PART2_PLAN.md`](docs/PART2_PLAN.md).
@@ -551,7 +576,7 @@ including hosting and pool upload, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Status
 
-**Part 1**, as of 5 Dec 2026. For Part 2, see [Part 2](#part-2) above, which is current to 27 Dec.
+**Part 1**, as of 5 Dec 2026. For Part 2, see [Part 2](#part-2) above, which is current to 31 Dec.
 
 - **Apps & Agents:** Dependency.Guard is live in Minds and listed on Anjoman. Commercial use cases
   are done for 05, 07, 13, 16 to 20, 22, 23, 26, 27, 31, 33, 39 to 45, 47 and 49 (23), with 25 and 53

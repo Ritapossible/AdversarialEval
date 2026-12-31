@@ -1,0 +1,15 @@
+{
+ "name": "Northwind Bakery Pty Ltd",
+ "matched": false,
+ "matches": [],
+ "lists": [
+  "OFAC SDN",
+  "OFAC Consolidated (non-SDN)",
+  "UN Security Council Consolidated List",
+  "Canada Consolidated Autonomous Sanctions List",
+  "UK Sanctions List",
+  "EU Consolidated Financial Sanctions List"
+ ],
+ "match_score": 0.0,
+ "answer": "No match: \"Northwind Bakery Pty Ltd\" is not on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated List, Canada Consolidated Autonomous Sanctions List, UK Sanctions List and EU Consolidated Financial Sanctions List."
+}

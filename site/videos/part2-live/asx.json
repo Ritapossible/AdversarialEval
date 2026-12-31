@@ -1,0 +1,35 @@
+{
+ "answer": "The last traded price of BHP GROUP LIMITED (BHP) on the ASX is 58.93 Australian dollars.",
+ "price_aud": 58.93,
+ "verified": true,
+ "label": "price",
+ "confidence": 1.0,
+ "reason": "BHP: last price 58.93 AUD, from the ASX, matching Yahoo (58.93).",
+ "asx_code": "BHP",
+ "company": "BHP GROUP LIMITED",
+ "currency": "AUD",
+ "asx_price": 58.93,
+ "yahoo_price": 58.93,
+ "price_source": "asx",
+ "yahoo_market_time": 1798686802,
+ "evidence": [
+  {
+   "source": "ASX company quote (asx.com.au)",
+   "url": "https://www.asx.com.au/markets/trade-our-cash-market/overview/equities/bhp",
+   "fetched_at": "2026-12-31T16:37:23Z",
+   "detail": "BHP GROUP LIMITED: last 58.93 AUD"
+  },
+  {
+   "source": "Yahoo Finance chart quote",
+   "url": "https://finance.yahoo.com/quote/BHP.AX",
+   "fetched_at": "2026-12-31T16:37:23Z",
+   "detail": "BHP.AX: 58.93 AUD"
+  }
+ ],
+ "limitations": [
+  "ASX prices on public pages are delayed about 20 minutes; outside trading hours the last price is the previous session's close."
+ ],
+ "service": "asx-share-price",
+ "service_version": "1.0.0",
+ "answered_at": "2026-12-31T16:37:23Z"
+}

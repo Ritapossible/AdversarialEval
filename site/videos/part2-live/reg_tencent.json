@@ -1,0 +1,36 @@
+{
+ "answer": "騰訊控股有限公司 (F0013249, KY) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name; registered in KY, not HK as asked.",
+ "legal_name": "騰訊控股有限公司",
+ "registration_id": "F0013249",
+ "active": true,
+ "jurisdiction": "KY",
+ "registered_address": "Cricket Square Hutchins Drive P.O. Box 2681 Grand Cayman, KY1-1111 George Town, KY",
+ "incorporated": "2004-01-01",
+ "verified": true,
+ "label": "active",
+ "confidence": 0.97,
+ "reason": "騰訊控股有限公司 (F0013249, KY) is active in GLEIF: entity ACTIVE, LEI ISSUED; matched by exact legal name; registered in KY, not HK as asked.",
+ "lei": "254900N4SLUMW4XUYY11",
+ "register_status": "entity ACTIVE, LEI ISSUED",
+ "matched_by": "exact legal name; registered in KY, not HK as asked",
+ "other_names": [
+  "Tencent Holdings Limited"
+ ],
+ "legal_form": "4XP8",
+ "lei_renewal_due": "2027-01-26",
+ "name_as_asked": "Tencent Holdings Limited",
+ "evidence": [
+  {
+   "source": "GLEIF",
+   "url": "https://search.gleif.org/#/record/254900N4SLUMW4XUYY11",
+   "fetched_at": "2026-12-31T16:37:20Z",
+   "detail": "entity ACTIVE, LEI ISSUED"
+  }
+ ],
+ "limitations": [
+  "Status is the GLEIF entity status reported by the LEI issuer, not a national register's own good-standing certificate."
+ ],
+ "service": "company-register-check",
+ "service_version": "1.0.0",
+ "answered_at": "2026-12-31T16:37:20Z"
+}

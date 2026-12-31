@@ -1,0 +1,6 @@
+{
+ "error": "no CVE identifier (CVE-YYYY-NNNN) in the request",
+ "expected": [
+  "cve_id"
+ ]
+}

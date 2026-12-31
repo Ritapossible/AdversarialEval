@@ -1,0 +1,52 @@
+{
+ "answer": "CVE-2024-3094 has a CVSS 3.1 base score of 10.0 (CRITICAL), scored by NVD.",
+ "cve_id": "CVE-2024-3094",
+ "cvss_score": 10.0,
+ "severity": "CRITICAL",
+ "description": "Malicious code was discovered in the upstream tarballs of xz, starting with version 5.6.0. Through a series of complex obfuscations, the liblzma build process extracts a prebuilt object file from a disguised test file existing in the source code, which is then used to modify specific functions...",
+ "references": [
+  "https://access.redhat.com/security/cve/CVE-2024-3094",
+  "https://bugzilla.redhat.com/show_bug.cgi?id=2272210",
+  "https://www.openwall.com/lists/oss-security/2024/03/29/4",
+  "https://www.redhat.com/en/blog/urgent-security-alert-fedora-41-and-rawhide-users",
+  "http://www.openwall.com/lists/oss-security/2024/03/29/10"
+ ],
+ "verified": true,
+ "label": "CRITICAL",
+ "confidence": 1.0,
+ "reason": "CVE-2024-3094: CVSS 3.1 base score 10.0 (CRITICAL), NVD primary score.",
+ "in_kev": false,
+ "kev": null,
+ "epss": 0.909,
+ "epss_percentile": 0.9981,
+ "nvd_status": "Modified",
+ "published": "2024-03-29",
+ "cvss_version": "3.1",
+ "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+ "score_source": "nvd",
+ "severity_label": "CRITICAL",
+ "evidence": [
+  {
+   "source": "NVD CVE record",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094",
+   "fetched_at": "2026-12-31T16:37:21Z",
+   "detail": "read via the CIRCL mirror of the NVD feed; CVSS 3.1 10.0 CRITICAL from NVD; status Modified"
+  },
+  {
+   "source": "CISA Known Exploited Vulnerabilities",
+   "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+   "fetched_at": "2026-12-31T16:37:22Z",
+   "detail": "catalog 2026.12.31: not listed"
+  },
+  {
+   "source": "FIRST EPSS",
+   "url": "https://api.first.org/data/v1/epss?cve=CVE-2024-3094",
+   "fetched_at": "2026-12-31T16:37:22Z",
+   "detail": "0.9090 on 2026-12-31"
+  }
+ ],
+ "limitations": [],
+ "service": "cve-cvss-nvd",
+ "service_version": "1.0.0",
+ "answered_at": "2026-12-31T16:37:22Z"
+}

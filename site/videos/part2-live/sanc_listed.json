@@ -1,0 +1,20 @@
+{
+ "name": "Rosneft",
+ "matched": true,
+ "matches": [
+  "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY (OFAC SDN; entity; UKRAINE-EO13662, RUSSIA-EO14024; id 17022; via alias)",
+  "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY (OFAC Consolidated (non-SDN); entity; UKRAINE-EO13662, RUSSIA-EO14024; id 17022; via alias)",
+  "Rosneft PJSC (Canada Consolidated Autonomous Sanctions List; entity; SEMA Russia; id Russia schedule 1, Part 2 item 821)",
+  "PJSC Rosneft Oil Company (UK Sanctions List; entity; Russia; id RUS3064; via alias)"
+ ],
+ "lists": [
+  "OFAC SDN",
+  "OFAC Consolidated (non-SDN)",
+  "UN Security Council Consolidated List",
+  "Canada Consolidated Autonomous Sanctions List",
+  "UK Sanctions List",
+  "EU Consolidated Financial Sanctions List"
+ ],
+ "match_score": 1.0,
+ "answer": "Listed: \"Rosneft\" matches OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY (OFAC SDN; entity; UKRAINE-EO13662, RUSSIA-EO14024; id 17022; via alias) and 3 more listed entries."
+}

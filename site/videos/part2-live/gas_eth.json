@@ -1,0 +1,49 @@
+{
+ "answer": "The current gas price on Ethereum mainnet is 0.800554754 gwei; a standard 21,000-gas ETH transfer costs about $0.027 (as of 2026-12-31T16:37:24Z).",
+ "gas_price_gwei": 0.800554754,
+ "verified": true,
+ "label": "gas_price",
+ "confidence": 1.0,
+ "reason": "The current gas price on Ethereum mainnet is 0.800554754 gwei; a standard 21,000-gas ETH transfer costs about $0.027 (as of 2026-12-31T16:37:24Z).",
+ "chain": "ethereum",
+ "chain_assumed": false,
+ "base_fee_gwei": 0.800554744,
+ "priority_fee_gwei": 1e-08,
+ "block": 26751496,
+ "transfer_fee_usd": 0.026615,
+ "as_of": "2026-12-31T16:37:24Z",
+ "native_coin": "ETH",
+ "native_usd": 1583.14,
+ "node_prices_gwei": {
+  "ethereum-rpc.publicnode.com": 0.800554754,
+  "cloudflare-eth.com": 0.800554754
+ },
+ "explorer": "https://etherscan.io/gastracker",
+ "evidence": [
+  {
+   "source": "eth_gasPrice from ethereum-rpc.publicnode.com",
+   "url": "https://ethereum-rpc.publicnode.com",
+   "fetched_at": "2026-12-31T16:37:23Z",
+   "detail": "0.800554754 gwei at block 26751496; base fee 0.800554744 gwei; suggested tip 1e-08 gwei"
+  },
+  {
+   "source": "eth_gasPrice from cloudflare-eth.com",
+   "url": "https://cloudflare-eth.com",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "0.800554754 gwei at block 26751496; base fee 0.800554744 gwei"
+  },
+  {
+   "source": "Coinbase ETH-USD spot",
+   "url": "https://www.coinbase.com/price",
+   "fetched_at": "2026-12-31T16:37:23Z",
+   "detail": "1 ETH = 1583.14 USD"
+  }
+ ],
+ "limitations": [
+  "The price a node suggests for the next block (base fee plus a typical tip); busy blocks can cost more.",
+  "Read live, cached up to 10 s."
+ ],
+ "service": "gas-price-rpc",
+ "service_version": "1.5.0",
+ "answered_at": "2026-12-31T16:37:24Z"
+}

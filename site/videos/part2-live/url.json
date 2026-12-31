@@ -1,0 +1,61 @@
+{
+ "answer": "https://example.com is not listed as phishing or malware in the feeds checked, so it looks safe to visit.",
+ "safe": true,
+ "verified": true,
+ "label": "not_listed",
+ "confidence": 0.9,
+ "reason": "https://example.com is not reported as malicious in the feeds checked.",
+ "indicator": "https://example.com",
+ "type": "url",
+ "malicious": false,
+ "listed_in": [],
+ "blocked_by": [],
+ "resolvers_checked": 2,
+ "feeds_checked": 3,
+ "host": "example.com",
+ "evidence": [
+  {
+   "source": "Cloudflare 1.1.1.1 (unfiltered)",
+   "url": "https://developers.cloudflare.com/1.1.1.1/",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "example.com resolves to 104.20.23.154, 172.66.147.243"
+  },
+  {
+   "source": "Cloudflare 1.1.1.2 malware filter",
+   "url": "https://developers.cloudflare.com/1.1.1.1/setup/#1111-for-families",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "answers normally"
+  },
+  {
+   "source": "Control D malware filter",
+   "url": "https://controld.com/free-dns",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "answers normally"
+  },
+  {
+   "source": "OpenPhish community feed",
+   "url": "https://openphish.com",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "not listed"
+  },
+  {
+   "source": "Phishing Army blocklist",
+   "url": "https://phishing.army",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "not listed"
+  },
+  {
+   "source": "URLhaus online malware hosts (malware-filter mirror)",
+   "url": "https://urlhaus.abuse.ch",
+   "fetched_at": "2026-12-31T16:37:24Z",
+   "detail": "not listed"
+  }
+ ],
+ "limitations": [
+  "Free public feeds only: absence from them is not proof an indicator is clean.",
+  "Feeds are cached up to 1 hour; DNS filter answers up to 5 minutes."
+ ],
+ "service": "threat-intel-feeds",
+ "service_version": "1.0.0",
+ "answered_at": "2026-12-31T16:37:24Z"
+}
