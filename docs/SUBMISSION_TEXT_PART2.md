@@ -58,6 +58,10 @@ each Miner's truth cases run in CI (`bash scripts/ci_local.sh` locally); a sched
 
 **Costs.** Free when called directly; $0.01 per answer through Telegraph (our price floor).
 
+**Sources and licences.** Every source and its terms, Miner by Miner: `NOTICE.md` → Part 2 Miners. Each answer names the sources it used.
+
+**Reliability.** All 15 active on the node on 31 Dec; a scheduled workflow re-runs every Miner's truth cases against the live endpoints (`.github/workflows/miner-health.yml`). Testnet only; no real paid production use is claimed.
+
 **Limits.** Testnet. Ranks move every round because each round asks one question per intent. The gas
 Miner's numbers match the leader's to 6 digits, but it scores 0.002 (rank 9 of 36): the judge's
 preference swings by chain (`eval/reports/2026-12-28-gas-judge-probe.md`). infra-footprint is live for
@@ -124,7 +128,8 @@ rows can be shared with reviewers privately on request.
 
 ## Track: Smart Contract Security
 
-Reported through a private GitHub Security Advisory on the Telegraph repository on 23 Dec 2026, per
+Reported on 23 Dec 2026 through a private GitHub Security Advisory on
+`telegraphprotocol/telegraph-contracts`, in the authorised scope (`contracts/evm/**` and the Sepolia diamond), per
 the rules. No details are published. `[owner]` add the advisory reference from GitHub.
 
 ---

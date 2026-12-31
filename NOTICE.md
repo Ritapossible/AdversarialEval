@@ -54,3 +54,27 @@ Where listed companies operate (`site/data/sites/*.json`, built by `tools/build_
 sites are © OpenStreetMap contributors and that data is made available under the Open Database
 Licence 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); the files in `site/data/sites/` are
 a derived database under the same licence. Company and brand identifiers come from Wikidata (CC0).
+
+## Part 2 Miners: data sources and terms (31 Dec 2026)
+
+Each Miner reads public sources live at question time and cites them in every answer. We store no
+copies beyond short test fixtures. Where a licence is well established we name it; otherwise the data
+is used under the provider's public terms, and the operator of each source keeps its rights.
+
+| Miner | Sources | Terms |
+|---|---|---|
+| 6493 cve-facts-nvd, 7128 cve-cvss-nvd | NVD (CVE API 2.0, CIRCL mirror), CVE.org, CISA KEV, FIRST EPSS | US government works; "This product uses NVD data but is not endorsed or certified by the NVD." EPSS per FIRST's terms |
+| 6494 dns-tls-facts | Cloudflare and Google DNS-over-HTTPS, a live TLS handshake, the CA's CRL/OCSP | Public resolver services; certificates and revocation data are public by design |
+| 6499 ci-check-verifier | GitHub REST API (checks, statuses, Actions), GitLab API | GitHub and GitLab API terms; public repositories only |
+| 6677 sanctions-list-screen | OFAC SDN and non-SDN, UN Security Council, UK Sanctions List, Canada Consolidated Autonomous Sanctions List, EU financial sanctions list | Published by each government or body for public screening; UK and Canada under their Open Government Licences |
+| 6678 company-register-check | Brønnøysund Register Centre, INSEE Sirene, GLEIF | NLOD (Norway), Licence Ouverte / Etalab (France), CC0 (GLEIF) |
+| 6758 sec-cyber-filings | SEC EDGAR | Public filings, used under the SEC's fair-access policy (declared User-Agent, rate limited) |
+| 7043 asx-share-price, 7054 asx-announcements, 7055 asx-company-facts | The ASX's public delayed pages; Yahoo Finance as a cross-check | Used with the Telegraph team's go-ahead; delayed data, not for trading; ASX and Yahoo keep their rights |
+| 7129 crypto-spot-usd | Coinbase, Kraken, Bitstamp, CoinGecko, Coinpaprika, DefiLlama public APIs | Each provider's public API terms |
+| 7130 fx-now-usd | ECB rates via Frankfurter, Coinbase, Kraken, ExchangeRate-API open endpoint, FloatRates | ECB data free to reuse with the source named; others under their public terms |
+| 7384 us-share-price | Yahoo Finance chart quote, TradingView scanner | Their public terms; delayed or last price, not for trading |
+| 7385 gas-price-rpc | Public JSON-RPC endpoints (chain foundations, PublicNode and others, about 50 EVM networks), mempool.space and Blockstream (Bitcoin), Solana public RPC | Public RPC services under their own terms |
+| 7386 threat-intel-feeds | abuse.ch URLhaus and Feodo Tracker, OpenPhish community feed, Phishing Army, malware-filter lists, Spamhaus DROP, Tor exit list, Cloudflare and Control D malware-filtering DNS, CIRCL hashlookup | Each feed's published terms (community or non-commercial use where stated) |
+
+Serving cost to users: free when called directly; $0.01 per answer through Telegraph. Our hosting is
+Vercel serverless functions; no source above charges us.
