@@ -38,3 +38,22 @@ r5 is a large step over r4 (+21 on the champion's later-dated set, +16 on our ow
 is as strong as r5 on our new question types (263 vs 265) and well ahead on its own data (331 vs 303 of 340).
 The node needs a 2-pair win on a hidden 30-pair sample; r4 lost that 22 vs 23. Nothing here shows r5 would win
 it, so by the rule, set before the run, r5 is not registered. 2388 stays incumbent.
+
+## Addendum 12-31 12:40 UTC: owner decision to register r5, new incumbent 2851
+
+The node now lists **2851** (author 0x8b22…5287) as canonical: "won … at 26 of 30 pairs vs the incumbent
+(registration 2388) at 24 of 30". 2388 is superseded, so condition 2's comparison point is gone. Its package
+is public (keccak 18dac350…ea8b, matches the node), scored here for evaluation only:
+
+| Set | r5 | 2851 (new incumbent) | 2388 | r4 |
+|---|---|---|---|---|
+| r5 test (267) | **265** | 223 | 263 | 249 |
+| hand2 (40) | **40** | 34 | 39 | 40 |
+| test2 (300) | 263 | 220 | **292** | 242 |
+| r4 ranking test (150) | **144** | 139 | 130 | 146 |
+| older 90-pair test | **90** | 89 | n/a | 89 |
+
+Condition 7 completed: executor twice on 15 r5 test pairs, 15/15 both times (the rehearsal needed the
+`reference` field renamed to `truth`; package unchanged). Download URL @cc22bf5: 200, no redirect, keccak matches.
+Owner decided to register r5. Caveat: offline sets have not predicted node samples (r4 led 2388 offline,
+lost 22 vs 23 on the node; r3 scored 90/90 on the older test but failed the entry check 10/15).
