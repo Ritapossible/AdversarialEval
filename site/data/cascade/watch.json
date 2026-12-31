@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T07:15:29Z",
+ "updated": "2026-12-31T07:19:54Z",
  "rule": "A headline is a disclosure, never a finding of cause.",
  "incidents": [
   {
@@ -22,19 +22,19 @@
    "reaction": {
     "company": "PRAEMIUM LIMITED",
     "industry": "Software & Services",
-    "market_cap_aud": 302232912.0,
+    "market_cap_aud": 297358188.0,
     "base_date": "2026-12-23",
     "base_close": 0.625,
-    "end_date": "2026-12-30",
-    "trading_days": 3,
+    "end_date": "2026-12-31",
+    "trading_days": 4,
     "day_pct": -2.4,
     "move_pct": -2.4,
-    "index_move_pct": 1.2,
-    "relative_pct": -3.6,
-    "answer": "PPS closed at 0.625 AUD on 2026-12-23; -2.40% on 2026-12-24 and -2.40% after 3 trading day(s) (to 2026-12-30), -3.60 points against the S&P/ASX 200."
+    "index_move_pct": 0.29,
+    "relative_pct": -2.69,
+    "answer": "PPS closed at 0.625 AUD on 2026-12-23; -2.40% on 2026-12-24 and -2.40% after 4 trading day(s) (to 2026-12-31), -2.69 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Praemium%20Limited&cty=Australia&when=2026-12-24",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "NHF-2026-12-22",
@@ -56,19 +56,19 @@
    "reaction": {
     "company": "NIB HOLDINGS LIMITED",
     "industry": "Insurance",
-    "market_cap_aud": 3606581643.0,
+    "market_cap_aud": 3631116212.0,
     "base_date": "2026-12-21",
     "base_close": 7.06,
-    "end_date": "2026-12-30",
-    "trading_days": 5,
+    "end_date": "2026-12-31",
+    "trading_days": 6,
     "day_pct": 0.71,
-    "move_pct": 4.82,
-    "index_move_pct": 2.26,
-    "relative_pct": 2.56,
-    "answer": "NHF closed at 7.06 AUD on 2026-12-21; +0.71% on 2026-12-22 and +4.82% after 5 trading day(s) (to 2026-12-30), +2.56 points against the S&P/ASX 200."
+    "move_pct": 2.27,
+    "index_move_pct": 1.34,
+    "relative_pct": 0.93,
+    "answer": "NHF closed at 7.06 AUD on 2026-12-21; +0.71% on 2026-12-22 and +2.27% after 6 trading day(s) (to 2026-12-31), +0.93 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=NIB%20Holdings%20Limited&cty=Australia&when=2026-12-22",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "ORG-2026-12-14",
@@ -96,7 +96,7 @@
    "reaction": {
     "company": "ORIGIN ENERGY LIMITED",
     "industry": "Utilities",
-    "market_cap_aud": 21586028318.0,
+    "market_cap_aud": 21896122898.0,
     "base_date": "2026-12-11",
     "base_close": 12.69,
     "end_date": "2026-12-29",
@@ -108,7 +108,7 @@
     "answer": "ORG closed at 12.69 AUD on 2026-12-11; -2.60% on 2026-12-14 and -1.26% after 10 trading day(s) (to 2026-12-29), -3.55 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Origin%20Energy%20Limited&cty=Australia&when=2026-12-14",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "WES-2026-12-10",
@@ -136,7 +136,7 @@
    "reaction": {
     "company": "WESFARMERS LIMITED",
     "industry": "Consumer Discretionary Distribution & Retail",
-    "market_cap_aud": 86699663876.0,
+    "market_cap_aud": 86869997204.0,
     "base_date": "2026-12-09",
     "base_close": 75.33,
     "end_date": "2026-12-23",
@@ -148,7 +148,7 @@
     "answer": "WES closed at 75.33 AUD on 2026-12-09; -0.60% on 2026-12-10 and -0.28% after 10 trading day(s) (to 2026-12-23), +1.00 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Wesfarmers%20Limited&cty=Australia&when=2026-12-10",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "EDV-2026-12-10",
@@ -170,7 +170,7 @@
    "reaction": {
     "company": "ENDEAVOUR GROUP LIMITED",
     "industry": "Consumer Staples Distribution & Retail",
-    "market_cap_aud": 5782236667.0,
+    "market_cap_aud": 5764279410.0,
     "base_date": "2026-12-09",
     "base_close": 3.26,
     "end_date": "2026-12-23",
@@ -182,7 +182,7 @@
     "answer": "EDV closed at 3.26 AUD on 2026-12-09; -1.53% on 2026-12-10 and -1.84% after 10 trading day(s) (to 2026-12-23), -0.56 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Endeavour%20Group%20Limited&cty=Australia&when=2026-12-10",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "MP1-2026-12-09",
@@ -204,7 +204,7 @@
    "reaction": {
     "company": "MEGAPORT LIMITED",
     "industry": "Software & Services",
-    "market_cap_aud": 3960473983.0,
+    "market_cap_aud": 3913706422.0,
     "base_date": "2026-12-08",
     "base_close": 12.09,
     "end_date": "2026-12-22",
@@ -216,7 +216,7 @@
     "answer": "MP1 closed at 12.09 AUD on 2026-12-08; +12.74% on 2026-12-09 and +30.93% after 10 trading day(s) (to 2026-12-22), +33.61 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Megaport%20Limited&cty=Australia&when=2026-12-09",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "WOW-2026-12-04",
@@ -251,12 +251,18 @@
      "headline": "Further update on criminal cyber incidents",
      "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179588",
      "price_sensitive": true
+    },
+    {
+     "date": "2026-12-31",
+     "headline": "Update on Woolworths Group cyber incidents",
+     "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03183645",
+     "price_sensitive": true
     }
    ],
    "reaction": {
     "company": "WOOLWORTHS GROUP LIMITED",
     "industry": "Consumer Staples Distribution & Retail",
-    "market_cap_aud": 45309114031.0,
+    "market_cap_aud": 45626729821.0,
     "base_date": "2026-12-03",
     "base_close": 42.0,
     "end_date": "2026-12-17",
@@ -268,7 +274,7 @@
     "answer": "WOW closed at 42.0 AUD on 2026-12-03; +0.00% on 2026-12-04 and -14.86% after 10 trading day(s) (to 2026-12-17), -10.51 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Woolworths%20Group%20Limited&cty=Australia&when=2026-12-04",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "COL-2026-11-16",
@@ -290,7 +296,7 @@
    "reaction": {
     "company": "COLES GROUP LIMITED",
     "industry": "Consumer Staples Distribution & Retail",
-    "market_cap_aud": 32942721383.0,
+    "market_cap_aud": 33466901772.0,
     "base_date": "2026-11-13",
     "base_close": 22.24,
     "end_date": "2026-11-27",
@@ -302,7 +308,7 @@
     "answer": "COL closed at 22.24 AUD on 2026-11-13; -0.09% on 2026-11-16 and -1.48% after 10 trading day(s) (to 2026-11-27), +1.26 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Coles%20Group%20Limited&cty=Australia&when=2026-11-16",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "QAN-2025-07-02",
@@ -324,7 +330,7 @@
    "reaction": {
     "company": "QANTAS AIRWAYS LIMITED",
     "industry": "Transportation",
-    "market_cap_aud": 15026068840.0,
+    "market_cap_aud": 14965540869.0,
     "base_date": "2025-07-01",
     "base_close": 10.76,
     "end_date": "2025-07-15",
@@ -336,7 +342,7 @@
     "answer": "QAN closed at 10.76 AUD on 2025-07-01; -2.23% on 2025-07-02 and +1.30% after 10 trading day(s) (to 2025-07-15), +0.26 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Qantas%20Airways%20Limited&cty=Australia&when=2025-07-02",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "LFS-2023-03-16",
@@ -394,7 +400,7 @@
    "reaction": {
     "company": "LATITUDE GROUP HOLDINGS LIMITED",
     "industry": "Financial Services",
-    "market_cap_aud": 909766288.0,
+    "market_cap_aud": 899368959.0,
     "base_date": "2023-03-15",
     "base_close": 1.205,
     "end_date": "2023-03-29",
@@ -406,7 +412,7 @@
     "answer": "LFS closed at 1.205 AUD on 2023-03-15; +0.00% on 2023-03-16 and -3.73% after 10 trading day(s) (to 2023-03-29), -3.47 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Latitude%20Group%20Holdings%20Limited&cty=Australia&when=2023-03-16",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "TPG-2022-12-14",
@@ -428,7 +434,7 @@
    "reaction": {
     "company": "TPG TELECOM LIMITED",
     "industry": "Telecommunication Services",
-    "market_cap_aud": 8598068772.0,
+    "market_cap_aud": 8578438478.0,
     "base_date": "2022-12-13",
     "base_close": 5.07,
     "end_date": "2022-12-29",
@@ -440,7 +446,7 @@
     "answer": "TPG closed at 5.07 AUD on 2022-12-13; -2.76% on 2022-12-14 and -3.75% after 10 trading day(s) (to 2022-12-29), -1.21 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=TPG%20Telecom%20Limited&cty=Australia&when=2022-12-14",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "WOW-2022-10-14",
@@ -462,7 +468,7 @@
    "reaction": {
     "company": "WOOLWORTHS GROUP LIMITED",
     "industry": "Consumer Staples Distribution & Retail",
-    "market_cap_aud": 45309114031.0,
+    "market_cap_aud": 45626729821.0,
     "base_date": "2022-10-13",
     "base_close": 32.91,
     "end_date": "2022-10-27",
@@ -474,7 +480,7 @@
     "answer": "WOW closed at 32.91 AUD on 2022-10-13; +2.58% on 2022-10-14 and -1.06% after 10 trading day(s) (to 2022-10-27), -4.11 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Woolworths%20Group%20Limited&cty=Australia&when=2022-10-14",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   },
   {
    "id": "MPL-2022-10-13",
@@ -562,7 +568,7 @@
    "reaction": {
     "company": "MEDIBANK PRIVATE LIMITED",
     "industry": "Insurance",
-    "market_cap_aud": 15202097885.0,
+    "market_cap_aud": 15257177950.0,
     "base_date": "2022-10-12",
     "base_close": 3.52,
     "end_date": "2022-10-26",
@@ -574,7 +580,7 @@
     "answer": "MPL closed at 3.52 AUD on 2022-10-12; +0.00% on 2022-10-13 and -18.47% after 10 trading day(s) (to 2022-10-26), -20.93 points against the S&P/ASX 200."
    },
    "investigate": "https://adversarialeval.vercel.app/cascade#tab=org&org=Medibank%20Private%20Limited&cty=Australia&when=2022-10-13",
-   "checked": "2026-12-30T07:15:29Z"
+   "checked": "2026-12-31T07:19:54Z"
   }
  ]
 }
