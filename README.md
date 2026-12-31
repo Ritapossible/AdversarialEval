@@ -87,7 +87,7 @@ paid calls, which the node routes by rank.
 | **Smart Contract Security** | A review of the Telegraph Diamond | Reported through the private advisory flow on 23 Dec. No details are published |
 | **App** | **Telegraph Cascade**: an organisation's exposure graph, asked through Telegraph, with a map, a money trail, a 6-hourly watcher and a scored prediction log. We also tested the community Cascade's final release | Live at [/cascade](https://adversarialeval.vercel.app/cascade). Our [audit against the 13 requirements](eval/reports/2026-12-26-cascade-audit.md): all met, limits stated |
 
-All three Telegraph tracks used the official Telegraph MCP: see [Across tracks](#across-tracks).
+**Official Telegraph MCP:** all three Telegraph tracks used it. The latest run is from **Claude Code**, one of the apps in Telegraph's MCP guide, with the official server 2.4.5 and a $0.05 per-ask limit: [MCP report, 31 Dec](eval/reports/2026-12-31-telegraph-mcp-claude-code.md) (with the full transcript). Earlier runs: see [Across tracks](#across-tracks).
 
 ### Miners
 
@@ -208,7 +208,7 @@ shown on hover or tap.*
 
 | What | Status | Evidence |
 |---|---|---|
-| **Official Telegraph MCP** (`@telegraphprotocol/telegraph-protocol-mcp` 2.4.4), used for all three tracks: 11 paid asks under a $0.25 limit enforced in the client ($0.09 spent), every signal checked on the node. The network's top Miners missed exactly the two traps our pool batches are built on | Done | [22 Dec report](eval/reports/2026-12-22-telegraph-mcp-evidence.md), [19 Dec report](eval/reports/2026-12-19-telegraph-mcp-evidence.md), [client](tools/mcp/evidence.mjs). The ASX Miners came from an [MCP survey of their intents](eval/reports/2026-12-23-mcp-survey-asx.md); [top Miners compared](eval/reports/2026-12-23-mcp-compare-top-miners.md) |
+| **Official Telegraph MCP** (`@telegraphprotocol/telegraph-protocol-mcp` 2.4.4), used for all three tracks: 11 paid asks under a $0.25 limit enforced in the client ($0.09 spent), every signal checked on the node. The network's top Miners missed exactly the two traps our pool batches are built on | Done | [31 Dec report, from Claude Code](eval/reports/2026-12-31-telegraph-mcp-claude-code.md), [22 Dec report](eval/reports/2026-12-22-telegraph-mcp-evidence.md), [19 Dec report](eval/reports/2026-12-19-telegraph-mcp-evidence.md), [client](tools/mcp/evidence.mjs). The ASX Miners came from an [MCP survey of their intents](eval/reports/2026-12-23-mcp-survey-asx.md); [top Miners compared](eval/reports/2026-12-23-mcp-compare-top-miners.md) |
 | **GitHub Action:** any repo can check a CVE, a certificate, an email record or a commit's CI through our Miners, paid from the user's own Anjoman key | Live; the first run on GitHub's runners passed | [below](#github-action-use-our-miners-in-your-ci), [run report](eval/reports/2026-12-20-github-action.md) |
 | **Uptime and correctness:** a scheduled workflow tests each live Miner against its truth cases and watches the intent contracts for changes | Running | [`miner-health.yml`](.github/workflows/miner-health.yml) |
 | **Evaluator host:** a VPS serving the adapter runnable, with a validator-style health check and a documented switch procedure | Running | [executor report](eval/reports/2026-12-21-executor-servarica.md), [`deploy/`](deploy/README.md) |
