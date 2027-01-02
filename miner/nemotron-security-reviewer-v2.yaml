@@ -68,6 +68,37 @@ input_schema:
       type: string
       minLength: 1
       maxLength: 32768
+output_schema:
+  type: object
+  required: [verdict, vulnerability_count, issues, summary]
+  properties:
+    verdict:
+      type: string
+      enum: [Secure, Needs changes, Insecure]
+      description: Overall verdict for the package version or code
+    vulnerability_count:
+      type: integer
+      minimum: 0
+    issues:
+      type: array
+      items: { type: string }
+      description: OSV advisory ids for packages, CWE ids for code, most serious first
+    summary:
+      type: string
+    confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+    model:
+      type: [string, "null"]
+      description: Model used for the review; null when answered from OSV by fixed rules
+    sources:
+      type: array
+      items: { type: string }
+    checked_at:
+      type: string
+    package:
+      type: object
 intent_mapping:
   SECURITY_REVIEW_GENERAL:
     endpoint: /review
