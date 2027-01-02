@@ -41,7 +41,7 @@ errors:
   message_path: error
 endpoints:
   - path: /review
-    external_path: /api/miner
+    external_path: /api/security-review
     method: POST
     content_type: application/json
     description: >-

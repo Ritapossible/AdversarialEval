@@ -59,6 +59,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/security-review",
+      "destination": "/api/miner"
+    },
+    {
       "source": "/p",
       "destination": "/api/providers"
     },
